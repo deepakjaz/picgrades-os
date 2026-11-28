@@ -212,6 +212,62 @@ function testEmail() {
   Logger.log('Test email sent to ' + to + '. Check the EmailLog tab for the result.');
 }
 
+// =====================================================================
+// Step 116: Install — a couple's or photographer's OWN copy of PicGrades
+// =====================================================================
+// The client opens PicGrades' "make a copy" link while signed in to their own Gmail. Google gives them their own copy of
+// this Sheet with this script inside it. Then: PicGrades menu → Install. It makes the tabs, the settings and their own
+// account, keeps PicGrades as an editor (the backup), switches on the nightly clean-up and sends a test email.
+// After that they publish it (Deploy → New deployment → Web app) and send PicGrades the web app link.
+var PG_STAFF_EMAIL = 'adcmediaa@gmail.com';
+var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
+var INSTALL_SETTINGS = [["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"]];
+
+/** Adds the PicGrades menu to the Sheet (runs by itself when the Sheet opens). */
+function onOpen() {
+  try { SpreadsheetApp.getUi().createMenu('PicGrades').addItem('Install (first time)', 'pgInstall').addItem('Check', 'pgCheck').addToUi(); } catch (e) {}
+}
+
+/** PicGrades menu → Install: asks two questions, then sets everything up. */
+function pgInstall() {
+  var ui = SpreadsheetApp.getUi(), me = Session.getEffectiveUser().getEmail();
+  var a = ui.prompt('PicGrades install (1 of 2)', 'Your name, or your studio name (photographers):', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var b = ui.prompt('PicGrades install (2 of 2)', 'Type C if you are the couple, or P if you are a photographer:', ui.ButtonSet.OK_CANCEL);
+  if (b.getSelectedButton() !== ui.Button.OK) return;
+  var r = install_({ email: me, name: a.getResponseText(), kind: /^p/i.test(b.getResponseText()) ? 'photographer' : 'couple' });
+  ui.alert('PicGrades is installed', r.steps.join('\n') + '\n\nNext: Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone) → Deploy → copy the Web app URL and send it to PicGrades on WhatsApp.', ui.ButtonSet.OK);
+}
+
+/** PicGrades menu → Check: says what is ready and what is missing. */
+function pgCheck() {
+  var h = health_();
+  SpreadsheetApp.getUi().alert('PicGrades check', h.ok ? 'Everything is ready.' : 'Missing tabs: ' + h.missingTabs.join(', ') + '. Run Install.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/** The work of Install (also used by tests). Safe to run twice: it only adds what is missing. */
+function install_(o) {
+  var email = normEmail_(o.email), name = String(o.name || '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80) || email.split('@')[0], kind = o.kind === 'photographer' ? 'photographer' : 'couple';
+  var steps = [];
+  Object.keys(INSTALL_TABS).forEach(function (t) { ensureTab_(t, INSTALL_TABS[t]); });
+  steps.push('✓ Tabs ready');
+  var have = {}; readTable_('Settings').forEach(function (r) { have[r.key] = 1; });
+  var add = INSTALL_SETTINGS.filter(function (r) { return !have[r[0]]; }).map(function (r) { return r[0] === 'adminNotifyEmail' ? [r[0], email, r[2]] : r; });
+  if (add.length) { var st = sheet_('Settings'); st.getRange(st.getLastRow() + 1, 1, add.length, 3).setValues(add); }
+  steps.push('✓ Settings ready');
+  var now = fmt_(new Date()), company = name;
+  if (!readTable_('Companies').some(function (c) { return String(c.companyName).toLowerCase() === company.toLowerCase(); })) {
+    appendRow_('Companies', { companyId: 'C' + Utilities.getUuid().slice(0, 8), companyName: company, adminEmail: email, contactName: name, packageType: '', currency: 'INR', totalQuota: 0, usedQuota: 0, creditsEnabled: false, credits: 0, status: 'Active', createdAt: now });
+  }
+  if (!findUser_(email)) appendRow_('Users', { email: email, name: name, companyName: company, role: 'client', profession: kind === 'photographer' ? 'Photographer' : 'Couple', status: 'Active', joinedAt: now });
+  if (!findUser_(PG_STAFF_EMAIL)) appendRow_('Users', { email: PG_STAFF_EMAIL, name: 'PicGrades', companyName: 'PicGrades', role: 'admin', profession: 'PicGrades', status: 'Active', joinedAt: now });
+  steps.push('✓ Your account: ' + email + (kind === 'photographer' ? ' (photographer)' : ' (couple)') + ', and PicGrades for support');
+  try { SpreadsheetApp.getActiveSpreadsheet().addEditor(PG_STAFF_EMAIL); steps.push('✓ PicGrades can edit this Sheet (backup and updates)'); } catch (e) { steps.push('• Could not add PicGrades as editor: ' + e.message); }
+  try { if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'nightlyCleanup'; })) setupNightly(); steps.push('✓ Nightly clean-up on'); } catch (e) { steps.push('• Nightly clean-up not set: ' + e.message); }
+  try { sendEmail_(email, 'PicGrades is installed', 'Your PicGrades is ready', ['Login codes will come from this Gmail.'], 'install', ''); steps.push('✓ Test email sent to ' + email); } catch (e) { steps.push('• Test email failed: ' + e.message); }
+  return { ok: true, steps: steps, health: health_() };
+}
+
 /** Run once from the editor after importing: checks every tab exists. */
 function setupCheck() {
   var res = health_();
