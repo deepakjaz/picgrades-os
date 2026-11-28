@@ -1,4 +1,4 @@
-# Setting up a client's own PicGrades (couple or photographer) — about 30 minutes
+# Setting up a client's own PicGrades (couple or photographer) — about 5 minutes
 
 Step 116. For PicGrades staff and for any agent helping. Plain steps; follow them in order.
 
@@ -11,59 +11,50 @@ Step 116. For PicGrades staff and for any agent helping. Plain steps; follow the
 ## What PicGrades prepares once (the master copy)
 1. In PicGrades' Google Drive, make an empty Google Sheet named **PicGrades OS (copy me)**.
 2. Extensions → Apps Script. Delete what is there, paste the whole `apps-script/Code.gs`, and Save. Name the project **PicGrades OS**.
+   Then Project Settings (gear) → tick **Show "appsscript.json" manifest file in editor** → open `appsscript.json` → replace it with `apps-script/appsscript.json` from the repo → Save. This gives the copy its permissions and lets it publish itself.
 3. Share the Sheet: General access → **Anyone with the link → Viewer**. This only lets people copy it; nobody can change ours.
 4. Copy the Sheet's link and change the ending `/edit…` to **`/copy`**. That is the **copy link** we send to clients, for example:
    `https://docs.google.com/spreadsheets/d/<SHEET_ID>/copy`
 5. Whenever Code.gs changes, paste the new version into this master too, so new clients get the latest.
 
-## Setup with the client (on a call, or by AnyDesk if needed)
+## Setup — about 5 minutes (the client can do it alone, with the video)
 
-### 1. The client makes their own copy (2 min)
-- The client signs in to **their own Gmail** in Chrome. Best is the Gmail they will use for the wedding, not a work or school account.
-- They open the **copy link** → **Make a copy**. Google gives them their own Sheet with the script inside, and they are the owner.
+### 1. Make your own copy (1 min)
+- Sign in to **your own Gmail** in Chrome. Use the Gmail you will use for the wedding, not a work or school account.
+- Open the **copy link** PicGrades sent → **Make a copy**. The copy is yours.
 
-### 2. Install (5 min)
-- In their copy, after a few seconds a **PicGrades** menu appears (next to Help). If it doesn't, reload the page.
-- **PicGrades → Install (first time).**
-- Google asks for permission the first time:
-  1. *Authorization required* → Continue → choose their Gmail.
-  2. *Google hasn't verified this app* → **Advanced** → **Go to PicGrades OS (unsafe)**. This is their own copy, so the warning is normal.
-  3. Allow.
-- Run **PicGrades → Install** again if it stopped at the permission step.
-- Answer two questions: **their name** (or their studio name), and **C** (couple) or **P** (photographer).
-- A box lists what was done:
-  - ✓ Tabs ready
-  - ✓ Settings ready
-  - ✓ Your account … and PicGrades for support
-  - ✓ PicGrades can edit this Sheet
-  - ✓ Nightly clean-up on
-  - ✓ Test email sent
-- They check their Gmail for the **"PicGrades is installed"** email.
+### 2. Switch on one Google setting (30 s, only once per Gmail)
+- Open **script.google.com/home/usersettings** → **Google Apps Script API → On**.
+- This lets Install publish your PicGrades for you. If you skip it, Install tells you and you do it then.
 
-### 3. Publish the backend (5 min)
-- Extensions → Apps Script → **Deploy → New deployment**.
-- Click the gear icon → **Web app**.
-  - Description: `PicGrades`
-  - Execute as: **Me**
-  - Who has access: **Anyone**
-- **Deploy** → Authorize if asked (same steps as above) → copy the **Web app URL**, which ends in `/exec`.
-- They send that link to PicGrades on WhatsApp.
+### 3. Install (3 min)
+- In your copy: **PicGrades → Install (first time)**. If the menu doesn't show, reload the page.
+- Google asks for permission the first time: Continue → choose your Gmail → *Google hasn't verified this app* → **Advanced → Go to PicGrades OS (unsafe)** → Allow. This is your own copy, so the warning is normal. Then run **Install** again.
+- Answer three questions:
+  1. Your name (or your studio name).
+  2. **C** (couple) or **P** (photographer).
+  3. **Your web address**, the ____ in ____.picgrades.in. Letters, numbers and dashes; for example `riya-arjun`.
+     - Leave it empty and we use your names.
+     - If it's taken, you get the next free one (`riya-arjun-2`, …) or a short form.
+- Done. The box shows **Your PicGrades: https://riya-arjun.picgrades.in**. PicGrades gets an email about the new site.
 
-### 4. PicGrades connects the website (10 min)
-1. **Domain.** For now a free subdomain: `<names>.picgrades.in` (for example `riya-arjun.picgrades.in`). Their own domain comes only after they pay; it is bought in their name, at cost plus about ₹100.
-2. In **Vercel** → the picgrades-os project → Settings → Domains → add the domain.
-3. In the repo, `app/config.js` → add one line in `PG_SITES`:
-   `'riya-arjun.picgrades.in': 'https://script.google.com/macros/s/…/exec',`
-   Open a PR. When Deepak merges it, Vercel publishes it.
-4. Open `https://riya-arjun.picgrades.in` → it should open without errors.
+### 4. Open it and make the wedding
+- Open your address → Sign in with your Gmail (the code comes from your own Gmail) → make your wedding: paste your Drive folder link. It starts as a trial.
+- PicGrades can sign in on the same address with `adcmediaa@gmail.com` to help.
 
-### 5. First sign-in and the wedding (10 min)
-- The client opens their domain → Sign in with their Gmail. The 6-digit code comes from their own Gmail.
-- They make their wedding from the app as usual: paste their Drive folder link. It starts as a **trial** (30 days, up to 500 photos for non-staff).
-- PicGrades can sign in on the same domain with `adcmediaa@gmail.com` to help. Install added PicGrades as support staff.
+### What happens behind the scenes
+- Install publishes the script as a web app by itself (Apps Script API).
+- It tells PicGrades' backend the new site. PicGrades' **Sites** tab keeps address → web app link.
+- The website, on `riya-arjun.picgrades.in`, asks PicGrades' backend once which backend that address uses, then remembers it.
+- `*.picgrades.in` must point to the PicGrades Vercel project (a wildcard domain, set once, on Vercel Pro).
+
+### If something goes wrong (or for nervous clients: do it on a call / AnyDesk)
+- "One more switch" → step 2 wasn't done. Do it, then run Install again.
+- "Could not publish" → Extensions → Apps Script → Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone) → copy the link → send it to PicGrades; we add it in the Sites tab.
+- "Could not reach PicGrades" → the box shows the web app link; send it to PicGrades.
 
 ## Updating a client later
-- **Code.gs:** open their Sheet (we are an editor) → Extensions → Apps Script → paste the new Code.gs → **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.** The link stays the same.
+- **Code.gs:** open their Sheet (we are an editor) → Extensions → Apps Script → paste the new Code.gs → Save → back in the Sheet: **PicGrades → Install**. It republishes on the same link and keeps their address and data. (By hand: Deploy → Manage deployments → Edit → New version → Deploy.)
 - **Screens:** nothing to do. They come from the PicGrades website.
 
 ## Good to know
