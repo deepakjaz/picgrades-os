@@ -10,7 +10,7 @@ function sheet(name) { const v = DB[name]; return {
     setValues: rows => { rows.forEach((row, k) => { v[r - 1 + k] = row.slice(); }); } }),
   appendRow: row => v.push(row) }; }
 const pad = n => String(n).padStart(2, '0');
-global.SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: n => DB[n] ? sheet(n) : null, insertSheet: n => { DB[n] = [['']]; const sh = sheet(n); sh.getRange = (r, c, nr, nc) => ({ setValues: v => { DB[n][0] = v[0].slice(); }, getValues: () => [DB[n][r - 1].slice(c - 1, c - 1 + (nc || 1))], setValue: x => { DB[n][r - 1][c - 1] = x; } }); return sh; } }) };
+global.SpreadsheetApp = { getActiveSpreadsheet: () => ({ addEditor: e => { (global.__editors = global.__editors || []).push(e); }, getSheetByName: n => DB[n] ? sheet(n) : null, insertSheet: n => { DB[n] = [['']]; const sh = sheet(n); sh.getRange = (r, c, nr, nc) => ({ setValues: v => { DB[n][0] = v[0].slice(); }, getValues: () => [DB[n][r - 1].slice(c - 1, c - 1 + (nc || 1))], setValue: x => { DB[n][r - 1][c - 1] = x; } }); return sh; } }) };
 // Fake Google Drive: folders/files kept in memory. DRIVE.folders[id] = {name, access, parent, trashed}
 const DRIVE = { folders: {}, files: {}, n: 0 };
 function iter(a) { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; }
@@ -33,7 +33,7 @@ const cput = (k, v, sec) => { CACHE[k] = { v: String(v), until: Date.now() + (gl
 global.CacheService = { getScriptCache: () => ({ get: cget, put: cput, remove: k => { delete CACHE[k]; },
   getAll: ks => { const o = {}; ks.forEach(k => { const v = cget(k); if (v !== null) o[k] = v; }); return o; }, putAll: (o, sec) => Object.keys(o).forEach(k => cput(k, o[k], sec)) }) };
 global.__CACHE = CACHE;
-global.ContentService = { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json' } };
+global.ContentService = { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json', JAVASCRIPT: 'js' } };
 global.Logger = { log: () => {} };
 global.Session = { getScriptTimeZone: () => 'Asia/Kolkata' };
 // Treat sheet times as UTC+5:30
@@ -50,6 +50,7 @@ global.Utilities = {
   newBlob: (bytes, mime, name) => ({ bytes, mime, name })
 };
 global.UrlFetchApp = { fetch: (url, options) => {
+  if (global.__urlHook) { const r = global.__urlHook(url, options); if (r) return r; }   // step 116: tests can answer other web requests
   if (String(url).indexOf('www.googleapis.com/drive/v3/files') > -1) {
     if (global.__driveApiFail) return { getResponseCode: () => 403, getContentText: () => '{"error":"blocked"}' };
     const q = decodeURIComponent((/\bq=([^&]+)/.exec(url) || [,''])[1]), parent = (/['"]([^'"]+)['"]\s+in parents/.exec(q) || [,''])[1];
@@ -75,7 +76,7 @@ global.ScriptApp = { __t: [], getProjectTriggers() { return this.__t; }, deleteT
   getOAuthToken: () => 'mock-oauth-token', newTrigger(fn) { const self = this, t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, atHour: () => b, create: () => { self.__t.push(t); return t; } }; return b; } };
 global.Logger = { log: () => {} };
 global.console = console;
-eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;');
+eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;global.__install=install_;global.__health=health_;global.__doGet=doGet;global.__siteSlug=siteSlug_;');
 global.__clock = 0; const RealDate = Date;
 global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + global.__clock); } static now() { return RealDate.now() + global.__clock; } };
 module.exports = { DRIVE, advance: h => { global.__clock += h * 3600000; }, call: (action, p) => {
