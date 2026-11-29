@@ -34,7 +34,7 @@ const srv = http.createServer((req, res) => {
     const pg = await b.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }); pg.on('pageerror', e => errors.push(e.message));
     await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
     await pg.route('**fonts.g**', r => r.abort());
-    call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-c3' });
+    call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-g2' });
     const look = async q => { await pg.goto('http://127.0.0.1:8947/g/' + G + q); await pg.waitForSelector('.pss [data-stage]', { timeout: 15000 }); await pg.waitForTimeout(500);
       await pg.evaluate(() => window.scrollTo(0, 450)); await pg.waitForTimeout(700);
       return pg.evaluate(() => ({ badge: (document.getElementById('pgTestBadge') || {}).textContent || '', zoom: document.querySelector('.pss').style.zoom,
