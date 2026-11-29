@@ -2024,10 +2024,13 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
   //   ?pgtest=3  scroll effects on, photos move too; still no slow-zoom, no page zoom, no smoothing
   //   ?pgtest=4  as 3 + the page zoom back on
   //   ?pgtest=5  as 4 + smoothing back on (everything except the slow-zoom)
+  //   ?pgtest=6  step 125: the story as normal, but the APP around it is calm — no glass blur anywhere, the bottom bar never
+  //              shrinks/moves while scrolling
+  //   ?pgtest=7  as 6 + the app's top bar and bottom bar hidden (closest to Deepak's smooth Test C page)
   //   ?pgtest=0  back to normal. The choice is kept while you move around the app (this tab only).
   const TEST = (() => { let n = 0; try { const m = /[?&]pgtest=(\d)/.exec(location.search); if (m) { n = +m[1]; n ? sessionStorage.setItem('pgtest', n) : sessionStorage.removeItem('pgtest'); } else n = +(sessionStorage.getItem('pgtest') || 0); } catch (e) {}
-    n = n >= 1 && n <= 5 ? n : 0;
-    return { n, noZoom: n >= 1 && n <= 3, noFx: n === 1, stillImg: n === 2, noKb: n >= 1, noGlide: n >= 1 && n <= 4 }; })();
+    n = n >= 1 && n <= 7 ? n : 0;
+    return { n, noZoom: n >= 1 && n <= 3, noFx: n === 1, stillImg: n === 2, noKb: n >= 1 && n <= 5, noGlide: n >= 1 && n <= 4, calmApp: n >= 6, noChrome: n === 7 }; })();
   if (TEST.n) {
     if (TEST.noFx) window.pgCalm = true;
     const add = () => { if (document.getElementById('pgTestBadge')) return; const b = document.createElement('div'); b.id = 'pgTestBadge';
@@ -2035,6 +2038,8 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       document.body.appendChild(b); };
     document.body ? add() : document.addEventListener('DOMContentLoaded', add);
     const st = document.createElement('style'); st.textContent = '.pss-tnokb .kb,.pss-tnokb .kb img,.pss-tnokb img.kb{animation:none!important}' + (TEST.noFx ? '.pss-tstill *,.pss-tstill *::before,.pss-tstill *::after{animation:none!important;transition:none!important}' : '');
+    if (TEST.calmApp) { document.documentElement.classList.add('pg-t-nodock'); st.textContent += 'html.pg-t-nodock.pg-t-nodock.pg-t-nodock *,html.pg-t-nodock.pg-t-nodock.pg-t-nodock *::before,html.pg-t-nodock.pg-t-nodock.pg-t-nodock *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';   /* strong enough to beat the theme glass rules */ }
+    if (TEST.noChrome) st.textContent += '#globalNav,.pghd,.mk-counter-pill{display:none!important}';
     (document.head || document.documentElement).appendChild(st);
   }
   function mount(kind, box, data, act, opts) {
