@@ -97,7 +97,8 @@ function pgApi(action, body) {
     .then(res => { if (!res.ok) { const err = new Error(res.error || 'Something went wrong.'); err.draft = !!res.draft; err.res = res; throw err; } return res; })
     .finally(() => { if (timer) clearTimeout(timer); });
 }
-function pgImg(id, w) { if (/^demo:/.test(id)) return pgDemoImg(id, w); return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; }
+function pgWebId(id) { return GALLERY && GALLERY.webMap && GALLERY.webMap[id] ? GALLERY.webMap[id] : id; }
+function pgImg(id, w) { if (/^demo:/.test(id)) return pgDemoImg(id, w); return 'https://lh3.googleusercontent.com/d/' + pgWebId(id) + '=w' + w; }
 // step 102: PicGrades' own demo wedding photos (app/demo-wedding) — used only by template previews, never a client's photos
 function pgDemoImg(id, w) { return '/app/demo-wedding/' + String(id).slice(5).replace(/[^a-z0-9-]/g, '') + (w <= 520 ? '-s' : '-l') + '.webp'; }
 // Phones get photos sized for their screen (an iPhone shows ~1200 px across; 2048 px photos use 3× the memory and make Safari reload the page).
