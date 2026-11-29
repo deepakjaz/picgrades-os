@@ -78,8 +78,10 @@ async function pgDownload(m, original) {
   try {
     if (pgBlobCache[sourceId]) { await saveBlob(pgBlobCache[sourceId]); return; }
     showToast('Getting the photo…');
-    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=w2048'); if (!r.ok) throw new Error('fetch');
-    const blob = await pgAsJpeg(await r.blob()); pgBlobCache[sourceId] = blob;
+    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=d'); if (!r.ok) throw new Error('fetch');
+    const downloaded = await r.blob();
+    const blob = downloaded.type === 'image/jpeg' ? downloaded : await pgAsJpeg(downloaded);
+    pgBlobCache[sourceId] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
     catch (e) { if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') { showToast('Photo ready — tap download again to save'); return; } throw e; }
