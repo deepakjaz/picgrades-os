@@ -12,7 +12,7 @@ function login(email) {
 const W = 'PREPAREPHOTOSWEDDING00000001';
 DRIVE.folders[W] = { name: W, access: 'PRIVATE' };
 DRIVE.folders[W + 'event'] = { name: 'Ceremony', parent: W };
-const IDS = ['PREP124PHOTO0000000001', 'PREP124PHOTO0000000002', 'PREP124PHOTO0000000003'];
+const IDS = ['PREP124PHOTO0000000001', 'PREP124PHOTO0000000002', 'PREP124PHOTO0000000003', 'PREP124PHOTO0000000004'];
 IDS.forEach((id, i) => {
   DRIVE.files[id] = { name: 'photo-' + (i + 1) + '.jpg', parent: W + 'event', mime: 'image/jpeg', bytes: [255, 216, 255, 217] };
 });
@@ -92,13 +92,17 @@ global.__urlHook = url => {
 global.__prepServerRun();
 const failedStatus = call('prepStatus', { g, coupleKey: ck });
 assert.equal(failedStatus.skippedCount, 1, 'HTML returned with HTTP 200 is retried then recorded as skipped');
+assert.deepEqual(failedStatus.skipped, ['photo-3.jpg'], 'status shows the failed photo name');
 assert.equal(failedStatus.server.running, true, 'a failed photo keeps the background job active for a later retry');
 assert.equal(ScriptApp.getProjectTriggers().length, 1, 'trigger remains while a failed photo is pending');
 global.__fetchContentType = 'image/jpeg';
 global.__fetchBytes = () => [255, 216, 255, 217];
 global.__prepServerRun();
 assert.equal(global.__prepLoadServerStates()[g], undefined, 'completed galleries are removed from the shared worker state');
-assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 3, 'server resumes and completes the remaining photos');
+const completedStatus = call('prepStatus', { g, coupleKey: ck });
+assert.equal(completedStatus.done, 3, 'server resumes and completes the remaining valid photos');
+assert.equal(completedStatus.skippedCount, 1, 'finished gallery retains its skipped-photo count in the web map');
+assert.deepEqual(completedStatus.skipped, ['photo-3.jpg'], 'finished gallery retains its first skipped names outside Script Properties');
 assert.equal(ScriptApp.getProjectTriggers().length, 0, 'worker trigger is removed when no galleries remain');
 assert.equal(mail.length - completionMailStart, 1, 'one completion email is sent through the shared email helper');
 console.log('Step 124 backend checks complete.');
