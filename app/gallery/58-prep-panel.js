@@ -283,9 +283,9 @@
           if (!putRes || putRes.ok === false) {
             throw new Error((putRes && putRes.error) || 'Failed to save web copy');
           }
-          if (global.GALLERY) {
-            global.GALLERY.webMap = global.GALLERY.webMap || {};
-            global.GALLERY.webMap[photo.id] = putRes.webId;
+          if (typeof GALLERY !== 'undefined' && GALLERY) {
+            GALLERY.webMap = GALLERY.webMap || {};
+            GALLERY.webMap[photo.id] = putRes.webId;
           }
           state.done += 1;
           updateUi();
@@ -392,7 +392,7 @@
   }
 
   function initPrepPanel(targetSelectorOrEl) {
-    var g = global.GALLERY || {};
+    var g = typeof GALLERY !== 'undefined' && GALLERY ? GALLERY : (global.GALLERY || {});
     var role = global.PGControl && typeof global.PGControl.role === 'function' ? global.PGControl.role() : (g.role || g.userRole || '');
     // Never show to guests; only couple or staff
     if (['couple', 'photographer', 'picgrades'].indexOf(role) === -1) return null;
