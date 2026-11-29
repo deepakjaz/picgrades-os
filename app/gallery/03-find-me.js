@@ -215,5 +215,9 @@ function pgMonogram() {
   $('fmClose').addEventListener('click', close);
   back.addEventListener('click', close);
   document.querySelectorAll('[data-findme]').forEach(b => b.addEventListener('click', open));
-  pgAfter('renderGalleries', () => document.querySelectorAll('[data-findme]').forEach(b => b.classList.toggle('hidden', !(GALLERY && GALLERY.faceSearch))));
+  pgAfter('renderGalleries', () => {
+    const enabled = !!(GALLERY && GALLERY.faceSearch);
+    document.querySelectorAll('[data-findme]').forEach(b => b.classList.toggle('hidden', !enabled));
+    const consent = $('pgcFindConsent'); if (consent) consent.classList.toggle('hidden', !enabled);
+  });
 })();
