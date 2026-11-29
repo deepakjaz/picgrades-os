@@ -53,4 +53,12 @@ assert(r.ok === false && /tomorrow/.test(r.error) && !mailsTo('late@example.com'
 call('requestCode', { email: 'meera@example.com' });
 assert(mailsTo('meera@example.com') >= 3, 'existing users still get login codes');
 delete MA.getRemainingDailyQuota;
+
+// step 119b: Gmail refuses → the person is told, not "a code is on its way"; the install step has PicGrades' real address
+const send = MA.sendEmail; MA.sendEmail = () => { throw new Error('Service invoked too many times for one day: email.'); };
+r = call('requestCode', { email: 'meera@example.com' });
+assert(r.ok === false && /could not send/.test(r.error), 'when the code email fails, the person is told');
+MA.sendEmail = send;
+const src = require('fs').readFileSync(require('path').join(__dirname, '../apps-script/Code.gs'), 'utf8');
+assert(!/macros\/s\/…/.test(src) && /var PG_HOME_API = 'https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec'/.test(src), 'the install step has a real PicGrades backend address (no placeholder)');
 process.exit(fails ? 1 : 0);

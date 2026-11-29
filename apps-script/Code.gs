@@ -308,10 +308,12 @@ function selfPublish_() {
 }
 
 // ---------- step 116: tell PicGrades the new site, get the address ----------
-var PG_HOME_API = 'https://script.google.com/macros/s/…/exec';
+// step 119b: PicGrades' own backend (the same link as app/config.js). Settings → pgHomeApi can change it (the Settings tab copies with the Sheet).
+var PG_HOME_API = 'https://script.google.com/macros/s/AKfycbzWrKabG9hUZ0Tea2KL6gzO9ORv5UTZIdetJoVgswFXRl_hr8NmX1gYZyQshvJcxUfV/exec';
+function pgHomeApi_() { var u = ''; try { u = String(getSettings_().pgHomeApi || '').trim(); } catch (e) {} return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u) ? u : PG_HOME_API; }
 function registerWithPicGrades_(o) {
   try {
-    var r = UrlFetchApp.fetch(PG_HOME_API, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'registerSite', address: o.address, name: o.name, email: o.email, kind: o.kind, url: o.url }), muteHttpExceptions: true, followRedirects: true });
+    var r = UrlFetchApp.fetch(pgHomeApi_(), { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'registerSite', address: o.address, name: o.name, email: o.email, kind: o.kind, url: o.url }), muteHttpExceptions: true, followRedirects: true });
     return JSON.parse(r.getContentText() || '{}');
   } catch (e) { return { error: e.message }; }
 }
@@ -384,10 +386,12 @@ function sendCode_(email) {
     token: Utilities.getUuid(), email: email, type: 'otp', codeHash: hash_(email + ':' + code),
     createdAt: fmt_(now), expiresAt: fmt_(new Date(now.getTime() + Number(s.otpMinutes || 10) * 60000)), used: 0
   });
-  sendEmail_(email, 'Your PicGrades login code: ' + code, 'Login code',
+  var sent = sendEmail_(email, 'Your PicGrades login code: ' + code, 'Login code',
     ['Your login code is:', '<b style="font-size:28px;letter-spacing:6px">' + code + '</b>',
      'It works for ' + (s.otpMinutes || 10) + ' minutes. If you did not ask for it, ignore this email.'],
     'otp', '');
+  // step 119b: say so when Gmail refused (daily limit or error) instead of "a code is on its way"
+  if (sent !== 'sent') return { ok: false, error: 'We could not send the code email right now. Please try again later, or contact PicGrades.' };
   return null;
 }
 
@@ -3185,6 +3189,7 @@ function sendEmail_(to, subject, title, lines, kind, relatedId) {
     result = 'error: ' + (err && err.message || err);
   }
   appendRow_('EmailLog', { sentAt: fmt_(new Date()), to: to, subject: subject, kind: kind, relatedId: relatedId, result: result });
+  return result;   // step 119b: 'sent' or 'error: …'
 }
 
 function esc_(v) {
