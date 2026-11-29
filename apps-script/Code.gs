@@ -4170,7 +4170,7 @@ function prepSaveWebCopyBytes_(g, originalId, fileName, jpegBytes) {
     }
   }
 
-  var safeName = String(fileName || (originalId + '.jpg'));
+  var safeName = String(fileName || (originalId + '.jpg')).replace(/[\\/\\u0000-\\u001f]/g, '_').trim().slice(0, 160) || (originalId + '.jpg');
   var blob = Utilities.newBlob(jpegBytes, 'image/jpeg', safeName);
   var createdFile = folder.createFile(blob);
   var webId = createdFile.getId();
@@ -4192,6 +4192,9 @@ function prepPut_(p) {
   var params = p || {};
   var photoId = String(params.photoId || '').trim();
   var base64Data = String(params.data || '');
+  if (base64Data.length > 16 * 1024 * 1024) {
+    return { ok: false, error: 'Web photo is too large to save.' };
+  }
   if (!photoId || !base64Data) {
     return { ok: false, error: 'Missing photoId or data' };
   }
@@ -4201,6 +4204,9 @@ function prepPut_(p) {
 
   try {
     var decodedBytes = Utilities.base64Decode(base64Data);
+    if (!decodedBytes || decodedBytes.length < 4 || (decodedBytes[0] & 0xff) !== 0xff || (decodedBytes[1] & 0xff) !== 0xd8) {
+      return { ok: false, error: 'Please upload a JPEG web copy.' };
+    }
     var patchedBytes = patchDpi_(decodedBytes);
     var fileName = String(params.fileName || (photoId + '.jpg'));
     var webId = prepSaveWebCopyBytes_(auth.gallery, photoId, fileName, patchedBytes);
