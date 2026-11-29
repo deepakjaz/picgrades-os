@@ -1161,7 +1161,707 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
   
     return { c1i, c2i, c3i, c4i, c5i, g1i, g2i, g3i };
   })();
+  // ---- step 118: laptop versions (wide, 1200 px design) of the 8 story templates — by Gemini ----
+  // Laptop versions (wide) of the 8 story templates — by Gemini, step 118
+  const WIDE = {
+    c5: {
+      render() {
+        const E = evs(), RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        return `<style>
+          .c5w-wrap{position:relative;width:1200px;background:#000;color:#F4EDE2;overflow-x:clip}
+          .c5w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:#000}
+          .c5w-iris-wrap{position:absolute;left:225px;top:0;width:750px;height:750px;border-radius:50%;overflow:hidden;transform:scale(.01);transform-origin:50% 50%;will-change:transform}
+          .c5w-iris-inner{position:absolute;left:-225px;top:0;width:1200px;height:750px;will-change:transform}
+          .c5w-ring-wrap{position:absolute;left:225px;top:0;width:750px;height:750px;pointer-events:none;will-change:opacity}
+          .c5w-ring{width:750px;height:750px;border-radius:50%;border:2px solid #D8C19788;transform:scale(.01);transform-origin:50% 50%;will-change:transform}
+          .c5w-bar-t{position:absolute;left:0;right:0;top:0;height:86px;background:#000;z-index:3;transform:scaleY(0);transform-origin:top;will-change:transform}
+          .c5w-bar-b{position:absolute;left:0;right:0;bottom:0;height:86px;background:#000;z-index:3;transform:scaleY(0);transform-origin:bottom;will-change:transform}
+          .c5w-body{padding:72px 64px 128px;background:#000;color:#F4EDE2}
+          .c5w-ch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
+          .c5w-ch-card{background:#1C1A18;border:1px solid #D8C19733;border-radius:14px;padding:18px;cursor:pointer;text-align:left}
+          .c5w-ch-card:focus-visible,.c5w-pv-btn:focus-visible,.c5w-toast-box:focus-visible{outline:2px solid #D8C197;outline-offset:3px}
+          .c5w-strip-rail{margin-top:14px;background:#211E1B;padding:10px 0;overflow:hidden;border-top:5px dashed #000;border-bottom:5px dashed #000}
+          .c5w-strip-track{display:flex;gap:8px;width:max-content;animation:c5w-marquee 24s linear infinite}
+          @keyframes c5w-marquee{to{transform:translateX(-50%)}}
+          .c5w-clap-box{margin:48px auto 0;max-width:720px;background:#141210;border:1px solid #D8C19744;border-radius:18px;padding:28px;text-align:center}
+          .c5w-pv-row{display:flex;justify-content:center;gap:28px;margin-top:22px;flex-wrap:wrap}
+          .c5w-pv-btn{background:none;border:0;color:#F4EDE2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;min-height:44px;cursor:pointer}
+          .c5w-toast-box{margin:28px auto 0;max-width:680px;border:1px solid #D8C197;padding:20px 24px;cursor:pointer}
+        </style>
+        <div class="c5w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="c5w-stage">
+              ${L('Spotlight', '', 'div', 'id="c5wg" style="position:absolute;left:360px;top:135px;width:480px;height:480px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%);pointer-events:none;will-change:opacity"')}
+              ${L('Gold dust', parts('glow', 28), 'div', 'style="position:absolute;inset:0;pointer-events:none"')}
+              ${L('Cover photo (iris)', `<div class="c5w-iris-wrap" id="c5wf"><div class="c5w-iris-inner" id="c5wfi">${img(83, 'cover kb')}</div></div>`)}
+              ${L('Iris ring', `<div class="c5w-ring-wrap" id="c5wrw"><div class="c5w-ring" id="c5wr"></div></div>`)}
+              ${L('Couple names', `<div style="font:500 54px/1.05 Bodoni Moda;letter-spacing:10px">${nm()[0].toUpperCase()}</div><div style="font:italic 22px Bodoni Moda;color:#D8C197;margin:4px 0">&amp;</div><div style="font:500 54px/1.05 Bodoni Moda;letter-spacing:10px">${(nm()[1] || '').toUpperCase()}</div><div style="font:600 11px Jost;letter-spacing:4px;color:#D8C197;margin-top:16px">A FILM IN ${E.length} CHAPTER${E.length > 1 ? 'S' : ''}</div>`, 'div', 'id="c5wn" style="position:absolute;top:220px;left:240px;right:240px;text-align:center;color:#F4EDE2;z-index:2;pointer-events:none;will-change:opacity"')}
+              ${L('Letterbox top', '', 'div', 'class="c5w-bar-t" id="c5wlt"')}
+              ${L('Letterbox bottom', '', 'div', 'class="c5w-bar-b" id="c5wlb"')}
+              ${L('Opening credits', `<div style="font:italic 34px Bodoni Moda;color:#F4EDE2">${S.names}</div><div style="font:500 11px Jost;letter-spacing:3px;color:#D8C197;margin-top:6px">${S.date.toUpperCase()}</div>`, 'div', 'id="c5wt" style="position:absolute;bottom:104px;left:240px;right:240px;text-align:center;z-index:4;opacity:0;pointer-events:none;will-change:opacity"')}
+            </div>
+          </section>
+          <div data-events class="c5w-body">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #D8C19744;padding-bottom:14px">
+              <div>
+                <div style="font:600 11px Jost;letter-spacing:4px;color:#D8C197">NOCTURNE REEL</div>
+                <h2 style="font:italic 38px/1.1 Bodoni Moda;margin:4px 0 0;max-width:65ch">Cinema Chapters</h2>
+              </div>
+              <div style="font:500 12px Jost;letter-spacing:2px;color:#D8C197">${E.length} ${E.length === 1 ? 'CHAPTER' : 'CHAPTERS'}</div>
+            </div>
+            <div class="c5w-ch-grid">
+              ${E.map((e, i) => `<div data-l="Event · ${e.n}" class="c5w-ch-card" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}">
+                <div style="display:flex;justify-content:space-between;align-items:baseline">
+                  <span style="font:600 11px Jost;letter-spacing:4px;color:#D8C197">CHAPTER ${RN[i % RN.length]}</span>
+                  <span style="font:500 11px Jost;color:#D8C197;opacity:.8">${e.t}</span>
+                </div>
+                <div style="font:italic 28px/1.15 Bodoni Moda;margin-top:6px">${e.n}</div>
+                <div data-l="Film strip (moving)" class="c5w-strip-rail">
+                  <div class="c5w-strip-track" style="animation-duration:${18 + (i % 6)}s">
+                    ${[...Array(2)].map(() => [0, 1, 2, 3, 4].map(k => `<div style="width:92px;height:118px;flex:none">${img(k ? 'e' + i + 'h' + k : e.ph)}</div>`).join('')).join('')}
+                  </div>
+                </div>
+              </div>`).join('')}
+            </div>
+            <section data-l="Create · clapperboard" id="c5wc" class="c5w-clap-box">
+              <div data-l="Clapperboard" role="button" tabindex="0" onclick="document.getElementById('c5wc').classList.toggle('open')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('c5wc').classList.toggle('open')}" style="cursor:pointer;width:190px;margin:0 auto">
+                <div style="height:34px;background:repeating-linear-gradient(110deg,#D8C197 0 18px,#0F0E0D 18px 34px);border-radius:4px"></div>
+                <div style="height:84px;background:#211E1B;border:1px solid #D8C197;border-radius:4px;display:grid;place-items:center;font:italic 24px Bodoni Moda">Your cut</div>
+              </div>
+              <div style="font-size:12px;color:#D8C197;margin-top:10px">guests and the couple · tap the board</div>
+              <div class="c5w-pv-row">
+                ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="c5w-pv-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 86, '8px')}<b>${x[1]}</b></button>`).join('')}
+              </div>
+              ${L('Toast note', `<div style="font:italic 18px Bodoni Moda">${Q(0)}</div><div style="font-size:11px;color:#D8C197;margin-top:4px">${QA(0)}</div><div style="font:600 11px Jost;letter-spacing:2px;color:#C98B7A;margin-top:10px">RAISE A TOAST · LEAVE A NOTE</div>`, 'div', 'class="c5w-toast-box" role="button" tabindex="0" onclick="PGSS.a(this,\'notes\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();PGSS.a(this,\'notes\')}"')}
+            </section>
+            ${L('Photographer credit', `PHOTOGRAPHED BY ${STU.toUpperCase()}`, 'div', 'style="text-align:center;font:500 11px Jost;letter-spacing:3px;color:#D8C197;padding:36px 0 64px"')}
+          </div>
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const f = q('c5wf'), fi = q('c5wfi'), r = q('c5wr'), rw = q('c5wrw'), n = q('c5wn'), g = q('c5wg'), lt = q('c5wlt'), lb = q('c5wlb'), t = q('c5wt');
+        if (!f || !fi) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          f.style.transform = 'scale(2.1)';
+          fi.style.transform = 'scale(0.4762)';
+          if (r) r.style.transform = 'scale(2.1)';
+          if (rw) rw.style.opacity = '0';
+          if (n) n.style.opacity = '0';
+          if (g) g.style.opacity = '0';
+          if (lt) lt.style.transform = 'scaleY(1)';
+          if (lb) lb.style.transform = 'scaleY(1)';
+          if (t) t.style.opacity = '1';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        const ip = Math.max(0, Math.min(1, p / 0.72));
+        const s = 0.01 + ip * 2.09;
+        f.style.transform = `scale(${s.toFixed(4)})`;
+        fi.style.transform = `scale(${(1 / s).toFixed(4)})`;
+        if (r) r.style.transform = `scale(${s.toFixed(4)})`;
+        if (rw) rw.style.opacity = p < 0.85 ? '1' : '0';
+        if (n) n.style.opacity = String(Math.max(0, 1 - p * 1.8));
+        if (g) g.style.opacity = String(Math.max(0, 1 - p));
+        const bars = Math.max(0, Math.min(1, (p - 0.72) / 0.22));
+        if (lt) lt.style.transform = `scaleY(${bars.toFixed(3)})`;
+        if (lb) lb.style.transform = `scaleY(${bars.toFixed(3)})`;
+        if (t) t.style.opacity = String(Math.max(0, Math.min(1, (p - 0.84) / 0.16)));
+      }
+    },
+
+    c3: {
+      render() {
+        const E = evs();
+        const cl = (x, y, r, k) => `<g class="c3wc" data-d="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + r}" cy="${y + 10}" r="${r * .8}" fill="#fff"/><circle cx="${x - r}" cy="${y + 14}" r="${r * .7}" fill="#fff"/></g>`;
+        return `<style>
+          .c3w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .c3w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:linear-gradient(#DCE6EA,#EEF0EB)}
+          .c3w-drift{position:absolute;inset:0;pointer-events:none;animation:c3w-drift 9s ease-in-out infinite}
+          @keyframes c3w-drift{50%{transform:translateX(12px)}}
+          .c3w-spread{padding:72px 56px 56px;max-width:1200px}
+          .c3w-book{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;margin-top:24px}
+          .c3w-page{background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:16px;padding:18px;cursor:pointer;text-align:left}
+          .c3w-page:focus-visible,.c3w-btn:focus-visible,.c3w-tab:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+          .c3w-peeks{display:flex;gap:8px;margin-top:12px;align-items:center}
+          .c3w-notes{padding:36px 56px 128px;max-width:780px}
+          .c3w-tab{position:fixed;bottom:98px;right:48px;z-index:42;background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);padding:10px 18px;border-radius:18px;font:600 12px Jost;cursor:pointer}
+          .c3w-drawer{position:fixed;left:64px;right:64px;bottom:98px;z-index:45;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:24px;padding:24px 28px;transform:translateY(140%);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s;box-shadow:0 16px 40px #0004}
+          .c3w-drawer.open{transform:none;opacity:1}
+          .c3w-btn{background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:14px;padding:12px 16px;min-height:44px;display:flex;align-items:center;gap:12px;color:var(--ink);cursor:pointer}
+        </style>
+        <div class="c3w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="c3w-stage">
+              ${L('Mountains (far)', `<svg width="1200" height="750"><path d="M0,510 L220,410 L460,475 L700,350 L960,455 L1200,400 V750 H0Z" fill="#5D6C70" opacity=".55"/></svg>`, 'div', 'id="c3wm1" style="position:absolute;inset:0;pointer-events:none;will-change:transform"')}
+              ${L('Mountains (near)', `<svg width="1200" height="750"><path d="M0,590 L320,505 L620,565 L900,500 L1200,555 V750 H0Z" fill="#1E3A2C"/></svg>`, 'div', 'id="c3wm2" style="position:absolute;inset:0;pointer-events:none;will-change:transform"')}
+              ${L('Cover photo (in mountain)', img(1, 'cover kb'), 'div', 'id="c3wf" style="position:absolute;inset:0;transform:translateY(100%);will-change:transform"')}
+              ${L('Clouds', `<svg width="1200" height="750">${cl(180, 170, 74, -1)}${cl(980, 210, 82, 1)}${cl(340, 390, 78, -1)}${cl(860, 440, 74, 1)}${cl(150, 580, 70, -1)}${cl(1020, 610, 72, 1)}</svg>`, 'div', 'class="c3w-drift"')}
+              ${L('Couple names', `<div style="font:76px/1 'Instrument Serif'">${nm()[0]}</div><div style="font:italic 56px 'Instrument Serif'">&amp; ${nm()[1] || ''}</div>`, 'div', 'id="c3wn" style="position:absolute;top:220px;left:240px;right:240px;text-align:center;color:#1E3A2C;opacity:0;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+              ${L('Date', S.date.toUpperCase(), 'div', 'id="c3wd" style="position:absolute;top:388px;left:240px;right:240px;text-align:center;font:600 13px Jost;letter-spacing:4px;color:#5D6C70;z-index:3;pointer-events:none;will-change:opacity"')}
+            </div>
+          </section>
+          <div data-events class="c3w-spread">
+            <div style="font:600 11px Jost;letter-spacing:3.5px;color:var(--acc)">OPEN CHAPTER SPREAD</div>
+            <h2 style="font:42px/1.1 'Instrument Serif';margin:6px 0 0;max-width:65ch">Pages side by side</h2>
+            <div class="c3w-book">
+              ${E.map((e, i) => `<div data-l="Event · ${e.n}" class="c3w-page" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}">
+                <div data-l="Progress bars" style="display:flex;gap:4px;margin-bottom:10px">${E.map((_, k) => `<i style="flex:1;height:3px;border-radius:2px;background:var(--acc);opacity:${k <= i ? 1 : .28}"></i>`).join('')}</div>
+                <div style="font:600 10px Jost;letter-spacing:3px;color:var(--acc2)">PAGE ${i + 1}</div>
+                <div style="height:210px;border-radius:10px;overflow:hidden;margin-top:8px">${img(e.ph, 'cover')}</div>
+                <div style="font:30px/1.1 'Instrument Serif';margin-top:12px">${e.n}</div>
+                <div data-l="Peek photos" class="c3w-peeks">
+                  ${[0, 1, 2, 3].map(k => `<div style="width:46px;height:44px;border-radius:6px;overflow:hidden;flex:none">${img('e' + i + 'h' + (k + 1))}</div>`).join('')}
+                </div>
+              </div>`).join('')}
+            </div>
+          </div>
+          <section data-l="Notes page" class="c3w-notes">
+            <div style="font:44px 'Instrument Serif';max-width:65ch">Words for us</div>
+            ${QL().map(q => `<div style="font:italic 21px/1.45 'Instrument Serif';margin:20px 0;border-left:2px solid var(--acc);padding-left:16px;max-width:65ch">${q}</div>`).join('')}
+            <div style="font-size:11px;opacity:.65;margin-top:32px">Photographed by ${STU}</div>
+          </section>
+          ${ov(L('Drawer tab', '↑ Make something', 'button', 'type="button" class="c3w-tab" onclick="document.getElementById(\'c3wdr\').classList.toggle(\'open\')"'))}
+          ${ov(`<div id="c3wdr" data-l="Create drawer" class="c3w-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font:32px 'Instrument Serif'">Make something</div><div style="font-size:12px;opacity:.7">from this wedding · guests and the couple</div></div>
+              <button type="button" onclick="this.parentNode.parentNode.classList.remove('open')" style="min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);cursor:pointer">Close</button>
+            </div>
+            <div style="display:flex;gap:14px;margin-top:18px;flex-wrap:wrap">
+              ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="c3w-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 56, '10px')}<span><b>${x[1]}</b><br><small style="opacity:.7">${x[2]}</small></span></button>`).join('')}
+            </div>
+          </div>`)}
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const n = q('c3wn'), d = q('c3wd'), m1 = q('c3wm1'), m2 = q('c3wm2'), f = q('c3wf');
+        const clouds = vp.querySelectorAll('.c3wc');
+        if (!n || !f) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          clouds.forEach(c => { const dir = +(c.dataset.d || 1); c.style.transform = `translateX(${dir * 380}px)`; });
+          if (d) d.style.opacity = '0';
+          n.style.opacity = '1';
+          n.style.transform = 'translateY(0px)';
+          if (m1) m1.style.transform = 'translateY(36px)';
+          if (m2) m2.style.transform = 'translateY(80px)';
+          f.style.transform = 'translateY(0%)';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        clouds.forEach(c => {
+          const dir = +(c.dataset.d || 1);
+          c.style.transform = `translateX(${(dir * p * 380).toFixed(1)}px)`;
+        });
+        if (d) d.style.opacity = String(Math.max(0, 1 - p * 3));
+        const nOp = Math.min(1, p * 2.5) * (1 - Math.max(0, (p - 0.75) * 4));
+        n.style.opacity = String(Math.max(0, nOp));
+        n.style.transform = `translateY(${((1 - Math.min(1, p * 2)) * 54).toFixed(1)}px)`;
+        if (m1) m1.style.transform = `translateY(${(p * 36).toFixed(1)}px)`;
+        if (m2) m2.style.transform = `translateY(${(p * 80).toFixed(1)}px)`;
+        const fProg = Math.max(0, Math.min(1, (p - 0.42) / 0.58));
+        f.style.transform = `translateY(${((1 - fProg) * 100).toFixed(1)}%)`;
+      }
+    },
+
+    g1: {
+      render() {
+        const E = evs();
+        const f1 = E[0] || { n: 'Celebration', t: 'Day 1', ph: 'e0', i: 0 };
+        return `<style>
+          .g1w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .g1w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:var(--bg)}
+          .g1w-arch{position:absolute;left:430px;top:240px;width:340px;height:440px;border-radius:170px 170px 16px 16px;overflow:hidden;border:1px solid var(--acc);transform-origin:50% 42%;will-change:transform}
+          .g1w-dusk{background:#171C26;color:#F9F7F3;padding:56px 56px 128px;position:relative}
+          .g1w-line{position:absolute;left:50%;top:0;bottom:140px;width:1px;background:linear-gradient(180deg,#B8925A,#B8925A33 85%,transparent);pointer-events:none}
+          .g1w-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative;z-index:2}
+          .g1w-arch-card{cursor:pointer;background:#1F2533;border:1px solid #CFA86E44;border-radius:150px 150px 16px 16px;padding:12px 12px 18px;text-align:center}
+          .g1w-arch-card:focus-visible,.g1w-btn:focus-visible,.g1w-link:focus-visible{outline:2px solid #CFA86E;outline-offset:3px}
+          .g1w-arch-photo{height:240px;border-radius:140px 140px 12px 12px;overflow:hidden}
+          .g1w-bar{margin:48px auto 0;max-width:720px;padding:14px 18px;border-radius:18px;background:#ffffff0d;border:1px solid #CFA86E44;position:relative;z-index:2}
+          .g1w-btn{flex:1;min-height:44px;background:#171C26cc;border:1px solid #CFA86E33;border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#F9F7F3;cursor:pointer}
+          .g1w-link{cursor:pointer;color:#CFA86E;display:inline-block;min-height:44px;line-height:44px}
+        </style>
+        <div class="g1w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="g1w-stage">
+              ${L('Couple names (opening)', `<div style="font:400 10px Jost;letter-spacing:3.5px;color:var(--acc);margin-bottom:8px">YOU ARE INVITED TO CELEBRATE</div><div style="font:500 52px/1.02 'Cormorant Garamond';color:var(--ink)">${nm()[0]} <span style="font:italic 28px 'Cormorant Garamond';color:var(--acc)">&amp;</span> ${nm()[1] || ''}</div><div style="font:500 11px Jost;letter-spacing:2.6px;color:var(--ink);opacity:.7;margin-top:8px">${S.date.toUpperCase()}</div>`, 'div', 'id="g1wn" style="position:absolute;top:86px;left:240px;right:240px;text-align:center;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+              <div data-l="Keyhole arch aperture" id="g1wa" class="g1w-arch">
+                ${L('Cover photo (muted loop)', img(58, 'cover kb'), 'div', 'style="position:absolute;inset:0"')}
+                <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,#0d101799);pointer-events:none"></div>
+                ${film('bottom:14px;left:14px')}
+              </div>
+              ${L('Scroll cue', 'SCROLL TO ENTER', 'div', 'id="g1wh" style="position:absolute;bottom:98px;left:240px;right:240px;text-align:center;font:500 10px Jost;letter-spacing:3px;color:var(--acc);pointer-events:none;will-change:opacity"')}
+            </div>
+          </section>
+          <section data-l="Dusk Courtyard Story" class="g1w-dusk">
+            <div data-l="Brass plumb line" class="g1w-line"></div>
+            <div style="text-align:center;padding-bottom:36px;position:relative;z-index:2">
+              <div style="font:500 10px Jost;letter-spacing:3px;color:#CFA86E">THE CELEBRATIONS</div>
+              <h2 style="font:italic 34px/1.15 'Cormorant Garamond';color:#F9F7F3;margin:6px auto 0;max-width:65ch">Moments under the evening sky</h2>
+            </div>
+            <div data-events data-l="Staggered chapters" style="position:relative;z-index:2">
+              ${E.length > 6 ? `<div data-l="Chapter index rail" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:18px;margin-bottom:14px;scrollbar-width:none">${E.map(e => `<span role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}" style="flex:none;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:20px;border:1px solid #CFA86E55;background:#171C26;font:500 11px Jost;color:#E5C38E;cursor:pointer">${e.n}</span>`).join('')}</div>` : ''}
+              <div class="g1w-grid">
+                ${(E.length === 1 ? [f1] : E).map(e => `<div data-l="Event · ${e.n}" class="g1w-arch-card" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}">
+                  <div class="g1w-arch-photo">${img(e.ph, 'cover')}</div>
+                  <div style="font:500 22px/1.15 'Cormorant Garamond';color:#F9F7F3;margin-top:12px">${e.n}</div>
+                  <div style="font:400 10px Jost;letter-spacing:1.4px;color:#CFA86E;margin-top:4px">${e.t}</div>
+                </div>`).join('')}
+              </div>
+            </div>
+            <div data-l="Quiet Create Bar" class="g1w-bar">
+              <div style="font:500 9.5px Jost;letter-spacing:2.5px;color:#CFA86E;text-align:center;margin-bottom:10px">CONTRIBUTE TO THE GALLERY</div>
+              <div style="display:flex;gap:12px">
+                ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="g1w-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 34, '8px')}<span>${x[1]}</span></button>`).join('')}
+              </div>
+            </div>
+            <div data-l="Root Moment Contact Sheet" style="margin-top:48px;position:relative;z-index:2;max-width:960px;margin-left:auto;margin-right:auto">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+                <div style="font:500 26px 'Cormorant Garamond';color:#F9F7F3">Root Moment</div>
+                <span role="button" tabindex="0" class="g1w-link" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="font:500 11px Jost;letter-spacing:1.8px">VIEW FEED →</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px">
+                <div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:260px;border-radius:14px;overflow:hidden;cursor:pointer">${img(MOM[0], 'cover kb')}</div>
+                <div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:260px;border-radius:14px;overflow:hidden;cursor:pointer">${img(MOM[1], 'cover')}</div>
+                <div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:260px;border-radius:14px;overflow:hidden;cursor:pointer">${img(MOM[5], 'cover')}</div>
+              </div>
+            </div>
+            <div data-l="Guest Blessing" style="margin:48px auto 0;max-width:680px;text-align:center;position:relative;z-index:2">
+              <div style="font:italic 23px/1.4 'Cormorant Garamond';color:#F9F7F3">${Q(0)}</div>
+              <div style="font:400 11px Jost;letter-spacing:2px;color:#CFA86E;margin-top:8px">${QA(0, 1)}</div>
+              <span role="button" tabindex="0" class="g1w-link" onclick="PGSS.a(this,'notes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'notes')}" style="font:500 11px Jost;letter-spacing:2px;color:#F9F7F3;border-bottom:1px solid #CFA86E">LEAVE A BLESSING</span>
+            </div>
+            ${L('Photographer credit', `PHOTOGRAPHED BY ${STU.toUpperCase()}`, 'div', 'style="text-align:center;margin-top:36px;font:400 11px Jost;letter-spacing:2.6px;color:#CFA86E;opacity:.85"')}
+          </section>
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const a = q('g1wa'), n = q('g1wn'), h = q('g1wh');
+        if (!a || !n) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          a.style.transform = 'translateY(-110px) scale(1.32)';
+          n.style.opacity = '0';
+          n.style.transform = 'translateY(-30px)';
+          if (h) h.style.opacity = '0';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        a.style.transform = `translateY(${(-p * 110).toFixed(1)}px) scale(${(1 + p * 0.32).toFixed(3)})`;
+        n.style.opacity = String(Math.max(0, 1 - p * 1.9));
+        n.style.transform = `translateY(${(-p * 30).toFixed(1)}px)`;
+        if (h) h.style.opacity = String(Math.max(0, 1 - p * 3));
+      }
+    },
+
+    g3: {
+      render() {
+        const E = evs();
+        return `<style>
+          .g3w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .g3w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:var(--bg)}
+          .g3w-frame{position:absolute;left:340px;right:340px;top:172px;height:460px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);transform-origin:50% 42%;will-change:transform}
+          .g3w-body{padding:56px 64px 128px;background:var(--bg)}
+          .g3w-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+          .g3w-plate{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);cursor:pointer;text-align:left;min-height:44px}
+          .g3w-plate:focus-visible,.g3w-btn:focus-visible,.g3w-link:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+          .g3w-strip{margin:36px auto 0;max-width:720px;padding:14px;border-radius:16px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+          .g3w-btn{flex:1;min-height:44px;background:var(--bg);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:11px;padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);cursor:pointer}
+          .g3w-link{cursor:pointer;color:var(--acc);display:inline-block;min-height:44px;line-height:44px}
+        </style>
+        <div class="g3w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="g3w-stage">
+              ${L('Monograph title', `<div style="font:500 10px Jost;letter-spacing:3.5px;color:var(--acc);margin-bottom:6px">MONOGRAPH · ${S.date.toUpperCase()}</div><div style="font:400 44px/1.05 'Bodoni Moda';color:var(--ink)">${S.names}</div>`, 'div', 'id="g3wn" style="position:absolute;top:76px;left:240px;right:240px;text-align:center;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+              <div id="g3wm" data-l="Museum mat frame" class="g3w-frame">
+                ${L('Cover photo', img(59, 'cover kb'), 'div', 'style="position:absolute;inset:0"')}
+                ${film('bottom:14px;left:14px')}
+              </div>
+            </div>
+          </section>
+          <section data-l="Curated Plates" class="g3w-body">
+            <div data-events style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--acc) 40%,transparent)">
+              <div style="font:500 11px Jost;letter-spacing:2.8px;color:var(--acc)">ORDER OF EVENTS</div>
+              <div style="font:italic 20px 'Bodoni Moda';color:var(--ink)">Curated Chapters</div>
+            </div>
+            <div data-l="Event plates" class="g3w-plates">
+              ${E.map((e, i) => `<div data-l="Plate · ${e.n}" class="g3w-plate" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}">
+                <div style="font:400 13px 'Bodoni Moda';color:var(--acc);width:24px">${String(i + 1).padStart(2, '0')}</div>
+                <div style="width:56px;height:70px;border-radius:8px;overflow:hidden;flex:none">${img(e.ph, 'cover')}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font:500 20px/1.15 'Bodoni Moda';color:var(--ink)">${e.n}</div>
+                  <div style="font:400 11px Jost;color:var(--acc);margin-top:3px">${e.t}</div>
+                </div>
+                <span style="color:var(--acc)">→</span>
+              </div>`).join('')}
+            </div>
+            <div data-l="Create Strip" class="g3w-strip">
+              <div style="display:flex;gap:12px">
+                ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="g3w-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 34, '6px')}<span>${x[1]}</span></button>`).join('')}
+              </div>
+            </div>
+            <div data-l="Root Moment Triptych" style="margin:40px auto 0;max-width:960px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+                <div style="font:500 24px 'Bodoni Moda';color:var(--ink)">Root Moment</div>
+                <span role="button" tabindex="0" class="g3w-link" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="font:500 11px Jost;letter-spacing:2px">EXPLORE →</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+                ${[MOM[3], MOM[4], MOM[8]].map(m => `<div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:220px;border-radius:10px;overflow:hidden;cursor:pointer">${img(m, 'cover')}</div>`).join('')}
+              </div>
+            </div>
+            <div data-l="Guest Note" style="margin:40px auto 0;max-width:680px;padding:24px 16px;border-top:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-bottom:1px solid color-mix(in srgb,var(--acc) 35%,transparent);text-align:center">
+              <div style="font:italic 21px/1.4 'Bodoni Moda';color:var(--ink)">${Q(0)}</div>
+              <div style="font:500 11px Jost;letter-spacing:2.2px;color:var(--acc);margin-top:8px">${QA(0, 1)}</div>
+              <span role="button" tabindex="0" class="g3w-link" onclick="PGSS.a(this,'notes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'notes')}" style="font:500 11px Jost;letter-spacing:2px;color:var(--ink);text-decoration:underline;text-underline-offset:4px">SIGN THE GUESTBOOK</span>
+            </div>
+            ${L('Photographer credit', `PHOTOGRAPHED BY ${STU.toUpperCase()}`, 'div', 'style="text-align:center;margin-top:32px;font:400 11px Jost;letter-spacing:2.8px;color:var(--acc)"')}
+          </section>
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const m = q('g3wm'), n = q('g3wn');
+        if (!m || !n) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          m.style.transform = 'translateY(-64px) scale(1.16)';
+          n.style.opacity = '0';
+          n.style.transform = 'translateY(-20px)';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        m.style.transform = `translateY(${(-p * 64).toFixed(1)}px) scale(${(1 + p * 0.16).toFixed(3)})`;
+        n.style.opacity = String(Math.max(0, 1 - p * 2.2));
+        n.style.transform = `translateY(${(-p * 20).toFixed(1)}px)`;
+      }
+    },
+
+    c1: {
+      render() {
+        const E = evs();
+        const J = 'background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--acc) 18%,transparent) 0 1px,transparent 1px 18px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--acc) 18%,transparent) 0 1px,transparent 1px 18px)';
+        return `<style>
+          .c1w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .c1w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0)}
+          .c1w-arch{position:absolute;left:460px;top:240px;width:280px;height:420px;clip-path:path('M0,420 V110 Q0,20 140,0 Q280,20 280,110 V420Z');transform-origin:50% 35%;will-change:transform}
+          .c1w-prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+          .c1w-ev-item{display:flex;gap:14px;align-items:center;padding:12px;border-top:1px solid color-mix(in srgb,var(--acc) 40%,transparent);cursor:pointer;text-align:left}
+          .c1w-ev-item:focus-visible,.c1w-seal:focus-visible,.c1w-pv-btn:focus-visible,.c1w-bless:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+          .c1w-seal-zone{text-align:center;padding:36px 24px 20px;position:relative;min-height:300px}
+          .c1w-seal{cursor:pointer;margin:14px auto 0;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a2a38,var(--acc2) 60%,#3d0a12);display:grid;place-items:center;color:#F6EEE2;position:relative;z-index:2;transition:transform .4s}
+          .c1w-seal-zone.open .c1w-seal{transform:scale(.75) translateY(-20px)}
+          .c1w-pv-btn{background:none;border:0;color:var(--ink);display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:18px 16px 0;min-height:44px;cursor:pointer}
+          .c1w-bless{margin:0 auto;max-width:700px;background:var(--card);border:1px solid var(--acc);padding:20px 24px;cursor:pointer}
+        </style>
+        <div class="c1w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="c1w-stage">
+              ${L('Jali pattern', '', 'div', `style="position:absolute;inset:0;${J};pointer-events:none"`)}
+              ${L('Couple names', `<div style="font:400 56px/1 'Pinyon Script';color:var(--acc2);display:inline">${nm()[0]}</div><div style="font:italic 26px 'Cormorant Garamond';color:var(--acc);display:inline;margin:0 12px">&amp;</div><div style="font:400 56px/1 'Pinyon Script';color:var(--acc2);display:inline">${nm()[1] || ''}</div>`, 'div', 'id="c1wn" style="position:absolute;top:82px;left:240px;right:240px;text-align:center;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+              <div data-l="Jharokha arch (zooms)" id="c1wa" class="c1w-arch">
+                ${L('Cover photo', img(58, 'cover kb'), 'div', 'style="position:absolute;inset:0"')}
+                ${L('Left door', `<div style="position:absolute;inset:24px 16px;border:1px solid #fff3;border-radius:60px 60px 0 0"></div><i style="position:absolute;right:10px;top:50%;width:9px;height:9px;border-radius:50%;background:var(--acc)"></i>`, 'div', 'id="c1wdl" style="position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,#4a0f18,var(--acc2));border-right:1px solid var(--acc);transform-origin:0 50%;will-change:transform"')}
+                ${L('Right door', `<div style="position:absolute;inset:24px 16px;border:1px solid #fff3;border-radius:60px 60px 0 0"></div><i style="position:absolute;left:10px;top:50%;width:9px;height:9px;border-radius:50%;background:var(--acc)"></i>`, 'div', 'id="c1wdr" style="position:absolute;inset:0 0 0 50%;background:linear-gradient(270deg,#4a0f18,var(--acc2));border-left:1px solid var(--acc);transform-origin:100% 50%;will-change:transform"')}
+              </div>
+              ${L('Arch outline', `<svg width="280" height="420" style="overflow:visible"><path d="M1,420 V110 Q1,20 140,1 Q279,20 279,110 V420" fill="none" stroke="currentColor" stroke-width="3"/></svg>`, 'div', 'id="c1wo" style="position:absolute;left:460px;top:240px;color:var(--acc);transform-origin:140px 147px;pointer-events:none;will-change:transform,opacity"')}
+              <div id="c1ws" style="position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,#3a0a12dd);opacity:0;z-index:3;pointer-events:none;will-change:opacity" data-l="Maroon shade"></div>
+              ${L('Film title (after reveal)', `<div style="font:400 44px 'Pinyon Script';color:#F6EEE2">${S.names}</div><div style="font:500 11px Jost;letter-spacing:3px;color:#E9CF8E;margin-top:4px">${S.date.toUpperCase()}</div>`, 'div', 'id="c1wt" style="position:absolute;left:240px;right:240px;bottom:104px;text-align:center;opacity:0;z-index:4;pointer-events:none;will-change:opacity"')}
+              ${L('Hint', 'SCROLL TO ENTER ↓', 'div', 'id="c1wh" style="position:absolute;bottom:98px;left:240px;right:240px;text-align:center;font:600 10px Jost;letter-spacing:3px;color:var(--acc2);pointer-events:none;will-change:opacity"')}
+            </div>
+          </section>
+          <section data-events data-l="Invitation card" style="margin:32px 64px;background:var(--card);border:1px solid var(--acc);padding:28px;position:relative;${J}">
+            <div data-l="Invitation line" style="text-align:center;font:italic 18px 'Cormorant Garamond';margin-bottom:14px">together with their families request your presence at</div>
+            <div class="c1w-prog">
+              ${E.map(e => `<div data-l="Event · ${e.n}" class="c1w-ev-item" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}">
+                <div style="width:64px;height:80px;flex:none;clip-path:path('M0,80 V28 Q0,6 32,0 Q64,6 64,28 V80Z')">${img(e.ph)}</div>
+                <div><div style="font:600 26px/1.1 'Cormorant Garamond';color:var(--acc2)">The ${e.n}</div><div style="font:500 11px Jost;letter-spacing:2px;opacity:.75;margin-top:4px">${e.t.toUpperCase()}</div></div>
+              </div>`).join('')}
+            </div>
+          </section>
+          <section data-l="Create · wax seal" id="c1wcz" class="c1w-seal-zone">
+            <div style="font:italic 16px 'Cormorant Garamond';opacity:.8">for guests and the couple</div>
+            <div id="c1wseal" data-l="Wax seal" class="c1w-seal" role="button" tabindex="0" onclick="document.getElementById('c1wcz').classList.toggle('open')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('c1wcz').classList.toggle('open')}">
+              <div><div style="font:italic 14px 'Cormorant Garamond'">Add your</div><div style="font:30px 'Pinyon Script';color:#E9CF8E;line-height:.9">moment</div><div style="font:9px Jost;letter-spacing:2px;margin-top:4px;opacity:.8">TAP TO BREAK</div></div>
+            </div>
+            <div>
+              ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="c1w-pv-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 78, '14px')}<b style="font-size:12px">${x[1]}</b></button>`).join('')}
+            </div>
+          </section>
+          ${L('Blessing card', `<div style="font:italic 18px 'Cormorant Garamond';max-width:65ch">${Q(0)}</div><div style="font-size:11px;opacity:.65;margin-top:6px">${QA(0)}</div><div style="font:600 12px Jost;color:var(--acc2);margin-top:10px">Leave a blessing</div>`, 'div', 'class="c1w-bless" role="button" tabindex="0" onclick="PGSS.a(this,\'notes\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();PGSS.a(this,\'notes\')}"')}
+          ${L('Photographer credit', `Photographed by ${STU}`, 'div', 'style="text-align:center;font:italic 15px \'Cormorant Garamond\';opacity:.75;padding:28px 0 120px"')}
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const dl = q('c1wdl'), dr = q('c1wdr'), ar = q('c1wa'), ou = q('c1wo'), nmEl = q('c1wn'), ti = q('c1wt'), sh = q('c1ws'), hi = q('c1wh');
+        if (!dl || !ar) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          dl.style.transform = 'perspective(700px) rotateY(-100deg)';
+          dr.style.transform = 'perspective(700px) rotateY(100deg)';
+          ar.style.transform = 'translateY(-110px) scale(2.1)';
+          if (ou) { ou.style.transform = 'translateY(-110px) scale(2.1)'; ou.style.opacity = '0'; }
+          if (nmEl) { nmEl.style.opacity = '0'; nmEl.style.transform = 'translateY(-40px)'; }
+          if (hi) hi.style.opacity = '0';
+          if (ti) ti.style.opacity = '1';
+          if (sh) sh.style.opacity = '1';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        const a = Math.min(1, p / 0.42);
+        const z = Math.max(0, (p - 0.42) / 0.58);
+        dl.style.transform = `perspective(700px) rotateY(${(-a * 100).toFixed(2)}deg)`;
+        dr.style.transform = `perspective(700px) rotateY(${(a * 100).toFixed(2)}deg)`;
+        const s = 1 + z * z * 1.9;
+        ar.style.transform = `translateY(${(-z * 110).toFixed(1)}px) scale(${s.toFixed(3)})`;
+        if (ou) { ou.style.transform = `translateY(${(-z * 110).toFixed(1)}px) scale(${s.toFixed(3)})`; ou.style.opacity = String(Math.max(0, 1 - z)); }
+        if (nmEl) { nmEl.style.opacity = String(Math.max(0, 1 - z * 1.6)); nmEl.style.transform = `translateY(${(-z * 40).toFixed(1)}px)`; }
+        if (hi) hi.style.opacity = String(Math.max(0, 1 - a));
+        if (ti) ti.style.opacity = String(Math.max(0, (z - 0.7) * 3.3));
+        if (sh) sh.style.opacity = String(Math.max(0, (z - 0.55) * 2.2));
+      }
+    },
+
+    c2: {
+      render() {
+        const E = evs();
+        const wave = (y, c, op, id) => `<svg data-l="Wave layer ${id}" class="c2ww" data-k="${id}" viewBox="0 0 1200 760" width="1200" height="760" preserveAspectRatio="none" style="position:absolute;left:0;top:${y}px;width:1200px;height:760px;pointer-events:none;will-change:transform"><path d="M0,28 C200,0 400,56 600,28 C800,0 1000,56 1200,28 V760 H0Z" fill="${c}" opacity="${op}"/></svg>`;
+        return `<style>
+          .c2w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .c2w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:var(--sea)}
+          .c2w-shore{padding:48px 56px 24px;position:relative}
+          .c2w-rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 24px 20px;scrollbar-width:none}
+          .c2w-stop{flex:0 0 280px;scroll-snap-align:center;cursor:pointer;text-align:left}
+          .c2w-stop:focus-visible,.c2w-bottle:focus-visible,.c2w-pv-btn:focus-visible,.c2w-go:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+          .c2w-bottle-zone{background:linear-gradient(#EAF1F0,#BFD9DB);margin:20px 56px 0;border-radius:24px;padding:28px 24px 128px;text-align:center;position:relative;color:#123F4A}
+          .c2w-bottle{cursor:pointer;margin:14px auto 0;width:160px;position:relative;z-index:2}
+          .c2w-pv-btn{background:none;border:0;color:#123F4A;display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:18px 14px 0;min-height:44px;cursor:pointer}
+          .c2w-go{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;margin-top:12px;background:#fff;color:#123F4A;padding:0 20px;border-radius:22px;font:600 12px Jost;cursor:pointer}
+        </style>
+        <div class="c2w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="c2w-stage">
+              ${L('Cover photo', img(17, 'cover kb'), 'div', 'style="position:absolute;inset:0"')}
+              ${wave(60, '#1F5A66', .92, 1)}${wave(210, '#2A6A78', .94, 2)}${wave(360, '#235F6C', .96, 3)}${wave(510, '#123F4A', 1, 4)}
+              ${L('Couple names', `<div style="font:68px/1 Marcellus">${nm()[0]} <span style="font:44px Marcellus;opacity:.85">&amp;</span> ${nm()[1] || ''}</div><div style="font:500 12px Jost;letter-spacing:4px;margin-top:12px;opacity:.85">${S.date.toUpperCase()}</div>`, 'div', 'id="c2wn" style="position:absolute;top:250px;left:240px;right:240px;text-align:center;color:#fff;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+              <div id="c2we" style="opacity:0;position:absolute;inset:0;z-index:4;pointer-events:none;will-change:opacity">
+                ${L('Foam line', `<svg viewBox="0 0 1200 40" width="1200" height="40" preserveAspectRatio="none"><path d="M0,20 C200,0 400,40 600,20 C800,0 1000,40 1200,20 V40H0Z" fill="#fff" opacity=".9"/></svg>`, 'div', 'class="bob" style="position:absolute;bottom:0;left:0;width:1200px"')}
+                ${film('top:96px;left:56px')}
+                ${L('Film title', `<div style="font:40px Marcellus">${S.names}</div><div style="font-size:13px;opacity:.85">Three days by the sea</div><span role="button" tabindex="0" class="c2w-go" onclick="PGSS.go(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.go(this)}">Begin the journey →</span>`, 'div', 'style="position:absolute;left:56px;bottom:104px;color:#fff"')}
+              </div>
+            </div>
+          </section>
+          <section data-events data-l="Shore (sideways journey)" class="c2w-shore">
+            <div style="text-align:center;font:32px Marcellus;max-width:65ch;margin:0 auto">Along the shore</div>
+            ${L('Shell progress dots', E.map((_, i) => `<i style="display:inline-block;width:${i ? 7 : 10}px;height:${i ? 7 : 10}px;border-radius:50%;margin:0 4px;background:${i ? '#c8b99c' : 'var(--acc)'}"></i>`).join(''), 'div', 'style="text-align:center;margin:12px 0"')}
+            <div class="c2w-rail">
+              ${E.map((e, i) => `<div data-l="Event · ${e.n}" class="c2w-stop" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}"><div style="height:310px;border-radius:20px;overflow:hidden;transform:rotate(${i % 2 ? 1.5 : -1.5}deg)">${img(e.ph, 'cover')}</div><div style="font:26px Marcellus;margin-top:12px">${e.n}</div><div style="font:500 11px Jost;letter-spacing:2px;opacity:.75">${e.t.toUpperCase()}</div></div>`).join('')}
+            </div>
+            ${L('Footprints', `<svg width="1200" height="40">${Array.from({ length: 18 }).map((_, i) => `<ellipse cx="${40 + i * 64}" cy="${20 + (i % 2 ? 7 : -6)}" rx="6" ry="10" fill="#c8b99c" transform="rotate(75 ${40 + i * 64} ${20 + (i % 2 ? 7 : -6)})"/>`).join('')}</svg>`)}
+          </section>
+          <section data-l="Create · bottle" id="c2wc" class="c2w-bottle-zone">
+            <div style="font:32px Marcellus">Send a moment</div><div style="font-size:12px;opacity:.75">guests and the couple · tap the bottle</div>
+            <div class="bob c2w-bottle" data-l="Bottle" role="button" tabindex="0" onclick="document.getElementById('c2wc').classList.toggle('open')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('c2wc').classList.toggle('open')}">
+              <svg width="160" height="76" viewBox="0 0 150 80"><g transform="rotate(-14 75 40)"><rect x="18" y="16" width="100" height="52" rx="25" fill="#cfe7e4" stroke="#123F4A" stroke-width="1.5"/><rect x="114" y="31" width="26" height="22" rx="4" fill="#b98c5a"/></g></svg>
+            </div>
+            ${L('Waves', `<svg viewBox="0 0 1200 60" width="1200" height="60" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:76px;pointer-events:none"><path d="M0,24 C200,0 400,48 600,24 C800,0 1000,48 1200,24 V60H0Z" fill="#9CC7CB"/></svg>`)}
+            <div>
+              ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="c2w-pv-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 80, '16px')}<b>${x[1]}</b></button>`).join('')}
+            </div>
+            ${L('Photographer credit', `Photographed by ${STU}`, 'div', 'style="text-align:center;font:14px Marcellus;opacity:.75;margin-top:24px"')}
+          </section>
+        </div>`;
+      },
+      scroll(vp) {
+        const n = vp.querySelector('#c2wn'), e = vp.querySelector('#c2we');
+        const waves = vp.querySelectorAll('.c2ww');
+        if (!n || !e) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          waves.forEach(w => { const k = +(w.dataset.k || 1); w.style.transform = `translateY(${240 + k * 90}px)`; });
+          n.style.transform = 'translateY(180px)';
+          n.style.opacity = '0';
+          e.style.opacity = '1';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        waves.forEach(w => {
+          const k = +(w.dataset.k || 1);
+          w.style.transform = `translateY(${(p * (240 + k * 90)).toFixed(1)}px)`;
+        });
+        n.style.transform = `translateY(${(p * 180).toFixed(1)}px)`;
+        n.style.opacity = String(Math.max(0, 1 - p * 1.4));
+        e.style.opacity = String(Math.max(0, (p - 0.65) * 2.85));
+      }
+    },
+
+    c4: {
+      render() {
+        const E = evs(), S3 = [[260, 260, 150, 1, '#E8B931'], [920, 320, 160, 2, '#E46E8C'], [600, 460, 145, 3, '#55623A']];
+        return `<style>
+          .c4w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .c4w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0)}
+          .c4w-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:16px}
+          .c4w-ev-card{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:10px;cursor:pointer;text-align:center}
+          .c4w-ev-card:focus-visible,.c4w-peel:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+          .c4w-sheet{margin:24px 64px;background:var(--card);border:1px dashed var(--acc);border-radius:20px;padding:24px}
+          .c4w-peel{background:#fff;border:2px dashed var(--acc);border-radius:16px;padding:10px 14px;min-height:44px;cursor:pointer;color:#2E2A22;display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-right:16px;margin-top:12px}
+        </style>
+        <div class="c4w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="c4w-stage">
+              ${L('Colour drops', [[180, 180, 9, '#E8B931'], [1020, 220, 8, '#E46E8C'], [240, 560, 8, '#55623A'], [960, 580, 10, '#E8B931'], [600, 120, 6, '#E46E8C']].map(([x, y, r, c]) => `<svg style="position:absolute;left:${x - r * 2}px;top:${y - r * 2}px;pointer-events:none" width="${r * 4}" height="${r * 4}" class="bob"><circle cx="${r * 2}" cy="${r * 2}" r="${r}" fill="${c}"/></svg>`).join(''))}
+              <svg data-l="Splash reveal (photo in splashes)" width="1200" height="750" style="position:absolute;inset:0;pointer-events:none;will-change:opacity">
+                <defs><clipPath id="c4wclip">${S3.map(([x, y, r, s]) => `<circle class="c4wb-clip" cx="${x}" cy="${y}" r="${r}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('')}</clipPath></defs>
+                <g id="c4wphoto" style="opacity:0;will-change:opacity"><image href="${p(26)}" width="1200" height="750" preserveAspectRatio="xMidYMid slice" clip-path="url(#c4wclip)"/></g>
+                ${S3.map(([x, y, r, s, c]) => `<circle class="c4wb" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="8" opacity=".75" style="transform-box:fill-box;transform-origin:center;transform:scale(0);will-change:transform"/>`).join('')}
+              </svg>
+              ${L('Couple names (handwritten)', `<div style="font:78px/1.05 Parisienne;color:var(--acc)">${nm()[0]} &amp; ${nm()[1] || ''}</div><div style="font:600 11px Jost;letter-spacing:3px;color:var(--acc2);margin-top:10px">A DAY IN THE GARDEN · ${S.date.toUpperCase()}</div>`, 'div', 'id="c4wn" style="position:absolute;top:290px;left:240px;right:240px;text-align:center;z-index:3;pointer-events:none;will-change:transform,opacity"')}
+            </div>
+          </section>
+          <section data-l="Collage" style="padding:28px 64px 12px">
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:center">
+              ${[[28, 170, -2], [86, 170, 2], [29, 170, -1.5], [9, 170, 1.5]].map(([n, h, r], i) => `<div data-l="Collage print ${i + 1}" style="background:#fff;padding:8px 8px 18px;border-radius:8px;transform:rotate(${r}deg)">${img(n, 'cover', 'height:' + h + 'px')}</div>`).join('')}
+            </div>
+            <div data-l="Cover photo (splash window)" style="margin:24px auto 0;width:340px;height:240px;border-radius:28px;overflow:hidden;position:relative">${img(26, 'cover kb')}${film('bottom:12px;left:12px')}</div>
+          </section>
+          <section data-events data-l="Sticker events" style="padding:20px 64px 20px">
+            <div style="font:44px Parisienne;color:var(--acc2)">Our days</div>
+            <div class="c4w-grid">
+              ${E.map((e, i) => { const c = ['#E8B931', '#55623A', '#E46E8C', '#C0643B'][i % 4]; return `<div data-l="Event · ${e.n}" class="c4w-ev-card" role="button" tabindex="0" style="border-color:${c}" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}"><div style="height:150px;border-radius:10px;overflow:hidden">${img(e.ph, 'cover')}</div><div style="font:28px Parisienne;color:${c};margin-top:8px">${e.n}</div><div style="font:500 10px Jost;letter-spacing:1.5px;opacity:.75">${e.t}</div></div>`; }).join('')}
+            </div>
+          </section>
+          <section data-l="Create · sticker sheet" class="c4w-sheet">
+            <div style="font:38px Parisienne;color:var(--acc2)">Make something</div>
+            <div style="font-size:12px;opacity:.7">guests and the couple · tap a sticker</div>
+            <div>
+              ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="c4w-peel" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 72, '12px')}<b style="font-size:12px">${x[1]}</b></button>`).join('')}
+            </div>
+          </section>
+          ${L('Photographer credit', `Photographed by ${STU}`, 'div', 'style="text-align:center;font:24px Parisienne;color:var(--acc2);padding:24px 0 120px"')}
+        </div>`;
+      },
+      scroll(vp) {
+        const n = vp.querySelector('#c4wn');
+        const ph = vp.querySelector('#c4wphoto');
+        const rings = vp.querySelectorAll('.c4wb');
+        const clips = vp.querySelectorAll('.c4wb-clip');
+        if (!n) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          rings.forEach(r => { r.style.transform = 'scale(1.6)'; });
+          clips.forEach(c => { c.style.transform = 'scale(1.6)'; });
+          if (ph) ph.style.opacity = '1';
+          n.style.opacity = '0.2';
+          n.style.transform = 'translateY(-70px)';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        rings.forEach((r, i) => {
+          const sVal = Math.max(0, Math.min(1, (p - i * 0.08) / 0.75)) * 1.55;
+          r.style.transform = `scale(${sVal.toFixed(3)})`;
+        });
+        clips.forEach((c, i) => {
+          const sVal = Math.max(0, Math.min(1, (p - i * 0.08) / 0.75)) * 1.55;
+          c.style.transform = `scale(${sVal.toFixed(3)})`;
+        });
+        if (ph) ph.style.opacity = String(Math.max(0, Math.min(1, (p - 0.15) / 0.45)));
+        n.style.opacity = String(Math.max(0, 1 - p * 1.4));
+        n.style.transform = `translateY(${(-p * 70).toFixed(1)}px)`;
+      }
+    },
+
+    g2: {
+      render() {
+        const E = evs();
+        return `<style>
+          .g2w-wrap{position:relative;width:1200px;background:var(--bg);color:var(--ink);overflow-x:clip}
+          .g2w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:var(--bg)}
+          .g2w-body{padding:44px 56px 128px;background:var(--bg)}
+          .g2w-boards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:16px}
+          .g2w-board{cursor:pointer;border-radius:18px;overflow:hidden;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);text-align:left;background:var(--card)}
+          .g2w-board:focus-visible,.g2w-btn:focus-visible,.g2w-link:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+          .g2w-bar{margin:36px auto 0;max-width:720px;padding:14px 18px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+          .g2w-btn{flex:1;min-height:44px;background:var(--bg);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);cursor:pointer}
+          .g2w-link{cursor:pointer;color:var(--acc);display:inline-block;min-height:44px;line-height:44px}
+        </style>
+        <div class="g2w-wrap">
+          <section data-stage style="height:${750 + 1100}px;position:relative">
+            <div class="g2w-stage">
+              ${L('Cover photo (full-bleed)', img(12, 'cover kb', 'object-position:50% 35%') + `<div id="g2wifb" style="position:absolute;inset:0;filter:blur(6px) brightness(1.04);pointer-events:none;will-change:opacity">${img(12, 'cover kb', 'object-position:50% 35%')}</div>`, 'div', 'id="g2wif" style="position:absolute;inset:0;transform:scale(1.05);will-change:transform"')}
+              <div style="position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0%,transparent 32%,transparent 65%,var(--bg) 100%);pointer-events:none"></div>
+              <div id="g2wml" data-l="Mist veil left" style="position:absolute;inset:0 45% 0 0;background:linear-gradient(90deg,var(--bg) 55%,transparent);pointer-events:none;will-change:transform"></div>
+              <div id="g2wmr" data-l="Mist veil right" style="position:absolute;inset:0 0 0 45%;background:linear-gradient(270deg,var(--bg) 55%,transparent);pointer-events:none;will-change:transform"></div>
+              ${L('Couple names', `<div style="font:500 10px Jost;letter-spacing:3.2px;color:var(--acc);margin-bottom:8px">IN THE HIGH HILLS</div><div style="font:400 54px/1.02 'Instrument Serif';color:var(--ink)">${S.names}</div><div style="font:400 11px Jost;letter-spacing:2.2px;color:var(--ink);opacity:.75;margin-top:10px">${S.date.toUpperCase()}</div>`, 'div', 'id="g2wn" style="position:absolute;top:240px;left:240px;right:240px;text-align:center;z-index:4;pointer-events:none;will-change:transform,opacity"')}
+              ${film('bottom:104px;left:56px')}
+            </div>
+          </section>
+          <section data-l="Estate Terrace Journey" class="g2w-body">
+            <div data-events style="display:flex;justify-content:space-between;align-items:baseline">
+              <div>
+                <div style="font:500 10px Jost;letter-spacing:2.8px;color:var(--acc)">THE TERRACE PATH</div>
+                <h2 style="font:400 34px/1.1 'Instrument Serif';color:var(--ink);margin:4px 0 0;max-width:65ch">Estate signboards along the ridge</h2>
+              </div>
+              <div style="font:500 11px Jost;letter-spacing:1.6px;color:var(--acc)">${E.length} ${E.length === 1 ? 'STOP' : 'STOPS'}</div>
+            </div>
+            <div data-l="Horizontal event rail" class="g2w-boards">
+              ${E.map(e => `<div data-l="Event · ${e.n}" class="g2w-board" role="button" tabindex="0" onclick="PGSS.ev(this,${e.i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.ev(this,${e.i})}"><div style="height:210px;overflow:hidden">${img(e.ph, 'cover')}</div><div style="padding:14px 16px"><div style="font:500 10px Jost;letter-spacing:2px;color:var(--acc)">${e.t.toUpperCase()}</div><div style="font:400 24px/1.15 'Instrument Serif';margin-top:4px">${e.n}</div></div></div>`).join('')}
+            </div>
+            <div data-l="Frosted Create Bar" class="g2w-bar">
+              <div style="display:flex;gap:12px">
+                ${CR.map(x => `<button type="button" data-l="Create · ${x[1]}" class="g2w-btn" onclick="PGSS.a(this,'${x[0]}')">${pv(x[0], 34, '8px')}<span>${x[1]}</span></button>`).join('')}
+              </div>
+            </div>
+            <div data-l="Root Moment Editorial" style="margin:40px auto 0;max-width:960px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+                <div style="font:400 28px 'Instrument Serif';color:var(--ink)">Root Moment</div>
+                <span role="button" tabindex="0" class="g2w-link" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="font:500 11px Jost;letter-spacing:1.8px">ALL MOMENTS →</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:240px;border-radius:16px;overflow:hidden;cursor:pointer">${img(MOM[2], 'cover kb')}</div>
+                <div role="button" tabindex="0" onclick="PGSS.a(this,'moments')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'moments')}" style="height:240px;border-radius:16px;overflow:hidden;cursor:pointer">${img(MOM[6], 'cover kb')}</div>
+              </div>
+            </div>
+            <div data-l="Guest Note" style="margin:40px auto 0;max-width:680px;padding:24px;border-radius:18px;background:var(--card);text-align:center">
+              <div style="font:italic 22px/1.35 'Instrument Serif';color:var(--ink)">${Q(0)}</div>
+              <div style="font:500 11px Jost;letter-spacing:2px;color:var(--acc);margin-top:8px">${QA(0, 1)}</div>
+              <span role="button" tabindex="0" class="g2w-link" onclick="PGSS.a(this,'notes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();PGSS.a(this,'notes')}" style="font:500 11px Jost;letter-spacing:1.8px;color:var(--ink);border-bottom:1px solid var(--acc)">ADD YOUR NOTE</span>
+            </div>
+            ${L('Photographer credit', `PHOTOGRAPHED BY ${STU.toUpperCase()}`, 'div', 'style="text-align:center;margin-top:34px;font:400 11px Jost;letter-spacing:2.5px;color:var(--acc)"')}
+          </section>
+        </div>`;
+      },
+      scroll(vp) {
+        const q = id => vp.querySelector('#' + id);
+        const f = q('g2wif'), fb = q('g2wifb'), ml = q('g2wml'), mr = q('g2wmr'), n = q('g2wn');
+        if (!f || !n) return;
+        const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (calm) {
+          if (ml) ml.style.transform = 'translateX(-110%)';
+          if (mr) mr.style.transform = 'translateX(110%)';
+          if (fb) fb.style.opacity = '0';
+          f.style.transform = 'scale(1)';
+          n.style.transform = 'translateY(140px)';
+          n.style.opacity = '0.2';
+          return;
+        }
+        const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
+        if (ml) ml.style.transform = `translateX(${(-p * 110).toFixed(1)}%)`;
+        if (mr) mr.style.transform = `translateX(${(p * 110).toFixed(1)}%)`;
+        if (fb) fb.style.opacity = String(Math.max(0, 1 - p));
+        f.style.transform = `scale(${(1.05 - p * 0.05).toFixed(4)})`;
+        n.style.transform = `translateY(${(p * 140).toFixed(1)}px)`;
+        n.style.opacity = String(Math.max(0.2, 1 - p * 0.8));
+      }
+    }
+  };
   const T = { c1: C1, c2: C2, c3: C3, c4: C4, c5: C5, g1: G1, g2: G2, g3: G3, c1i: GI.c1i, c2i: GI.c2i, c3i: GI.c3i, c4i: GI.c4i, c5i: GI.c5i, g1i: GI.g1i, g2i: GI.g2i, g3i: GI.g3i };
+  // step 118: a laptop (700 px and wider) uses the template's wide version; Gemini's iPhone versions share the original's
+  Object.keys(WIDE).forEach(k => { if (T[k]) T[k].wide = WIDE[k]; if (T[k + 'i']) T[k + 'i'].wide = WIDE[k]; });
   // the colours a couple may change (the rest are the studio's own header / bar colours, which the app does not use)
   const COLOR_NAMES = { bg: 'Background', ink: 'Text', acc: 'Accent', acc2: 'Second accent', card: 'Cards', sea: 'Sea' };
   function palOf(kind, dark, tune) {
@@ -1200,6 +1900,8 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
 @keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
 .pss [onclick],.pss-ov [onclick]{cursor:pointer}
 .pss-fit{position:absolute;left:50%;top:0;width:390px;height:844px;margin-left:-195px;transform-origin:50% 0;overflow:hidden;contain:paint}
+.pss.pss-w{width:1200px}
+.pss-w .pss-fit{width:1200px;height:750px;margin-left:-600px}
 .pss [data-stage]>div:first-child{clip-path:inset(0)}
 .pss-ov{position:fixed;inset:0;pointer-events:none;z-index:70}
 .pss-ov.in-frame{position:absolute}
@@ -1249,12 +1951,15 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     if (!R.events.length) R.events = [{ n: 'Our wedding', t: '', ph: 'e0', i: 0, name: '' }];
     S = { names: esc(tune.names || data.names || ''), date: esc(tune.date != null && tune.date !== '' ? tune.date : [data.date, data.place].filter(Boolean).join(' · ')) };
     STU = esc(data.studio && data.studio !== 'Your photographer' && !(window.GALLERY && GALLERY.credit === false) ? data.studio : ''); OV = '';
-    let html; try { html = t.render(); } finally { R = Object.assign({}, R); }
+    // step 118: 700 px and wider + a wide version = the laptop design
+    const widthNow = () => (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390));
+    const isWide = !!t.wide && widthNow() >= 700, tt = isWide ? t.wide : t;
+    let html; try { html = tt.render(); } finally { R = Object.assign({}, R); }
     const photoFn = R.photo, events = R.events;
-    const root = document.createElement('div'); root.className = 'pss pss-' + kind; root.innerHTML = html; root._fd = t.fd;
+    const root = document.createElement('div'); root.className = 'pss pss-' + kind + (isWide ? ' pss-w' : ''); root.innerHTML = html; root._fd = t.fd;
     const ovEl = document.createElement('div'); ovEl.className = 'pss-ov' + (scroller ? ' in-frame' : ''); ovEl.innerHTML = OV;
     const bd = document.createElement('div'); bd.className = 'pss-bd';
-    box.classList.add('pss-box'); if (!scroller) box.classList.add('pss-wide');
+    box.classList.add('pss-box'); box.classList.toggle('pss-wide', !scroller && !isWide);
     box.append(bd, root, ovEl);
     (opts.ovHost || box).appendChild(ovEl);
     // the credit: gone when the wedding has no photographer name
@@ -1276,7 +1981,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     const cover = photoFn('s58') || photoFn('e0'); if (cover && window.pgImg) bd.style.backgroundImage = 'url("' + pgImg(cover, 800) + '")';
     // the opening stage: a 390 × 844 design, scaled down on shorter screens so nothing hides under the bottom bar
     // step 114: a phone a little wider than 390 (iPhone Pro 402, Pro Max 440) scales the design up to fill it — no side gaps
-    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
+    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); if (isWide) return Math.max(0.6, Math.min(1.6, w / 1200)); return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // step 118: the 1200 design fills the laptop width   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
     function fit() {
       const z = zoomOf(); root.style.zoom = z === 1 ? '' : z; ovEl.style.zoom = root.style.zoom;
       const H = (scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight)) / z;   // step 113: a steady height
@@ -1284,9 +1989,10 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
         let f = st.querySelector(':scope > .pss-fit'); if (st._h0 == null) st._h0 = st.style.height;
         // step 114: only a really short screen (iPhone SE, landscape) shrinks the opening. An iPhone with Safari's bar
         // showing (~760) keeps the full design — shrinking it there left side strips where the photo spilled out
-        if (H >= 720) { st.style.height = st._h0; if (f) f.style.transform = ''; return; }
+        const D = isWide ? 750 : 844;   // step 118: the laptop stage is 1200 × 750
+        if (H >= (isWide ? 675 : 720)) { st.style.height = st._h0; if (f) f.style.transform = ''; return; }
         if (!f) { f = document.createElement('div'); f.className = 'pss-fit'; [...st.childNodes].forEach(c => f.appendChild(c)); st.appendChild(f); }
-        st.style.height = H + 'px'; f.style.transform = 'scale(' + (H / 844) + ')';
+        st.style.height = H + 'px'; f.style.transform = 'scale(' + (H / D) + ')';
       });
     }
     fit();
@@ -1311,14 +2017,16 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     function tick() {
       raf = 0; const real = vp.scrollTop;
       if (sm == null || !glide() || Math.abs(real - sm) > 2400) sm = real; else { sm += (real - sm) * 0.2; if (Math.abs(real - sm) < 0.6) sm = real; }
-      try { if (t.scroll) t.scroll(sv); } catch (e) {}
+      try { if (tt.scroll) tt.scroll(sv); } catch (e) {}
       if (sm !== real) raf = requestAnimationFrame(tick);
       const lim = (scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight) - 30;
       root.querySelectorAll('.rise:not(.in)').forEach(x => { if (x.getBoundingClientRect().top < lim) x.classList.add('in'); });
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
     let sk = window.pgScreenKey ? pgScreenKey() : '', bw = scroller ? scroller.clientWidth + 'x' + scroller.clientHeight : '';
-    const onResize = () => { const k = window.pgScreenKey ? pgScreenKey() : Math.random(), b = scroller ? scroller.clientWidth + 'x' + scroller.clientHeight : ''; if (k === sk && b === bw) return; sk = k; bw = b; fit(); onScroll(); };   // step 113: the address bar moving is not a resize
+    const onResize = () => { const k = window.pgScreenKey ? pgScreenKey() : Math.random(), b = scroller ? scroller.clientWidth + 'x' + scroller.clientHeight : ''; if (k === sk && b === bw) return; sk = k; bw = b;
+      if ((!!t.wide && widthNow() >= 700) !== isWide) { inst.destroy(); const n = mount(kind, box, data, act, opts); Object.assign(inst, n); INST.set(n.root, inst); INST.set(n.ov, inst); return; }   // step 118: crossed 700 px — draw the other design
+      fit(); onScroll(); };   // step 113: the address bar moving is not a resize
     const sc = scroller || window; sc.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize);
     tick(); setTimeout(tick, 400);
     // tap a photo in the editor = change it
