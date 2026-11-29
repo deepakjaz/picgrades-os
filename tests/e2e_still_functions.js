@@ -51,7 +51,7 @@ const srv=http.createServer((req,res)=>{
     if(r.rm){ const a=await pg.evaluate(()=>{ const c=document.querySelector('.pgl-reelcard'); c.scrollIntoView({block:'center'}); return [...c.querySelectorAll('.pgrm-scr img')].findIndex(i=>i.classList.contains('on')); }); await pg.waitForTimeout(4200);
       const b=await pg.evaluate(()=>[...document.querySelectorAll('.pgl-reelcard .pgrm-scr img')].findIndex(i=>i.classList.contains('on'))); still=a===b; }
     ok(r.run===0 && still, lay+': function cards are still ('+r.lp+' mini previews, '+r.run+' running animations'+(r.rm?', reel card stays on one photo':'')+')');
-    if(lay==='tpl-c5') ok(r.scrollFx>0,'tpl-c5: the page\'s own effects still run (gold dust, film strips) — step 123: Cinema's phone opening is a card with no Ken Burns');
+    if(lay==='tpl-c5') ok(r.scrollFx>0,'tpl-c5: the page\'s own effects still run (gold dust, film strips) — step 123: Cinema phone opening is a card with no Ken Burns');
     await pg.close();
   }
   console.log('page errors: '+JSON.stringify(errors)); ok(errors.length===0,'no page errors');
