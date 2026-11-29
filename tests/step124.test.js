@@ -73,6 +73,9 @@ global.__prepSaveServerStates({});
 assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 2, 'status counts both saved web copies');
 
 const completionMailStart = mail.length;
+call('requestCode', { email: 'adcmediaa@gmail.com' });
+const lockedRouteCode = /code: (\\d{6})/.exec(mail[mail.length - 1].subject)[1];
+let lockedRouteResult = null;
 const start = call('prepServerStart', { g, coupleKey: ck });
 assert.equal(start.ok, true, 'server mode starts');
 assert.equal(ScriptApp.getProjectTriggers().length, 1, 'one five-minute worker trigger is installed');
@@ -84,6 +87,10 @@ global.__fetchContentType = 'text/html';
 global.__fetchBytes = () => Buffer.from('<html>not a photo</html>');
 global.__urlHook = url => {
   if (String(url).indexOf('lh3.googleusercontent.com/d/') > -1) {
+    assert.equal(global.__lockState(), false, 'server worker does not hold the global script lock during photo processing');
+    assert.ok(global.__CACHE['prep:running'], 'cache running flag is set while worker processes photos');
+    lockedRouteResult = call('verifyCode', { email: 'adcmediaa@gmail.com', code: lockedRouteCode });
+    assert.ok(lockedRouteResult.token, 'another locked route (verifyCode) succeeds while server worker is running');
     global.__clock += 5 * 60 * 1000;
     global.__urlHook = null;
   }
@@ -106,5 +113,6 @@ assert.equal(completedStatus.done, 3, 'server resumes and completes the remainin
 assert.equal(completedStatus.skippedCount, 1, 'finished gallery retains its skipped-photo count in the web map');
 assert.deepEqual(completedStatus.skipped, ['photo-3.jpg'], 'finished gallery retains its first skipped names outside Script Properties');
 assert.equal(ScriptApp.getProjectTriggers().length, 0, 'worker trigger is removed when no galleries remain');
+assert.equal(global.__CACHE['prep:running'], undefined, 'worker running flag is cleared after completion');
 assert.equal(mail.length - completionMailStart, 1, 'one completion email is sent through the shared email helper');
 console.log('Step 124 backend checks complete.');
