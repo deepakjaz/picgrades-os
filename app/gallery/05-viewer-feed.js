@@ -189,7 +189,7 @@ async function pgDownload(m, original) {
     const original = document.createElement('button');
     original.type = 'button'; original.className = 'pgv-ic'; original.id = 'pgvSaveOriginal';
     original.setAttribute('aria-label', 'Download original'); original.title = 'Download original';
-    original.textContent = 'Original';
+    original.innerHTML = save.innerHTML;
     original.addEventListener('click', () => pgDownload(MOMENTS[activeIdx], true));
     save.after(original);
   }
