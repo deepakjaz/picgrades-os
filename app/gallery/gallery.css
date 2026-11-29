@@ -3793,6 +3793,9 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 /* step 125: privacy and consent */
 .pg-privacy-footer{padding:26px 20px calc(90px + env(safe-area-inset-bottom,0px));text-align:center;font:500 11px/1.5 var(--font-sans);color:var(--ink-faint)}
 .pg-privacy-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.pg-consent{margin:8px 0 0;font:400 11px/1.5 var(--font-sans);color:var(--ink-faint)}
+.pgc-consent-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:12px 0 0}
+.pgc-consent-list p{margin:0;font:400 11px/1.5 var(--font-sans);color:var(--ink-faint)}
+.pgc-consent-list b{font-weight:600;color:var(--ink)}
+@media(max-width:520px){.pgc-consent-list{grid-template-columns:1fr;gap:6px}}
 .signup-privacy{margin:-5px 0 0;text-align:center;font-size:12px}
 .signup-privacy a{color:var(--gold);text-underline-offset:3px}
