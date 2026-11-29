@@ -35,8 +35,6 @@ assert.equal(call('prepPut', { g, coupleKey: ck, photoId: 'NOTINTHISWEDDING00000
 
 const originalBefore = DRIVE.files[IDS[0]].bytes.slice();
 const jpg = Buffer.from([255, 216, 255, 217]).toString('base64');
-const put = call('prepPut', { g, coupleKey: ck, photoId: IDS[0], fileName: 'photo-1.jpg', data: jpg });
-assert.equal(put.ok, true, 'valid manifest photo saves');
 global.__queueAfterLockRelease(function () {
   global.__prepSaveWebCopyBytes(
     global.__findGallery(g),
@@ -45,6 +43,8 @@ global.__queueAfterLockRelease(function () {
     [255, 216, 255, 217]
   );
 });
+const put = call('prepPut', { g, coupleKey: ck, photoId: IDS[0], fileName: 'photo-1.jpg', data: jpg });
+assert.equal(put.ok, true, 'valid manifest photo saves');
 const webId1 = put.webId;
 const webMapAfterQueuedSaves = JSON.parse(Object.values(DRIVE.files).find(f => f.name === 'picgrades-web-map.json').content);
 assert.ok(webMapAfterQueuedSaves[IDS[0]] === webId1 && webMapAfterQueuedSaves[IDS[1]], 'two saves queued on the same script lock both survive in the map');
@@ -115,5 +115,5 @@ assert.equal(completedStatus.skippedCount, 1, 'finished gallery retains its skip
 assert.deepEqual(completedStatus.skipped, ['photo-3.jpg'], 'finished gallery retains its first skipped names outside Script Properties');
 assert.equal(ScriptApp.getProjectTriggers().length, 0, 'worker trigger is removed when no galleries remain');
 assert.equal(global.__CACHE['prep:running'], undefined, 'worker running flag is cleared after completion');
-assert.equal(mail.length - completionMailStart, 1, 'one completion email is sent through the shared email helper');
+assert.equal(mail.slice(completionMailStart).filter(m => /^Web photos ready/.test(m.subject)).length, 1, 'one completion email is sent through the shared email helper');   // login-code emails sent in between are not counted
 console.log('Step 124 backend checks complete.');

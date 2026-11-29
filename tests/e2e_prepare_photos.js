@@ -137,15 +137,17 @@ srv.listen(8952, async () => {
     guest.on('pageerror', error => errors.push(error.message));
     let downloadedId = '', downloadedUrl = '';
     await guest.route('https://lh3.googleusercontent.com/**', async route => {
-      downloadedUrl = route.request().url();
-      downloadedId = (downloadedUrl.match(/\/d\/([^=?]+)/) || [])[1] || '';
-      const f = DRIVE.files[downloadedId];
+      const reqUrl = route.request().url(), reqId = (reqUrl.match(/\/d\/([^=?]+)/) || [])[1] || '';
+      if (/=d$/.test(reqUrl) || !downloadedUrl) { downloadedUrl = reqUrl; downloadedId = reqId; }   // thumbnails (=w…) load too; keep the download request
+      const f = DRIVE.files[reqId];
       if (!f) return route.abort();
-      await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from(f.bytes || []) });
+      await route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(f.bytes || []) });
     });
     await guest.goto('http://localhost:8952/g/' + galleryId);
     await guest.waitForSelector('#pgBoot.hide', { state: 'attached' });
-    await guest.waitForFunction(() => window.GALLERY && GALLERY.webMap, null, { timeout: 15000 });
+    await guest.waitForFunction(() => typeof GALLERY !== 'undefined' && GALLERY.webMap, null, { timeout: 15000 });
+    // guests may download only photos they are allowed (24-rules.js): use an invite link with downloads on, as a real guest would
+    await guest.evaluate(() => { GALLERY.invite = Object.assign({}, GALLERY.invite, { download: 'on' }); });
     const [download] = await Promise.all([
       guest.waitForEvent('download', { timeout: 20000 }),
       guest.evaluate(id => pgDownload({ id, ceremony: 'Ceremony', n: 1 }), PHOTO)
@@ -174,7 +176,7 @@ srv.listen(8952, async () => {
       originalId = new URL(originalUrl).pathname.split('/d/')[1].split('=')[0];
       const f = DRIVE.files[originalId];
       if (!f) return route.abort();
-      await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from(f.bytes || []) });
+      await route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(f.bytes || []) });
     });
     const [originalDownload] = await Promise.all([
       page.waitForEvent('download', { timeout: 20000 }),
