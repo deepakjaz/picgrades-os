@@ -125,6 +125,8 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         <div id="suStudioBox" class="hidden"><label for="suStudio">Studio or business name</label><input id="suStudio" autocomplete="organization" placeholder="Lens & Light Studio"></div>
         <div><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
         <div><label for="suPhone">Mobile (optional)</label><input id="suPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="98765 43210"></div>
+        <div id="suInviteBox" class="hidden"><label for="suInvite">Invite code</label><input id="suInvite" autocomplete="off" autocapitalize="off" placeholder="From PicGrades or your photographer"></div>
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="suWebsite">Website</label><input id="suWebsite" name="website" tabindex="-1" autocomplete="off"></div>
         <p id="suErr" class="err hidden" role="alert"></p>
         <button id="suBtn" class="btn" type="submit">Create account &amp; send code</button>
       </form>
@@ -375,15 +377,20 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   $('tabLogin').addEventListener('click', function () { tab(false); });
   $('tabSignup').addEventListener('click', function () { tab(true); });
   document.querySelectorAll('#signupForm input[name=kind]').forEach(function (r) { r.addEventListener('change', function () { show('suStudioBox', r.value === 'photographer' && r.checked); }); });
+  var suShown = Date.now();   // step 119: a form sent within 2.5 s of opening is a bot
+  $('tabSignup').addEventListener('click', function () { suShown = Date.now(); });
+  if (/[?&]invite=/.test(location.search)) { show('suInviteBox', true); $('suInvite').value = decodeURIComponent((/[?&]invite=([^&]+)/.exec(location.search) || [])[1] || ''); }
   $('signupForm').addEventListener('submit', function (e) {
     e.preventDefault(); err('suErr', '');
     var kind = document.querySelector('#signupForm input[name=kind]:checked').value, btn = $('suBtn'); btn.disabled = true;
     var email = $('suEmail').value.trim();
-    api('signUp', { kind: kind, name: $('suName').value.trim(), studio: $('suStudio').value.trim(), email: email, phone: $('suPhone').value.trim() }).then(function (res) {
+    // step 119: invite code (when PicGrades asks for one), a hidden field only bots fill, and how long the form took
+    api('signUp', { kind: kind, name: $('suName').value.trim(), studio: $('suStudio').value.trim(), email: email, phone: $('suPhone').value.trim(),
+      invite: $('suInvite').value.trim(), website: $('suWebsite').value, ms: Date.now() - suShown }).then(function (res) {
       state.afterLogin = 'wedding';   // a new account goes straight to "Create your wedding gallery"
       tab(false); $('email').value = email; loginStep = 2; $('sentMsg').textContent = res.message; show('step2', true); show('backBtn', true);
       $('email').readOnly = true; $('loginBtn').textContent = 'Log in'; $('code').focus();
-    }).catch(function (x) { err('suErr', x.message); }).then(function () { btn.disabled = false; });
+    }).catch(function (x) { if (/invite code/i.test(x.message)) { show('suInviteBox', true); $('suInvite').focus(); } err('suErr', x.message); }).then(function () { btn.disabled = false; });
   });
   if (/[?&#]signup\b/.test(location.search + location.hash)) tab(true);   // the wedding app's ☰ menu links here
   (function () {   // step 68: the hub's "couple / photographer" doorway chooses this for them

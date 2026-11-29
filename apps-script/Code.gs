@@ -223,7 +223,7 @@ function testEmail() {
 // After that they publish it (Deploy → New deployment → Web app) and send PicGrades the web app link.
 var PG_STAFF_EMAIL = 'adcmediaa@gmail.com';
 var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
-var INSTALL_SETTINGS = [["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"]];
+var INSTALL_SETTINGS = [["signupCode", "", "Invite code(s) for sign-up, comma-separated (step 119). Empty = anyone can sign up"], ["signupsPerHour", 20, "Most new sign-ups an hour (step 119)"], ["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"]];
 
 /** Adds the PicGrades menu to the Sheet (runs by itself when the Sheet opens). */
 function onOpen() {
@@ -308,10 +308,12 @@ function selfPublish_() {
 }
 
 // ---------- step 116: tell PicGrades the new site, get the address ----------
-var PG_HOME_API = 'https://script.google.com/macros/s/…/exec';
+// step 119b: PicGrades' own backend (the same link as app/config.js). Settings → pgHomeApi can change it (the Settings tab copies with the Sheet).
+var PG_HOME_API = 'https://script.google.com/macros/s/AKfycbzWrKabG9hUZ0Tea2KL6gzO9ORv5UTZIdetJoVgswFXRl_hr8NmX1gYZyQshvJcxUfV/exec';
+function pgHomeApi_() { var u = ''; try { u = String(getSettings_().pgHomeApi || '').trim(); } catch (e) {} return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u) ? u : PG_HOME_API; }
 function registerWithPicGrades_(o) {
   try {
-    var r = UrlFetchApp.fetch(PG_HOME_API, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'registerSite', address: o.address, name: o.name, email: o.email, kind: o.kind, url: o.url }), muteHttpExceptions: true, followRedirects: true });
+    var r = UrlFetchApp.fetch(pgHomeApi_(), { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ action: 'registerSite', address: o.address, name: o.name, email: o.email, kind: o.kind, url: o.url }), muteHttpExceptions: true, followRedirects: true });
     return JSON.parse(r.getContentText() || '{}');
   } catch (e) { return { error: e.message }; }
 }
@@ -367,7 +369,10 @@ function requestCode_(p) {
   // Same answer whether or not the email exists, so nobody can test which emails are clients.
   var generic = { sent: true, message: 'If this email has a PicGrades account, a 6-digit code is on its way.' };
   if (!user || user.status !== 'Active') return generic;
-
+  return sendCode_(email) || generic;
+}
+/** Make and email a 6-digit code (at most 5 an hour per email). Returns an error object, or null when sent. */
+function sendCode_(email) {
   var s = getSettings_();
   var now = new Date();
   var recent = readTable_('Sessions').filter(function (r) {
@@ -381,11 +386,13 @@ function requestCode_(p) {
     token: Utilities.getUuid(), email: email, type: 'otp', codeHash: hash_(email + ':' + code),
     createdAt: fmt_(now), expiresAt: fmt_(new Date(now.getTime() + Number(s.otpMinutes || 10) * 60000)), used: 0
   });
-  sendEmail_(email, 'Your PicGrades login code: ' + code, 'Login code',
+  var sent = sendEmail_(email, 'Your PicGrades login code: ' + code, 'Login code',
     ['Your login code is:', '<b style="font-size:28px;letter-spacing:6px">' + code + '</b>',
      'It works for ' + (s.otpMinutes || 10) + ' minutes. If you did not ask for it, ignore this email.'],
     'otp', '');
-  return generic;
+  // step 119b: say so when Gmail refused (daily limit or error) instead of "a code is on its way"
+  if (sent !== 'sent') return { ok: false, error: 'We could not send the code email right now. Please try again later, or contact PicGrades.' };
+  return null;
 }
 
 function verifyCode_(p) {
@@ -408,6 +415,7 @@ function verifyCode_(p) {
     }
     updateRowByNumber_('Sessions', last._row, { used: 1 });
     var user = findUser_(email);
+    if (!user) user = finishSignUp_(email);   // step 119: a sign-up becomes an account only once its email code is right
     if (!user || user.status !== 'Active') return { ok: false, error: 'This account is not active.' };
     var s = getSettings_();
     var token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
@@ -449,23 +457,49 @@ function findUser_(email) {
 // order form stays closed) and one user. Then the normal email code signs them in. Always the same answer, so nobody can test
 // which emails already have an account.
 var TRIAL_DAYS = 30, TRIAL_PHOTOS = 500;
+// Step 119 — spam guards (Deepak's A + C, 29 Nov 2026):
+//  A. Invite code: when Settings → signupCode has one or more codes (comma-separated), sign-up needs one of them.
+//  C. Automatic guards: a hidden "website" field and a too-fast form are treated as bots (same answer, nothing made);
+//     at most Settings → signupsPerHour sign-ups an hour (default 20); sign-ups stop when fewer than 20 emails are left
+//     today, so login codes keep working; the account is made only after the email code is right (verifyCode_), so a
+//     made-up or someone else's email never becomes an account; one account per email, as before.
+var SIGNUP_WAIT = 1800;   // seconds a sign-up waits for its code
 function signUp_(p) {
-  var email = normEmail_(p.email), name = String(p.name || '').trim().slice(0, 60), kind = p.kind === 'photographer' ? 'photographer' : 'couple';
-  var studio = String(p.studio || '').trim().slice(0, 60), phone = String(p.phone || '').replace(/[^\d+ ]/g, '').slice(0, 20);
+  var email = normEmail_(p.email), name = String(p.name || '').replace(/<[^>]*>/g, '').trim().slice(0, 60), kind = p.kind === 'photographer' ? 'photographer' : 'couple';
+  var studio = String(p.studio || '').replace(/<[^>]*>/g, '').trim().slice(0, 60), phone = String(p.phone || '').replace(/[^\d+ ]/g, '').slice(0, 20);
+  var generic = { sent: true, message: 'If this email has a PicGrades account, a 6-digit code is on its way.' };
+  if (String(p.website || '').trim() || (p.ms != null && Number(p.ms) < 2500)) return generic;   // a bot: same answer, nothing made, no email
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Enter a valid email.' };
   if (name.length < 2) return { ok: false, error: 'Please write your name.' };
   if (kind === 'photographer' && studio.length < 2) return { ok: false, error: 'Please write your studio or business name.' };
-  if (String(getSettings_().signupOpen || 'on').toLowerCase() === 'off') return { ok: false, error: 'New sign-ups are paused. Please contact PicGrades.' };
+  var st = getSettings_();
+  if (String(st.signupOpen || 'on').toLowerCase() === 'off') return { ok: false, error: 'New sign-ups are paused. Please contact PicGrades.' };
+  var codes = String(st.signupCode || '').toLowerCase().split(/[\s,]+/).filter(String);
+  if (codes.length && codes.indexOf(String(p.invite || '').trim().toLowerCase()) < 0)
+    return { ok: false, needInvite: true, error: String(p.invite || '').trim() ? 'That invite code is not right.' : 'Please enter the invite code PicGrades gave you.' };
+  if (findUser_(email)) return requestCode_({ email: email });   // already has an account: just a login code
+  try { if (MailApp.getRemainingDailyQuota() < 20) return { ok: false, error: 'Sign-ups are full for today. Please try again tomorrow.' }; } catch (e) {}
+  var cache = CacheService.getScriptCache(), hk = 'su:h:' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (!findUser_(email)) {
-      var company = makeAccount_(email, name, kind, studio, phone);
-      var adm = String(getSettings_().adminNotifyEmail || '').trim();
-      if (adm) sendEmail_(adm, 'New sign-up: ' + name + ' (' + kind + ')', 'New sign-up',
-        [esc_(name) + ' signed up as a <b>' + kind + '</b>.', 'Email: ' + esc_(email) + (phone ? ' · Mobile: ' + esc_(phone) : ''), kind === 'photographer' ? 'Studio: ' + esc_(company) : ''], 'signup', email);
-    }
+    var n = Number(cache.get(hk) || 0);
+    if (n >= Number(st.signupsPerHour || 20)) return { ok: false, error: 'Too many sign-ups right now. Please try again in an hour.' };
+    cache.put(hk, String(n + 1), 3700);
+    cache.put('su:' + email, JSON.stringify({ name: name, kind: kind, studio: studio, phone: phone }), SIGNUP_WAIT);
   } finally { lock.releaseLock(); }
-  return requestCode_({ email: email });
+  return sendCode_(email) || generic;
+}
+/** Step 119: the email code was right and the email has no account yet — make it now from the waiting sign-up (or null). */
+function finishSignUp_(email) {
+  var cache = CacheService.getScriptCache(), raw = cache.get('su:' + email), d;
+  if (!raw) return null;
+  try { d = JSON.parse(raw); } catch (e) { return null; }
+  cache.remove('su:' + email);
+  var company = makeAccount_(email, d.name, d.kind, d.studio, d.phone);
+  var adm = String(getSettings_().adminNotifyEmail || '').trim();
+  if (adm) try { sendEmail_(adm, 'New sign-up: ' + d.name + ' (' + d.kind + ')', 'New sign-up',
+    [esc_(d.name) + ' signed up as a <b>' + d.kind + '</b>.', 'Email: ' + esc_(email) + (d.phone ? ' · Mobile: ' + esc_(d.phone) : ''), d.kind === 'photographer' ? 'Studio: ' + esc_(company) : ''], 'signup', email); } catch (e) {}
+  return findUser_(email);
 }
 /** One account for a couple or photographer: a "company" row with no editing package, and one user (sign-up, step 65b; admin form, step 99). */
 function makeAccount_(email, name, kind, studio, phone) {
@@ -3155,6 +3189,7 @@ function sendEmail_(to, subject, title, lines, kind, relatedId) {
     result = 'error: ' + (err && err.message || err);
   }
   appendRow_('EmailLog', { sentAt: fmt_(new Date()), to: to, subject: subject, kind: kind, relatedId: relatedId, result: result });
+  return result;   // step 119b: 'sent' or 'error: …'
 }
 
 function esc_(v) {
