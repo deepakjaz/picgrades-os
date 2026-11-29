@@ -1,5 +1,5 @@
 // Step 124 browser check: Cloud Pages on a phone opens as a screen-size CARD — the card fits the
-//   screen with a 10 px edge, no page zoom, the photo stays inside the card while a circle opens (GSAP, self-hosted), nothing
+//   screen with a 10 px edge, no page zoom, the photo stays inside the card while the mountain edge opens (GSAP, self-hosted), nothing
 //   slides sideways, every opening part keeps its label; the laptop keeps its wide design; page errors: [].
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const { call, mail, DRIVE } = require('./gas_mock');
@@ -44,7 +44,7 @@ const srv = http.createServer((req, res) => {
       const top = await card();
       ok(top.l === 10 && top.r === w - 10 && !top.zoom, w + '×' + h + ': the card is the screen with a 10 px edge, no page zoom (' + JSON.stringify(top) + ')');
       const reveals = [];
-      for (const y of [0, 350, 700, 1000]) { await pg.evaluate(y => scrollTo(0, y), y); await pg.waitForTimeout(900); const c = await card(); reveals.push(100 - parseFloat((/inset\(([\d.]+)%/.exec(c.clip) || [])[1])); if (w === 390) await pg.screenshot({ path: '/tmp/card123-' + y + '.jpg', quality: 60 });
+      for (const y of [0, 350, 700, 1000]) { await pg.evaluate(y => scrollTo(0, y), y); await pg.waitForTimeout(900); const c = await card(); reveals.push(100 - parseFloat((/inset\(([\d.]+)%/.exec(c.clip) || [])[1])); if (w === 390) await pg.screenshot({ path: '/tmp/card124-' + y + '.jpg', quality: 60 });
         if (c.side > 0) ok(false, w + ': slid sideways at ' + y); }
       ok(reveals.every((x, i) => !isNaN(x) && (i === 0 || x >= reveals[i - 1])) && reveals[3] > reveals[0] + 30, w + ': the mountain photo reveals inside the card as you scroll (' + reveals.map(Math.round).join(' → ') + ' %)');
       if (w === 390) {
