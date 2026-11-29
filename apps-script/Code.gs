@@ -4418,11 +4418,8 @@ function prepServerRun_() {
     if (changed) prepSaveServerStates_(states);
     prepDeleteTriggerIfIdle_(states);
   } finally {
-    // Clear the claim with another short lock. If execution is terminated, the
-    // 330-second cache expiry releases the claim automatically.
-    if (lock.tryLock(1000)) {
-      try { cache.remove(runningKey); }
-      finally { lock.releaseLock(); }
-    }
+    // No new worker can claim while this flag exists. Remove it directly so a
+    // brief map-save lock cannot postpone the next scheduled batch.
+    cache.remove(runningKey);
   }
 }
