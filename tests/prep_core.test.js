@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const PGPrep = require('./prep-core.js');
+const PGPrep = require('../app/gallery/57-prep-core.js');
 
 function makeMinimalJpeg(includeApp0, densityUnits, dpi) {
   const soi = [0xff, 0xd8];
