@@ -283,6 +283,10 @@
           if (!putRes || putRes.ok === false) {
             throw new Error((putRes && putRes.error) || 'Failed to save web copy');
           }
+          if (global.GALLERY) {
+            global.GALLERY.webMap = global.GALLERY.webMap || {};
+            global.GALLERY.webMap[photo.id] = putRes.webId;
+          }
           state.done += 1;
           updateUi();
           return;
