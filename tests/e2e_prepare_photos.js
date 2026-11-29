@@ -77,7 +77,7 @@ srv.listen(8952, async () => {
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await require('./fonts_local').install(page);
-    await page.goto('http://localhost:8952/c/' + galleryId + '/' + coupleKey);
+    await page.goto('http://localhost:8952/app/gallery.html?g=' + encodeURIComponent(galleryId) + '&couple=' + encodeURIComponent(coupleKey));
     await page.waitForSelector('#pgBoot.hide', { state: 'attached' });
     await page.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
 
