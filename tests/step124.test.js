@@ -5,7 +5,7 @@ const { call, mail, DRIVE } = require('./gas_mock');
 
 function login(email) {
   call('requestCode', { email });
-  const code = /code: (\\d{6})/.exec(mail[mail.length - 1].subject)[1];
+  const code = /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1];
   return call('verifyCode', { email, code }).token;
 }
 
@@ -96,8 +96,10 @@ assert.deepEqual(failedStatus.skipped, ['photo-3.jpg'], 'status shows the failed
 assert.equal(failedStatus.server.running, true, 'a failed photo keeps the background job active for a later retry');
 assert.equal(ScriptApp.getProjectTriggers().length, 1, 'trigger remains while a failed photo is pending');
 global.__fetchContentType = 'image/jpeg';
-global.__fetchBytes = () => [255, 216, 255, 217];
+let signatureAttempts = 0;
+global.__fetchBytes = () => (++signatureAttempts === 1 ? Buffer.from('<html>bad JPEG signature</html>') : [255, 216, 255, 217]);
 global.__prepServerRun();
+assert.equal(signatureAttempts, 2, 'server retries once when the response is labelled image/jpeg but is not a JPEG');
 assert.equal(global.__prepLoadServerStates()[g], undefined, 'completed galleries are removed from the shared worker state');
 const completedStatus = call('prepStatus', { g, coupleKey: ck });
 assert.equal(completedStatus.done, 3, 'server resumes and completes the remaining valid photos');
