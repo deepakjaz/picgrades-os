@@ -3772,3 +3772,15 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 /* the Try your photos | Advanced switch fits the phone top bar */
 .pgte-top{position:relative;z-index:400}   /* step 113: the switch's menu opens over the design, not under it */
 .pgte-top .pgte-title:has(.pgte-mode){overflow:visible!important}
+/* step 117: join photo-time groups — "Join with the one above" (same name = one event) and All in one */
+.pg-t1-all{display:flex;gap:12px;align-items:flex-start;min-height:44px;margin:6px 0 4px;cursor:pointer}
+.pg-t1-all input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent,#C9A24A);flex:none}
+.pg-t1-all span{display:flex;flex-direction:column;gap:2px}
+.pg-t1-all small{opacity:.7;font-size:12px}
+.pg-t1-allname input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit}
+.pg-t1-allname[hidden]{display:none}
+.pg-t1-join{min-height:44px;margin-top:8px;padding:0 14px;border-radius:22px;border:1px dashed rgba(127,127,127,.5);background:transparent;color:inherit;font:600 13px var(--font-sans);cursor:pointer}
+.pg-t1-join[hidden]{display:none}
+.pg-t1-card.pg-t1-joined{box-shadow:inset 3px 0 0 var(--accent,#C9A24A)}
+.pg-t1-card.pg-t1-joined .pg-t1-join{border-style:solid;border-color:var(--accent,#C9A24A)}
+.pg-t1-isall .pg-t1-joinnote,.pg-t1-isall .pg-t1-field,.pg-t1-isall .pg-t1-chips,.pg-t1-isall .pg-t1-join{display:none}

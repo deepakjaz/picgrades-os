@@ -38,8 +38,15 @@ Step 116. For PicGrades staff and for any agent helping. Plain steps; follow the
      - If it's taken, you get the next free one (`riya-arjun-2`, …) or a short form.
 - Done. The box shows **Your PicGrades: https://riya-arjun.picgrades.in**. PicGrades gets an email about the new site.
 
-### 4. Open it and make the wedding
+### 4. Share your wedding photo folder (30 s)
+- In Google Drive, right-click your wedding photo folder → **Share** → General access → **Anyone with the link → Viewer** → Done.
+- Why: the gallery shows your photos straight from your Drive, so guests' phones need permission to see them.
+- What it means: only someone who has the **folder link** can open the folder. The gallery never shows that link to guests, and nobody can change or delete your photos. You can switch it back any time (but then the gallery shows no photos).
+- If you skip this, step 5 stops with: *"The folder is not shared publicly yet. In Drive: Share → General access → Anyone with the link → Viewer."*
+
+### 5. Open it and make the wedding
 - Open your address → Sign in with your Gmail (the code comes from your own Gmail) → make your wedding: paste your Drive folder link. It starts as a trial.
+- Photos without event folders are grouped by photo time. In the Control Panel → **Events from photo time** you can name the groups, tap **Join with the one above** to put two together (same name = one event), or tick **All in one** for a small wedding.
 - PicGrades can sign in on the same address with `adcmediaa@gmail.com` to help.
 
 ### What happens behind the scenes

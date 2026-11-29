@@ -1718,13 +1718,28 @@ function findGallery_(gid) {
   return readTable_('Galleries').filter(function (g) { return String(g.galleryId) === String(gid || ''); })[0] || null;
 }
 
-function loadManifest_(g) {
+function loadManifest_(g, raw) {
   var cache = CacheService.getScriptCache(), key = 'gal:' + g.galleryId;
-  var hit = cacheGetBig_(key);
-  if (hit) return JSON.parse(hit);
-  var json = DriveApp.getFileById(g.manifestFileId).getBlob().getDataAsString();
-  cachePutBig_(key, json, 21600);
-  return JSON.parse(json);
+  var hit = cacheGetBig_(key), json = hit;
+  if (!hit) { json = DriveApp.getFileById(g.manifestFileId).getBlob().getDataAsString(); cachePutBig_(key, json, 21600); }
+  var m = JSON.parse(json);
+  return raw ? m : joinTimeEvents_(m, jsonObj_(g.timeGroups));
+}
+
+// Step 117: photo-time groups with the same name become one event (two "Wedding" groups → one Wedding), and
+// "All in one" (saved under _all) puts every photo-time group into one event with that name — for a small wedding.
+// The manifest keeps one event per group, so joining can always be undone by renaming.
+function joinTimeEvents_(m, saved) {
+  var all = String((saved && saved._all) || '').trim(), out = [], byName = {};
+  (m.events || []).forEach(function (e) {
+    if (!e.timeGroupKey) { out.push(e); return; }
+    var nm = all || e.name, k = String(nm).toLowerCase();
+    if (byName[k]) { byName[k].photos = byName[k].photos.concat(e.photos || []); byName[k].timeGroupKeys.push(e.timeGroupKey); return; }
+    var c = Object.assign({}, e, { name: nm, photos: (e.photos || []).slice(), timeGroupKeys: [e.timeGroupKey] });
+    byName[k] = c; out.push(c);
+  });
+  m.events = out;
+  return m;
 }
 
 /** Public: everything the gallery page needs. */
@@ -1736,6 +1751,7 @@ function getGallery_(p) {
   m.status = g.status === 'Draft' ? 'Draft' : 'Published';   // step 62b
   m.galleryId = g.galleryId;
   if (!privileged_(g, p)) m.timeGroups = []; // step 80: group thumbnails and keys are Control Panel data, never guest data
+  else m.timeAll = jsonObj_(g.timeGroups)._all || '';   // step 117: the All in one name (Control Panel only)
   m.likes = sum.likes; m.notes = sum.noteCount; m.recentNotes = sum.recent; m.guestPosts = sum.posts;
   m.mine = {};   // each phone remembers its own hearts (no per-phone scan on the server)
   m.faceSearch = g.facesStatus === 'Ready' || g.facesStatus === 'Needs update';
@@ -2398,7 +2414,8 @@ function nameTimeGroups_(p) {
   var g = findGallery_(p.g);
   if (!g || !privileged_(g, p)) return { ok: false, error: 'Only the couple, photographer or PicGrades can name these events.' };
   var input = typeof p.names === 'string' ? jsonObj_(p.names) : (p.names || {});
-  var manifest = loadManifest_(g), groups = manifest.timeGroups || [], saved = jsonObj_(g.timeGroups);
+  var manifest = loadManifest_(g, true), groups = manifest.timeGroups || [], saved = jsonObj_(g.timeGroups);
+  if ('_all' in input) { var allName = String(input._all == null ? '' : input._all).replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40); if (allName) saved._all = allName; else delete saved._all; }   // step 117: All in one
   var known = {};
   groups.forEach(function (group) { known[group.key] = group; });
   Object.keys(input).forEach(function (key) {
@@ -2413,7 +2430,7 @@ function nameTimeGroups_(p) {
   updateRowByNumber_('Galleries', g._row, { timeGroups: JSON.stringify(saved), updatedAt: fmt_(new Date()) });
   DriveApp.getFileById(g.manifestFileId).setContent(JSON.stringify(manifest));
   cacheRemoveBig_('gal:' + g.galleryId); dropSummary_(g.galleryId);
-  return { timeGroups: groups, events: manifest.events || [] };
+  return { timeGroups: groups, events: joinTimeEvents_(manifest, saved).events || [], timeAll: saved._all || '' };
 }
 /** Couple link: posts waiting for approval (and recent decisions). */
 function coupleQueue_(p) {

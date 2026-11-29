@@ -566,6 +566,10 @@
     const total = groups.reduce((n, g) => n + Number(g.count || (g.photos || []).length || 0), 0);
     p.innerHTML = '<p class="pgcp-note pg-t1-intro">Grouped by photo time (3+ hour gap or new day). Name each group to create events.</p>' +
       '<div class="pg-t1-summary"><b>' + groups.length + ' groups</b><span>' + total.toLocaleString('en-IN') + ' photos</span><span>Only you see these counts</span></div>' +
+      // step 117: All in one (small wedding) — every group becomes one event with this name
+      '<label class="pg-t1-all"><input type="checkbox" class="pg-t1-allon"' + (GALLERY.timeAll ? ' checked' : '') + '><span><b>All in one</b><small>For a small wedding: every group becomes one event.</small></span></label>' +
+      '<div class="pg-t1-allname"' + (GALLERY.timeAll ? '' : ' hidden') + '><input type="text" maxlength="40" class="pg-t1-allinput" placeholder="Name it, e.g. Our wedding" aria-label="Name of the one event" value="' + esc(GALLERY.timeAll || '') + '"></div>' +
+      '<p class="pgcp-note pg-t1-joinnote">Same name = one event. Tap “Join with the one above” to put two groups together.</p>' +
       '<div class="pg-t1-grid"></div><div class="pg-t1-footer"><button type="button" class="pg-t1-save">Save names</button><span class="pg-t1-status" role="status" aria-live="polite"></span></div>';
     const grid = p.querySelector('.pg-t1-grid');
     const parseTime = value => {
@@ -600,14 +604,27 @@
         b.addEventListener('click', () => { if (name === 'Other') { input.focus(); return; } input.value = name; clear.hidden = false; input.focus(); });
         chips.appendChild(b);
       });
-      card.append(meta, thumbs, field, chips); grid.appendChild(card);
+      const join = h('button', 'pg-t1-join', 'Join with the one above'); join.type = 'button'; join.hidden = !grid.children.length;
+      join.addEventListener('click', () => { const prev = card.previousElementSibling, pin = prev && prev.querySelector('[data-time-name]'); if (!pin) return; input.value = pin.value || pin.placeholder; clear.hidden = !input.value; marks(); });
+      input.addEventListener('input', () => marks());
+      card.append(meta, thumbs, field, chips, join); grid.appendChild(card);
     });
+    // a group whose name matches the one above shows "Joined" — so the couple sees what becomes one event
+    function marks() { let last = ''; grid.querySelectorAll('.pg-t1-card').forEach(c => { const v = (c.querySelector('[data-time-name]').value || '').trim().toLowerCase(); const j = !!v && v === last; c.classList.toggle('pg-t1-joined', j); const b = c.querySelector('.pg-t1-join'); if (b) b.textContent = j ? 'Joined with the one above ✓' : 'Join with the one above'; last = v; }); }
+    marks();
+    const allOn = p.querySelector('.pg-t1-allon'), allBox = p.querySelector('.pg-t1-allname'), allIn = p.querySelector('.pg-t1-allinput');
+    const allPaint = () => { allBox.hidden = !allOn.checked; p.classList.toggle('pg-t1-isall', allOn.checked); if (allOn.checked && !allIn.value) allIn.value = 'Our wedding'; };
+    allOn.addEventListener('change', allPaint); allPaint();
+    // any change after a save puts the button back to "Save names", so "Saved" never shows over unsaved edits
+    const fresh = () => { const b = p.querySelector('.pg-t1-save'); if (b && b.textContent === 'Saved') { b.textContent = 'Save names'; p.querySelector('.pg-t1-status').textContent = ''; } };
+    p.addEventListener('input', fresh); p.addEventListener('change', fresh); p.addEventListener('click', e => { if (e.target.closest('.pg-t1-join,.pg-t1-chip,.pg-t1-clear')) fresh(); });
     p.querySelector('.pg-t1-save').addEventListener('click', () => {
       const button = p.querySelector('.pg-t1-save'), status = p.querySelector('.pg-t1-status'), names = {};
       p.querySelectorAll('[data-time-name]').forEach(input => { names[input.dataset.timeName] = input.value; });
+      names._all = allOn.checked ? (allIn.value.trim() || 'Our wedding') : '';   // step 117
       button.disabled = true; button.textContent = 'Saving…'; status.textContent = '';
       pgApi('nameTimeGroups', { names: JSON.stringify(names) }).then(r => {
-        GALLERY.timeGroups = r.timeGroups || []; GALLERY.events = r.events || GALLERY.events || [];
+        GALLERY.timeGroups = r.timeGroups || []; GALLERY.events = r.events || GALLERY.events || []; GALLERY.timeAll = r.timeAll || '';
         if (window.renderGalleries) renderGalleries(); if (window.PGEvents) PGEvents.paint();
         button.textContent = 'Saved'; status.textContent = 'Your event names are saved.';
         showToast('Event names saved');
