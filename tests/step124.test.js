@@ -38,7 +38,7 @@ const put = call('prepPut', { g, coupleKey: ck, photoId: IDS[0], fileName: 'phot
 assert.equal(put.ok, true, 'valid manifest photo saves');
 global.__queueAfterLockRelease(function () {
   global.__prepSaveWebCopyBytes(
-    call('facesStatus', { token: admin, g }).gallery,
+    global.__findGallery(g),
     IDS[1],
     'photo-2.jpg',
     [255, 216, 255, 217]
@@ -61,7 +61,7 @@ assert.equal(JSON.parse(mapFile.content)[IDS[1]], webMapAfterQueuedSaves[IDS[1]]
 const outsideId = 'PREP124OUTSIDECOPY00000001';
 DRIVE.files[outsideId] = { name: 'not-a-web-copy.jpg', parent: W + 'event', mime: 'image/jpeg', bytes: [255, 216, 255, 217] };
 mapFile.content = JSON.stringify(Object.assign({}, JSON.parse(mapFile.content), { [IDS[0]]: outsideId }));
-global.__prepSaveWebCopyBytes(call('facesStatus', { token: admin, g }).gallery, IDS[0], 'photo-1-replaced.jpg', [255, 216, 255, 217]);
+global.__prepSaveWebCopyBytes(global.__findGallery(g), IDS[0], 'photo-1-replaced.jpg', [255, 216, 255, 217]);
 assert.equal(DRIVE.files[outsideId].trashed, undefined, 'an old mapped file outside the web-copy folder is never trashed');
 const hugeSkipped = Array.from({ length: 500 }, (_, i) => 'skipped-photo-' + i + '-with-a-long-name.jpg');
 global.__prepSaveServerStates({ [g]: { running: true, skipped: hugeSkipped, skippedCount: hugeSkipped.length } });
