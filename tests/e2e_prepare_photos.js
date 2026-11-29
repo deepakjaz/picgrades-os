@@ -92,6 +92,7 @@ srv.listen(8952, async () => {
     });
     const seed = await page.request.post('http://localhost:8952/seed', { data: { data: base64 } });
     ok(seed.ok(), 'large test JPEG seeded as the wedding original');
+    const originalBytes = Buffer.from(DRIVE.files[PHOTO].bytes);
 
     await page.evaluate(() => { PGControl.open(); PGControl.go('prep'); });
     await page.waitForSelector('.pg-prep-card');
@@ -149,7 +150,38 @@ srv.listen(8952, async () => {
       guest.evaluate(id => pgDownload({ id, ceremony: 'Ceremony', n: 1 }), PHOTO)
     ]);
     ok(downloadedId === webId, 'guest Download requests the web copy, not the original');
+    ok(downloadedUrl.endsWith('=d'), 'guest Download asks Drive for the file bytes, not a resized image');
     ok(!!download.suggestedFilename(), 'guest download creates a JPEG file');
+    const guestBytes = fs.readFileSync(await download.path());
+    ok(guestBytes.length === webFile.bytes.length && guestBytes.equals(Buffer.from(webFile.bytes)), 'guest download bytes exactly match the saved web copy');
+    ok(guestBytes.readUInt16BE(jfif + 12) === 300 && guestBytes.readUInt16BE(jfif + 14) === 300, 'downloaded web copy retains its 300 DPI JFIF tag');
+
+    // Without a web-map entry, a guest receives the original file bytes unchanged.
+    downloadedId = ''; downloadedUrl = '';
+    const [fallbackDownload] = await Promise.all([
+      guest.waitForEvent('download', { timeout: 20000 }),
+      guest.evaluate(id => { delete GALLERY.webMap[id]; return pgDownload({ id, ceremony: 'Ceremony', n: 1 }); }, PHOTO)
+    ]);
+    const fallbackBytes = fs.readFileSync(await fallbackDownload.path());
+    ok(downloadedId === PHOTO && downloadedUrl.endsWith('=d'), 'guest without a web copy downloads the original Drive file');
+    ok(fallbackBytes.equals(originalBytes), 'guest fallback download preserves original bytes exactly');
+
+    // Privileged original action also downloads the true Drive original, untouched.
+    let originalId = '', originalUrl = '';
+    await page.route('https://lh3.googleusercontent.com/**', async route => {
+      originalUrl = route.request().url();
+      originalId = (originalUrl.match(/\\/d\\/([^=?]+)/) || [])[1] || '';
+      const f = DRIVE.files[originalId];
+      if (!f) return route.abort();
+      await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from(f.bytes || []) });
+    });
+    const [originalDownload] = await Promise.all([
+      page.waitForEvent('download', { timeout: 20000 }),
+      page.evaluate(id => pgDownload({ id, ceremony: 'Ceremony', n: 1 }, true), PHOTO)
+    ]);
+    const originalDownloadBytes = fs.readFileSync(await originalDownload.path());
+    ok(originalId === PHOTO && originalUrl.endsWith('=d'), 'Download original requests the original Drive file');
+    ok(originalDownloadBytes.equals(originalBytes), 'Download original preserves original bytes exactly');
     await guest.close();
     await context.close();
   } catch (error) {
