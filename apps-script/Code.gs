@@ -3735,15 +3735,6 @@ var PREP_SERVER_STATE_PROP = 'PG_PREP_SERVER_GALLERIES_V1';
 /**
  * Registers public routes on PUBLIC_ROUTES if present.
  */
-function registerPrepRoutes_() {
-  if (typeof PUBLIC_ROUTES !== 'undefined' && PUBLIC_ROUTES) {
-    PUBLIC_ROUTES.prepStatus = prepStatus_;
-    PUBLIC_ROUTES.prepGet = prepGet_;
-    PUBLIC_ROUTES.prepPut = prepPut_;
-    PUBLIC_ROUTES.prepServerStart = prepServerStart_;
-  }
-}
-
 /**
  * Checks privilege and returns gallery or throws/returns error object.
  */
@@ -3896,6 +3887,23 @@ function webMapLoad_(g) {
  * Saves the web map { [originalId]: webId } into "picgrades-web-map.json"
  * inside the subfolder and updates CacheService.
  */
+
+/** Reload the web map directly from Drive; callers use this inside the script lock. */
+function webMapLoadFresh_(g) {
+  var folder = prepGetWebFolder_(g, false);
+  if (!folder) return {};
+  var files = folder.getFilesByName(PREP_MAP_FILE_NAME);
+  if (!files.hasNext()) return {};
+  var text = files.next().getBlob().getDataAsString('UTF-8');
+  if (!text) return {};
+  try {
+    var parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
 function webMapSave_(g, map) {
   var cleanMap = map && typeof map === 'object' ? map : {};
   var jsonStr = JSON.stringify(cleanMap, null, 2);
@@ -4020,10 +4028,20 @@ function prepLoadServerStates_() {
 }
 
 function prepSaveServerStates_(states) {
-  PropertiesService.getScriptProperties().setProperty(
-    PREP_SERVER_STATE_PROP,
-    JSON.stringify(states || {})
-  );
+  // Finished galleries are removed by the worker; keep this value compact.
+  var compact = {};
+  Object.keys(states || {}).forEach(function (id) {
+    var entry = states[id];
+    if (!entry || !entry.running) return;
+    compact[id] = {
+      running: true,
+      startedAt: entry.startedAt || null,
+      skippedCount: Math.max(0, Number(entry.skippedCount || (entry.skipped && entry.skipped.length) || 0)),
+      skipped: Array.isArray(entry.skipped) ? entry.skipped.slice(0, 20) : [],
+      emailedDone: Boolean(entry.emailedDone)
+    };
+  });
+  PropertiesService.getScriptProperties().setProperty(PREP_SERVER_STATE_PROP, JSON.stringify(compact));
 }
 
 function prepEnsureTrigger_() {
@@ -4088,7 +4106,8 @@ function prepStatus_(p) {
       ok: true,
       total: photos.length,
       done: doneCount,
-      skipped: Array.isArray(srv.skipped) ? srv.skipped.slice() : [],
+      skipped: Array.isArray(srv.skipped) ? srv.skipped.slice(0, 20) : [],
+      skippedCount: Math.max(Number(srv.skippedCount || 0), Array.isArray(srv.skipped) ? srv.skipped.length : 0),
       server: {
         running: Boolean(srv.running),
         startedAt: srv.startedAt || null
@@ -4156,29 +4175,45 @@ function prepGet_(p) {
  * Saves JPEG bytes as the web copy of originalId into "PicGrades web (2048)",
  * replacing any prior copy for that originalId and updating web map.
  */
-function prepSaveWebCopyBytes_(g, originalId, fileName, jpegBytes) {
-  var folder = prepGetWebFolder_(g, true);
-  var map = webMapLoad_(g);
-
-  var existingWebId = map[originalId];
-  if (existingWebId) {
-    try {
-      var oldFile = DriveApp.getFileById(existingWebId);
-      oldFile.setTrashed(true);
-    } catch (e) {
-      // ignore if already removed
-    }
+function prepSaveWebCopyBytes_(g, originalId, fileName, jpegBytes, lockAlreadyHeld) {
+  var lock = null;
+  if (!lockAlreadyHeld) {
+    lock = LockService.getScriptLock();
+    lock.waitLock(30000);
   }
+  try {
+    var folder = prepGetWebFolder_(g, true);
+    // Critical: reload from Drive AFTER acquiring the lock. Cache may be stale
+    // when a browser upload and the time trigger overlap.
+    var map = webMapLoadFresh_(g);
+    var existingWebId = map[originalId];
+    if (existingWebId) {
+      try {
+        var oldFile = DriveApp.getFileById(existingWebId);
+        var parents = oldFile.getParents();
+        var belongsToWebFolder = false;
+        while (parents.hasNext()) {
+          if (parents.next().getId() === folder.getId()) {
+            belongsToWebFolder = true;
+            break;
+          }
+        }
+        if (belongsToWebFolder) oldFile.setTrashed(true);
+      } catch (e) {
+        // Ignore missing or inaccessible prior copies; never trash outside our folder.
+      }
+    }
 
-  var safeName = String(fileName || (originalId + '.jpg')).replace(/[\\/\\u0000-\\u001f]/g, '_').trim().slice(0, 160) || (originalId + '.jpg');
-  var blob = Utilities.newBlob(jpegBytes, 'image/jpeg', safeName);
-  var createdFile = folder.createFile(blob);
-  var webId = createdFile.getId();
-
-  map[originalId] = webId;
-  webMapSave_(g, map);
-
-  return webId;
+    var safeName = String(fileName || (originalId + '.jpg')).replace(/[\\/\\u0000-\\u001f]/g, '_').trim().slice(0, 160) || (originalId + '.jpg');
+    var blob = Utilities.newBlob(jpegBytes, 'image/jpeg', safeName);
+    var createdFile = folder.createFile(blob);
+    var webId = createdFile.getId();
+    map[originalId] = webId;
+    webMapSave_(g, map);
+    return webId;
+  } finally {
+    if (lock) lock.releaseLock();
+  }
 }
 
 /**
@@ -4238,6 +4273,7 @@ function prepServerStart_(p) {
       running: true,
       startedAt: (states[g.galleryId] && states[g.galleryId].startedAt) || nowIso,
       skipped: (states[g.galleryId] && states[g.galleryId].skipped) || [],
+      skippedCount: Number((states[g.galleryId] && states[g.galleryId].skippedCount) || 0),
       emailedDone: false
     };
     prepSaveServerStates_(states);
@@ -4264,18 +4300,9 @@ function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {
     return;
   }
   var title = g.title || g.name || g.galleryId;
-  MailApp.sendEmail({
-    to: recipient,
-    subject: 'Web photos ready for ' + title,
-    body:
-      'Your web photos are ready (' +
-      doneCount +
-      ' of ' +
-      totalCount +
-      ' prepared) for gallery ' +
-      title +
-      '.'
-  });
+  sendEmail_(recipient, 'Web photos ready for ' + title, title,
+    ['Your web photos are ready (' + doneCount + ' of ' + totalCount + ' prepared) for your gallery.'],
+    'prep_complete', g.galleryId);
   stateEntry.emailedDone = true;
 }
 
@@ -4284,80 +4311,79 @@ function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {
  * Stops per-gallery work after 4.5 minutes per run and deletes trigger when all done.
  */
 function prepServerRun_() {
-  var startMs = Date.now();
-  var states = prepLoadServerStates_();
-  var changed = false;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    var startMs = Date.now();
+    var states = prepLoadServerStates_();
+    var changed = false;
 
-  for (var galleryId in states) {
-    if (!Object.prototype.hasOwnProperty.call(states, galleryId)) continue;
-    var entry = states[galleryId];
-    if (!entry || !entry.running) continue;
+    for (var galleryId in states) {
+      if (!Object.prototype.hasOwnProperty.call(states, galleryId)) continue;
+      var entry = states[galleryId];
+      if (!entry || !entry.running) continue;
+      if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) break;
 
-    if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) {
-      break;
-    }
-
-    var g = findGallery_(galleryId);
-    if (!g) {
-      entry.running = false;
-      changed = true;
-      continue;
-    }
-
-    var manifest = loadManifest_(g, true);
-    var photos = prepCollectPhotos_(manifest);
-    var webMap = webMapLoad_(g);
-    entry.skipped = Array.isArray(entry.skipped) ? entry.skipped : [];
-
-    for (var i = 0; i < photos.length; i++) {
-      if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) {
-        break;
+      var g = findGallery_(galleryId);
+      if (!g) {
+        delete states[galleryId];
+        changed = true;
+        continue;
       }
-      var ph = photos[i];
-      if (webMap[ph.id]) continue;
 
-      var success = false;
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          var url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(ph.id) + '=s2048';
-          var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-          if (resp.getResponseCode() !== 200) {
-            throw new Error('HTTP ' + resp.getResponseCode());
+      var photos = prepCollectPhotos_(loadManifest_(g, true));
+      var webMap = webMapLoadFresh_(g);
+      entry.skipped = Array.isArray(entry.skipped) ? entry.skipped.slice(0, 20) : [];
+      entry.skippedCount = Math.max(Number(entry.skippedCount || 0), entry.skipped.length);
+
+      for (var i = 0; i < photos.length; i++) {
+        if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) break;
+        var ph = photos[i];
+        if (webMap[ph.id]) continue;
+        var success = false;
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(ph.id) + '=s2048';
+            var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+            if (resp.getResponseCode() !== 200) throw new Error('HTTP ' + resp.getResponseCode());
+            var blob = resp.getBlob();
+            var contentType = String((blob && blob.getContentType && blob.getContentType()) ||
+              (resp.getHeaders && resp.getHeaders()['Content-Type']) || '').split(';')[0].trim().toLowerCase();
+            var fetchedBytes = blob && blob.getBytes ? blob.getBytes() : [];
+            if (contentType.indexOf('image/') !== 0) throw new Error('Unexpected image content type: ' + contentType);
+            if (!fetchedBytes || fetchedBytes.length < 4 || (fetchedBytes[0] & 0xff) !== 0xff || (fetchedBytes[1] & 0xff) !== 0xd8) {
+              throw new Error('Server returned a non-JPEG response');
+            }
+            var patched = patchDpi_(fetchedBytes);
+            prepSaveWebCopyBytes_(g, ph.id, ph.name, patched, true);
+            webMap = webMapLoadFresh_(g);
+            success = true;
+            changed = true;
+            break;
+          } catch (err) {
+            // Retry the failed fetch or save once before reporting it as skipped.
           }
-          var fetchedBytes = resp.getBlob().getBytes();
-          var patched = patchDpi_(fetchedBytes);
-          prepSaveWebCopyBytes_(g, ph.id, ph.name, patched);
-          webMap = webMapLoad_(g);
-          success = true;
+        }
+        if (!success) {
+          entry.skippedCount = Number(entry.skippedCount || 0) + 1;
+          if (entry.skipped.length < 20 && entry.skipped.indexOf(ph.name) === -1) entry.skipped.push(ph.name);
           changed = true;
-          break;
-        } catch (err) {
-          // retry once
         }
       }
 
-      if (!success && entry.skipped.indexOf(ph.name) === -1) {
-        entry.skipped.push(ph.name);
+      var updatedMap = webMapLoadFresh_(g);
+      var remaining = 0;
+      for (var j = 0; j < photos.length; j++) if (!updatedMap[photos[j].id]) remaining++;
+      if (remaining === 0) {
+        prepSendCompletionEmailOnce_(g, entry, photos.length, photos.length);
+        delete states[galleryId];
         changed = true;
       }
     }
 
-    // Check if gallery has no remaining unprepared photos
-    var updatedMap = webMapLoad_(g);
-    var remaining = 0;
-    for (var j = 0; j < photos.length; j++) {
-      if (!updatedMap[photos[j].id]) remaining++;
-    }
-
-    if (remaining === 0) {
-      entry.running = false;
-      prepSendCompletionEmailOnce_(g, entry, photos.length, photos.length - remaining);
-      changed = true;
-    }
+    if (changed) prepSaveServerStates_(states);
+    prepDeleteTriggerIfIdle_(states);
+  } finally {
+    lock.releaseLock();
   }
-
-  if (changed) {
-    prepSaveServerStates_(states);
-  }
-  prepDeleteTriggerIfIdle_(states);
 }
