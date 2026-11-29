@@ -96,7 +96,8 @@ var PUBLIC_ROUTES = {
   inviteRemove: inviteRemove_,
   inviteUndo: inviteUndo_,
   inviteJoin: inviteJoin_,    // a guest who already gave their name opens an invite link
-  nameTimeGroups: nameTimeGroups_ // step 80: couple link or authorised staff only
+  nameTimeGroups: nameTimeGroups_, // step 80: couple link or authorised staff only
+  prepStatus: prepStatus_, prepGet: prepGet_, prepPut: prepPut_, prepServerStart: prepServerStart_ // step 124
 };
 
 // Actions that need a logged-in user: handler(params, user)
@@ -1808,6 +1809,10 @@ function getGallery_(p) {
   if (g.plan && privileged_(g, p)) { m.plan = planOf_(g); m.plan.upgrade = upgradeLink_(); }
   if (g.hubVersions && privileged_(g, p)) m.versions = versionsOf_(g.hubVersions);   // step 76: the couple's saved version of each layout   // step 65d: only the couple / photographer see the plan
   m.address = shareAddress_(g);   // step 67: the link guests share — their own domain, or anika-rohan.picgrades.in once that is switched on
+  // Step 124: send only web-copy ids for photos this viewer may already see.
+  var visibleWebMap = {}, allWebMap = webMapLoad_(g), visiblePrepPhotos = prepCollectPhotos_(m);
+  visiblePrepPhotos.forEach(function (ph) { if (allWebMap[ph.id]) visibleWebMap[ph.id] = allWebMap[ph.id]; });
+  m.webMap = visibleWebMap;
   return { gallery: m };
 }
 
@@ -3714,4 +3719,632 @@ function canvasDelete_(p) {
   if (!(r.owner === who.owner || who.role === 'staff')) return { ok: false, error: 'Only the person who made it can delete it.' };
   updateRowByNumber_('Canvas', r._row, { status: 'deleted', updatedAt: fmt_(new Date()) });
   return { ok: true, id: r.id };
+}
+
+
+// =====================================================================
+// Step 124: Prepare photos — browser and scheduled server processing
+// =====================================================================
+var PREP_SUBFOLDER_NAME = 'PicGrades web (2048)';
+var PREP_MAP_FILE_NAME = 'picgrades-web-map.json';
+var PREP_MAX_ORIG_BYTES = 40 * 1024 * 1024; // 40 MB
+var PREP_SERVER_BUDGET_MS = 4.5 * 60 * 1000; // 4.5 minutes
+var PREP_TRIGGER_HANDLER = 'prepServerRun_';
+var PREP_SERVER_STATE_PROP = 'PG_PREP_SERVER_GALLERIES_V1';
+
+/**
+ * Registers public routes on PUBLIC_ROUTES if present.
+ */
+function registerPrepRoutes_() {
+  if (typeof PUBLIC_ROUTES !== 'undefined' && PUBLIC_ROUTES) {
+    PUBLIC_ROUTES.prepStatus = prepStatus_;
+    PUBLIC_ROUTES.prepGet = prepGet_;
+    PUBLIC_ROUTES.prepPut = prepPut_;
+    PUBLIC_ROUTES.prepServerStart = prepServerStart_;
+  }
+}
+
+/**
+ * Checks privilege and returns gallery or throws/returns error object.
+ */
+function prepAuthorize_(p) {
+  var params = p || {};
+  var galleryId = String(params.galleryId || params.g || '').trim();
+  if (!galleryId) {
+    return { ok: false, error: 'Missing galleryId' };
+  }
+  var g = findGallery_(galleryId);
+  if (!g) {
+    return { ok: false, error: 'Gallery not found' };
+  }
+  var role = privileged_(g, params);
+  if (!role || (role !== 'couple' && role !== 'staff')) {
+    return { ok: false, error: 'Not allowed' };
+  }
+  return { ok: true, gallery: g, role: role };
+}
+
+/**
+ * Collects unique photo items { id, name } from a loaded manifest.
+ */
+function prepCollectPhotos_(manifest) {
+  var out = [];
+  var seen = {};
+
+  function addList(list) {
+    if (!Array.isArray(list)) return;
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || !item.id) continue;
+      var id = String(item.id);
+      if (seen[id]) continue;
+      seen[id] = true;
+      out.push({
+        id: id,
+        name: String(item.name || (id + '.jpg'))
+      });
+    }
+  }
+
+  if (manifest && Array.isArray(manifest.events)) {
+    for (var e = 0; e < manifest.events.length; e++) {
+      var ev = manifest.events[e];
+      if (ev && Array.isArray(ev.photos)) {
+        addList(ev.photos);
+      }
+    }
+  }
+  if (manifest && Array.isArray(manifest.root)) {
+    addList(manifest.root);
+  }
+  return out;
+}
+
+/**
+ * Gets or creates the "PicGrades web (2048)" subfolder inside the wedding folder.
+ * Never changes sharing permissions.
+ */
+function prepGetWebFolder_(g, createIfMissing) {
+  var parentFolder = DriveApp.getFolderById(g.folderId);
+  var folders = parentFolder.getFoldersByName(PREP_SUBFOLDER_NAME);
+  if (folders.hasNext()) {
+    return folders.next();
+  }
+  if (!createIfMissing) {
+    return null;
+  }
+  return parentFolder.createFolder(PREP_SUBFOLDER_NAME);
+}
+
+/**
+ * Cache helpers storing data in chunks under 100 KB per CacheService key.
+ */
+function prepCacheGet_(key) {
+  var cache = CacheService.getScriptCache();
+  var metaRaw = cache.get(key + ':meta');
+  if (!metaRaw) return null;
+  var meta = JSON.parse(metaRaw);
+  var chunks = [];
+  for (var i = 0; i < meta.count; i++) {
+    var part = cache.get(key + ':' + i);
+    if (part === null || part === undefined) return null;
+    chunks.push(part);
+  }
+  return chunks.join('');
+}
+
+function prepCachePut_(key, jsonStr, ttlSeconds) {
+  var cache = CacheService.getScriptCache();
+  var ttl = ttlSeconds || 21600; // 6 hours max
+  // Keep UTF-8 byte length safely under 95 KB per chunk
+  var maxChunkChars = 90000;
+  var totalLen = jsonStr.length;
+  var count = Math.max(1, Math.ceil(totalLen / maxChunkChars));
+  if (count > 25) return; // avoid excessive cache entries
+
+  for (var i = 0; i < count; i++) {
+    var slice = jsonStr.slice(i * maxChunkChars, (i + 1) * maxChunkChars);
+    cache.put(key + ':' + i, slice, ttl);
+  }
+  cache.put(key + ':meta', JSON.stringify({ count: count }), ttl);
+}
+
+/**
+ * Loads the web map { [originalId]: webId } from "picgrades-web-map.json"
+ * inside the subfolder, using CacheService first.
+ */
+function webMapLoad_(g) {
+  var cacheKey = 'pg_webmap_' + g.galleryId;
+  var cached = prepCacheGet_(cacheKey);
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch (e) {
+      // fall through to Drive
+    }
+  }
+
+  var folder = prepGetWebFolder_(g, false);
+  if (!folder) {
+    return {};
+  }
+
+  var files = folder.getFilesByName(PREP_MAP_FILE_NAME);
+  if (!files.hasNext()) {
+    return {};
+  }
+
+  var file = files.next();
+  var text = file.getBlob().getDataAsString('UTF-8');
+  var map = {};
+  if (text) {
+    try {
+      var parsed = JSON.parse(text);
+      if (parsed && typeof parsed === 'object') {
+        map = parsed;
+      }
+    } catch (e) {
+      map = {};
+    }
+  }
+
+  prepCachePut_(cacheKey, JSON.stringify(map), 21600);
+  return map;
+}
+
+/**
+ * Saves the web map { [originalId]: webId } into "picgrades-web-map.json"
+ * inside the subfolder and updates CacheService.
+ */
+function webMapSave_(g, map) {
+  var cleanMap = map && typeof map === 'object' ? map : {};
+  var jsonStr = JSON.stringify(cleanMap, null, 2);
+  var folder = prepGetWebFolder_(g, true);
+  var files = folder.getFilesByName(PREP_MAP_FILE_NAME);
+
+  if (files.hasNext()) {
+    var existing = files.next();
+    existing.setContent(jsonStr);
+  } else {
+    folder.createFile(PREP_MAP_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+  }
+
+  var cacheKey = 'pg_webmap_' + g.galleryId;
+  prepCachePut_(cacheKey, JSON.stringify(cleanMap), 21600);
+}
+
+/**
+ * Patches or inserts a JFIF APP0 marker with density units=1 and 300x300 DPI
+ * on signed Google Apps Script byte arrays (-128..127).
+ */
+function patchDpi_(bytes) {
+  if (!bytes || !bytes.length) {
+    return bytes;
+  }
+
+  var u = new Array(bytes.length);
+  for (var i = 0; i < bytes.length; i++) {
+    u[i] = bytes[i] & 0xff;
+  }
+
+  if (u.length < 2 || u[0] !== 0xff || u[1] !== 0xd8) {
+    return bytes;
+  }
+
+  var dpi = 300;
+  var hi = (dpi >> 8) & 0xff;
+  var lo = dpi & 0xff;
+
+  var pos = 2;
+  while (pos + 3 < u.length) {
+    if (u[pos] !== 0xff) break;
+    while (pos < u.length && u[pos] === 0xff) {
+      pos++;
+    }
+    if (pos >= u.length) break;
+    var markerByte = u[pos - 1];
+    var marker = u[pos];
+    if (markerByte !== 0xff) break;
+
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
+      pos += 1;
+      continue;
+    }
+    if (marker === 0xda) {
+      break;
+    }
+
+    if (pos + 2 >= u.length) break;
+    var segLen = (u[pos + 1] << 8) | u[pos + 2];
+    if (segLen < 2 || pos + 1 + segLen > u.length) break;
+
+    var segStart = pos - 1;
+    if (
+      segStart + 18 <= u.length &&
+      u[segStart] === 0xff &&
+      u[segStart + 1] === 0xe0 &&
+      u[segStart + 4] === 0x4a &&
+      u[segStart + 5] === 0x46 &&
+      u[segStart + 6] === 0x49 &&
+      u[segStart + 7] === 0x46 &&
+      u[segStart + 8] === 0x00 &&
+      segLen >= 14
+    ) {
+      u[pos + 10] = 0x01;
+      u[pos + 11] = hi;
+      u[pos + 12] = lo;
+      u[pos + 13] = hi;
+      u[pos + 14] = lo;
+
+      var outSame = new Array(u.length);
+      for (var k = 0; k < u.length; k++) {
+        outSame[k] = u[k] > 127 ? u[k] - 256 : u[k];
+      }
+      return outSame;
+    }
+
+    pos = pos + 1 + segLen;
+  }
+
+  var app0 = [
+    0xff, 0xe0,
+    0x00, 0x10,
+    0x4a, 0x46, 0x49, 0x46, 0x00,
+    0x01, 0x01,
+    0x01,
+    hi, lo,
+    hi, lo,
+    0x00, 0x00
+  ];
+
+  var combined = [0xff, 0xd8].concat(app0).concat(u.slice(2));
+  var signedOut = new Array(combined.length);
+  for (var m = 0; m < combined.length; m++) {
+    signedOut[m] = combined[m] > 127 ? combined[m] - 256 : combined[m];
+  }
+  return signedOut;
+}
+
+/**
+ * Server state storage helpers using ScriptProperties.
+ */
+function prepLoadServerStates_() {
+  var raw = PropertiesService.getScriptProperties().getProperty(PREP_SERVER_STATE_PROP);
+  if (!raw) return {};
+  try {
+    var parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function prepSaveServerStates_(states) {
+  PropertiesService.getScriptProperties().setProperty(
+    PREP_SERVER_STATE_PROP,
+    JSON.stringify(states || {})
+  );
+}
+
+function prepEnsureTrigger_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === PREP_TRIGGER_HANDLER) {
+      return;
+    }
+  }
+  ScriptApp.newTrigger(PREP_TRIGGER_HANDLER)
+    .timeBased()
+    .everyMinutes(5)
+    .create();
+}
+
+function prepDeleteTriggerIfIdle_(states) {
+  var anyRunning = false;
+  for (var gid in states) {
+    if (Object.prototype.hasOwnProperty.call(states, gid) && states[gid] && states[gid].running) {
+      anyRunning = true;
+      break;
+    }
+  }
+  if (anyRunning) return;
+
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === PREP_TRIGGER_HANDLER) {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+}
+
+/**
+ * Route: prepStatus
+ * Returns { ok:true, total, done, skipped:[names], server:{ running, startedAt }, pending:[{id,name}] }
+ */
+function prepStatus_(p) {
+  var auth = prepAuthorize_(p);
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  try {
+    var g = auth.gallery;
+    var manifest = loadManifest_(g, true);
+    var photos = prepCollectPhotos_(manifest);
+    var webMap = webMapLoad_(g);
+    var states = prepLoadServerStates_();
+    var srv = states[g.galleryId] || { running: false, startedAt: null, skipped: [] };
+
+    var doneCount = 0;
+    var pending = [];
+    for (var i = 0; i < photos.length; i++) {
+      var ph = photos[i];
+      if (webMap[ph.id]) {
+        doneCount++;
+      } else {
+        pending.push(ph);
+      }
+    }
+
+    return {
+      ok: true,
+      total: photos.length,
+      done: doneCount,
+      skipped: Array.isArray(srv.skipped) ? srv.skipped.slice() : [],
+      server: {
+        running: Boolean(srv.running),
+        startedAt: srv.startedAt || null
+      },
+      pending: pending
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : 'Error reading prep status' };
+  }
+}
+
+
+/** Step 124: a prep photo must be in this wedding's current raw manifest. */
+function prepPhotoAllowed_(g, photoId) {
+  var id = String(photoId || '').trim();
+  if (!id || !g) return false;
+  var manifest = loadManifest_(g, true);
+  var photos = prepCollectPhotos_(manifest);
+  for (var i = 0; i < photos.length; i++) {
+    if (photos[i].id === id) return true;
+  }
+  return false;
+}
+
+/**
+ * Route: prepGet
+ * Returns { ok:true, name, mime, data: base64 } for one original photo.
+ * Refuses files over 40 MB.
+ */
+function prepGet_(p) {
+  var auth = prepAuthorize_(p);
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  var photoId = p && p.photoId ? String(p.photoId).trim() : '';
+  if (!photoId) {
+    return { ok: false, error: 'Missing photoId' };
+  }
+  if (!prepPhotoAllowed_(auth.gallery, photoId)) {
+    return { ok: false, error: 'Photo is not part of this wedding.' };
+  }
+
+  try {
+    var file = DriveApp.getFileById(photoId);
+    var sizeBytes = file.getSize();
+    if (sizeBytes > PREP_MAX_ORIG_BYTES) {
+      return { ok: false, error: 'Photo is larger than 40 MB limit' };
+    }
+    var blob = file.getBlob();
+    var bytes = blob.getBytes();
+    if (bytes.length > PREP_MAX_ORIG_BYTES) {
+      return { ok: false, error: 'Photo is larger than 40 MB limit' };
+    }
+    return {
+      ok: true,
+      name: file.getName(),
+      mime: blob.getContentType() || 'image/jpeg',
+      data: Utilities.base64Encode(bytes)
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : 'Could not fetch original photo' };
+  }
+}
+
+/**
+ * Saves JPEG bytes as the web copy of originalId into "PicGrades web (2048)",
+ * replacing any prior copy for that originalId and updating web map.
+ */
+function prepSaveWebCopyBytes_(g, originalId, fileName, jpegBytes) {
+  var folder = prepGetWebFolder_(g, true);
+  var map = webMapLoad_(g);
+
+  var existingWebId = map[originalId];
+  if (existingWebId) {
+    try {
+      var oldFile = DriveApp.getFileById(existingWebId);
+      oldFile.setTrashed(true);
+    } catch (e) {
+      // ignore if already removed
+    }
+  }
+
+  var safeName = String(fileName || (originalId + '.jpg'));
+  var blob = Utilities.newBlob(jpegBytes, 'image/jpeg', safeName);
+  var createdFile = folder.createFile(blob);
+  var webId = createdFile.getId();
+
+  map[originalId] = webId;
+  webMapSave_(g, map);
+
+  return webId;
+}
+
+/**
+ * Route: prepPut
+ * Saves p.data (base64 JPEG) into "PicGrades web (2048)" and updates web map.
+ */
+function prepPut_(p) {
+  var auth = prepAuthorize_(p);
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  var params = p || {};
+  var photoId = String(params.photoId || '').trim();
+  var base64Data = String(params.data || '');
+  if (!photoId || !base64Data) {
+    return { ok: false, error: 'Missing photoId or data' };
+  }
+  if (!prepPhotoAllowed_(auth.gallery, photoId)) {
+    return { ok: false, error: 'Photo is not part of this wedding.' };
+  }
+
+  try {
+    var decodedBytes = Utilities.base64Decode(base64Data);
+    var patchedBytes = patchDpi_(decodedBytes);
+    var fileName = String(params.fileName || (photoId + '.jpg'));
+    var webId = prepSaveWebCopyBytes_(auth.gallery, photoId, fileName, patchedBytes);
+    return { ok: true, webId: webId };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : 'Could not save web copy' };
+  }
+}
+
+/**
+ * Route: prepServerStart
+ * Marks server mode running for the gallery and ensures a 5-minute trigger exists.
+ */
+function prepServerStart_(p) {
+  var auth = prepAuthorize_(p);
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  try {
+    var g = auth.gallery;
+    var states = prepLoadServerStates_();
+    var nowIso = new Date().toISOString();
+    states[g.galleryId] = {
+      running: true,
+      startedAt: (states[g.galleryId] && states[g.galleryId].startedAt) || nowIso,
+      skipped: (states[g.galleryId] && states[g.galleryId].skipped) || [],
+      emailedDone: false
+    };
+    prepSaveServerStates_(states);
+    prepEnsureTrigger_();
+
+    return {
+      ok: true,
+      server: {
+        running: true,
+        startedAt: states[g.galleryId].startedAt
+      }
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : 'Could not start server mode' };
+  }
+}
+
+function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {
+  if (!stateEntry || stateEntry.emailedDone) return;
+  var recipient = g.coupleEmail || g.email || '';
+  if (!recipient) {
+    stateEntry.emailedDone = true;
+    return;
+  }
+  var title = g.title || g.name || g.galleryId;
+  MailApp.sendEmail({
+    to: recipient,
+    subject: 'Web photos ready for ' + title,
+    body:
+      'Your web photos are ready (' +
+      doneCount +
+      ' of ' +
+      totalCount +
+      ' prepared) for gallery ' +
+      title +
+      '.'
+  });
+  stateEntry.emailedDone = true;
+}
+
+/**
+ * Time-driven worker running every 5 minutes while any gallery has server mode active.
+ * Stops per-gallery work after 4.5 minutes per run and deletes trigger when all done.
+ */
+function prepServerRun_() {
+  var startMs = Date.now();
+  var states = prepLoadServerStates_();
+  var changed = false;
+
+  for (var galleryId in states) {
+    if (!Object.prototype.hasOwnProperty.call(states, galleryId)) continue;
+    var entry = states[galleryId];
+    if (!entry || !entry.running) continue;
+
+    if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) {
+      break;
+    }
+
+    var g = findGallery_(galleryId);
+    if (!g) {
+      entry.running = false;
+      changed = true;
+      continue;
+    }
+
+    var manifest = loadManifest_(g, true);
+    var photos = prepCollectPhotos_(manifest);
+    var webMap = webMapLoad_(g);
+    entry.skipped = Array.isArray(entry.skipped) ? entry.skipped : [];
+
+    for (var i = 0; i < photos.length; i++) {
+      if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) {
+        break;
+      }
+      var ph = photos[i];
+      if (webMap[ph.id]) continue;
+
+      var success = false;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          var url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(ph.id) + '=s2048';
+          var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+          if (resp.getResponseCode() !== 200) {
+            throw new Error('HTTP ' + resp.getResponseCode());
+          }
+          var fetchedBytes = resp.getBlob().getBytes();
+          var patched = patchDpi_(fetchedBytes);
+          prepSaveWebCopyBytes_(g, ph.id, ph.name, patched);
+          webMap = webMapLoad_(g);
+          success = true;
+          changed = true;
+          break;
+        } catch (err) {
+          // retry once
+        }
+      }
+
+      if (!success && entry.skipped.indexOf(ph.name) === -1) {
+        entry.skipped.push(ph.name);
+        changed = true;
+      }
+    }
+
+    // Check if gallery has no remaining unprepared photos
+    var updatedMap = webMapLoad_(g);
+    var remaining = 0;
+    for (var j = 0; j < photos.length; j++) {
+      if (!updatedMap[photos[j].id]) remaining++;
+    }
+
+    if (remaining === 0) {
+      entry.running = false;
+      prepSendCompletionEmailOnce_(g, entry, photos.length, photos.length - remaining);
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    prepSaveServerStates_(states);
+  }
+  prepDeleteTriggerIfIdle_(states);
 }
