@@ -137,7 +137,8 @@ srv.listen(8952, async () => {
     guest.on('pageerror', error => errors.push(error.message));
     let downloadedId = '', downloadedUrl = '';
     await guest.route('https://lh3.googleusercontent.com/**', async route => {
-      downloadedId = (route.request().url().match(/\/d\/([^=?]+)/) || [])[1] || '';
+      downloadedUrl = route.request().url();
+      downloadedId = (downloadedUrl.match(/\/d\/([^=?]+)/) || [])[1] || '';
       const f = DRIVE.files[downloadedId];
       if (!f) return route.abort();
       await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from(f.bytes || []) });
