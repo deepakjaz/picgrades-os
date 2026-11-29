@@ -4097,7 +4097,7 @@ function prepStatus_(p) {
       var ph = photos[i];
       if (webMap[ph.id]) {
         doneCount++;
-      } else {
+      } else if ((Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : []).indexOf(ph.id) === -1) {
         pending.push(ph);
       }
     }
@@ -4106,8 +4106,8 @@ function prepStatus_(p) {
       ok: true,
       total: photos.length,
       done: doneCount,
-      skipped: Array.isArray(srv.skipped) ? srv.skipped.slice(0, 20) : [],
-      skippedCount: Math.max(Number(srv.skippedCount || 0), Array.isArray(srv.skipped) ? srv.skipped.length : 0),
+      skipped: Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : (Array.isArray(srv.skipped) ? srv.skipped.slice(0, 20) : []),
+      skippedCount: Math.max(Number(webMap.__skippedCount || 0), Number(srv.skippedCount || 0), Array.isArray(srv.skipped) ? srv.skipped.length : 0),
       server: {
         running: Boolean(srv.running),
         startedAt: srv.startedAt || null
@@ -4186,6 +4186,8 @@ function prepSaveWebCopyBytes_(g, originalId, fileName, jpegBytes, lockAlreadyHe
     // Critical: reload from Drive AFTER acquiring the lock. Cache may be stale
     // when a browser upload and the time trigger overlap.
     var map = webMapLoadFresh_(g);
+    var skippedIds = Array.isArray(map.__skippedIds) ? map.__skippedIds : [];
+    map.__skippedIds = skippedIds.filter(function (id) { return id !== originalId; });
     var existingWebId = map[originalId];
     if (existingWebId) {
       try {
@@ -4263,7 +4265,8 @@ function prepServerStart_(p) {
     var g = auth.gallery;
     var photos = prepCollectPhotos_(loadManifest_(g, true));
     var webMap = webMapLoad_(g);
-    var hasPending = photos.some(function (photo) { return !webMap[photo.id]; });
+    var skippedIds = Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : [];
+    var hasPending = photos.some(function (photo) { return !webMap[photo.id] && skippedIds.indexOf(photo.id) === -1; });
     if (!hasPending) {
       return { ok: true, server: { running: false, startedAt: null } };
     }
@@ -4339,7 +4342,7 @@ function prepServerRun_() {
       for (var i = 0; i < photos.length; i++) {
         if (Date.now() - startMs >= PREP_SERVER_BUDGET_MS) break;
         var ph = photos[i];
-        if (webMap[ph.id]) continue;
+        if (webMap[ph.id] || (Array.isArray(webMap.__skippedIds) && webMap.__skippedIds.indexOf(ph.id) > -1)) continue;
         var success = false;
         for (var attempt = 0; attempt < 2; attempt++) {
           try {
@@ -4365,17 +4368,28 @@ function prepServerRun_() {
           }
         }
         if (!success) {
-          entry.skippedCount = Number(entry.skippedCount || 0) + 1;
-          if (entry.skipped.length < 20 && entry.skipped.indexOf(ph.name) === -1) entry.skipped.push(ph.name);
+          var skippedIds = Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : [];
+          if (skippedIds.indexOf(ph.id) === -1) {
+            skippedIds.push(ph.id);
+            webMap.__skippedIds = skippedIds;
+            webMap.__skippedCount = Number(webMap.__skippedCount || 0) + 1;
+            webMap.__skippedNames = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
+            if (webMap.__skippedNames.length < 20) webMap.__skippedNames.push(ph.name);
+            webMapSave_(g, webMap);
+          }
+          entry.skippedCount = Number(webMap.__skippedCount || 0);
+          entry.skipped = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
           changed = true;
         }
       }
 
       var updatedMap = webMapLoadFresh_(g);
       var remaining = 0;
-      for (var j = 0; j < photos.length; j++) if (!updatedMap[photos[j].id]) remaining++;
+      var skippedAtEnd = Array.isArray(updatedMap.__skippedIds) ? updatedMap.__skippedIds : [];
+      for (var j = 0; j < photos.length; j++) if (!updatedMap[photos[j].id] && skippedAtEnd.indexOf(photos[j].id) === -1) remaining++;
       if (remaining === 0) {
-        prepSendCompletionEmailOnce_(g, entry, photos.length, photos.length);
+        var preparedCount = photos.filter(function (photo) { return !!updatedMap[photo.id]; }).length;
+        prepSendCompletionEmailOnce_(g, entry, photos.length, preparedCount);
         delete states[galleryId];
         changed = true;
       }
