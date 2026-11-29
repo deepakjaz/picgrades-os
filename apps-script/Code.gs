@@ -4220,6 +4220,12 @@ function prepServerStart_(p) {
 
   try {
     var g = auth.gallery;
+    var photos = prepCollectPhotos_(loadManifest_(g, true));
+    var webMap = webMapLoad_(g);
+    var hasPending = photos.some(function (photo) { return !webMap[photo.id]; });
+    if (!hasPending) {
+      return { ok: true, server: { running: false, startedAt: null } };
+    }
     var states = prepLoadServerStates_();
     var nowIso = new Date().toISOString();
     states[g.galleryId] = {
