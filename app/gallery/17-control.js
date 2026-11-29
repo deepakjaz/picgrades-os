@@ -540,6 +540,7 @@
     const groups = [
       ['Look', [['theme', 'Theme', th ? th.name : 'Original', '#c2410c'], ['layout', 'Hub layout', GALLERY.layout === 'custom' ? 'Our own Hub' : la ? la.name : 'Original', '#7c3aed'], ['pages', 'Page styles', 'Events, photos, notes', '#0e7490']]],
       ['Photos', [['story', 'Story & highlights', (st.wh || []).length ? (st.wh || []).length + ' Wedding Highlights' : 'Choose what guests see first', '#d97706']].concat(
+        (['couple', 'photographer', 'picgrades'].indexOf(ROLE) > -1 && !GALLERY.isStudio ? [['prep', 'Prepare photos', 'Make fast web copies for every guest', '#0f766e']] : []),
         (ROLE !== 'guest' && ROLE !== 'demo' && (GALLERY.timeGroups || []).length ? [['timeGroups', 'Events from photo time', (GALLERY.timeGroups || []).length + ' groups to name', '#b45309']] : []),
         window.PGGate && ROLE !== 'demo' && !GALLERY.isStudio ? [['guests', 'Guest photos', GALLERY.guestPhotos === 'findme' ? 'Only after Find me' : 'Open to everyone', '#15803d']] : [])],
       ['App', [['functions', 'Functions', feats.length ? onN + ' of ' + feats.length + ' on' : '', '#2563eb']]]
@@ -669,6 +670,12 @@
       return wrap;
     }
     function pane(k) {
+      if (k === 'prep' && window.PGPrepPanel) {
+        const panel = h('div', 'pgcp-pane');
+        const mount = h('div', ''); mount.id = 'pg-prep-panel'; panel.appendChild(mount);
+        window.PGPrepPanel.init(mount);
+        return panel;
+      }
       if (k === 'theme' || k === 'layout' || k === 'pages' || k === 'look') return lookPane(k === 'look' ? 'all' : k);
       if (k === 'timeGroups') return timeGroupsPane();
       if (k === 'photographer') return photogPane();
