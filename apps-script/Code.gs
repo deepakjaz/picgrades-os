@@ -4314,8 +4314,19 @@ function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {
  * Stops per-gallery work after 4.5 minutes per run and deletes trigger when all done.
  */
 function prepServerRun_() {
+  // Claim the worker with a short script-lock section. Never hold the global
+  // Apps Script lock while processing photos: unrelated routes use the same lock.
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
+  var cache = CacheService.getScriptCache();
+  var runningKey = 'prep:running';
+  try {
+    if (cache.get(runningKey)) return;
+    cache.put(runningKey, '1', 330); // worker budget is 270s; TTL also recovers after an abrupt stop
+  } finally {
+    lock.releaseLock();
+  }
+
   try {
     var startMs = Date.now();
     var states = prepLoadServerStates_();
@@ -4358,7 +4369,8 @@ function prepServerRun_() {
               throw new Error('Server returned a non-JPEG response');
             }
             var patched = patchDpi_(fetchedBytes);
-            prepSaveWebCopyBytes_(g, ph.id, ph.name, patched, true);
+            // Save acquires the script lock only for its own short map transaction.
+            prepSaveWebCopyBytes_(g, ph.id, ph.name, patched);
             webMap = webMapLoadFresh_(g);
             success = true;
             changed = true;
@@ -4368,17 +4380,25 @@ function prepServerRun_() {
           }
         }
         if (!success) {
-          var skippedIds = Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : [];
-          if (skippedIds.indexOf(ph.id) === -1) {
-            skippedIds.push(ph.id);
-            webMap.__skippedIds = skippedIds;
-            webMap.__skippedCount = Number(webMap.__skippedCount || 0) + 1;
-            webMap.__skippedNames = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
-            if (webMap.__skippedNames.length < 20) webMap.__skippedNames.push(ph.name);
-            webMapSave_(g, webMap);
+          // Persist a terminal skip under the same short map lock used by web-copy saves.
+          var mapLock = LockService.getScriptLock();
+          mapLock.waitLock(30000);
+          try {
+            webMap = webMapLoadFresh_(g);
+            var skippedIds = Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : [];
+            if (skippedIds.indexOf(ph.id) === -1) {
+              skippedIds.push(ph.id);
+              webMap.__skippedIds = skippedIds;
+              webMap.__skippedCount = Number(webMap.__skippedCount || 0) + 1;
+              webMap.__skippedNames = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
+              if (webMap.__skippedNames.length < 20) webMap.__skippedNames.push(ph.name);
+              webMapSave_(g, webMap);
+            }
+            entry.skippedCount = Number(webMap.__skippedCount || 0);
+            entry.skipped = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
+          } finally {
+            mapLock.releaseLock();
           }
-          entry.skippedCount = Number(webMap.__skippedCount || 0);
-          entry.skipped = Array.isArray(webMap.__skippedNames) ? webMap.__skippedNames.slice(0, 20) : [];
           changed = true;
         }
       }
@@ -4398,6 +4418,11 @@ function prepServerRun_() {
     if (changed) prepSaveServerStates_(states);
     prepDeleteTriggerIfIdle_(states);
   } finally {
-    lock.releaseLock();
+    // Clear the claim with another short lock. If execution is terminated, the
+    // 330-second cache expiry releases the claim automatically.
+    if (lock.tryLock(1000)) {
+      try { cache.remove(runningKey); }
+      finally { lock.releaseLock(); }
+    }
   }
 }
