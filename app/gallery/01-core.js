@@ -97,7 +97,8 @@ function pgApi(action, body) {
     .then(res => { if (!res.ok) { const err = new Error(res.error || 'Something went wrong.'); err.draft = !!res.draft; err.res = res; throw err; } return res; })
     .finally(() => { if (timer) clearTimeout(timer); });
 }
-function pgImg(id, w) { if (/^demo:/.test(id)) return pgDemoImg(id, w); return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; }
+function pgWebId(id) { return GALLERY && GALLERY.webMap && GALLERY.webMap[id] ? GALLERY.webMap[id] : id; }
+function pgImg(id, w) { if (/^demo:/.test(id)) return pgDemoImg(id, w); return 'https://lh3.googleusercontent.com/d/' + pgWebId(id) + '=w' + w; }
 // step 102: PicGrades' own demo wedding photos (app/demo-wedding) — used only by template previews, never a client's photos
 function pgDemoImg(id, w) { return '/app/demo-wedding/' + String(id).slice(5).replace(/[^a-z0-9-]/g, '') + (w <= 520 ? '-s' : '-l') + '.webp'; }
 // Phones get photos sized for their screen (an iPhone shows ~1200 px across; 2048 px photos use 3× the memory and make Safari reload the page).
@@ -707,7 +708,7 @@ document.getElementById('mkQuickCurlBtn').addEventListener('click', () => { nav.
   Promise.all([fresh, ready]).then(([res]) => {
     if (!started) { started = true; return start(res, false); }
     // already showing the kept copy: bring in new hearts, notes and approved posts without moving the guest
-    GALLERY.likes = res.gallery.likes || {}; GALLERY.notes = res.gallery.notes || {}; GALLERY.recentNotes = res.gallery.recentNotes; GALLERY.isCouple = res.gallery.isCouple;
+    GALLERY.likes = res.gallery.likes || {}; GALLERY.notes = res.gallery.notes || {}; GALLERY.recentNotes = res.gallery.recentNotes; GALLERY.isCouple = res.gallery.isCouple; GALLERY.webMap = res.gallery.webMap || {}; // step 124
     GALLERY.faceSearch = res.gallery.faceSearch; GALLERY.guestGate = res.gallery.guestGate; GALLERY.status = res.gallery.status;   // step 62b: Draft / Published
     // the wedding's look and switches may have changed in the Control Panel since this phone's copy was kept
     pgDemoMerge(res.gallery); GALLERY.demo = res.gallery.demo;

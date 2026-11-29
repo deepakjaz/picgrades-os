@@ -14,13 +14,14 @@ global.SpreadsheetApp = { getActiveSpreadsheet: () => ({ addEditor: e => { (glob
 // Fake Google Drive: folders/files kept in memory. DRIVE.folders[id] = {name, access, parent, trashed}
 const DRIVE = { folders: {}, files: {}, n: 0 };
 function iter(a) { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; }
-function fileObj(id) { const f = DRIVE.files[id]; return { getId: () => id, getName: () => f.name, getMimeType: () => f.mime, isTrashed: () => !!f.trashed, setTrashed: t => { f.trashed = !!t; },
-  setContent: c => { f.content = c; }, getThumbnail: () => ({ getContentType: () => 'image/png', getBytes: () => [137, 80, 78, 71] }), getBlob: () => ({ getDataAsString: () => f.content, getBytes: () => f.bytes || [] }),
+function fileObj(id) { const f = DRIVE.files[id]; return { getId: () => id, getName: () => f.name, getMimeType: () => f.mime, getParents: () => iter(f.parent && DRIVE.folders[f.parent] ? [folderObj(f.parent)] : []), isTrashed: () => !!f.trashed, setTrashed: t => { f.trashed = !!t; },
+  setContent: c => { f.content = c; }, getSize: () => (f.bytes || Buffer.from(f.content || '')).length, getThumbnail: () => ({ getContentType: () => 'image/png', getBytes: () => [137, 80, 78, 71] }), getBlob: () => ({ getDataAsString: () => f.content, getBytes: () => f.bytes || [], getContentType: () => f.mime || 'image/jpeg' }),
   setSharing: (a, b) => { f.sharing = a + ':' + b; } }; }
 function folderObj(id) { const f = DRIVE.folders[id]; if (!f) throw new Error('No item with the given ID could be found'); return {
   getId: () => id, getName: () => f.name, isTrashed: () => !!f.trashed, getSharingAccess: () => f.access || 'PRIVATE',
   getFolders: () => iter(Object.keys(DRIVE.folders).filter(k => DRIVE.folders[k].parent === id).map(folderObj)),
   getFiles: () => iter(Object.keys(DRIVE.files).filter(k => DRIVE.files[k].parent === id).map(fileObj)),
+  getFilesByName: n => iter(Object.keys(DRIVE.files).filter(k => DRIVE.files[k].parent === id && DRIVE.files[k].name === n).map(fileObj)),
   createFile: (name, content, mime) => { if (f.readOnly) throw new Error('Access denied'); const fid = 'file' + (++DRIVE.n);
     if (name && typeof name === 'object') DRIVE.files[fid] = { name: name.name, mime: name.mime, bytes: name.bytes, parent: id };
     else DRIVE.files[fid] = { name, content, mime, parent: id }; return fileObj(fid); },
@@ -34,6 +35,7 @@ global.CacheService = { getScriptCache: () => ({ get: cget, put: cput, remove: k
   getAll: ks => { const o = {}; ks.forEach(k => { const v = cget(k); if (v !== null) o[k] = v; }); return o; }, putAll: (o, sec) => Object.keys(o).forEach(k => cput(k, o[k], sec)) }) };
 global.__CACHE = CACHE;
 global.ContentService = { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json', JAVASCRIPT: 'js' } };
+global.MimeType = { PLAIN_TEXT: 'text/plain' };
 global.Logger = { log: () => {} };
 global.Session = { getScriptTimeZone: () => 'Asia/Kolkata' };
 // Treat sheet times as UTC+5:30
@@ -67,16 +69,29 @@ global.UrlFetchApp = { fetch: (url, options) => {
     return { getResponseCode: () => 200, getContentText: () => JSON.stringify(body) };
   }
   const id = (/\/d\/([^=]+)/.exec(url) || [])[1]; if (global.__fetchFail) throw new Error('blocked');
-  return { getResponseCode: () => 200, getBlob: () => ({ getContentType: () => 'image/jpeg', getBytes: () => Array.from(global.__fetchBytes ? global.__fetchBytes(id) : Buffer.from('img:' + id)) }) };
+  return { getResponseCode: () => 200, getBlob: () => ({ getContentType: () => (global.__fetchContentType || 'image/jpeg'), getBytes: () => Array.from(global.__fetchBytes ? global.__fetchBytes(id) : [0xff, 0xd8, 0xff, 0xd9]) }) };
 } };
 const props = {}; global.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => { props[k] = v; } }) };
-global.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+let scriptLockHeld = false;
+let afterLockRelease = [];
+global.LockService = { getScriptLock: () => ({
+  waitLock() { if (scriptLockHeld) throw new Error('Mock script lock is already held'); scriptLockHeld = true; },
+  tryLock() { if (scriptLockHeld) return false; scriptLockHeld = true; return true; },
+  releaseLock() {
+    scriptLockHeld = false;
+    const queued = afterLockRelease; afterLockRelease = [];
+    queued.forEach(fn => fn());
+  }
+}) };
+global.__lockState = () => scriptLockHeld;
+global.__queueAfterLockRelease = fn => afterLockRelease.push(fn);
+global.__setLockHeld = value => { scriptLockHeld = !!value; };
 global.MailApp = { sendEmail: m => mail.push(m) };
 global.ScriptApp = { __t: [], getProjectTriggers() { return this.__t; }, deleteTrigger(t) { this.__t = this.__t.filter(x => x !== t); },
-  getOAuthToken: () => 'mock-oauth-token', newTrigger(fn) { const self = this, t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, atHour: () => b, create: () => { self.__t.push(t); return t; } }; return b; } };
+  getOAuthToken: () => 'mock-oauth-token', newTrigger(fn) { const self = this, t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, everyMinutes: () => b, atHour: () => b, create: () => { self.__t.push(t); return t; } }; return b; } };
 global.Logger = { log: () => {} };
 global.console = console;
-eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;global.__install=install_;global.__health=health_;global.__doGet=doGet;global.__siteSlug=siteSlug_;');
+eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;global.__install=install_;global.__health=health_;global.__doGet=doGet;global.__siteSlug=siteSlug_;global.__prepServerRun=prepServerRun_;global.__prepLoadServerStates=prepLoadServerStates_;global.__prepSaveServerStates=prepSaveServerStates_;global.__prepSaveWebCopyBytes=prepSaveWebCopyBytes_;global.__webMapLoadFresh=webMapLoadFresh_;global.__findGallery=findGallery_;global.__prepStateRaw=()=>props[PREP_SERVER_STATE_PROP]||\"\";');
 global.__clock = 0; const RealDate = Date;
 global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + global.__clock); } static now() { return RealDate.now() + global.__clock; } };
 module.exports = { DRIVE, advance: h => { global.__clock += h * 3600000; }, call: (action, p) => {

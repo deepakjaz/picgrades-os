@@ -64,27 +64,29 @@ async function pgAsJpeg(blob) {
     return out || blob;
   } finally { URL.revokeObjectURL(url); }
 }
-async function pgDownload(m) {
+async function pgDownload(m, original) {
   if (!m) return;
+  const sourceId = original ? m.id : pgWebId(m.id);
   const name = pgFileName(m);
   const saveBlob = (blob) => {
-    const file = new File([blob], name, { type: 'image/jpeg' });
+    const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
     if (PG_IOS && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000); showToast('Photo saved');
   };
   try {
-    if (pgBlobCache[m.id]) { await saveBlob(pgBlobCache[m.id]); return; }
+    if (pgBlobCache[sourceId]) { await saveBlob(pgBlobCache[sourceId]); return; }
     showToast('Getting the photo…');
-    const r = await fetch(pgImg(m.id, 2048)); if (!r.ok) throw new Error('fetch');
-    const blob = await pgAsJpeg(await r.blob()); pgBlobCache[m.id] = blob;
+    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=d'); if (!r.ok) throw new Error('fetch');
+    const blob = await r.blob(); // Download bytes are already the Drive file; never resize or re-encode here.
+    pgBlobCache[sourceId] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
     catch (e) { if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') { showToast('Photo ready — tap download again to save'); return; } throw e; }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
-    window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(m.id), '_blank', 'noopener');
+    window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(sourceId), '_blank', 'noopener');
   }
 }
 
@@ -181,6 +183,19 @@ async function pgDownload(m) {
   window.pgvRelayout = () => { if (!items.length) return; lockUntil = Date.now() + 300; feed.scrollTo({ top: 0, left: 0, behavior: 'auto' }); scrollToIdx(feedIdx, false); };
   // buttons
   document.getElementById('pgvSave').addEventListener('click', () => pgDownload(MOMENTS[activeIdx]));
+  function addOriginalSave() {
+    const save = document.getElementById('pgvSave');
+    const role = window.PGControl && PGControl.role ? PGControl.role() : 'guest';
+    if (!save || !['couple', 'photographer', 'picgrades'].includes(role) || document.getElementById('pgvSaveOriginal')) return;
+    const original = document.createElement('button');
+    original.type = 'button'; original.className = 'pgv-ic'; original.id = 'pgvSaveOriginal';
+    original.setAttribute('aria-label', 'Download original'); original.title = 'Download original';
+    original.innerHTML = save.innerHTML;
+    original.addEventListener('click', () => pgDownload(MOMENTS[activeIdx], true));
+    save.after(original);
+  }
+  document.addEventListener('pg:role', addOriginalSave);
+  addOriginalSave();
   const zb = document.getElementById('pgvZoom');
   zb.addEventListener('click', () => { const it = cur(); if (!it) return; load(feedIdx); it.z.toggle(); zb.classList.toggle('on', it.z.zoomed()); });
   feed.addEventListener('scroll', () => zb.classList.remove('on'), { passive: true });
