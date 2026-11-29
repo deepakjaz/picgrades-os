@@ -165,12 +165,12 @@ const C3={id:'c3',src:'Claude',name:'Cloud Pages',venue:'Mountain destination',f
 C3.card={
  render(){const cl=(x,y,r,k)=>`<g class="pc3-cloud" data-d="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r}" cy="${y+10}" r="${r*.8}" fill="#fff"/><circle cx="${x-r}" cy="${y+14}" r="${r*.7}" fill="#fff"/></g>`;
  return `<section data-stage class="pcard" style="height:calc(var(--pss-vh,100svh) + 1200px);position:relative"><div class="pcard-pin"><div class="pcard-card">
- ${L('Mountains (far)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,560 L80,470 L150,520 L230,410 L310,500 L390,450 V844 H0Z" fill="#5D6C70" opacity=".55"/></svg>`,'div','id="c3m1" class="pc3-far"')}
- ${L('Mountains (near)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,640 L110,560 L200,620 L290,560 L390,610 V844 H0Z" fill="#1E3A2C"/></svg>`,'div','id="c3m2" class="pc3-near"')}
- ${L('Cover photo (in mountain)',img(1,'cover'),'div','id="c3f" class="pc3-frame"')}
+ ${L('Mountains (far)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,560 L80,470 L150,520 L230,410 L310,500 L390,450 V844 H0Z" fill="#5D6C70" opacity=".55"/></svg>`,'div','id="pc3-m1" class="pc3-far"')}
+ ${L('Mountains (near)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,640 L110,560 L200,620 L290,560 L390,610 V844 H0Z" fill="#1E3A2C"/></svg>`,'div','id="pc3-m2" class="pc3-near"')}
+ ${L('Cover photo (in mountain)',img(1,'cover'),'div','id="pc3-f" class="pc3-frame"')}
  ${L('Clouds',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${cl(80,220,90,-1)}${cl(300,300,110,1)}${cl(140,470,120,-1)}${cl(330,560,100,1)}${cl(60,680,110,-1)}${cl(250,760,120,1)}</svg>`,'div','class="pc3-clouds"')}
- ${L('Couple names',`<div>${nm()[0]}</div><div class="pc3-amp">&amp; ${nm()[1]||''}</div>`,'div','id="c3n" class="pc3-names"')}
- ${L('Date',S.date.toUpperCase(),'div','id="c3d" class="pc3-date"')}
+ ${L('Couple names',`<div>${nm()[0]}</div><div class="pc3-amp">&amp; ${nm()[1]||''}</div>`,'div','id="pc3-n" class="pc3-names"')}
+ ${L('Date',S.date.toUpperCase(),'div','id="pc3-d" class="pc3-date"')}
  </div></div></section>
  <style>
  .pcard-pin{position:sticky;top:0;height:var(--pss-vh,100svh);padding:10px;box-sizing:border-box;background:#000}
@@ -183,7 +183,7 @@ C3.card={
  .pc3-names{position:absolute;z-index:4;top:35%;left:0;right:0;text-align:center;color:#1E3A2C;font:66px/1 'Instrument Serif';opacity:0;transform:translateY(60px);pointer-events:none;text-shadow:0 2px 14px #fff8;will-change:transform,opacity}
  .pc3-amp{font-style:italic;font-size:50px}
  .pc3-date{position:absolute;z-index:4;top:49%;left:0;right:0;text-align:center;font:600 12px Jost;letter-spacing:4px;color:#5D6C70;will-change:transform,opacity}
- .pcard-end .pc3-frame{clip-path:inset(0)}.pcard-end .pc3-names{opacity:0;transform:translateY(-18px)}.pcard-end .pc3-date{opacity:0}
+ .pcard-end .pc3-frame{clip-path:inset(0)}.pcard-end .pc3-names{opacity:0;transform:translateY(-18px)}.pcard-end .pc3-date{opacity:0}.pcard-end .pc3-far{transform:translateY(40px)}.pcard-end .pc3-near{transform:translateY(90px)}.pcard-end .pc3-cloud:nth-child(odd){transform:translateX(-235px)}.pcard-end .pc3-cloud:nth-child(even){transform:translateX(235px)}
  </style>`},
  anim(root,scroller,calm){const q=x=>root.querySelector(x),st=q('[data-stage].pcard');if(!st)return null;
   if(calm){root.classList.add('pcard-end');return null}
