@@ -48,20 +48,28 @@ const srv = http.createServer((req, res) => {
       let side = 0; for (const p of [0.3, 0.6, 0.95]) { await go(pg, p, 900); side = Math.max(side, await sideways(pg)); }
       ok(side <= 1, id + ': the page never pans sideways while the opening plays (' + side + ' px)');
       if (id === 'tpl-c5i') { const lb = await pg.evaluate(() => { const t = document.getElementById('c5ilt').getBoundingClientRect(), r = document.querySelector('.pss').getBoundingClientRect(); return { t: [t.left, t.right, t.height], r: [r.left, r.right] }; }); ok(lb.t[2] > 20 && lb.t[0] <= lb.r[0] + 1 && lb.t[1] >= lb.r[1] - 1, 'Nocturne · iPhone (Gemini): the letterbox bar covers the whole width (' + JSON.stringify(lb) + ')'); }
-      if (id === 'tpl-c5') {
-        const lb = await pg.evaluate(() => { const t = document.getElementById('c5lt').getBoundingClientRect(), r = document.querySelector('.pss').getBoundingClientRect(); return { t: [t.left, t.right, t.height], r: [r.left, r.right] }; });
-        ok(lb.t[2] > 20 && lb.t[0] <= lb.r[0] + 1 && lb.t[1] >= lb.r[1] - 1, 'Nocturne: the letterbox bar covers the whole width (' + JSON.stringify(lb) + ')');
+      if (id === 'tpl-c5') {   // step 123: Cinema's phone opening is now a screen-size card (GSAP); its parts are classes, not the old ids
+        await pg.waitForFunction(() => window.ScrollTrigger && ScrollTrigger.getAll().length > 0, null, { timeout: 10000 });
+        await go(pg, 0.95);
+        const lb = await pg.evaluate(() => { const t = document.querySelector('.pc5-bt').getBoundingClientRect(), r = document.querySelector('.pcard-card').getBoundingClientRect(); return { t: [t.left, t.right, t.height], r: [r.left, r.right] }; });
+        ok(lb.t[2] > 20 && lb.t[0] <= lb.r[0] + 1 && lb.t[1] >= lb.r[1] - 1, 'Nocturne: the letterbox bar covers the whole width of the card (' + JSON.stringify(lb) + ')');
         await pg.screenshot({ path: '/tmp/iph_c5.png' });
-        // the glide: right after a flick back up it is still on its way, then arrives
+        // the glide: right after a flick back up it is still on its way (GSAP scrub), then arrives
         await pg.evaluate(() => { const st = document.querySelector('.pss [data-stage]'); window.scrollTo(0, st.getBoundingClientRect().top + window.scrollY + 40); });
-        await pg.waitForTimeout(60); const mid = await pg.evaluate(() => +getComputedStyle(document.getElementById('c5n')).opacity);
-        await pg.waitForTimeout(1600); const end = await pg.evaluate(() => +getComputedStyle(document.getElementById('c5n')).opacity);
+        await pg.waitForTimeout(60); const mid = await pg.evaluate(() => +getComputedStyle(document.querySelector('.pc5-names')).opacity);
+        await pg.waitForTimeout(1600); const end = await pg.evaluate(() => +getComputedStyle(document.querySelector('.pc5-names')).opacity);
         ok(mid < 0.9 && end > 0.9, 'the opening glides back instead of jumping (names ' + mid.toFixed(2) + ' → ' + end.toFixed(2) + ')');
       }
       await pg.context().close();
     }
     // ---- iPhone SE with Safari's bars: the opening shrinks, nothing spills out ----
-    const se = await open(375, 553, 'tpl-c5'); await go(se, 0.95);
+    // step 123: Cinema is a card now (it never shrinks — the card is the screen), so the shrink check uses Misty Tea Estate (g2),
+    // which keeps the old opening; Cinema's card gets its own iPhone SE check below
+    const ce = await open(375, 553, 'tpl-c5'); await ce.waitForFunction(() => window.ScrollTrigger && ScrollTrigger.getAll().length > 0, null, { timeout: 10000 }); await go(ce, 0.95);
+    const cc = await ce.evaluate(() => { const r = document.querySelector('.pcard-card').getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: innerWidth, h: innerHeight, side: document.documentElement.scrollWidth - innerWidth }; });
+    ok(cc.l === 10 && cc.r === cc.w - 10 && cc.t >= 0 && cc.b <= cc.h && cc.side <= 1, 'iPhone SE: Cinema\'s card fits the screen with nothing outside it ' + JSON.stringify(cc));
+    await ce.context().close();
+    const se = await open(375, 553, 'tpl-g2'); await go(se, 0.95);
     const s = await se.evaluate(() => { const f = document.querySelector('.pss .pss-fit'); if (!f || !f.style.transform) return { scaled: false }; const fr = f.getBoundingClientRect(), x = fr.left - 3, y = fr.top + 60; const e = x > 0 ? document.elementFromPoint(x, y) : null; return { scaled: true, spill: !!(e && e.closest('.pss-fit')), side: document.documentElement.scrollWidth - innerWidth }; });
     ok(s.scaled && !s.spill && s.side <= 1, 'iPhone SE: the opening shrinks to fit and nothing spills outside it ' + JSON.stringify(s));
     await se.screenshot({ path: '/tmp/iph_se.png' });
