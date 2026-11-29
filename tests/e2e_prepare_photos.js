@@ -107,7 +107,7 @@ srv.listen(8952, async () => {
     )[PHOTO] : '';
     const webFile = DRIVE.files[webId];
     ok(!!webFile && webFile.parent !== W + 'event', 'web copy was created separately from the original');
-    ok(DRIVE.files[PHOTO].bytes.length === Buffer.from(base64, 'base64').length, 'original file bytes were not changed');
+    ok(Buffer.from(DRIVE.files[PHOTO].bytes).equals(Buffer.from(base64, 'base64')), 'original file bytes were not changed');
 
     const dimensions = await page.evaluate(async id => {
       const response = await fetch('/file?id=' + encodeURIComponent(id));
