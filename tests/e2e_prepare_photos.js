@@ -171,7 +171,7 @@ srv.listen(8952, async () => {
     let originalId = '', originalUrl = '';
     await page.route('https://lh3.googleusercontent.com/**', async route => {
       originalUrl = route.request().url();
-      originalId = (originalUrl.match(/\\/d\\/([^=?]+)/) || [])[1] || '';
+      originalId = new URL(originalUrl).pathname.split('/d/')[1].split('=')[0];
       const f = DRIVE.files[originalId];
       if (!f) return route.abort();
       await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from(f.bytes || []) });
