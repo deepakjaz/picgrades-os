@@ -71,6 +71,7 @@
       total: 0,
       done: 0,
       skipped: [],
+      skippedCount: 0,
       server: { running: false, startedAt: null },
       runningBrowser: false,
       paused: false,
@@ -180,7 +181,7 @@
       }
       skippedBox.style.display = 'block';
       var title = document.createElement('strong');
-      title.textContent = 'Skipped photos (' + state.skipped.length + '):';
+      title.textContent = 'Skipped photos (' + Math.max(state.skippedCount || 0, state.skipped.length) + '):';
       var ul = document.createElement('ul');
       for (var i = 0; i < state.skipped.length; i++) {
         var li = document.createElement('li');
@@ -245,7 +246,8 @@
       }
       state.total = Number(res.total) || 0;
       state.done = Number(res.done) || 0;
-      state.skipped = Array.isArray(res.skipped) ? res.skipped.slice() : [];
+      state.skipped = Array.isArray(res.skipped) ? res.skipped.slice(0, 20) : [];
+      state.skippedCount = Number(res.skippedCount || state.skipped.length) || 0;
       state.server = res.server || { running: false, startedAt: null };
       updateUi();
       return res;
