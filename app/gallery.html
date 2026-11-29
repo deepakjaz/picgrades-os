@@ -150,6 +150,10 @@
         <button type="button" class="pgc-card hidden" id="pgcGames"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg></i><b>Games</b><span>For the guests</span></button>
         <button type="button" class="pgc-card hidden" id="pgcReview"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="m8.5 11.5 2.3 2.3 4.7-4.6"/></svg></i><b>Review</b><span id="pgcReviewTxt">Guest moments</span></button>
       </div>
+      <div class="pgc-consent-list">
+        <p id="pgcFindConsent"><b>Find me:</b> Your selfie stays on your phone. Only a face code is used to find your photos, and we keep your name and mobile number with your results.</p>
+        <p><b>Add a moment:</b> By adding a moment, you confirm you may share it. The couple sees it first, and anyone with the gallery link can then view it.</p>
+      </div>
       <div class="pgc-mine hidden" id="pgcMine"></div>
     </div>
     <div class="pgh-sec"><div class="pgh-head"><h3>Events</h3><button type="button" class="pgh-more" data-goto="gallery">All galleries →</button></div><div class="pgh-row" id="pghEvents"></div></div>
@@ -249,7 +253,7 @@
     <button type="button" class="mk-btn-peach" id="fmCamBtn">Use camera</button>
     <label class="fm-upload">Choose a photo<input type="file" accept="image/*" id="fmFile" hidden></label>
   </div>
-  <p class="pg-consent">Your selfie stays on your phone. Only a face code is used to find your photos, and we keep your name and mobile number with your results.</p>
+
   <button type="button" class="mk-btn-peach fm-shoot hidden" id="fmShoot" disabled>Take selfie</button>
   <div class="fm-busy hidden" id="fmBusy" role="status" aria-live="polite"><i class="fm-spin"></i><div><b id="fmBusyTitle">Searching your photos</b><span id="fmBusyStep">Reading your face…</span></div></div>
   <p class="fm-status" id="fmStatus" aria-live="polite"></p>
@@ -294,7 +298,7 @@
     <div class="up-list" id="upList"></div>
     <label class="ios-field"><span>Caption (optional)</span><input id="upCaption" maxlength="300" placeholder="e.g. Baraat dance!"></label>
     <button type="button" class="mk-btn-peach ios-wide" id="upGo" disabled>Send to the couple</button>
-    <p class="pg-consent">By adding a moment, you confirm you may share it. The couple sees it first, and anyone with the gallery link can then view it.</p>
+
   </div>
   <div class="up-done hidden" id="upDone"><b>Thank you for capturing and sharing!</b><p id="upDoneTxt"></p></div>
   <p class="fm-status" id="upStatus" aria-live="polite"></p>
