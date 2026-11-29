@@ -47,6 +47,7 @@ assert.ok(mapFile, 'web map file is created in the sub-folder');
 assert.equal(JSON.parse(mapFile.content)[IDS[0]], put.webId, 'web map links original id to web id');
 assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 1, 'status counts the saved web copy');
 
+const completionMailStart = mail.length;
 const start = call('prepServerStart', { g, coupleKey: ck });
 assert.equal(start.ok, true, 'server mode starts');
 assert.equal(ScriptApp.getProjectTriggers().length, 1, 'one five-minute worker trigger is installed');
@@ -64,5 +65,5 @@ global.__prepServerRun();
 assert.equal(global.__prepLoadServerStates()[g].running, false, 'next trigger resumes and completes the remaining photos');
 assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 3, 'server resumes until all photos have web copies');
 assert.equal(ScriptApp.getProjectTriggers().length, 0, 'worker trigger is removed when no galleries remain');
-assert.ok(mail.length <= 1, 'completion email is never sent more than once');
+assert.equal(mail.length - completionMailStart, 1, 'one completion email is sent when all photos are ready');
 console.log('Step 124 backend checks complete.');
