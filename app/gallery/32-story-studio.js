@@ -222,6 +222,42 @@ const C5={id:'c5',src:'Claude',name:'Cinema Chapters',venue:'5-star ballroom · 
  scroll(vp){const p=Math.min(1,vp.scrollTop/1120),q=id=>vp.querySelector('#'+id);if(!q('c5f'))return;const r=p*560;
   const s=Math.max(.001,r/560);q('c5f').style.transform=`scale(${s})`;q('c5fi').style.transform=`scale(${1/s})`;q('c5r').style.transform=`scale(${s})`;q('c5r').parentNode.style.opacity=p<.95?1:0;   // clean-up: scale, not clip-path — smooth on phones
   q('c5n').style.opacity=1-p*1.8;q('c5g').style.opacity=1-p;const lb=Math.max(0,(p-.75)*4);q('c5lt').style.transform=q('c5lb').style.transform=`scaleY(${lb})`;q('c5t').style.opacity=Math.max(0,(p-.85)*6.6)}};
+// step 123: Cinema Chapters' phone opening as a screen-size CARD (Deepak's Test C, 29 Nov — smooth on iPhone).
+// The card is the screen (10 px edge); every effect stays inside it; the photo stays put and a circle opens over it.
+// GSAP ScrollTrigger drives it (self-hosted in app/vendor/gsap, approved by Deepak). Only on phones: the laptop keeps its wide design.
+C5.card={
+ render(){const E=evs();return `<section data-stage class="pcard" style="height:calc(var(--pss-vh,100svh) + 1100px);position:relative"><div class="pcard-pin"><div class="pcard-card">
+ ${L('Spotlight','','div','class="pc5-spot"')}
+ ${L('Gold dust',parts('glow',26),'div','style="position:absolute;inset:0;pointer-events:none"')}
+ ${L('Cover photo (iris)',img(83,'cover'),'div','class="pc5-frame"')}
+ ${L('Couple names',`<div style="font:500 40px Bodoni Moda;letter-spacing:8px">${nm()[0].toUpperCase()}</div><div style="font:italic 18px Bodoni Moda;color:#D8C197">&amp;</div><div style="font:500 40px Bodoni Moda;letter-spacing:8px">${(nm()[1]||'').toUpperCase()}</div><div style="font:600 9px Jost;letter-spacing:4px;color:#D8C197;margin-top:14px">A FILM IN ${E.length} CHAPTER${E.length>1?'S':''}</div>`,'div','class="pc5-names"')}
+ ${L('Letterbox top','','div','class="pc5-bar pc5-bt"')}
+ ${L('Letterbox bottom','','div','class="pc5-bar pc5-bb"')}
+ ${L('Opening credits',`<div style="font:italic 30px Bodoni Moda;color:#F4EDE2">${S.names}</div><div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;margin-top:6px">${S.date.toUpperCase()}</div>`,'div','class="pc5-cred"')}
+ </div></div></section>
+ <style>.pcard-pin{position:sticky;top:0;height:var(--pss-vh,100svh);padding:10px;box-sizing:border-box;background:#000}
+ .pcard-card{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#000;isolation:isolate}
+ .pc5-spot{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%);pointer-events:none;will-change:transform,opacity}
+ .pc5-frame{position:absolute;inset:0;clip-path:circle(18% at 50% 50%);transform:scale(.92);will-change:clip-path,transform}
+ .pc5-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+ .pc5-names{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F4EDE2;pointer-events:none;z-index:2;text-shadow:0 4px 20px #000a;will-change:transform,opacity}
+ .pc5-bar{position:absolute;left:0;right:0;height:13%;background:#000;z-index:3;pointer-events:none;will-change:transform}
+ .pc5-bt{top:0;transform:translateY(-101%)}.pc5-bb{bottom:0;transform:translateY(101%)}
+ .pc5-cred{position:absolute;left:0;right:0;bottom:calc(13% + 18px);text-align:center;z-index:4;opacity:0;transform:translateY(16px);pointer-events:none;will-change:transform,opacity}
+ .pcard-end .pc5-frame{clip-path:none;transform:none}.pcard-end .pc5-names,.pcard-end .pc5-spot{opacity:0}.pcard-end .pc5-bar{transform:none}.pcard-end .pc5-cred{opacity:1;transform:none}</style>`},
+ anim(root,scroller,calm){const q=x=>root.querySelector(x),st=q('[data-stage].pcard');if(!st)return null;
+  if(calm){root.classList.add('pcard-end');return null}
+  const tl=gsap.timeline({scrollTrigger:{trigger:st,scroller:scroller||window,start:'top top',end:'bottom bottom',scrub:.6}});
+  tl.to(q('.pc5-spot'),{scale:1.45,opacity:.15,duration:.35,ease:'power1.out'},0)
+   .fromTo(q('.pc5-frame'),{clipPath:'circle(18% at 50% 50%)',scale:.92},{clipPath:'circle(76% at 50% 50%)',scale:1,duration:.65,ease:'power2.out'},.08)
+   .to(q('.pc5-names'),{opacity:0,y:-22,duration:.4,ease:'power1.inOut'},.15)
+   .to([q('.pc5-bt'),q('.pc5-bb')],{y:0,duration:.3,ease:'power2.out'},.62)
+   .to(q('.pc5-cred'),{opacity:1,y:0,duration:.3,ease:'power2.out'},.72);
+  return tl}};
+// step 123: GSAP loads only when a card opening is shown (self-hosted, no CDN)
+let GSAPP=null;
+const loadGsap=()=>GSAPP||(GSAPP=(window.gsap&&window.ScrollTrigger)?Promise.resolve():new Promise((ok,bad)=>{const add=(src,next)=>{const x=document.createElement('script');x.src=src;x.onload=next;x.onerror=()=>{GSAPP=null;bad(new Error('gsap'))};document.head.appendChild(x)};
+  add('/app/vendor/gsap/gsap.min.js',()=>add('/app/vendor/gsap/ScrollTrigger.min.js',()=>{gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});ok()}))}));
 const G1={id:'g1',col:'gemini',src:'Gemini',name:'Heritage Courtyard · Dusk',venue:'Historic haveli · evening courtyard',fd:'Cormorant Garamond',fb:'Jost',hub:'palace',
  pal:{bg:'#F6F2EC',ink:'#1E1B18',acc:'#B8925A',card:'#EFE8DC',acc2:'#7A5A32',nav:'#171C26',navInk:'#F9F7F3',navOn:'#171C26',hdrInk:'#1E1B18',glass:'#F6F2ECb8'},
  dpal:{bg:'#12151C',ink:'#F9F7F3',acc:'#CFA86E',card:'#1B202B',acc2:'#E5C38E',nav:'#0B0D12',navInk:'#F9F7F3',navOn:'#0B0D12',hdrInk:'#F9F7F3',glass:'#12151Cb8'},
@@ -1901,6 +1937,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
 .pss [onclick],.pss-ov [onclick]{cursor:pointer}
 .pss-fit{position:absolute;left:50%;top:0;width:390px;height:844px;margin-left:-195px;transform-origin:50% 0;overflow:hidden;contain:paint}
 .pss.pss-w{width:1200px}
+.pss.pss-card{width:100%}
 .pss-w .pss-fit{width:1200px;height:750px;margin-left:-600px}
 .pss [data-stage]>div:first-child{clip-path:inset(0)}
 .pss-ov{position:fixed;inset:0;pointer-events:none;z-index:70}
@@ -1973,9 +2010,10 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     // step 118: 700 px and wider + a wide version = the laptop design
     const widthNow = () => (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390));
     const isWide = !!t.wide && widthNow() >= 700, tt = isWide ? t.wide : t;
-    let html; try { html = tt.render(); } finally { R = Object.assign({}, R); }
+    const isCard = !isWide && !!t.card;   // step 123: the phone opening is a screen-size card (no page zoom, effects inside it)
+    let html; try { html = tt.render(); if (isCard) html = html.replace(/^\s*<section data-stage[\s\S]*?<\/section>/, t.card.render()); } finally { R = Object.assign({}, R); }
     const photoFn = R.photo, events = R.events;
-    const root = document.createElement('div'); root.className = 'pss pss-' + kind + (isWide ? ' pss-w' : '') + (TEST.noKb ? ' pss-tnokb' : '') + (TEST.noFx ? ' pss-tstill' : ''); root.innerHTML = html; root._fd = t.fd;
+    const root = document.createElement('div'); root.className = 'pss pss-' + kind + (isWide ? ' pss-w' : '') + (isCard ? ' pss-card' : '') + (TEST.noKb ? ' pss-tnokb' : '') + (TEST.noFx ? ' pss-tstill' : ''); root.innerHTML = html; root._fd = t.fd;
     const ovEl = document.createElement('div'); ovEl.className = 'pss-ov' + (scroller ? ' in-frame' : ''); ovEl.innerHTML = OV;
     const bd = document.createElement('div'); bd.className = 'pss-bd';
     box.classList.add('pss-box'); box.classList.toggle('pss-wide', !scroller && !isWide);
@@ -2000,9 +2038,10 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     const cover = photoFn('s58') || photoFn('e0'); if (cover && window.pgImg) bd.style.backgroundImage = 'url("' + pgImg(cover, 800) + '")';
     // the opening stage: a 390 × 844 design, scaled down on shorter screens so nothing hides under the bottom bar
     // step 114: a phone a little wider than 390 (iPhone Pro 402, Pro Max 440) scales the design up to fill it — no side gaps
-    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); if (isWide) return Math.max(0.6, Math.min(1.6, w / 1200)); if (TEST.noZoom) return 1; /* step 122 test */ return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // step 118: the 1200 design fills the laptop width   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
+    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); if (isWide) return Math.max(0.6, Math.min(1.6, w / 1200)); if (isCard) return 1; if (TEST.noZoom) return 1; /* step 122 test */ return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // step 118: the 1200 design fills the laptop width   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
     function fit() {
       const z = zoomOf(); root.style.zoom = z === 1 ? '' : z; ovEl.style.zoom = root.style.zoom;
+      if (isCard) { root.style.setProperty('--pss-vh', scroller ? scroller.clientHeight + 'px' : ''); return; }   // step 123: the card sizes itself
       const H = (scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight)) / z;   // step 113: a steady height
       root.querySelectorAll('[data-stage] > div:first-child').forEach(st => {
         let f = st.querySelector(':scope > .pss-fit'); if (st._h0 == null) st._h0 = st.style.height;
@@ -2037,7 +2076,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       raf = 0; const real = vp.scrollTop;
       if (sm == null || !glide() || Math.abs(real - sm) > 2400) sm = real; else { sm += (real - sm) * 0.2; if (Math.abs(real - sm) < 0.6) sm = real; }
       try { if (tt.scroll) tt.scroll(sv); } catch (e) {}
-      if (TEST.stillImg) root.querySelectorAll('[style*="transform"]').forEach(x => { if (x.tagName === 'IMG' || x.querySelector('img')) x.style.transform = ''; });   // step 122 test 2: no photo ever moves
+      if (TEST.stillImg && !isCard) root.querySelectorAll('[style*="transform"]').forEach(x => { if (x.tagName === 'IMG' || x.querySelector('img')) x.style.transform = ''; });   // step 122 test 2: no photo ever moves
       if (sm !== real) raf = requestAnimationFrame(tick);
       const lim = (scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight) - 30;
       root.querySelectorAll('.rise:not(.in)').forEach(x => { if (x.getBoundingClientRect().top < lim) x.classList.add('in'); });
@@ -2047,6 +2086,11 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     const onResize = () => { const k = window.pgScreenKey ? pgScreenKey() : Math.random(), b = scroller ? scroller.clientWidth + 'x' + scroller.clientHeight : ''; if (k === sk && b === bw) return; sk = k; bw = b;
       if ((!!t.wide && widthNow() >= 700) !== isWide) { inst.destroy(); const n = mount(kind, box, data, act, opts); Object.assign(inst, n); INST.set(n.root, inst); INST.set(n.ov, inst); return; }   // step 118: crossed 700 px — draw the other design
       fit(); onScroll(); };   // step 113: the address bar moving is not a resize
+    // step 123: the card opening's animation (GSAP); if GSAP can't load, the opening simply shows its finished state
+    let cardTl = null, cardDead = false;
+    if (isCard) loadGsap().then(() => { if (cardDead) return; const calm = !!(window.pgCalm || opts.still || tune.motion === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+      try { cardTl = t.card.anim(root, scroller, calm); } catch (e) { root.classList.add('pcard-end'); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!cardDead && window.ScrollTrigger) ScrollTrigger.refresh(); }); }).catch(() => root.classList.add('pcard-end'));
     const sc = scroller || window; sc.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize);
     tick(); setTimeout(tick, 400);
     // tap a photo in the editor = change it
@@ -2061,7 +2105,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       },
       layers() { return layers().filter((x, i, a) => a.findIndex(y => y.dataset.l === x.dataset.l) === i).map(x => ({ key: slug(x.dataset.l), name: x.dataset.l, depth: depthOf(x) })); },
       refresh: tick,
-      destroy() { sc.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); if (mo) mo.disconnect(); if (raf) cancelAnimationFrame(raf); root.removeEventListener('click', pickCap, true); bd.remove(); root.remove(); ovEl.remove(); box.classList.remove('pss-wide'); }
+      destroy() { cardDead = true; if (cardTl) { if (cardTl.scrollTrigger) cardTl.scrollTrigger.kill(); cardTl.kill(); cardTl = null; } sc.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); if (mo) mo.disconnect(); if (raf) cancelAnimationFrame(raf); root.removeEventListener('click', pickCap, true); bd.remove(); root.remove(); ovEl.remove(); box.classList.remove('pss-wide'); }
     };
     function depthOf(x) { let d = 0, n = x.parentElement; while (n && n !== root && n !== ovEl) { if (n.dataset && n.dataset.l) d++; n = n.parentElement; } return d; }
     INST.set(root, inst); INST.set(ovEl, inst);

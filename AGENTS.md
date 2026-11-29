@@ -34,7 +34,7 @@ PicGrades OS = the PicGrades order system + the **wedding gallery app** (a PWA) 
 3. Do not change Drive folder permissions, publish real client photos, rotate secrets or change production settings. Repo settings and branch protection count too. Write a proposal in the PR instead.
 4. **Do not remove features or rewrite working parts.** We are redesigning the app, not replacing what it does. Touch a working file only where the card says.
 5. **No secrets** in code, tests, PRs or this file.
-6. **No new libraries** in the app (no npm packages in `app/`, no CDN scripts). Fonts come from the local list in `app/gallery/34-canvas.js` (`FONTS`). Canva stock elements never go into the app. Images made with Canva AI, Gemini or ChatGPT are fine.
+6. **No new libraries** in the app (no npm packages in `app/`, no CDN scripts). **One exception, approved by Deepak (29 Nov 2026): GSAP + ScrollTrigger 3.12.5**, self-hosted in `app/vendor/gsap/` (never from a CDN), for scroll openings built as a screen-size card. GSAP's licence is free for commercial use; it must not be used to build a visual animation builder (a "Competitive Product" under its licence). Fonts come from the local list in `app/gallery/34-canvas.js` (`FONTS`). Canva stock elements never go into the app. Images made with Canva AI, Gemini or ChatGPT are fine.
 7. **Never push to `main` and never merge.** Open a PR; Deepak merges.
 8. Data rules: guest reels and uploaded music are never stored. Posts, albums and moments are permanent. Keep only the data that is needed.
 

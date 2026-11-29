@@ -1,5 +1,5 @@
 // Step 122 browser check: the ?pgtest=1…5 links take the story motion apart piece by piece for iPhone testing
-//   (Cinema Chapters on a 393 px phone, so the page zoom is not 1), and ?pgtest=0 brings everything back.
+//   (Cloud Pages on a 393 px phone, so the page zoom is not 1 — step 123: Cinema Chapters is now a card with no page zoom), and ?pgtest=0 brings everything back.
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const { call, mail, DRIVE } = require('./gas_mock');
 const root = path.join(__dirname, '..'), FX = path.join(__dirname, 'fixtures'), files = fs.readdirSync(FX).filter(f => f.endsWith('.jpg'));
@@ -34,7 +34,7 @@ const srv = http.createServer((req, res) => {
     const pg = await b.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }); pg.on('pageerror', e => errors.push(e.message));
     await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
     await pg.route('**fonts.g**', r => r.abort());
-    call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-c5' });
+    call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-c3' });
     const look = async q => { await pg.goto('http://127.0.0.1:8947/g/' + G + q); await pg.waitForSelector('.pss [data-stage]', { timeout: 15000 }); await pg.waitForTimeout(500);
       await pg.evaluate(() => window.scrollTo(0, 450)); await pg.waitForTimeout(700);
       return pg.evaluate(() => ({ badge: (document.getElementById('pgTestBadge') || {}).textContent || '', zoom: document.querySelector('.pss').style.zoom,
