@@ -46,12 +46,12 @@ const srv=http.createServer((req,res)=>{
     const pg=await ctx.newPage(); pg.on('pageerror',e=>errors.push(e.message));
     await pg.goto('http://localhost:8910/g/'+pub.galleryId+'?pgpreview=1&layout='+lay+'#hub'); await pg.waitForSelector('#pgBoot.hide',{state:'attached',timeout:20000}); await pg.waitForTimeout(1200);
     const r=await pg.evaluate(()=>{ const lp=[...document.querySelectorAll('.pss .lp')]; const run=lp.reduce((n,e)=>n+e.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,0);
-      const scrollFx=[...document.querySelectorAll('.pss .kb')].reduce((n,e)=>n+e.getAnimations().length,0); return {lp:lp.length,run,scrollFx,rm:!!document.querySelector('.pgl-reelcard .pgrm')}; });
+      const scrollFx=[...document.querySelectorAll('.pss *')].reduce((n,e)=>n+e.getAnimations().length,0); return {lp:lp.length,run,scrollFx,rm:!!document.querySelector('.pgl-reelcard .pgrm')}; });
     let still=true;
     if(r.rm){ const a=await pg.evaluate(()=>{ const c=document.querySelector('.pgl-reelcard'); c.scrollIntoView({block:'center'}); return [...c.querySelectorAll('.pgrm-scr img')].findIndex(i=>i.classList.contains('on')); }); await pg.waitForTimeout(4200);
       const b=await pg.evaluate(()=>[...document.querySelectorAll('.pgl-reelcard .pgrm-scr img')].findIndex(i=>i.classList.contains('on'))); still=a===b; }
     ok(r.run===0 && still, lay+': function cards are still ('+r.lp+' mini previews, '+r.run+' running animations'+(r.rm?', reel card stays on one photo':'')+')');
-    if(lay==='tpl-c5') ok(r.scrollFx>0,'tpl-c5: the page\'s own effects still run (Ken Burns on the cover)');
+    if(lay==='tpl-c5') ok(r.scrollFx>0,'tpl-c5: the page\'s own effects still run (gold dust, film strips) — step 120: the cover has no Ken Burns any more, it made the iris shake on iPhone');
     await pg.close();
   }
   console.log('page errors: '+JSON.stringify(errors)); ok(errors.length===0,'no page errors');
