@@ -3784,3 +3784,7 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 .pg-t1-card.pg-t1-joined{box-shadow:inset 3px 0 0 var(--accent,#C9A24A)}
 .pg-t1-card.pg-t1-joined .pg-t1-join{border-style:solid;border-color:var(--accent,#C9A24A)}
 .pg-t1-isall .pg-t1-joinnote,.pg-t1-isall .pg-t1-field,.pg-t1-isall .pg-t1-chips,.pg-t1-isall .pg-t1-join{display:none}
+/* step 121: the photo picker and parts sheet sit above the editor's top bar (raised to 400 in step 113 for its menu),
+   so "Saved", "Apply" and the menu no longer show through the picker's own buttons on a laptop */
+.pgte-back{z-index:440}
+.pgte-pick{z-index:450}
