@@ -1941,6 +1941,25 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
 
   // ---- one drawing of one template ----
   const INST = new WeakMap();
+  // ---- step 122: iPhone shake tests (Deepak, 29 Nov) — take the motion apart piece by piece with a link.
+  //   ?pgtest=1  everything off: no page zoom, no scroll effects, no animations, no smoothing (a still page)
+  //   ?pgtest=2  scroll effects on, but every photo stays still (no photo moves, no slow-zoom); no zoom, no smoothing
+  //   ?pgtest=3  scroll effects on, photos move too; still no slow-zoom, no page zoom, no smoothing
+  //   ?pgtest=4  as 3 + the page zoom back on
+  //   ?pgtest=5  as 4 + smoothing back on (everything except the slow-zoom)
+  //   ?pgtest=0  back to normal. The choice is kept while you move around the app (this tab only).
+  const TEST = (() => { let n = 0; try { const m = /[?&]pgtest=(\d)/.exec(location.search); if (m) { n = +m[1]; n ? sessionStorage.setItem('pgtest', n) : sessionStorage.removeItem('pgtest'); } else n = +(sessionStorage.getItem('pgtest') || 0); } catch (e) {}
+    n = n >= 1 && n <= 5 ? n : 0;
+    return { n, noZoom: n >= 1 && n <= 3, noFx: n === 1, stillImg: n === 2, noKb: n >= 1, noGlide: n >= 1 && n <= 4 }; })();
+  if (TEST.n) {
+    if (TEST.noFx) window.pgCalm = true;
+    const add = () => { if (document.getElementById('pgTestBadge')) return; const b = document.createElement('div'); b.id = 'pgTestBadge';
+      b.textContent = 'Test ' + TEST.n; b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#c00;color:#fff;font:700 12px/1 sans-serif;padding:6px 8px;border-radius:6px;pointer-events:none';
+      document.body.appendChild(b); };
+    document.body ? add() : document.addEventListener('DOMContentLoaded', add);
+    const st = document.createElement('style'); st.textContent = '.pss-tnokb .kb,.pss-tnokb .kb img,.pss-tnokb img.kb{animation:none!important}' + (TEST.noFx ? '.pss-tstill *,.pss-tstill *::before,.pss-tstill *::after{animation:none!important;transition:none!important}' : '');
+    (document.head || document.documentElement).appendChild(st);
+  }
   function mount(kind, box, data, act, opts) {
     const t = T[kind]; if (!t) throw new Error('No template ' + kind);
     opts = opts || {}; const tune = opts.tune || {};
@@ -1956,7 +1975,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     const isWide = !!t.wide && widthNow() >= 700, tt = isWide ? t.wide : t;
     let html; try { html = tt.render(); } finally { R = Object.assign({}, R); }
     const photoFn = R.photo, events = R.events;
-    const root = document.createElement('div'); root.className = 'pss pss-' + kind + (isWide ? ' pss-w' : ''); root.innerHTML = html; root._fd = t.fd;
+    const root = document.createElement('div'); root.className = 'pss pss-' + kind + (isWide ? ' pss-w' : '') + (TEST.noKb ? ' pss-tnokb' : '') + (TEST.noFx ? ' pss-tstill' : ''); root.innerHTML = html; root._fd = t.fd;
     const ovEl = document.createElement('div'); ovEl.className = 'pss-ov' + (scroller ? ' in-frame' : ''); ovEl.innerHTML = OV;
     const bd = document.createElement('div'); bd.className = 'pss-bd';
     box.classList.add('pss-box'); box.classList.toggle('pss-wide', !scroller && !isWide);
@@ -1981,7 +2000,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     const cover = photoFn('s58') || photoFn('e0'); if (cover && window.pgImg) bd.style.backgroundImage = 'url("' + pgImg(cover, 800) + '")';
     // the opening stage: a 390 × 844 design, scaled down on shorter screens so nothing hides under the bottom bar
     // step 114: a phone a little wider than 390 (iPhone Pro 402, Pro Max 440) scales the design up to fill it — no side gaps
-    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); if (isWide) return Math.max(0.6, Math.min(1.6, w / 1200)); return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // step 118: the 1200 design fills the laptop width   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
+    const zoomOf = () => { const w = (opts.width && opts.width()) || (scroller ? scroller.clientWidth : (window.innerWidth || 390)); if (isWide) return Math.max(0.6, Math.min(1.6, w / 1200)); if (TEST.noZoom) return 1; /* step 122 test */ return w >= 700 ? 1 : Math.min(440 / 390, w / 390); };   // step 118: the 1200 design fills the laptop width   // laptops keep the 390 design as before   // step 113: the width the caller draws at (a zoomed box is not zoomed twice)
     function fit() {
       const z = zoomOf(); root.style.zoom = z === 1 ? '' : z; ovEl.style.zoom = root.style.zoom;
       const H = (scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight)) / z;   // step 113: a steady height
@@ -2013,11 +2032,12 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
     let raf = 0, sm = null;
     const sv = { get scrollTop() { return sm == null ? vp.scrollTop : sm; }, get clientHeight() { return vp.clientHeight; },
       getBoundingClientRect: () => vp.getBoundingClientRect(), querySelector: s => vp.querySelector(s), querySelectorAll: s => vp.querySelectorAll(s), scrollTo: o => vp.scrollTo(o) };
-    const glide = () => !(opts.still || window.pgCalm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+    const glide = () => !(TEST.noGlide || opts.still || window.pgCalm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
     function tick() {
       raf = 0; const real = vp.scrollTop;
       if (sm == null || !glide() || Math.abs(real - sm) > 2400) sm = real; else { sm += (real - sm) * 0.2; if (Math.abs(real - sm) < 0.6) sm = real; }
       try { if (tt.scroll) tt.scroll(sv); } catch (e) {}
+      if (TEST.stillImg) root.querySelectorAll('[style*="transform"]').forEach(x => { if (x.tagName === 'IMG' || x.querySelector('img')) x.style.transform = ''; });   // step 122 test 2: no photo ever moves
       if (sm !== real) raf = requestAnimationFrame(tick);
       const lim = (scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight) - 30;
       root.querySelectorAll('.rise:not(.in)').forEach(x => { if (x.getBoundingClientRect().top < lim) x.classList.add('in'); });
