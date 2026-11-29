@@ -64,8 +64,9 @@ async function pgAsJpeg(blob) {
     return out || blob;
   } finally { URL.revokeObjectURL(url); }
 }
-async function pgDownload(m) {
+async function pgDownload(m, original) {
   if (!m) return;
+  const sourceId = original ? m.id : pgWebId(m.id);
   const name = pgFileName(m);
   const saveBlob = (blob) => {
     const file = new File([blob], name, { type: 'image/jpeg' });
@@ -75,16 +76,16 @@ async function pgDownload(m) {
     setTimeout(() => URL.revokeObjectURL(url), 5000); showToast('Photo saved');
   };
   try {
-    if (pgBlobCache[m.id]) { await saveBlob(pgBlobCache[m.id]); return; }
+    if (pgBlobCache[sourceId]) { await saveBlob(pgBlobCache[sourceId]); return; }
     showToast('Getting the photo…');
-    const r = await fetch(pgImg(m.id, 2048)); if (!r.ok) throw new Error('fetch');
-    const blob = await pgAsJpeg(await r.blob()); pgBlobCache[m.id] = blob;
+    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=w2048'); if (!r.ok) throw new Error('fetch');
+    const blob = await pgAsJpeg(await r.blob()); pgBlobCache[sourceId] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
     catch (e) { if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') { showToast('Photo ready — tap download again to save'); return; } throw e; }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
-    window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(m.id), '_blank', 'noopener');
+    window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(sourceId), '_blank', 'noopener');
   }
 }
 
