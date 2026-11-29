@@ -182,6 +182,19 @@ async function pgDownload(m, original) {
   window.pgvRelayout = () => { if (!items.length) return; lockUntil = Date.now() + 300; feed.scrollTo({ top: 0, left: 0, behavior: 'auto' }); scrollToIdx(feedIdx, false); };
   // buttons
   document.getElementById('pgvSave').addEventListener('click', () => pgDownload(MOMENTS[activeIdx]));
+  function addOriginalSave() {
+    const save = document.getElementById('pgvSave');
+    const role = window.PGControl && PGControl.role ? PGControl.role() : 'guest';
+    if (!save || !['couple', 'photographer', 'picgrades'].includes(role) || document.getElementById('pgvSaveOriginal')) return;
+    const original = document.createElement('button');
+    original.type = 'button'; original.className = 'pgv-ic'; original.id = 'pgvSaveOriginal';
+    original.setAttribute('aria-label', 'Download original'); original.title = 'Download original';
+    original.textContent = 'Original';
+    original.addEventListener('click', () => pgDownload(MOMENTS[activeIdx], true));
+    save.after(original);
+  }
+  document.addEventListener('pg:role', addOriginalSave);
+  addOriginalSave();
   const zb = document.getElementById('pgvZoom');
   zb.addEventListener('click', () => { const it = cur(); if (!it) return; load(feedIdx); it.z.toggle(); zb.classList.toggle('on', it.z.zoomed()); });
   feed.addEventListener('scroll', () => zb.classList.remove('on'), { passive: true });
