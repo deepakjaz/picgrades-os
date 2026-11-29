@@ -4245,7 +4245,8 @@ function prepServerStart_(p) {
 
 function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {
   if (!stateEntry || stateEntry.emailedDone) return;
-  var recipient = g.coupleEmail || g.email || '';
+  var order = readTable_('Orders').filter(function (o) { return String(o.orderId) === String(g.orderId || ''); })[0];
+  var recipient = String(g.coupleEmail || g.email || (order && order.email) || '').trim();
   if (!recipient) {
     stateEntry.emailedDone = true;
     return;
