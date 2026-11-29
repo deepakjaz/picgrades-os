@@ -80,7 +80,9 @@ async function pgDownload(m, original) {
     showToast('Getting the photo…');
     const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=d'); if (!r.ok) throw new Error('fetch');
     const downloaded = await r.blob();
-    const blob = downloaded.type === 'image/jpeg' ? downloaded : await pgAsJpeg(downloaded);
+    const signature = new Uint8Array(await downloaded.slice(0, 2).arrayBuffer());
+    const isJpeg = signature.length === 2 && signature[0] === 0xff && signature[1] === 0xd8;
+    const blob = isJpeg ? new Blob([downloaded], { type: 'image/jpeg' }) : await pgAsJpeg(downloaded);
     pgBlobCache[sourceId] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
