@@ -200,7 +200,7 @@ const C5={id:'c5',src:'Claude',name:'Cinema Chapters',venue:'5-star ballroom · 
  return `<section data-stage style="height:${844+1120}px;position:relative"><div style="position:sticky;top:0;height:844px;overflow:hidden;background:#000">
  ${L('Spotlight','', 'div','id="c5g" style="position:absolute;left:25px;top:250px;width:340px;height:340px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%)"')}
  ${L('Gold dust',parts('glow',26),'div','style="position:absolute;inset:0"')}
- ${L('Cover photo (iris)',`<div id="c5fi" style="position:absolute;left:365px;top:138px;width:390px;height:844px;will-change:transform">${img(83,'cover kb')}</div>`,'div','id="c5f" style="position:absolute;left:50%;top:50%;width:1120px;height:1120px;margin:-560px 0 0 -560px;border-radius:50%;overflow:hidden;transform:scale(.001);will-change:transform"')}
+ ${L('Cover photo (iris)',`<div id="c5fi" style="position:absolute;left:365px;top:138px;width:390px;height:844px">${img(83,'cover')}</div>`,'div','id="c5f" style="position:absolute;left:50%;top:50%;width:1120px;height:1120px;margin:-560px 0 0 -560px;clip-path:circle(0px at 50% 50%);will-change:clip-path"')}
  ${L('Iris ring',`<div id="c5r" style="width:1120px;height:1120px;border-radius:50%;border:2px solid #D8C19788;box-sizing:border-box;transform:scale(.001);will-change:transform"></div>`,'div','style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"')}
  ${L('Couple names',`<div style="font:500 40px Bodoni Moda;letter-spacing:8px">${nm()[0].toUpperCase()}</div><div style="font:italic 18px Bodoni Moda;color:#D8C197">&amp;</div><div style="font:500 40px Bodoni Moda;letter-spacing:8px">${(nm()[1]||'').toUpperCase()}</div><div style="font:600 9px Jost;letter-spacing:4px;color:#D8C197;margin-top:14px">A FILM IN ${E.length} CHAPTER${E.length>1?'S':''}</div>`,'div','id="c5n" style="position:absolute;top:340px;left:0;right:0;text-align:center;color:#F4EDE2"')}
  ${L('Letterbox top','', 'div','id="c5lt" style="position:absolute;top:0;left:0;right:0;height:200px;background:#000;z-index:3;transform:scaleY(0);transform-origin:top;will-change:transform"')}
@@ -220,7 +220,7 @@ const C5={id:'c5',src:'Claude',name:'Cinema Chapters',venue:'5-star ballroom · 
   <div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;padding:28px 0 100px">PHOTOGRAPHED BY ${STU.toUpperCase()}</div></section>
  <style>.pss-strip{animation:pss-strip linear infinite}@keyframes pss-strip{to{transform:translateX(-50%)}}.cpv{max-height:0;overflow:hidden;opacity:0;transition:.5s}#c5c.open .cpv{max-height:200px;opacity:1}#c5c.open #c5arm{transform:none}</style>`},
  scroll(vp){const p=Math.min(1,vp.scrollTop/1120),q=id=>vp.querySelector('#'+id);if(!q('c5f'))return;const r=p*560;
-  const s=Math.max(.001,r/560);q('c5f').style.transform=`scale(${s})`;q('c5fi').style.transform=`scale(${1/s})`;q('c5r').style.transform=`scale(${s})`;q('c5r').parentNode.style.opacity=p<.95?1:0;   // clean-up: scale, not clip-path — smooth on phones
+  const s=Math.max(.001,r/560);q('c5f').style.clipPath=`circle(${r.toFixed(1)}px at 50% 50%)`;q('c5r').style.transform=`scale(${s})`;q('c5r').parentNode.style.opacity=p<.95?1:0;   // step 120: a circle clip over a still photo — scale + counter-scale shook on iPhone Safari
   q('c5n').style.opacity=1-p*1.8;q('c5g').style.opacity=1-p;const lb=Math.max(0,(p-.75)*4);q('c5lt').style.transform=q('c5lb').style.transform=`scaleY(${lb})`;q('c5t').style.opacity=Math.max(0,(p-.85)*6.6)}};
 const G1={id:'g1',col:'gemini',src:'Gemini',name:'Heritage Courtyard · Dusk',venue:'Historic haveli · evening courtyard',fd:'Cormorant Garamond',fb:'Jost',hub:'palace',
  pal:{bg:'#F6F2EC',ink:'#1E1B18',acc:'#B8925A',card:'#EFE8DC',acc2:'#7A5A32',nav:'#171C26',navInk:'#F9F7F3',navOn:'#171C26',hdrInk:'#1E1B18',glass:'#F6F2ECb8'},
@@ -804,6 +804,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       }
     };
   
+    // step 120: Gemini's shake fix (29 Nov) — the photo stays still and a circle clip opens over it (no scale + counter-scale, no slow-zoom on the cover)
     const c5i = {
       id: 'c5i',
       name: 'Cinema Chapters (Nocturne) · iPhone',
@@ -815,21 +816,21 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       dpal: { bg: '#000', ink: '#F4EDE2', acc: '#D8C197', acc2: '#C98B7A', card: '#141210', nav: '#1a1816', navInk: '#D8C197', navOn: '#000', hdrInk: '#D8C197', glass: '#ffffff10' },
       motion: [
         ['One spotlight in the dark', 'on load', 'Spotlight and gold dust sit inside a 390×844 stage with zero sideways overflow.'],
-        ['Iris opens inside 390×844 stage', 'scroll 0→1200px', 'Scales a 390×844 portrait and ring using transform inside a clip-path:inset(0) sticky stage—no 1120px element spill.'],
+        ['Iris opens inside 390×844 stage', 'scroll 0→1200px', 'Expands a circular iris inside the 390×844 clip-path:inset(0) stage without nested counter-scale shake.'],
         ['Letterbox & opening title', 'end of reveal', 'Top and bottom bars scale along Y while credits fade in smoothly.'],
         ['Chapters & clapperboard', 'scroll / tap', 'Roman-numeral chapters and live preview clapperboard.']
       ],
       render() {
         const E = evs(), RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
         return `<section data-stage style="height:${844 + 1200}px;position:relative"><div style="position:sticky;top:0;width:390px;height:844px;overflow:hidden;clip-path:inset(0);background:#000">
-          ${L('Spotlight', '', 'div', 'id="c5ig" style="position:absolute;left:25px;top:250px;width:340px;height:340px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%);will-change:opacity"')}
+          ${L('Spotlight', '', 'div', 'id="c5ig" style="position:absolute;left:25px;top:250px;width:340px;height:340px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%);pointer-events:none;will-change:opacity"')}
           ${L('Gold dust', parts('glow', 24), 'div', 'style="position:absolute;inset:0;pointer-events:none"')}
-          ${L('Cover photo (iris)', `<div id="c5ifi" style="position:absolute;inset:0;will-change:transform">${img(83, 'cover kb')}</div>`, 'div', 'id="c5if" style="position:absolute;left:0;top:0;width:390px;height:844px;border-radius:50%;overflow:hidden;transform:scale(.01);will-change:transform"')}
-          ${L('Iris ring', `<div id="c5ir" style="width:390px;height:390px;border-radius:50%;border:2px solid #D8C19788;box-sizing:border-box;transform:scale(.01);will-change:transform"></div>`, 'div', 'id="c5irwrap" style="position:absolute;left:0;top:227px;width:390px;height:390px;pointer-events:none;will-change:opacity"')}
-          ${L('Couple names', `<div style="font:500 40px Bodoni Moda;letter-spacing:8px">${nm()[0].toUpperCase()}</div><div style="font:italic 18px Bodoni Moda;color:#D8C197">&amp;</div><div style="font:500 40px Bodoni Moda;letter-spacing:8px">${(nm()[1] || '').toUpperCase()}</div><div style="font:600 9px Jost;letter-spacing:4px;color:#D8C197;margin-top:14px">A FILM IN ${E.length} CHAPTER${E.length > 1 ? 'S' : ''}</div>`, 'div', 'id="c5in" style="position:absolute;top:340px;left:0;right:0;text-align:center;color:#F4EDE2;will-change:opacity"')}
-          ${L('Letterbox top', '', 'div', 'id="c5ilt" style="position:absolute;top:0;left:0;right:0;height:140px;background:#000;z-index:3;transform:scaleY(0);transform-origin:top;will-change:transform"')}
-          ${L('Letterbox bottom', '', 'div', 'id="c5ilb" style="position:absolute;bottom:0;left:0;right:0;height:140px;background:#000;z-index:3;transform:scaleY(0);transform-origin:bottom;will-change:transform"')}
-          ${L('Opening credits', `<div style="font:italic 30px Bodoni Moda;color:#F4EDE2">${S.names}</div><div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;margin-top:6px">${S.date.toUpperCase()}</div>`, 'div', 'id="c5it" style="position:absolute;bottom:164px;left:0;right:0;text-align:center;z-index:4;opacity:0;will-change:opacity"')}
+          ${L('Cover photo (iris)', `<div id="c5if" style="position:absolute;left:0;top:0;width:390px;height:844px;clip-path:circle(0% at 50% 50%);will-change:clip-path,opacity">${img(83, 'cover')}</div>`)}
+          ${L('Iris ring', `<div id="c5ir" style="position:absolute;left:0;top:227px;width:390px;height:390px;border-radius:50%;border:2px solid #D8C19788;box-sizing:border-box;transform:scale(.02);transform-origin:50% 50%;pointer-events:none;will-change:transform,opacity"></div>`)}
+          ${L('Couple names', `<div style="font:500 40px Bodoni Moda;letter-spacing:8px">${nm()[0].toUpperCase()}</div><div style="font:italic 18px Bodoni Moda;color:#D8C197">&amp;</div><div style="font:500 40px Bodoni Moda;letter-spacing:8px">${(nm()[1] || '').toUpperCase()}</div><div style="font:600 9px Jost;letter-spacing:4px;color:#D8C197;margin-top:14px">A FILM IN ${E.length} CHAPTER${E.length > 1 ? 'S' : ''}</div>`, 'div', 'id="c5in" style="position:absolute;top:340px;left:0;right:0;text-align:center;color:#F4EDE2;pointer-events:none;will-change:opacity"')}
+          ${L('Letterbox top', '', 'div', 'id="c5ilt" style="position:absolute;top:0;left:0;right:0;height:140px;background:#000;z-index:3;transform:scaleY(0);transform-origin:top;pointer-events:none;will-change:transform"')}
+          ${L('Letterbox bottom', '', 'div', 'id="c5ilb" style="position:absolute;bottom:0;left:0;right:0;height:140px;background:#000;z-index:3;transform:scaleY(0);transform-origin:bottom;pointer-events:none;will-change:transform"')}
+          ${L('Opening credits', `<div style="font:italic 30px Bodoni Moda;color:#F4EDE2">${S.names}</div><div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;margin-top:6px">${S.date.toUpperCase()}</div>`, 'div', 'id="c5it" style="position:absolute;bottom:164px;left:0;right:0;text-align:center;z-index:4;opacity:0;pointer-events:none;will-change:opacity"')}
         </div></section>
         <div data-events></div>
         ${E.map((e, i) => `<section data-l="Event · ${e.n}" style="padding:80px 0 40px;text-align:center;background:#000;color:#F4EDE2">
@@ -848,33 +849,35 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
       },
       scroll(vp) {
         const q = id => vp.querySelector('#' + id);
-        const f = q('c5if'), fi = q('c5ifi'), r = q('c5ir'), rw = q('c5irwrap'), n = q('c5in'), g = q('c5ig'), lt = q('c5ilt'), lb = q('c5ilb'), t = q('c5it');
-        if (!f || !fi) return;
+        const f = q('c5if'), r = q('c5ir'), n = q('c5in'), g = q('c5ig'), lt = q('c5ilt'), lb = q('c5ilb'), t = q('c5it');
+        if (!f) return;
         if (isCalm(vp)) {
-          setTransform(f, 'scale(2.3)');
-          setTransform(fi, 'scale(0.435)');
-          setTransform(r, 'scale(2.3)');
-          setOpacity(rw, 0);
-          setOpacity(n, 0);
-          setOpacity(g, 0);
-          setTransform(lt, 'scaleY(1)');
-          setTransform(lb, 'scaleY(1)');
-          setOpacity(t, 1);
+          f.style.clipPath = 'circle(470px at 50% 50%)';
+          f.style.opacity = '1';
+          if (r) { r.style.transform = 'scale(2.41)'; r.style.opacity = '0'; }
+          if (n) n.style.opacity = '0';
+          if (g) g.style.opacity = '0';
+          if (lt) lt.style.transform = 'scaleY(1)';
+          if (lb) lb.style.transform = 'scaleY(1)';
+          if (t) t.style.opacity = '1';
           return;
         }
         const p = clamp01(vp.scrollTop / 1200);
         const irisP = easeInOutSine(clamp01(p / 0.72));
-        const s = 0.01 + irisP * 2.29;
-        setTransform(f, `scale(${s.toFixed(4)})`);
-        setTransform(fi, `scale(${(1 / s).toFixed(4)})`);
-        if (r) setTransform(r, `scale(${s.toFixed(4)})`);
-        if (rw) setOpacity(rw, p < 0.85 ? 1 : 0);
-        setOpacity(n, 1 - clamp01(p / 0.55));
-        setOpacity(g, 1 - p);
-        const bars = clamp01((p - 0.72) / 0.22);   // Claude: renamed (was "lb", the same name as the bottom bar, which crashed)
-        if (lt) setTransform(lt, `scaleY(${bars.toFixed(3)})`);
-        if (lb) setTransform(lb, `scaleY(${bars.toFixed(3)})`);
-        setOpacity(t, clamp01((p - 0.84) / 0.16));
+        const radius = irisP * 470;   // Claude: px, so it opens at the original's pace (470 = half the 390×844 diagonal: fully open)
+        f.style.clipPath = `circle(${radius.toFixed(1)}px at 50% 50%)`;
+        f.style.opacity = String(clamp01(irisP * 2.5));
+        if (r) {
+          const ringScale = Math.max(0.02, radius / 195).toFixed(3);   // Claude: the ring (195 px radius) follows the clip edge
+          r.style.transform = `scale(${ringScale})`;
+          r.style.opacity = String(p < 0.85 ? 1 : 0);
+        }
+        if (n) n.style.opacity = String(1 - clamp01(p / 0.55));
+        if (g) g.style.opacity = String(1 - p);
+        const bars = clamp01((p - 0.72) / 0.22);
+        if (lt) lt.style.transform = `scaleY(${bars.toFixed(3)})`;
+        if (lb) lb.style.transform = `scaleY(${bars.toFixed(3)})`;
+        if (t) t.style.opacity = String(clamp01((p - 0.84) / 0.16));
       }
     };
   
@@ -1170,8 +1173,8 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
         return `<style>
           .c5w-wrap{position:relative;width:1200px;background:#000;color:#F4EDE2;overflow-x:clip}
           .c5w-stage{position:sticky;top:0;width:1200px;height:750px;overflow:hidden;clip-path:inset(0);background:#000}
-          .c5w-iris-wrap{position:absolute;left:225px;top:0;width:750px;height:750px;border-radius:50%;overflow:hidden;transform:scale(.01);transform-origin:50% 50%;will-change:transform}
-          .c5w-iris-inner{position:absolute;left:-225px;top:0;width:1200px;height:750px;will-change:transform}
+          .c5w-iris-wrap{position:absolute;left:0;top:0;width:1200px;height:750px;clip-path:circle(4px at 50% 50%);will-change:clip-path}
+          .c5w-iris-inner{position:absolute;left:0;top:0;width:1200px;height:750px}
           .c5w-ring-wrap{position:absolute;left:225px;top:0;width:750px;height:750px;pointer-events:none;will-change:opacity}
           .c5w-ring{width:750px;height:750px;border-radius:50%;border:2px solid #D8C19788;transform:scale(.01);transform-origin:50% 50%;will-change:transform}
           .c5w-bar-t{position:absolute;left:0;right:0;top:0;height:86px;background:#000;z-index:3;transform:scaleY(0);transform-origin:top;will-change:transform}
@@ -1193,7 +1196,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
             <div class="c5w-stage">
               ${L('Spotlight', '', 'div', 'id="c5wg" style="position:absolute;left:360px;top:135px;width:480px;height:480px;border-radius:50%;background:radial-gradient(#D8C19766,transparent 70%);pointer-events:none;will-change:opacity"')}
               ${L('Gold dust', parts('glow', 28), 'div', 'style="position:absolute;inset:0;pointer-events:none"')}
-              ${L('Cover photo (iris)', `<div class="c5w-iris-wrap" id="c5wf"><div class="c5w-iris-inner" id="c5wfi">${img(83, 'cover kb')}</div></div>`)}
+              ${L('Cover photo (iris)', `<div class="c5w-iris-wrap" id="c5wf"><div class="c5w-iris-inner" id="c5wfi">${img(83, 'cover')}</div></div>`)}
               ${L('Iris ring', `<div class="c5w-ring-wrap" id="c5wrw"><div class="c5w-ring" id="c5wr"></div></div>`)}
               ${L('Couple names', `<div style="font:500 54px/1.05 Bodoni Moda;letter-spacing:10px">${nm()[0].toUpperCase()}</div><div style="font:italic 22px Bodoni Moda;color:#D8C197;margin:4px 0">&amp;</div><div style="font:500 54px/1.05 Bodoni Moda;letter-spacing:10px">${(nm()[1] || '').toUpperCase()}</div><div style="font:600 11px Jost;letter-spacing:4px;color:#D8C197;margin-top:16px">A FILM IN ${E.length} CHAPTER${E.length > 1 ? 'S' : ''}</div>`, 'div', 'id="c5wn" style="position:absolute;top:220px;left:240px;right:240px;text-align:center;color:#F4EDE2;z-index:2;pointer-events:none;will-change:opacity"')}
               ${L('Letterbox top', '', 'div', 'class="c5w-bar-t" id="c5wlt"')}
@@ -1244,8 +1247,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
         if (!f || !fi) return;
         const calm = window.pgCalm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         if (calm) {
-          f.style.transform = 'scale(2.1)';
-          fi.style.transform = 'scale(0.4762)';
+          f.style.clipPath = 'circle(800px at 50% 50%)';
           if (r) r.style.transform = 'scale(2.1)';
           if (rw) rw.style.opacity = '0';
           if (n) n.style.opacity = '0';
@@ -1258,8 +1260,7 @@ const G3={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minimal L
         const p = Math.max(0, Math.min(1, vp.scrollTop / 1100));
         const ip = Math.max(0, Math.min(1, p / 0.72));
         const s = 0.01 + ip * 2.09;
-        f.style.transform = `scale(${s.toFixed(4)})`;
-        fi.style.transform = `scale(${(1 / s).toFixed(4)})`;
+        f.style.clipPath = `circle(${(375 * s).toFixed(1)}px at 50% 50%)`;   // step 120: a circle clip over a still photo (no scale + counter-scale shake)
         if (r) r.style.transform = `scale(${s.toFixed(4)})`;
         if (rw) rw.style.opacity = p < 0.85 ? '1' : '0';
         if (n) n.style.opacity = String(Math.max(0, 1 - p * 1.8));
