@@ -75,7 +75,7 @@ assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 2, 'status counts bo
 
 const completionMailStart = mail.length;
 call('requestCode', { email: 'adcmediaa@gmail.com' });
-const lockedRouteCode = /code: (\\d{6})/.exec(mail[mail.length - 1].subject)[1];
+const lockedRouteCode = /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1];
 let lockedRouteResult = null;
 const start = call('prepServerStart', { g, coupleKey: ck });
 assert.equal(start.ok, true, 'server mode starts');
