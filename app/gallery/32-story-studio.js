@@ -160,6 +160,46 @@ const C3={id:'c3',src:'Claude',name:'Cloud Pages',venue:'Mountain destination',f
   q('c3m1').style.transform=`translateY(${p*40}px)`;q('c3m2').style.transform=`translateY(${p*90}px)`;q('c3f').style.transform=`translateY(${(1-Math.max(0,(p-.45)/.55))*100}%)`;
   const o=Math.max(0,(p-.8)/.2),y=v=>(v*(1-o)).toFixed(1)+'%';q('c3f').style.clipPath=`polygon(0 100%,0 ${y(62)},20% ${y(52)},38% ${y(58)},59% ${y(44)},80% ${y(56)},100% ${y(49)},100% 100%)`}};   // step 114: the mountain edge flattens smoothly (it snapped)
 
+
+// step 124: Cloud Pages phone opening as a screen-size card, using the step 123 engine unchanged.
+C3.card={
+ render(){const cl=(x,y,r,k)=>`<g class="pc3-cloud" data-d="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r}" cy="${y+10}" r="${r*.8}" fill="#fff"/><circle cx="${x-r}" cy="${y+14}" r="${r*.7}" fill="#fff"/></g>`;
+ return `<section data-stage class="pcard" style="height:calc(var(--pss-vh,100svh) + 1200px);position:relative"><div class="pcard-pin"><div class="pcard-card">
+ ${L('Mountains (far)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,560 L80,470 L150,520 L230,410 L310,500 L390,450 V844 H0Z" fill="#5D6C70" opacity=".55"/></svg>`,'div','id="c3m1" class="pc3-far"')}
+ ${L('Mountains (near)',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><path d="M0,640 L110,560 L200,620 L290,560 L390,610 V844 H0Z" fill="#1E3A2C"/></svg>`,'div','id="c3m2" class="pc3-near"')}
+ ${L('Cover photo (in mountain)',img(1,'cover'),'div','id="c3f" class="pc3-frame"')}
+ ${L('Clouds',`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">${cl(80,220,90,-1)}${cl(300,300,110,1)}${cl(140,470,120,-1)}${cl(330,560,100,1)}${cl(60,680,110,-1)}${cl(250,760,120,1)}</svg>`,'div','class="pc3-clouds"')}
+ ${L('Couple names',`<div>${nm()[0]}</div><div class="pc3-amp">&amp; ${nm()[1]||''}</div>`,'div','id="c3n" class="pc3-names"')}
+ ${L('Date',S.date.toUpperCase(),'div','id="c3d" class="pc3-date"')}
+ </div></div></section>
+ <style>
+ .pcard-pin{position:sticky;top:0;height:var(--pss-vh,100svh);padding:10px;box-sizing:border-box;background:#000}
+ .pcard-card{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:linear-gradient(#DCE6EA,#EEF0EB);isolation:isolate}
+ .pc3-far,.pc3-near,.pc3-frame,.pc3-clouds{position:absolute;inset:0;pointer-events:none}
+ .pc3-far,.pc3-near,.pc3-clouds{will-change:transform,opacity}
+ .pc3-frame{clip-path:inset(58% 0 0 0);will-change:clip-path,transform}
+ .pc3-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+ .pc3-clouds{z-index:3}
+ .pc3-names{position:absolute;z-index:4;top:35%;left:0;right:0;text-align:center;color:#1E3A2C;font:66px/1 'Instrument Serif';opacity:0;transform:translateY(60px);pointer-events:none;text-shadow:0 2px 14px #fff8;will-change:transform,opacity}
+ .pc3-amp{font-style:italic;font-size:50px}
+ .pc3-date{position:absolute;z-index:4;top:49%;left:0;right:0;text-align:center;font:600 12px Jost;letter-spacing:4px;color:#5D6C70;will-change:transform,opacity}
+ .pcard-end .pc3-frame{clip-path:inset(0)}.pcard-end .pc3-names{opacity:0;transform:translateY(-18px)}.pcard-end .pc3-date{opacity:0}
+ </style>`},
+ anim(root,scroller,calm){const q=x=>root.querySelector(x),st=q('[data-stage].pcard');if(!st)return null;
+  if(calm){root.classList.add('pcard-end');return null}
+  const tl=gsap.timeline({scrollTrigger:{trigger:st,scroller:scroller||window,start:'top top',end:'bottom bottom',scrub:.6}});
+  tl.to(q('.pc3-far'),{y:40,duration:1,ease:'none'},0)
+   .to(q('.pc3-near'),{y:90,duration:1,ease:'none'},0)
+   .fromTo(q('.pc3-frame'),{clipPath:'inset(58% 0 0 0)'},{clipPath:'inset(0% 0 0 0)',duration:.72,ease:'power2.out'},.08)
+   .to(q('.pc3-clouds'),{x:0,opacity:.96,duration:.85,ease:'none'},0)
+   .to(q('.pc3-clouds svg'),{x:0,duration:.85,ease:'none'},0)
+   .to(q('.pc3-cloud'),{x:(i,t)=>Number(t.dataset.d)*235,duration:.85,ease:'none'},0)
+   .fromTo(q('.pc3-names'),{opacity:0,y:60},{opacity:1,y:0,duration:.4,ease:'power2.out'},.2)
+   .to(q('.pc3-date'),{opacity:0,duration:.3,ease:'none'},.7)
+   .to(q('.pc3-names'),{opacity:0,y:-18,duration:.25,ease:'none'},.78);
+  return tl}
+};
+
 const blob=(cx,cy,r,seed,k=9,j=.28)=>{let s=seed*9301,R=()=>{s=(s*9301+49297)%233280;return s/233280};const pts=[];for(let i=0;i<k;i++){const a=2*Math.PI*i/k,rr=r*(1+(R()*2-1)*j);pts.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}
  let d='';for(let i=0;i<k;i++){const a=pts[i],b=pts[(i+1)%k],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=i?`Q${a[0].toFixed(1)},${a[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)} `:`M${m[0].toFixed(1)},${m[1].toFixed(1)} `}
  const a=pts[0],m=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];return d+`Q${a[0].toFixed(1)},${a[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}Z`};
