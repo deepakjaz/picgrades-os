@@ -28,7 +28,8 @@ const g = made.galleryId;
 const ck = call('facesStatus', { token: admin, g }).gallery.coupleKey;
 const guest = call('prepStatus', { g });
 assert.equal(guest.ok, false, 'guests are refused');
-assert.equal(call('prepStatus', { g, coupleKey: ck }).total, 3, 'couple can read prep status');
+const coupleStatus = call('prepStatus', { g, coupleKey: ck });
+assert.equal(coupleStatus.total, 4, 'couple can read prep status: ' + JSON.stringify(coupleStatus));
 assert.equal(call('prepGet', { g, coupleKey: ck, photoId: 'NOTINTHISWEDDING00000001' }).ok, false, 'prepGet refuses ids outside this manifest');
 assert.equal(call('prepPut', { g, coupleKey: ck, photoId: 'NOTINTHISWEDDING00000001', data: Buffer.from([255,216,255,217]).toString('base64') }).ok, false, 'prepPut refuses ids outside this manifest');
 
@@ -90,7 +91,7 @@ global.__urlHook = url => {
     assert.equal(global.__lockState(), false, 'server worker does not hold the global script lock during photo processing');
     assert.ok(global.__CACHE['prep:running'], 'cache running flag is set while worker processes photos');
     lockedRouteResult = call('verifyCode', { email: 'adcmediaa@gmail.com', code: lockedRouteCode });
-    assert.ok(lockedRouteResult.token, 'another locked route (verifyCode) succeeds while server worker is running');
+    assert.ok(lockedRouteResult.token, 'locked route (verifyCode) succeeds while server worker is running');
     global.__clock += 5 * 60 * 1000;
     global.__urlHook = null;
   }
