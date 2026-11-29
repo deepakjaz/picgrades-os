@@ -69,7 +69,7 @@ async function pgDownload(m, original) {
   const sourceId = original ? m.id : pgWebId(m.id);
   const name = pgFileName(m);
   const saveBlob = (blob) => {
-    const file = new File([blob], name, { type: 'image/jpeg' });
+    const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
     if (PG_IOS && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -79,10 +79,7 @@ async function pgDownload(m, original) {
     if (pgBlobCache[sourceId]) { await saveBlob(pgBlobCache[sourceId]); return; }
     showToast('Getting the photo…');
     const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=d'); if (!r.ok) throw new Error('fetch');
-    const downloaded = await r.blob();
-    const signature = new Uint8Array(await downloaded.slice(0, 2).arrayBuffer());
-    const isJpeg = signature.length === 2 && signature[0] === 0xff && signature[1] === 0xd8;
-    const blob = isJpeg ? new Blob([downloaded], { type: 'image/jpeg' }) : await pgAsJpeg(downloaded);
+    const blob = await r.blob(); // Download bytes are already the Drive file; never resize or re-encode here.
     pgBlobCache[sourceId] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
