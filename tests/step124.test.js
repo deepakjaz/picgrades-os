@@ -10,7 +10,7 @@ function login(email) {
 }
 
 const W = 'PREPAREPHOTOSWEDDING00000001';
-DRIVE.folders[W] = { name: W, access: 'PRIVATE' };
+DRIVE.folders[W] = { name: W, access: 'ANYONE_WITH_LINK' };
 DRIVE.folders[W + 'event'] = { name: 'Ceremony', parent: W };
 const IDS = ['PREP124PHOTO0000000001', 'PREP124PHOTO0000000002', 'PREP124PHOTO0000000003', 'PREP124PHOTO0000000004'];
 IDS.forEach((id, i) => {
