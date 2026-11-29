@@ -239,7 +239,7 @@
     (GALLERY.events || []).forEach(e => { const ids = (e.photos || []).map(p => p.id); if (ids.length) groups.push([e.name, ids]); });
     const cur = E.inst.photo(slot), mine = !!(E.tune.photos || {})[slot];
     const back = h('div', 'pgte-back'), sh = h('div', 'pgte-pick'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Choose a photo');
-    sh.innerHTML = '<div class="pgte-pick-top"><b>Choose a photo</b>' + (cur && PGTune.canFrame(E.kind) ? '<button type="button" class="pgte-mini pgte-frameit">Frame this one</button>' : '') + (mine ? '<button type="button" class="pgte-mini pgte-auto">Use automatic</button>' : '') + '<button type="button" class="pgte-x" aria-label="Close">✕</button></div>' +
+    sh.innerHTML = '<div class="pgte-pick-top"><b>Choose a photo</b>' + (cur && PGTune.canFrame(E.kind) ? '<button type="button" class="pgte-mini pgte-frameit">Move &amp; zoom</button>' : '') + (mine ? '<button type="button" class="pgte-mini pgte-auto">Use automatic</button>' : '') + '<button type="button" class="pgte-x" aria-label="Close">✕</button></div>' +
       '<div class="pgte-pick-list">' + groups.map(([name, ids], gi) => '<h6>' + esc(name) + '</h6><div class="pgte-grid" data-g="' + gi + '">' + ids.slice(0, 48).map(id => '<button type="button" data-id="' + esc(id) + '" class="' + (id === cur ? 'on' : '') + '"><img loading="lazy" alt="" src="' + pgImg(id, 240) + '"></button>').join('') +
         (ids.length > 48 ? '<button type="button" class="pgte-more" data-more="' + gi + '">All ' + ids.length + '</button>' : '') + '</div>').join('') + '</div>';
     const shut = () => { back.remove(); sh.remove(); };
