@@ -320,7 +320,7 @@
         var pending = Array.isArray(statusRes.pending) ? statusRes.pending.slice() : [];
 
         if (pending.length === 0) {
-          setMessage('All photos are already prepared.');
+          setMessage(state.skippedCount > 0 ? 'No more photos are queued. Some photos were skipped; see the list below.' : 'All photos are already prepared.');
           return;
         }
 
