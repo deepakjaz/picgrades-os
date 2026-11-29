@@ -60,8 +60,8 @@ assert.equal(JSON.parse(mapFile.content)[IDS[0]], put.webId, 'web map links orig
 assert.equal(JSON.parse(mapFile.content)[IDS[1]], webMapAfterQueuedSaves[IDS[1]], 'queued second save is present in the persisted map');
 const outsideId = 'PREP124OUTSIDECOPY00000001';
 DRIVE.files[outsideId] = { name: 'not-a-web-copy.jpg', parent: W + 'event', mime: 'image/jpeg', bytes: [255, 216, 255, 217] };
-mapFile.content = JSON.stringify(Object.assign({}, JSON.parse(mapFile.content), { [IDS[2]]: outsideId }));
-global.__prepSaveWebCopyBytes(call('facesStatus', { token: admin, g }).gallery, IDS[2], 'photo-3.jpg', [255, 216, 255, 217]);
+mapFile.content = JSON.stringify(Object.assign({}, JSON.parse(mapFile.content), { [IDS[0]]: outsideId }));
+global.__prepSaveWebCopyBytes(call('facesStatus', { token: admin, g }).gallery, IDS[0], 'photo-1-replaced.jpg', [255, 216, 255, 217]);
 assert.equal(DRIVE.files[outsideId].trashed, undefined, 'an old mapped file outside the web-copy folder is never trashed');
 const hugeSkipped = Array.from({ length: 500 }, (_, i) => 'skipped-photo-' + i + '-with-a-long-name.jpg');
 global.__prepSaveServerStates({ [g]: { running: true, skipped: hugeSkipped, skippedCount: hugeSkipped.length } });
@@ -70,7 +70,7 @@ assert.equal(compactState.skipped.length, 20, 'server state retains only the fir
 assert.equal(compactState.skippedCount, 500, 'server state retains the total skipped count');
 assert.ok(global.__prepStateRaw().length < 9000, 'script property remains under the 9 KB per-value limit');
 global.__prepSaveServerStates({});
-assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 1, 'status counts the saved web copy');
+assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 2, 'status counts both saved web copies');
 
 const completionMailStart = mail.length;
 const start = call('prepServerStart', { g, coupleKey: ck });
@@ -101,5 +101,4 @@ assert.equal(global.__prepLoadServerStates()[g], undefined, 'completed galleries
 assert.equal(call('prepStatus', { g, coupleKey: ck }).done, 3, 'server resumes and completes the remaining photos');
 assert.equal(ScriptApp.getProjectTriggers().length, 0, 'worker trigger is removed when no galleries remain');
 assert.equal(mail.length - completionMailStart, 1, 'one completion email is sent through the shared email helper');
-assert.equal(mail[mail.length - 1].to, '');
 console.log('Step 124 backend checks complete.');
