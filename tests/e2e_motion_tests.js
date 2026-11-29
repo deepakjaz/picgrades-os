@@ -54,6 +54,13 @@ const srv = http.createServer((req, res) => {
     ok(r.badge === 'Test 4', 'the test choice stays while moving around the app (same tab)');
     r = await look('?pgtest=5');
     ok(r.badge === 'Test 5' && !!r.zoom && r.kb === 0, 'test 5: everything but the slow-zoom');
+    // step 125: 6 and 7 calm the APP around the story (no glass blur, the bottom bar stays still; 7 also hides the bars)
+    const app = async q => { await look(q); await pg.evaluate(() => window.scrollTo(0, 900)); await pg.waitForTimeout(400);
+      return pg.evaluate(() => { const n = document.getElementById('globalNav'); return { badge: (document.getElementById('pgTestBadge') || {}).textContent || '', blur: n ? getComputedStyle(n).backdropFilter || getComputedStyle(n).webkitBackdropFilter || 'none' : 'none', shrunk: !!(n && n.classList.contains('scrolled')), shown: !!(n && n.getClientRects().length), head: !!(document.querySelector('.pghd') && document.querySelector('.pghd').getClientRects().length) }; }); };
+    r = await app('?pgtest=6');
+    ok(r.badge === 'Test 6' && r.blur === 'none' && !r.shrunk && r.shown, 'test 6: no glass blur, the bottom bar stays still while scrolling (' + JSON.stringify(r) + ')');
+    r = await app('?pgtest=7');
+    ok(r.badge === 'Test 7' && !r.shown && !r.head, 'test 7: the app bars are hidden — only the story (' + JSON.stringify(r) + ')');
     r = await look('?pgtest=0');
     ok(!r.badge && !!r.zoom && r.kb > 0, 'pgtest=0: back to normal — badge gone, zoom and slow-zoom back');
     await pg.close();

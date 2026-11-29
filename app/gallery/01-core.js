@@ -606,6 +606,7 @@ document.getElementById('mkShareBtn').addEventListener('click', pgShare);
   let lastStripY = stripScroller ? stripScroller.scrollTop : 0;
 
   window.addEventListener('scroll', () => {
+    if (document.documentElement.classList.contains('pg-t-nodock')) return;   // step 125 test (?pgtest=6/7): the bar stays still
     const current = window.scrollY || document.documentElement.scrollTop || 0;
     const atEnd = current + window.innerHeight >= document.documentElement.scrollHeight - 24;   // at the bottom the full bar comes back (the page has room for it)
     if (current <= 4 || (atEnd && current > 0)) nav.classList.remove('scrolled');
