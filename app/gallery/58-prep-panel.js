@@ -360,7 +360,12 @@
           throw new Error((res && res.error) || 'Could not start background job');
         }
         state.server = res.server || { running: true, startedAt: new Date().toISOString() };
-        setMessage('Background job started. You can close this page now.');
+        if (state.server.running) {
+          setMessage('Background job started. You can close this page now.');
+        } else {
+          await refreshStatus();
+          setMessage('All photos are already prepared.');
+        }
         updateUi();
       } catch (err) {
         setError(err && err.message ? err.message : 'Could not start background job.');
