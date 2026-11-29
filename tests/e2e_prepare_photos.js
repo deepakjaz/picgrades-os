@@ -6,7 +6,7 @@ const { call, mail, DRIVE } = require('./gas_mock');
 const root = path.join(__dirname, '..');
 const W = 'PREPAREPHOTOSE2EWEDDING000001';
 const PHOTO = 'PREP124E2EPHOTO0000000001';
-DRIVE.folders[W] = { name: W, access: 'PRIVATE' };
+DRIVE.folders[W] = { name: W, access: 'ANYONE_WITH_LINK' };
 DRIVE.folders[W + 'event'] = { name: 'Ceremony', parent: W };
 DRIVE.files[PHOTO] = { name: 'large-test.jpg', parent: W + 'event', mime: 'image/jpeg', bytes: [255, 216, 255, 217] };
 
