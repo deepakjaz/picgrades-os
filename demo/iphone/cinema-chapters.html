@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cinema Chapters · Story Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --bg: #0c0b0a;
+    --surface: #171513;
+    --ink: #f6efe4;
+    --muted: #b7ab9a;
+    --accent: #d8be8a;
+    --accent-2: #8c2332;
+    --line: rgba(216, 190, 138, 0.24);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .pg-hero-vh {
+    min-height: 100svh;
+    min-height: 100lvh;
+  }
+  .pg-container {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .pg-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pg-action-btn {
+    min-height: 46px;
+    padding: 12px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .pg-action-btn.primary {
+    background: var(--accent);
+    color: #16120c;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .pg-action-btn:active { transform: scale(0.98); }
+  .pg-notes-list { display: grid; gap: 12px; margin-top: 14px; }
+  .pg-note-card {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .pg-note-card q { font-family: var(--font-display); font-size: 19px; line-height: 1.4; display: block; }
+  .pg-note-card small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .pg-credit {
+    margin-top: 28px;
+    padding-bottom: 44px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  body.cc-body {
+    --bg: #08080a;
+    --surface: #141317;
+    --ink: #f7f2e7;
+    --muted: #b8ae9e;
+    --accent: #dfc38d;
+    --accent-2: #d8c197;
+    --line: rgba(223, 195, 141, 0.25);
+  }
+  .cc-top-nav {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 14px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: rgba(15, 14, 18, 0.78);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .cc-stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 2200px;
+    overflow-x: clip;
+  }
+  .cc-pin {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    min-height: 100svh;
+    min-height: 100lvh;
+    overflow: hidden;
+    background: #070709;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cc-spotlight {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(223, 195, 141, 0.28) 0%, rgba(223, 195, 141, 0.06) 48%, transparent 72%);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .cc-photo-frame {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 540px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.86);
+    will-change: transform, opacity;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .cc-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .cc-title-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .cc-kicker {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .cc-names {
+    font-family: var(--font-display);
+    font-size: clamp(42px, 11vw, 64px);
+    line-height: 1.02;
+    font-weight: 500;
+    color: #fffaf0;
+    text-shadow: 0 6px 26px rgba(0, 0, 0, 0.65);
+  }
+  .cc-names em {
+    display: block;
+    font-style: italic;
+    font-size: 0.62em;
+    color: var(--accent);
+    margin: 2px 0;
+  }
+  .cc-date {
+    margin-top: 12px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cc-bar-top, .cc-bar-bot {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 76px;
+    background: #040405;
+    z-index: 8;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .cc-bar-top { top: 0; transform: translateY(-100%); opacity: 0; }
+  .cc-bar-bot { bottom: 0; transform: translateY(100%); opacity: 0; }
+  .cc-credits-roll {
+    position: absolute;
+    bottom: 88px;
+    left: 0;
+    width: 100%;
+    z-index: 9;
+    text-align: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .cc-chapters {
+    padding: 40px 0 24px;
+  }
+  .cc-chapter-card {
+    margin-top: 22px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .cc-chapter-head {
+    padding: 16px 18px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .cc-roman {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cc-chapter-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.1;
+    margin: 4px 0 0;
+  }
+  .cc-chapter-date {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .cc-strip-viewport {
+    width: 100%;
+    overflow: hidden;
+    padding: 10px 0 16px;
+    background: #0b0a0d;
+    border-top: 1px dashed rgba(223, 195, 141, 0.22);
+    border-bottom: 1px dashed rgba(223, 195, 141, 0.22);
+  }
+  .cc-strip-track {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    padding: 0 14px;
+    will-change: transform;
+  }
+  .cc-frame-thumb {
+    width: 124px;
+    height: 158px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border: 1px solid rgba(223, 195, 141, 0.2);
+  }
+  .cc-frame-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .cc-open-btn-wrap {
+    padding: 12px 18px 16px;
+  }
+  .cc-guest-section {
+    padding: 28px 0 16px;
+  }
+  .cc-section-heading {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0 0 14px;
+  }
+</style>
+</head>
+<body class="cc-body">
+  <a href="index.html" class="cc-top-nav" data-part="Back to index">← All Templates</a>
+
+  <div class="cc-stage-wrap" data-part="Cinema stage">
+    <div class="cc-pin" id="ccPin">
+      <div class="cc-spotlight" id="ccSpot" data-part="Spotlight"></div>
+      <div class="cc-photo-frame" id="ccFrame" data-part="Cover photo">
+        <img id="ccCoverImg" alt="" loading="eager" decoding="async">
+      </div>
+      <div class="cc-title-overlay" id="ccTitle" data-part="Couple names">
+        <span class="cc-kicker" data-part="Venue kicker"></span>
+        <h1 class="cc-names" id="ccNames"></h1>
+        <div class="cc-date" id="ccDate" data-part="Wedding date"></div>
+      </div>
+      <div class="cc-bar-top" id="ccBarTop" data-part="Top letterbox bar"></div>
+      <div class="cc-bar-bot" id="ccBarBot" data-part="Bottom letterbox bar"></div>
+      <div class="cc-credits-roll" id="ccCredits" data-part="Opening credits"></div>
+    </div>
+  </div>
+
+  <main class="pg-container">
+    <section class="cc-chapters" id="ccChapters" data-part="Chapters list">
+      <div class="cc-roman">Nocturne Programme</div>
+      <h2 class="cc-section-heading">Chapters</h2>
+      <div id="ccChapterCards"></div>
+    </section>
+
+    <section class="cc-guest-section" data-part="Guest actions">
+      <h2 class="cc-section-heading">Share &amp; Explore</h2>
+      <div class="pg-actions-grid">
+        <button type="button" class="pg-action-btn primary" data-part="Find me button" onclick="pg('findMe')">Find me</button>
+        <button type="button" class="pg-action-btn" data-part="Moments button" onclick="pg('moments')">Moments</button>
+        <button type="button" class="pg-action-btn" data-part="Make a reel button" onclick="pg('reel')">Make a reel</button>
+        <button type="button" class="pg-action-btn" data-part="Make a post button" onclick="pg('post')">Make a post</button>
+        <button type="button" class="pg-action-btn" data-part="Add a moment button" onclick="pg('addMoment')" style="grid-column: 1 / -1;">Add a moment</button>
+      </div>
+    </section>
+
+    <section class="cc-guest-section" data-part="Notes and blessings">
+      <h2 class="cc-section-heading">Blessings</h2>
+      <div class="pg-notes-list" id="ccNotes"></div>
+      <div style="margin-top: 12px;">
+        <button type="button" class="pg-action-btn" data-part="Open notes button" onclick="pg('notes')">Read &amp; write blessings</button>
+      </div>
+    </section>
+
+    <footer class="pg-credit" id="ccCredit" data-part="Studio credit"></footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const WEDDING = {
+      names: ['Anika', 'Rohan'],
+      date: '14 December 2026',
+      venue: 'Udaipur',
+      studio: 'Studio Alpha',
+      cover: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=80',
+      photos: [
+        'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1591604466107-ec972577a82d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80'
+      ],
+      events: [
+        {
+          name: 'Haldi',
+          date: '12 Dec · Morning',
+          cover: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+          photos: [
+            'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          name: 'Sangeet',
+          date: '12 Dec · Evening',
+          cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+          photos: [
+            'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1591604466107-ec972577a82d?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          name: 'Pheras',
+          date: '13 Dec · Sunset',
+          cover: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+          photos: [
+            'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80'
+          ]
+        },
+        {
+          name: 'Reception',
+          date: '14 Dec · Night',
+          cover: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+          photos: [
+            'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1591604466107-ec972577a82d?auto=format&fit=crop&w=900&q=80'
+          ]
+        }
+      ],
+      notes: [
+        { text: 'May your life be full of laughter and quiet mornings together.', by: 'Meera Aunty' },
+        { text: 'Celebrating Anika & Rohan under the Udaipur stars.', by: 'Vikram & Tara' }
+      ]
+    };
+
+    function pg(action, detail) {
+      console.log('[PicGrades]', action, detail ?? '');
+    }
+
+    (function renderCinema(W) {
+      const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+      const kickerEl = document.querySelector('.cc-kicker');
+      const namesEl = document.getElementById('ccNames');
+      const dateEl = document.getElementById('ccDate');
+      const coverImg = document.getElementById('ccCoverImg');
+      const creditsEl = document.getElementById('ccCredits');
+      const cardsWrap = document.getElementById('ccChapterCards');
+      const notesWrap = document.getElementById('ccNotes');
+      const creditFoot = document.getElementById('ccCredit');
+
+      if (kickerEl) kickerEl.textContent = (W.venue || '') + ' · Nocturne';
+      if (namesEl) {
+        const p1 = (W.names && W.names[0]) || '';
+        const p2 = (W.names && W.names[1]) || '';
+        namesEl.innerHTML = '';
+        namesEl.appendChild(document.createTextNode(p1));
+        if (p2) {
+          const amp = document.createElement('em');
+          amp.textContent = '&';
+          namesEl.appendChild(amp);
+          namesEl.appendChild(document.createTextNode(p2));
+        }
+      }
+      if (dateEl) dateEl.textContent = W.date || '';
+      if (coverImg) {
+        coverImg.src = W.cover || (W.photos && W.photos[0]) || '';
+        coverImg.alt = ((W.names || []).join(' & ') || 'Couple') + ' cover portrait';
+      }
+      if (creditsEl) {
+        creditsEl.textContent = ((W.names || []).join(' & ') || '') + (W.date ? ' · ' + W.date : '');
+      }
+      if (creditFoot) {
+        creditFoot.textContent = W.studio ? 'Photographed by ' + W.studio : '';
+      }
+
+      const pool = Array.isArray(W.photos) && W.photos.length ? W.photos : (W.cover ? [W.cover] : []);
+      const evList = Array.isArray(W.events) ? W.events : [];
+      if (cardsWrap) {
+        cardsWrap.innerHTML = '';
+        evList.forEach((ev, idx) => {
+          const article = document.createElement('article');
+          article.className = 'cc-chapter-card';
+          article.setAttribute('data-part', 'Chapter · ' + (ev.name || ('Event ' + (idx + 1))));
+
+          const head = document.createElement('div');
+          head.className = 'cc-chapter-head';
+          const left = document.createElement('div');
+          const rom = document.createElement('div');
+          rom.className = 'cc-roman';
+          rom.textContent = 'Chapter ' + (ROMAN[idx] || (idx + 1));
+          const h3 = document.createElement('h3');
+          h3.className = 'cc-chapter-title';
+          h3.textContent = ev.name || ('Event ' + (idx + 1));
+          left.append(rom, h3);
+
+          const dt = document.createElement('div');
+          dt.className = 'cc-chapter-date';
+          dt.textContent = ev.date || '';
+          head.append(left, dt);
+
+          const stripVp = document.createElement('div');
+          stripVp.className = 'cc-strip-viewport';
+          stripVp.setAttribute('data-part', 'Film strip · ' + (ev.name || ('Event ' + (idx + 1))));
+
+          const track = document.createElement('div');
+          track.className = 'cc-strip-track';
+          const frames = (Array.isArray(ev.photos) && ev.photos.length ? ev.photos : (ev.cover ? [ev.cover] : pool));
+          const repeated = frames.concat(frames);
+          repeated.forEach((srcUrl) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'cc-frame-thumb';
+            const im = document.createElement('img');
+            im.src = srcUrl;
+            im.alt = (ev.name || 'Chapter') + ' frame';
+            im.loading = 'lazy';
+            im.decoding = 'async';
+            thumb.appendChild(im);
+            track.appendChild(thumb);
+          });
+          stripVp.appendChild(track);
+
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'cc-open-btn-wrap';
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'pg-action-btn';
+          openBtn.setAttribute('data-part', 'Open chapter · ' + (ev.name || ('Event ' + (idx + 1))));
+          openBtn.textContent = 'Open ' + (ev.name || 'chapter');
+          openBtn.addEventListener('click', () => pg('openEvent', { index: idx, name: ev.name || '' }));
+          btnWrap.appendChild(openBtn);
+
+          article.append(head, stripVp, btnWrap);
+          cardsWrap.appendChild(article);
+        });
+      }
+
+      if (notesWrap) {
+        notesWrap.innerHTML = '';
+        (W.notes || []).slice(0, 2).forEach((n) => {
+          const card = document.createElement('div');
+          card.className = 'pg-note-card';
+          card.setAttribute('data-part', 'Blessing note');
+          const q = document.createElement('q');
+          q.textContent = n.text || '';
+          const sm = document.createElement('small');
+          sm.textContent = n.by ? '— ' + n.by : '';
+          card.append(q, sm);
+          notesWrap.appendChild(card);
+        });
+      }
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const frameEl = document.getElementById('ccFrame');
+      const spotEl = document.getElementById('ccSpot');
+      const titleEl = document.getElementById('ccTitle');
+      const barTop = document.getElementById('ccBarTop');
+      const barBot = document.getElementById('ccBarBot');
+      const credits = document.getElementById('ccCredits');
+      const strips = [...document.querySelectorAll('.cc-strip-track')];
+
+      if (reduced) {
+        if (frameEl) { frameEl.style.opacity = '1'; frameEl.style.transform = 'scale(1)'; }
+        if (spotEl) { spotEl.style.opacity = '0.35'; }
+        if (titleEl) { titleEl.style.opacity = '0.25'; titleEl.style.transform = 'translateY(-16px)'; }
+        if (barTop) { barTop.style.opacity = '1'; barTop.style.transform = 'translateY(0)'; }
+        if (barBot) { barBot.style.opacity = '1'; barBot.style.transform = 'translateY(0)'; }
+        if (credits) { credits.style.opacity = '1'; credits.style.transform = 'translateY(0)'; }
+        return;
+      }
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.cc-stage-wrap',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.6
+          }
+        });
+
+        tl.to('#ccSpot', { scale: 1.45, opacity: 0.2, duration: 0.35, ease: 'power1.out' }, 0)
+          .to('#ccFrame', { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' }, 0.1)
+          .to('#ccTitle', { opacity: 0.22, y: -22, duration: 0.5, ease: 'power1.inOut' }, 0.2)
+          .to('#ccBarTop', { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.62)
+          .to('#ccBarBot', { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.62)
+          .to('#ccCredits', { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.72);
+
+        strips.forEach((tr) => {
+          gsap.to(tr, {
+            xPercent: -35,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: tr,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.8
+            }
+          });
+        });
+      }
+    })(WEDDING);
+  </script>
+</body>
+</html>

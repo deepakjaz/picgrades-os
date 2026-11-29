@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PicGrades · iPhone Story Templates Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    min-height: 100svh;
+    min-height: 100lvh;
+    background: #100e0c;
+    color: #f6efe4;
+    font-family: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .idx-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+  }
+  .idx-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #dfc38d;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 38px;
+    line-height: 1.08;
+    margin: 6px 0 10px;
+  }
+  .idx-sub {
+    font-size: 14px;
+    color: #b8ae9e;
+    margin: 0 0 22px;
+    line-height: 1.5;
+  }
+  .idx-list { display: grid; gap: 12px; }
+  .idx-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    min-height: 60px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #f6efe4;
+    background: #191613;
+    border: 1px solid rgba(223, 195, 141, 0.26);
+  }
+  .idx-card:focus-visible { outline: 2px solid #dfc38d; outline-offset: 3px; }
+  .idx-card b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 600; }
+  .idx-card small { display: block; font-size: 12px; color: #b8ae9e; margin-top: 2px; }
+  .idx-arrow { font-size: 18px; color: #dfc38d; }
+</style>
+</head>
+<body>
+  <div class="idx-wrap" data-part="Template demo index">
+    <div class="idx-eyebrow">iPhone Safari · Fresh Build</div>
+    <h1>Story Templates</h1>
+    <p class="idx-sub">Open each template directly in Safari on your iPhone to test scroll smoothness and motion.</p>
+    <div class="idx-list" data-part="Template links">
+      <a class="idx-card" href="cinema-chapters.html" data-part="Link · Cinema Chapters">
+        <div>
+          <b>Cinema Chapters (Nocturne)</b>
+          <small>Dark cinema spotlight, photo reveal, letterbox bars &amp; chapter film strips</small>
+        </div>
+        <span class="idx-arrow">→</span>
+      </a>
+      <a class="idx-card" href="darbar-invitation.html" data-part="Link · Darbar Invitation">
+        <div>
+          <b>Darbar Invitation</b>
+          <small>Royal envelope &amp; wax seal scroll reveal with palace programme</small>
+        </div>
+        <span class="idx-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darbar Invitation · Story Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --bg: #0c0b0a;
+    --surface: #171513;
+    --ink: #f6efe4;
+    --muted: #b7ab9a;
+    --accent: #d8be8a;
+    --accent-2: #8c2332;
+    --line: rgba(216, 190, 138, 0.24);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .pg-hero-vh {
+    min-height: 100svh;
+    min-height: 100lvh;
+  }
+  .pg-container {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .pg-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pg-action-btn {
+    min-height: 46px;
+    padding: 12px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .pg-action-btn.primary {
+    background: var(--accent);
+    color: #16120c;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .pg-action-btn:active { transform: scale(0.98); }
+  .pg-notes-list { display: grid; gap: 12px; margin-top: 14px; }
+  .pg-note-card {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .pg-note-card q { font-family: var(--font-display); font-size: 19px; line-height: 1.4; display: block; }
+  .pg-note-card small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .pg-credit {
+    margin-top: 28px;
+    padding-bottom: 44px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  body.db-body {
+    --bg: #f6ede0;
+    --surface: #fffdf8;
+    --ink: #2b1418;
+    --muted: #6f5646;
+    --accent: #b88c3e;
+    --accent-2: #6b1724;
+    --line: rgba(184, 140, 62, 0.32);
+  }
+  .db-top-nav {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 14px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.88);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .db-stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 2200px;
+    overflow-x: clip;
+  }
+  .db-pin {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    min-height: 100svh;
+    min-height: 100lvh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f8f1e6 0%, #efe2cf 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 20px 28px;
+  }
+  .db-envelope-back {
+    position: relative;
+    width: 100%;
+    max-width: 350px;
+    height: 450px;
+    border-radius: 20px;
+    background: linear-gradient(165deg, #7c1b29 0%, #530e18 100%);
+    border: 1px solid rgba(216, 190, 138, 0.45);
+    box-shadow: 0 22px 48px rgba(43, 20, 24, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .db-card-sheet {
+    position: relative;
+    width: 90%;
+    height: 86%;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    transform: translateY(72px);
+    will-change: transform, opacity;
+  }
+  .db-card-photo {
+    width: 100%;
+    height: 196px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .db-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .db-foil-names {
+    font-family: 'Pinyon Script', Georgia, serif;
+    font-size: clamp(36px, 9.5vw, 48px);
+    line-height: 1.08;
+    color: var(--accent-2);
+  }
+  .db-foil-names span {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--accent);
+  }
+  .db-wax-seal {
+    margin-top: 14px;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #a62639, #5a0d18 75%);
+    border: 2px solid var(--accent);
+    color: #faeedc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    box-shadow: 0 10px 24px rgba(43, 20, 24, 0.32);
+    will-change: transform, opacity;
+  }
+  .db-programme {
+    padding: 36px 0 20px;
+  }
+  .db-prog-card {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    width: 100%;
+  }
+  .db-prog-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+  }
+  .db-prog-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .db-prog-meta { flex: 1; min-width: 0; }
+  .db-prog-num {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .db-prog-title {
+    font-family: var(--font-display);
+    font-size: 25px;
+    line-height: 1.1;
+    margin: 2px 0;
+    color: var(--accent-2);
+  }
+  .db-prog-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .db-guest-section {
+    padding: 24px 0 12px;
+  }
+  .db-heading {
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    color: var(--accent-2);
+  }
+</style>
+</head>
+<body class="db-body">
+  <a href="index.html" class="db-top-nav" data-part="Back to index">← All Templates</a>
+
+  <div class="db-stage-wrap" data-part="Royal invitation stage">
+    <div class="db-pin" id="dbPin">
+      <div class="db-envelope-back" id="dbEnvelope" data-part="Velvet envelope">
+        <div class="db-card-sheet" id="dbCard" data-part="Invitation card">
+          <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);" data-part="Royal crest">Darbar Invitation</div>
+          <h1 class="db-foil-names" id="dbNames" data-part="Couple names"></h1>
+          <div class="db-card-photo" data-part="Cover photo">
+            <img id="dbCoverImg" alt="" loading="eager" decoding="async">
+          </div>
+          <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);" id="dbDatePlace" data-part="Date and venue"></div>
+        </div>
+      </div>
+      <button type="button" class="db-wax-seal" id="dbSeal" data-part="Wax seal" onclick="pg('openEvent', { index: 0, name: 'Programme' })">
+        <span>SEAL</span>
+        <small style="font-family:var(--font-sans);font-size:10px;opacity:0.85;">Open</small>
+      </button>
+    </div>
+  </div>
+
+  <main class="pg-container">
+    <section class="db-programme" id="dbProgramme" data-part="Palace programme">
+      <div class="db-prog-num">Royal Itinerary</div>
+      <h2 class="db-heading">Palace Programme</h2>
+      <div id="dbEventsList"></div>
+    </section>
+
+    <section class="db-guest-section" data-part="Guest actions">
+      <h2 class="db-heading">Guest Actions</h2>
+      <div class="pg-actions-grid">
+        <button type="button" class="pg-action-btn primary" data-part="Find me button" onclick="pg('findMe')">Find me</button>
+        <button type="button" class="pg-action-btn" data-part="Moments button" onclick="pg('moments')">Moments</button>
+        <button type="button" class="pg-action-btn" data-part="Make a reel button" onclick="pg('reel')">Make a reel</button>
+        <button type="button" class="pg-action-btn" data-part="Make a post button" onclick="pg('post')">Make a post</button>
+        <button type="button" class="pg-action-btn" data-part="Add a moment button" onclick="pg('addMoment')" style="grid-column: 1 / -1;">Add a moment</button>
+      </div>
+    </section>
+
+    <section class="db-guest-section" data-part="Notes and blessings">
+      <h2 class="db-heading">Blessings</h2>
+      <div class="pg-notes-list" id="dbNotes"></div>
+      <div style="margin-top: 12px;">
+        <button type="button" class="pg-action-btn" data-part="Open notes button" onclick="pg('notes')">Read &amp; write blessings</button>
+      </div>
+    </section>
+
+    <footer class="pg-credit" id="dbCredit" data-part="Studio credit"></footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const WEDDING = {
+      names: ['Anika', 'Rohan'],
+      date: '14 December 2026',
+      venue: 'Udaipur',
+      studio: 'Studio Alpha',
+      cover: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=80',
+      photos: [
+        'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80'
+      ],
+      events: [
+        {
+          name: 'Haldi',
+          date: '12 Dec · Morning Courtyard',
+          cover: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+          photos: ['https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80']
+        },
+        {
+          name: 'Sangeet',
+          date: '12 Dec · Darbar Hall',
+          cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+          photos: ['https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80']
+        },
+        {
+          name: 'Pheras',
+          date: '13 Dec · Lake Terrace',
+          cover: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+          photos: ['https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80']
+        },
+        {
+          name: 'Reception',
+          date: '14 Dec · Grand Pavilion',
+          cover: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+          photos: ['https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80']
+        }
+      ],
+      notes: [
+        { text: 'May your life be full of laughter and warmth.', by: 'Meera Aunty' },
+        { text: 'Wishing Anika & Rohan a lifetime of grace.', by: 'Devika & Kabir' }
+      ]
+    };
+
+    function pg(action, detail) {
+      console.log('[PicGrades]', action, detail ?? '');
+    }
+
+    (function renderDarbar(W) {
+      const namesEl = document.getElementById('dbNames');
+      const coverImg = document.getElementById('dbCoverImg');
+      const datePlaceEl = document.getElementById('dbDatePlace');
+      const eventsList = document.getElementById('dbEventsList');
+      const notesWrap = document.getElementById('dbNotes');
+      const creditFoot = document.getElementById('dbCredit');
+
+      if (namesEl) {
+        const p1 = (W.names && W.names[0]) || '';
+        const p2 = (W.names && W.names[1]) || '';
+        namesEl.innerHTML = '';
+        namesEl.appendChild(document.createTextNode(p1));
+        if (p2) {
+          const amp = document.createElement('span');
+          amp.textContent = '&';
+          namesEl.appendChild(amp);
+          namesEl.appendChild(document.createTextNode(p2));
+        }
+      }
+      if (coverImg) {
+        coverImg.src = W.cover || (W.photos && W.photos[0]) || '';
+        coverImg.alt = ((W.names || []).join(' & ') || 'Couple') + ' portrait';
+      }
+      if (datePlaceEl) {
+        datePlaceEl.textContent = [W.date, W.venue].filter(Boolean).join(' · ');
+      }
+      if (creditFoot) {
+        creditFoot.textContent = W.studio ? 'Photographed by ' + W.studio : '';
+      }
+
+      const pool = Array.isArray(W.photos) && W.photos.length ? W.photos : (W.cover ? [W.cover] : []);
+      if (eventsList) {
+        eventsList.innerHTML = '';
+        (W.events || []).forEach((ev, idx) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'db-prog-card';
+          row.setAttribute('data-part', 'Programme item · ' + (ev.name || ('Event ' + (idx + 1))));
+          row.addEventListener('click', () => pg('openEvent', { index: idx, name: ev.name || '' }));
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'db-prog-thumb';
+          thumbWrap.setAttribute('data-part', 'Event photo · ' + (ev.name || ('Event ' + (idx + 1))));
+          const im = document.createElement('img');
+          im.src = ev.cover || (Array.isArray(ev.photos) && ev.photos[0]) || pool[idx % Math.max(1, pool.length)] || '';
+          im.alt = ev.name || 'Event';
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          thumbWrap.appendChild(im);
+
+          const meta = document.createElement('div');
+          meta.className = 'db-prog-meta';
+          const numLbl = document.createElement('div');
+          numLbl.className = 'db-prog-num';
+          numLbl.textContent = 'Programme ' + String(idx + 1).padStart(2, '0');
+          const ttl = document.createElement('div');
+          ttl.className = 'db-prog-title';
+          ttl.textContent = ev.name || ('Event ' + (idx + 1));
+          const sub = document.createElement('div');
+          sub.className = 'db-prog-sub';
+          sub.textContent = ev.date || '';
+          meta.append(numLbl, ttl, sub);
+
+          row.append(thumbWrap, meta);
+          eventsList.appendChild(row);
+        });
+      }
+
+      if (notesWrap) {
+        notesWrap.innerHTML = '';
+        (W.notes || []).slice(0, 2).forEach((n) => {
+          const card = document.createElement('div');
+          card.className = 'pg-note-card';
+          card.setAttribute('data-part', 'Blessing note');
+          const q = document.createElement('q');
+          q.textContent = n.text || '';
+          const sm = document.createElement('small');
+          sm.textContent = n.by ? '— ' + n.by : '';
+          card.append(q, sm);
+          notesWrap.appendChild(card);
+        });
+      }
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cardEl = document.getElementById('dbCard');
+      const sealEl = document.getElementById('dbSeal');
+
+      if (reduced) {
+        if (cardEl) { cardEl.style.transform = 'translateY(0px)'; cardEl.style.opacity = '1'; }
+        if (sealEl) { sealEl.style.transform = 'scale(0.85)'; sealEl.style.opacity = '0.35'; }
+        return;
+      }
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.db-stage-wrap',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.6
+          }
+        });
+
+        tl.to('#dbSeal', { scale: 1.25, opacity: 0, duration: 0.35, ease: 'power2.out' }, 0)
+          .to('#dbCard', { y: 0, duration: 0.65, ease: 'power2.out' }, 0.15);
+      }
+    })(WEDDING);
+  </script>
+</body>
+</html>
