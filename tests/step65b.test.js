@@ -14,12 +14,14 @@ for (let i = 0; i < 501; i++) DRIVE.files['BG' + i] = { name: i + '.jpg', parent
 const ordersBefore = DB.Orders.length, companiesBefore = DB.Companies.length;
 let r = call('signUp', { email: 'Riya.Shah@Example.com', name: 'Riya Shah', kind: 'couple', phone: '98765 43210' });
 assert(r.sent && /6-digit code/.test(r.message), 'sign up → the usual "code is on its way" answer');
+// step 119: nothing is made until the email code is right (a made-up email never becomes an account)
+assert(!DB.Users.slice(1).some(u => u[0] === 'riya.shah@example.com') && !mail.some(m => /New sign-up: Riya/.test(m.subject)), 'no account and no PicGrades email before the code is used');
+const tok = call('verifyCode', { email: 'riya.shah@example.com', code: codeOf('riya.shah@example.com') }).token;
 const cu = DB.Users[0], urow = DB.Users.slice(1).find(u => u[0] === 'riya.shah@example.com');
 assert(urow && urow[cu.indexOf('role')] === 'client' && urow[cu.indexOf('profession')] === 'couple' && urow[cu.indexOf('status')] === 'Active', 'a user is made (client, couple, active)');
 const cc = DB.Companies[0], crow = DB.Companies.slice(1).find(c => c[cc.indexOf('adminEmail')] === 'riya.shah@example.com');
 assert(crow && crow[cc.indexOf('companyName')] === 'Riya Shah' && crow[cc.indexOf('packageType')] === '' && /^C\d{3,}$/.test(crow[cc.indexOf('companyId')]), 'an account is made with NO editing package: ' + crow[cc.indexOf('companyId')]);
 assert(mail.some(m => /New sign-up: Riya Shah \(couple\)/.test(m.subject)), 'PicGrades is emailed about the sign-up');
-const tok = call('verifyCode', { email: 'riya.shah@example.com', code: codeOf('riya.shah@example.com') }).token;
 assert(tok, 'she signs in with the email code');
 const me = call('me', { token: tok });
 assert(me.orderForm && !me.orderForm.canOrder, 'editing orders stay closed for a self-made account (no package)');
@@ -28,6 +30,7 @@ assert(r.sent && DB.Users.filter(u => u[0] === 'riya.shah@example.com').length =
 
 // photographer, and a studio name that is taken
 r = call('signUp', { email: 'studio@lens.in', name: 'Karan', kind: 'photographer', studio: 'Studio Alpha' });
+call('verifyCode', { email: 'studio@lens.in', code: codeOf('studio@lens.in') });   // step 119: the account is made with the code
 const prow = DB.Companies.slice(1).find(c => c[cc.indexOf('adminEmail')] === 'studio@lens.in');
 assert(prow && prow[cc.indexOf('companyName')] === 'Studio Alpha (2)', 'a studio name already used gets a number: ' + prow[cc.indexOf('companyName')]);
 assert(!call('signUp', { email: 'x@y.in', name: 'K', kind: 'photographer', studio: '' }).ok, 'a photographer must give a studio name');
@@ -51,6 +54,7 @@ assert(L.weddings.length === 1 && L.weddings[0].galleryId === gid, '"My weddings
 assert(call('facesStatus', { token: tok, g: gid }).gallery, 'she can open the faces / send page for it');
 assert(call('publishGallery', { token: tok, g: gid }).status === 'Published', 'she can publish it');
 assert(call('setGallery', { token: tok, orderId: grow[gh.indexOf('orderId')], folderUrl: W }).galleryId === gid, 'she can refresh its photos');
+call('requestCode', { email: 'studio@lens.in' });   // step 119: his first code was used to make the account
 const ktok = call('verifyCode', { email: 'studio@lens.in', code: codeOf('studio@lens.in') }).token;
 assert(!call('facesStatus', { token: ktok, g: gid }).ok, 'another account cannot open it');
 assert(!call('setGallery', { token: ktok, orderId: grow[gh.indexOf('orderId')], folderUrl: W }).ok, 'another account cannot change it');

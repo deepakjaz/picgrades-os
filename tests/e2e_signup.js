@@ -28,6 +28,9 @@ const srv = http.createServer((req, res) => {
   check(await pg.locator('#signupForm').isVisible() && await pg.getAttribute('#tabSignup', 'aria-selected') === 'true', '/app/?signup opens "Create your wedding gallery"');
   await pg.fill('#suName', 'Riya Shah'); await pg.fill('#suEmail', 'riya@example.com'); await pg.fill('#suPhone', '9876543210');
   await shot(pg, '1-signup');
+  // step 119: a form sent within 2.5 s of opening is treated as a bot, so wait as a person would; the bot-only field stays out of sight
+  check(await pg.evaluate(() => document.getElementById('suWebsite').getBoundingClientRect().right < 0) && !(await pg.locator('#suInviteBox').isVisible()), 'the bot-only field and the invite box are not shown');
+  await pg.waitForTimeout(2600);
   await pg.click('#suBtn'); await pg.waitForTimeout(600);
   check(await pg.locator('#step2').isVisible() && await pg.inputValue('#email') === 'riya@example.com', 'after sign up: the code box, with her email filled in');
   await pg.fill('#code', codeOf('riya@example.com')); await pg.click('#loginBtn'); await pg.waitForTimeout(1200);
