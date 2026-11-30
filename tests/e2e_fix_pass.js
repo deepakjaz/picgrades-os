@@ -96,7 +96,8 @@ const srv = http.createServer((req, res) => {
     await cp.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 10000 });
     await toLayouts(cp);
     ok(await cp.evaluate(() => !/Minimal and older/.test(document.querySelector('.pgcp-layouts').textContent)), 'the couple does not see "Minimal and older"');
-    for (const id of ['tpl-c1', 'canvas-quiet']) {
+    // 30 Nov: the old story templates (c1–c5) are hidden from the list (group old), so only canvas-quiet is checked here
+    for (const id of ['canvas-quiet']) {
       await cp.locator('.pgcp-layout[data-layout="' + id + '"]').scrollIntoViewIfNeeded(); await cp.tap('.pgcp-layout[data-layout="' + id + '"]');
       await cp.waitForSelector('.pgcp-pv-livein .pss, .pgcp-pv-livein .pgc', { timeout: 8000 }); await cp.waitForTimeout(1200);
       const m = await cp.evaluate(() => { const ph = document.querySelector('.pgcp-pv-phone').getBoundingClientRect(), inn = document.querySelector('.pgcp-pv-livein'), pss = inn.querySelector('.pss, .pgc');
@@ -105,12 +106,14 @@ const srv = http.createServer((req, res) => {
       if (id === 'tpl-c1') await cp.screenshot({ path: '/tmp/s113_frame.png' });
       await cp.tap('.pgcp-pv-back'); await cp.waitForTimeout(400);
     }
+    if (false) {   // 30 Nov: Cloud Pages (tpl-c3) is hidden from the list now — its drawer check is kept for when it returns
     await cp.locator('.pgcp-layout[data-layout="tpl-c3"]').scrollIntoViewIfNeeded(); await cp.tap('.pgcp-layout[data-layout="tpl-c3"]');
     await cp.waitForSelector('#c3dr', { state: 'attached', timeout: 8000 }); await cp.waitForTimeout(800);
     await cp.evaluate(() => document.getElementById('c3dr').classList.add('open')); await cp.waitForTimeout(900);
     const tiles = await cp.evaluate(() => [...document.querySelectorAll('#c3dr .lp')].map(t => { const r = t.getBoundingClientRect(); const out = [...t.querySelectorAll('img')].some(i => { const q = i.getBoundingClientRect(); return q.width > r.width + 2 || q.height > r.height + 2 || q.top < r.top - 2; }); return [Math.round(r.width), Math.round(r.height), out]; }));
     ok(tiles.length === 3 && tiles.every(t => t[0] === tiles[0][0] && t[1] === tiles[0][1] && !t[2]), 'Cloud Pages · Make something: three tiles the same size, photos inside them (' + JSON.stringify(tiles) + ')');
     ok(await cp.evaluate(() => { const t = [...document.querySelectorAll('#c3dr div')].find(x => x.textContent === 'Make something'); const c = getComputedStyle(t).color, bg = getComputedStyle(document.getElementById('c3dr')).backgroundColor; return c !== bg; }), '… and its heading is readable (the template\'s ink colour)');
+    }
     await cp.screenshot({ path: '/tmp/s113_drawer.png' });
     await cp.close();
 

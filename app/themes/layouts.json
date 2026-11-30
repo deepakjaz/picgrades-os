@@ -382,90 +382,162 @@
       "id": "tpl-c1",
       "name": "Darbar Invitation",
       "story": "c1",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Palace, haveli or fort",
       "by": "C",
       "editor": "darbar-invitation"
     },
-    {"id": "tpl-c1i", "name": "Darbar Invitation · iPhone", "story": "c1i", "group": "progress", "blocks": [], "idea": "Palace, haveli or fort — iPhone-first version by Gemini", "by": "G", "editor": "darbar-invitation"},
+    {
+      "id": "tpl-c1i",
+      "name": "Darbar Invitation · iPhone",
+      "story": "c1i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Palace, haveli or fort — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "darbar-invitation"
+    },
     {
       "id": "tpl-c2",
       "name": "Tide Journey",
       "story": "c2",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Beach wedding",
       "by": "C",
       "editor": "tide-journey"
     },
-    {"id": "tpl-c2i", "name": "Tide Journey · iPhone", "story": "c2i", "group": "progress", "blocks": [], "idea": "Beach wedding — iPhone-first version by Gemini", "by": "G", "editor": "tide-journey"},
+    {
+      "id": "tpl-c2i",
+      "name": "Tide Journey · iPhone",
+      "story": "c2i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Beach wedding — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "tide-journey"
+    },
     {
       "id": "tpl-c3",
       "name": "Cloud Pages",
       "story": "c3",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Mountain wedding",
       "by": "C",
       "editor": "canvas-cloud-pages"
     },
-    {"id": "tpl-c3i", "name": "Cloud Pages · iPhone", "story": "c3i", "group": "progress", "blocks": [], "idea": "Mountain wedding — iPhone-first version by Gemini", "by": "G", "editor": "canvas-cloud-pages"},
+    {
+      "id": "tpl-c3i",
+      "name": "Cloud Pages · iPhone",
+      "story": "c3i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Mountain wedding — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-cloud-pages"
+    },
     {
       "id": "tpl-c4",
       "name": "Haldi Splash",
       "story": "c4",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Farmhouse or garden, by day",
       "by": "C",
       "editor": "canvas-haldi-splash"
     },
-    {"id": "tpl-c4i", "name": "Haldi Splash · iPhone", "story": "c4i", "group": "progress", "blocks": [], "idea": "Farmhouse or garden, by day — iPhone-first version by Gemini", "by": "G", "editor": "canvas-haldi-splash"},
+    {
+      "id": "tpl-c4i",
+      "name": "Haldi Splash · iPhone",
+      "story": "c4i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Farmhouse or garden, by day — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-haldi-splash"
+    },
     {
       "id": "tpl-c5",
       "name": "Cinema Chapters",
       "story": "c5",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Ballroom, party plot or reception",
       "by": "C",
       "editor": "canvas-cinema-chapters"
     },
-    {"id": "tpl-c5i", "name": "Cinema Chapters · iPhone", "story": "c5i", "group": "progress", "blocks": [], "idea": "Ballroom, party plot or reception — iPhone-first version by Gemini", "by": "G", "editor": "canvas-cinema-chapters"},
+    {
+      "id": "tpl-c5i",
+      "name": "Cinema Chapters · iPhone",
+      "story": "c5i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Ballroom, party plot or reception — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-cinema-chapters"
+    },
     {
       "id": "tpl-g1",
       "name": "Heritage Courtyard",
       "story": "g1",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Haveli courtyard at dusk",
       "by": "G",
       "editor": "canvas-heritage-courtyard"
     },
-    {"id": "tpl-g1i", "name": "Heritage Courtyard · Dusk · iPhone", "story": "g1i", "group": "progress", "blocks": [], "idea": "Haveli courtyard at dusk — iPhone-first version by Gemini", "by": "G", "editor": "canvas-heritage-courtyard"},
+    {
+      "id": "tpl-g1i",
+      "name": "Heritage Courtyard · Dusk · iPhone",
+      "story": "g1i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Haveli courtyard at dusk — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-heritage-courtyard"
+    },
     {
       "id": "tpl-g2",
       "name": "Misty Tea Estate",
       "story": "g2",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Hills and estates, morning",
       "by": "G",
       "editor": "canvas-misty-tea"
     },
-    {"id": "tpl-g2i", "name": "Misty Tea Estate · Morning · iPhone", "story": "g2i", "group": "progress", "blocks": [], "idea": "Hills and estates, morning — iPhone-first version by Gemini", "by": "G", "editor": "canvas-misty-tea"},
+    {
+      "id": "tpl-g2i",
+      "name": "Misty Tea Estate · Morning · iPhone",
+      "story": "g2i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Hills and estates, morning — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-misty-tea"
+    },
     {
       "id": "tpl-g3",
       "name": "Alabaster Gallery",
       "story": "g3",
-      "group": "progress",
+      "group": "old",
       "blocks": [],
       "idea": "Modern hall, quiet luxury",
       "by": "G",
       "editor": "canvas-alabaster"
     },
-    {"id": "tpl-g3i", "name": "Alabaster Gallery · Minimal Luxury · iPhone", "story": "g3i", "group": "progress", "blocks": [], "idea": "Modern hall, quiet luxury — iPhone-first version by Gemini", "by": "G", "editor": "canvas-alabaster"},
+    {
+      "id": "tpl-g3i",
+      "name": "Alabaster Gallery · Minimal Luxury · iPhone",
+      "story": "g3i",
+      "group": "old",
+      "blocks": [],
+      "idea": "Modern hall, quiet luxury — iPhone-first version by Gemini",
+      "by": "G",
+      "editor": "canvas-alabaster"
+    },
     {
       "id": "x-royal-journey",
       "name": "Royal Journey",
@@ -12854,6 +12926,132 @@
           }
         ]
       }
+    },
+    {
+      "id": "tpl-nt-v1r",
+      "name": "Haveli · Silk Thread",
+      "story": "nt-v1r",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Gold silk thread through the events",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-v7r",
+      "name": "Vineyard Estate",
+      "story": "nt-v7r",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Photos hanging from the vine",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-v8r",
+      "name": "Royal Fort",
+      "story": "nt-v8r",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Sealed royal scrolls, tap to unroll",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-v9r",
+      "name": "Grand Ballroom",
+      "story": "nt-v9r",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Silk drapes open as you scroll",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g1",
+      "name": "Heritage Courtyard · Dusk",
+      "story": "nt-g1",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Keyhole arch opens to the courtyard",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g2",
+      "name": "Misty Tea Estate",
+      "story": "nt-g2",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Mist parts over the hills",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g3",
+      "name": "Alabaster Gallery",
+      "story": "nt-g3",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Museum mat frames",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g4",
+      "name": "The Letter",
+      "story": "nt-g4",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "An envelope opens",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g5",
+      "name": "Window Light",
+      "story": "nt-g5",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Shutters open as you scroll",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g6",
+      "name": "The Album",
+      "story": "nt-g6",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "A leather album you open",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-g7",
+      "name": "Colour Splash",
+      "story": "nt-g7",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Touch to paint colour",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-w1",
+      "name": "The Wedding Wheel",
+      "story": "nt-w1",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Spin the events",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-w2",
+      "name": "Touch the Water",
+      "story": "nt-w2",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Ripples on the photo",
+      "by": "G"
+    },
+    {
+      "id": "tpl-nt-w3",
+      "name": "Deck of Moments",
+      "story": "nt-w3",
+      "group": "pgnew",
+      "blocks": [],
+      "idea": "Swipe the cards",
+      "by": "G"
     }
   ]
 }

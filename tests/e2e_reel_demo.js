@@ -92,11 +92,13 @@ const srv = http.createServer((req, res) => {
       await p.reload(); await p.waitForSelector('#pgBoot.hide', { state: 'attached' }); await p.waitForTimeout(1500);
       check(await p.evaluate(() => document.documentElement.dataset.pgTheme) === r.t, 'reloading during the same visit keeps the same theme');
       // the Hub uses the highlights only
-      const ids = await p.evaluate(() => { const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      // 30 Nov: some random Hubs open on a photo-less cover (cream arch, closed shutters): scroll a little until photos show, then check them
+      let ids = [];
+      for (let k = 0; k < 4 && !ids.length; k++) { if (k) { await p.evaluate(y => window.scrollBy(0, y), 700); await p.waitForTimeout(900); } ids = await p.evaluate(() => { const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
         return [...document.querySelectorAll('#view-hub img, #pgStory img')].filter(vis).map(i => (i.src.match(/\/d\/([^=?]+)/) || [])[1])
-          .concat([...document.querySelectorAll('#view-hub *, #pgStory *')].filter(vis).map(e => (getComputedStyle(e).backgroundImage.match(/\/d\/([^=?)"']+)/) || [])[1])).filter(Boolean); });
+          .concat([...document.querySelectorAll('#view-hub *, #pgStory *')].filter(vis).map(e => (getComputedStyle(e).backgroundImage.match(/\/d\/([^=?)"']+)/) || [])[1])).filter(Boolean); }); }
       const all = Object.values(HL).flat();
-      check(ids.length > 0 && ids.every(id => all.includes(id)), 'a demo wedding\'s Hub shows only its highlights (' + ids.length + ' photos)');
+      check(ids.length > 0 && ids.every(id => all.includes(id)), 'a demo wedding\'s Hub shows only its highlights (' + ids.length + ' photos, layout ' + (await p.evaluate(() => (window.GALLERY && GALLERY.layout) || document.body.dataset.layout || '?')) + ')');
     }
     await p.close();
   }
@@ -113,7 +115,7 @@ const srv = http.createServer((req, res) => {
     check(off.length === 0, 'in all ' + L.length + ' layouts the demo Hub shows only highlights' + (off.length ? ' (' + off.slice(0, 4).join(' | ') + ')' : ''));
   }
   check(new Set(seenT).size === T.length, 'every visit a different theme: all ' + T.length + ' shown before any repeats (' + new Set(seenT).size + ')');
-  const shown = (LJ.layouts || LJ).filter(x => x.group !== 'progress' && x.group !== 'canvas' && x.group !== 'old').length;   // step 76: layouts being reworked are not shown to visitors (step 113: nor the hidden old ones)
+  const shown = (LJ.layouts || LJ).filter(x => x.group !== 'progress' && x.group !== 'canvas' && x.group !== 'old' && x.group !== 'pgnew').length;   /* 30 Nov: the new PicGrades-only templates are not shown to visitors either */   // step 76: layouts being reworked are not shown to visitors (step 113: nor the hidden old ones)
   check(new Set(seenL).size >= Math.min(12, shown), 'the layout changes too (' + new Set(seenL).size + ' different in ' + T.length + ' visits, ' + shown + ' layouts to show)');
   // a choice made in the Control Panel wins
   const p2 = await ctx.newPage(); await p2.goto('http://localhost:8872/g/' + pub.galleryId); await p2.evaluate(g => localStorage.setItem('pg_demo_' + g, JSON.stringify({ theme: 'sandalwood' })), pub.galleryId); await p2.close();

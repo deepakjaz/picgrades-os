@@ -4469,4 +4469,51 @@ $('#eNames').oninput=e=>{S.names=e.target.value;render(true)};$('#eDate').oninpu
 const st=document.createElement('style');st.textContent='@keyframes rip{from{transform:scale(.4);opacity:.8}to{transform:scale(2.2);opacity:0}}';document.head.appendChild(st);
 list();render();if(TPL[S.t].id==='bs2')bsPage(0);insp();
 </script>
+
+<!-- Embed mode (inside the gallery app, PicGrades only for now): ?embed=1&t=<id>
+     The app sends the wedding's names, events and photos; buttons send their action back to the app. -->
+<style>
+html.emb,html.emb body{background:transparent;overflow:hidden;margin:0}
+html.emb #screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;zoom:1!important;z-index:9000;margin:0!important;box-shadow:none!important}
+html.emb #screen #vp{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;zoom:1!important;border-radius:0!important}
+html.emb #screen #ov,html.emb #screen #bdrop,html.emb #toast{display:none!important}
+</style>
+<script>
+(function(){
+ var Q=new URLSearchParams(location.search);
+ if(Q.get('embed')!=='1')return;
+ document.documentElement.classList.add('emb');
+ var want=Q.get('t')||'v1r',ready=false;
+ function post(m){try{parent.postMessage(Object.assign({pg:'studio-act'},m),location.origin)}catch(e){}}
+ // buttons inside the templates call toast('...'): send the action to the app instead of showing a toast
+ window.toast=function(t){t=String(t||'');var l=t.toLowerCase(),m;
+  if(/find me|selfie|scan proof/.test(l))return post({a:'findme'});
+  if(/reel/.test(l))return post({a:'reel'});
+  if(/\bpost\b/.test(l))return post({a:'post'});
+  if(/upload|add (a )?moment|add photo|share moment|submit frame/.test(l))return post({a:'upload'});
+  if(/blessing|guestbook|write/.test(l))return post({a:'notes'});
+  if(/root moment/.test(l))return post({a:'moments'});
+  if((m=/^open (.+?)(?: · .*)?$/i.exec(t)))return post({a:'event',x:m[1]});
+  if((m=/^(.+?) · \d+ (photos|highlights)/i.exec(t)))return post({a:'event',x:m[1]});
+ };
+ function apply(d){
+  var U=(d.photos||[]).filter(Boolean);if(!U.length)return;
+  for(var k=1;k<=199;k++)PH[k]=U[k%U.length];
+  PH[58]=d.hero||U[0];if(U[1])PH[59]=U[1];if(U[2])PH[60]=U[2];if(U[3])PH[61]=U[3];
+  var E=(d.events||[]).slice(0,12);
+  EVN.length=0;EVT.length=0;EVP.length=0;
+  E.forEach(function(e,i){EVN.push(e.n||'Event');EVT.push(e.t||'');EVP.push(200+i);PH[200+i]=e.photo||U[i%U.length]});
+  if(!E.length){EVN.push('Our wedding');EVT.push('');EVP.push(58)}
+  S.ev=EVN.length;
+  if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
+  if(typeof d.dark==='boolean')S.dark=d.dark;
+  var i=TPL.findIndex(function(t){return t.id===want});if(i<0)i=0;
+  var desk=document.querySelector('[data-vw="desk"]'),mob=document.querySelector('[data-vw="mob"]');
+  if(window.innerWidth>=900&&desk)desk.click();else if(mob)mob.click();
+  sel(i);ready=true;post({a:'ready'});
+ }
+ window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.pg==='studio-data')apply(d)});
+ post({a:'hello'});
+})();
+</script>
 </body></html>
