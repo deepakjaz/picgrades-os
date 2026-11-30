@@ -52,7 +52,7 @@ const srv = http.createServer((req, res) => {
   // clean-up #8 (Deepak, 25 Nov): Yours first, then Stories and Free canvas; Minimal and the old card layouts are hidden from couples
   ok(JSON.stringify(groups) === '["Yours","Stories","Free canvas"]', 'the couple sees Yours / Stories / Free canvas: ' + groups.join(' / '));
   const inGroup = await pg.evaluate(() => [...document.querySelectorAll('.pgcp-lgroup')].map(g => [...g.querySelectorAll('.pgcp-layout b')].map(b => b.textContent).join(',')));
-  ok(inGroup[0] === 'Original Hub' && /^Living Story,Editorial Album,/.test(inGroup[1]) && /Cinema Chapters/.test(inGroup[1]) && /Horizon/.test(inGroup[2]), 'Yours = the Hub in use; Stories and Free canvas list the templates: ' + inGroup.join(' | '));
+  ok(inGroup[0] === 'Original Hub' && /^Living Story,Editorial Album/.test(inGroup[1]) && !/Cinema Chapters/.test(inGroup[1])   /* 30 Nov: the old story templates c1–c5 are hidden (group old) */ && /Horizon/.test(inGroup[2]), 'Yours = the Hub in use; Stories and Free canvas list the templates: ' + inGroup.join(' | '));
   ok(!/Magazine Cover|Royal Journey|Widget Home/.test(inGroup.join()), 'Minimal and the old card layouts are hidden from the couple');
   await pg.evaluate(() => document.querySelector('.pgcp-lgroup').scrollIntoView()); await pg.screenshot({ path: '/tmp/tpl_panel.png' });
   // step 103 (changed from step 97, Deepak's decision): story templates open "Try your photos" only — the real template, no canvas copy

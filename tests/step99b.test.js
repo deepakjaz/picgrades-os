@@ -9,7 +9,7 @@ const list = n => JSON.parse('[' + new RegExp('\\b' + n + ' = \\[([^\\]]*)\\]').
 const MOTIONS = new Set([].concat(list('ENTER'), list('LOOP'), list('SCROLLM'))), FONTS = new Set(list('FONTS'));
 call('requestCode', { email: 'adcmediaa@gmail.com' }); const admin = call('verifyCode', { email: 'adcmediaa@gmail.com', code: /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1] }).token;
 const MAP = { 'tpl-c3': 'canvas-cloud-pages', 'tpl-c4': 'canvas-haldi-splash', 'tpl-c5': 'canvas-cinema-chapters', 'tpl-g1': 'canvas-heritage-courtyard', 'tpl-g2': 'canvas-misty-tea', 'tpl-g3': 'canvas-alabaster' };
-ok(L.filter(l => l.story).every(l => l.editor && L.some(x => x.id === l.editor && x.canvas)), 'every story layout now has an editor version');
+ok(L.filter(l => l.story && l.group !== 'pgnew').every(l => l.editor && L.some(x => x.id === l.editor && x.canvas)), 'every story layout now has an editor version');   // 30 Nov: the new PicGrades-only templates (pgnew) run in the studio page, no canvas copy
 for (const [from, id] of Object.entries(MAP)) {
   const l = L.find(x => x.id === id), d = l && l.canvas;
   ok(d && L.find(x => x.id === from).editor === id && L.filter(x => x.id === id).length === 1, id + ': in the list once, linked from ' + from);
