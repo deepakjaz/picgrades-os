@@ -4469,4 +4469,35 @@ $('#eNames').oninput=e=>{S.names=e.target.value;render(true)};$('#eDate').oninpu
 const st=document.createElement('style');st.textContent='@keyframes rip{from{transform:scale(.4);opacity:.8}to{transform:scale(2.2);opacity:0}}';document.head.appendChild(st);
 list();render();if(TPL[S.t].id==='bs2')bsPage(0);insp();
 </script>
+
+<!-- Phone preview mode: on a phone (or with ?t=id) show only the template, full screen -->
+<style>
+html.pv,html.pv body{background:#000;overflow:hidden}
+html.pv #screen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;border-radius:0!important;zoom:1!important;z-index:9000;margin:0!important;box-shadow:none!important}
+html.pv #screen #vp,html.pv #screen #ov{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;zoom:1!important;border-radius:0!important}
+html.pv #pvbar{display:flex}
+#pvbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9500;gap:6px;align-items:center;background:#111c;border:1px solid #ffffff33;border-radius:999px;padding:4px 6px}
+#pvbar select{min-height:40px;max-width:62vw;background:transparent;color:#fff;border:0;font:600 13px system-ui;padding:0 6px}
+#pvbar button{min-width:40px;min-height:40px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font:600 16px system-ui}
+#pvbar.min select{display:none}
+</style>
+<div id="pvbar"><button id="pvmin" type="button" aria-label="Show or hide template list">☰</button><select id="pvsel" aria-label="Choose template"></select></div>
+<script>
+(function(){
+ var Q=new URLSearchParams(location.search);
+ var KEEP=['v1r','v7r','v8r','v9r','g1','g2','g3','g4','g5','g6','g7','w1','w2','w3'];
+ var phone=window.matchMedia('(max-width:820px)').matches;
+ if(!(phone||Q.has('t'))||Q.get('studio')==='1')return;
+ document.documentElement.classList.add('pv');
+ var list=KEEP.map(function(id){var i=TPL.findIndex(function(t){return t.id===id});return i<0?null:{id:id,i:i,n:TPL[i].name}}).filter(Boolean);
+ var selEl=document.getElementById('pvsel');
+ selEl.innerHTML=list.map(function(x){return '<option value="'+x.id+'">'+x.n+'</option>'}).join('');
+ function open(id){var x=list.find(function(y){return y.id===id})||list[0];if(!x)return;selEl.value=x.id;sel(x.i);try{history.replaceState(null,'','?t='+x.id)}catch(e){}}
+ selEl.addEventListener('change',function(){open(selEl.value)});
+ document.getElementById('pvmin').addEventListener('click',function(){document.getElementById('pvbar').classList.toggle('min')});
+ var mob=document.querySelector('[data-vw="mob"]'),desk=document.querySelector('[data-vw="desk"]');
+ if(window.innerWidth>=900&&desk)desk.click();else if(mob)mob.click();
+ open(Q.get('t')||'v1r');
+})();
+</script>
 </body></html>
