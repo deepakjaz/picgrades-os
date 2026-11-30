@@ -655,6 +655,12 @@
       const wrap = h('div', 'pgcp-home');
       wrap.appendChild(h('div', 'pgcp-hero', '<div><h2>' + esc(GALLERY.title || 'Your wedding') + '</h2><p class="pgcp-who">' + who[1] +
         (ROLE === 'demo' ? ' Your changes stay on this phone only, so everyone can play — <button type="button" class="pgcp-reset">start again</button>.' : ' Changes reach every guest straight away.') + '</p></div><span class="pgcp-badge">' + who[0] + '</span>'));
+      if ((ROLE === 'photographer' || ROLE === 'couple' || ROLE === 'picgrades') && window.PGDashboard) {   // the Dashboard strip, under the name
+        const allN = typeof pgAllPhotos === 'function' ? pgAllPhotos().length : 0, evN = (GALLERY.events || []).length;
+        const gl = h('button', 'pgcp-glance', '<span>Dashboard</span><b>' + allN.toLocaleString('en-IN') + ' photos · ' + evN.toLocaleString('en-IN') + ' events</b><em>Open ›</em>'); gl.type = 'button';
+        gl.addEventListener('click', () => { close(); setTimeout(() => PGDashboard.open({ fromSettings: true }), 230); });
+        wrap.appendChild(gl);
+      }
       if (ROLE !== 'demo' && !GALLERY.isStudio) wrap.appendChild(publishStrip());
       if (window.PGPlan && PGPlan.line()) wrap.appendChild(PGPlan.line());   // step 65d: free trial / free basic gallery
       const list = h('nav', 'pgcp-tabs pgcp-list'); list.setAttribute('aria-label', 'Sections');

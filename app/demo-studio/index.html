@@ -3605,7 +3605,8 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
  ];
  return `${header()}
  <style>
-  .g7-wrap{position:relative;width:100%;height:78vh;min-height:520px;overflow:hidden;background:var(--card);touch-action:pan-y}
+  .g7-wrap{position:relative;width:100%;height:60vh;min-height:420px;overflow:hidden;background:var(--card);touch-action:pan-y}
+  .g7-hero .g7-wrap{touch-action:none}.g7-hero .g7-wrap.g7-free{touch-action:pan-y}
   .g7-bw{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;transition:opacity .7s ease}
   .g7-bw.is-done{opacity:0;pointer-events:none}
   .g7-glow{position:absolute;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;background:radial-gradient(circle,#FFD59666 0%,#D69E5822 45%,transparent 72%);pointer-events:none;z-index:3;opacity:0;transform:scale(.5);transition:opacity .35s ease,transform .35s ease}
@@ -3711,7 +3712,8 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
    box._g7Bound=true;
    const cvs=box.querySelector('.g7-bw'),photoImg=box.querySelector('img'),glow=box.querySelector('.g7-glow');
    if(!cvs||!photoImg)return;
-   if(reduced){cvs.remove();if(glow)glow.remove();return;}
+   if(reduced){cvs.remove();if(glow)glow.remove();box.classList.add('g7-free');return;}
+   const isOpening=!!box.closest('.g7-hero');
    const ctx=cvs.getContext('2d');
    const dpr=Math.min(2,window.devicePixelRatio||1);
    const paintBW=()=>{
@@ -3733,6 +3735,7 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
    const finishReveal=()=>{
     if(done)return;
     done=true;
+    box.classList.add('g7-free');
     cvs.classList.add('is-done');
     box.classList.add('is-sweeping');
     if(glow)glow.style.opacity='0';
@@ -3789,6 +3792,10 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
      bloomRaf=requestAnimationFrame(grow);
     },220);
    };
+   if(!isOpening){   // event photos: no brush — they turn to colour by themselves when scrolled into view
+    const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>=.45){io.disconnect();setTimeout(finishReveal,350)}})},{root:vp,threshold:[.45]});
+    io.observe(box);return;
+   }
    box.addEventListener('pointerdown',e=>{dabFeather(e.clientX,e.clientY,40);startHold(e.clientX,e.clientY);},{passive:true});
    box.addEventListener('pointermove',e=>{
     const isDesktopHover=e.pointerType==='mouse';
@@ -3894,6 +3901,12 @@ const W1={id:'w1',desk:true,col:'gemini',src:'Gemini',name:'The Wedding Wheel ·
   const st=vp.querySelector('#w1stage'),ring=vp.querySelector('#w1ring'),grid=vp.querySelector('#w1grid');
   if(!st||!ring||st._w1Bound)return;
   st._w1Bound=true;
+  const HINT_KEY='pg_w1_hint_seen_v1';let hintEl=null,seenHint=false;   // one-time "swipe to spin" hint
+  const dismissHint=()=>{try{localStorage.setItem(HINT_KEY,'1')}catch(e){}if(hintEl){hintEl.remove();hintEl=null}};
+  try{seenHint=localStorage.getItem(HINT_KEY)==='1'}catch(e){}
+  if(!seenHint){hintEl=document.createElement('div');hintEl.className='w1-hint';hintEl.setAttribute('aria-hidden','true');
+   hintEl.style.cssText='position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#090807cc;border:1px solid #d4a85788;color:#f8f4ee;font:600 11px Jost,sans-serif;letter-spacing:.8px';
+   hintEl.innerHTML='<span>👆</span><span>Swipe to spin</span>';st.appendChild(hintEl)}
   const E=evs(),items=E.length?E:[
    {n:'Haldi',t:'Day 1 · Morning',v:'Sunlit Courtyard',cnt:248,ph:58},
    {n:'Sangeet',t:'Day 1 · Evening',v:'Grand Lawns',cnt:312,ph:59},
@@ -3945,6 +3958,7 @@ const W1={id:'w1',desk:true,col:'gemini',src:'Gemini',name:'The Wedding Wheel ·
   });
   shadeFaces();
   st.addEventListener('pointerdown',e=>{
+   dismissHint();
    if(grid&&grid.classList.contains('is-open'))return;
    if(e.target.closest('.w-desk-nav'))return;
    active=true;sx=e.clientX;sy=e.clientY;base=cur;moved=0;
@@ -4467,7 +4481,7 @@ $('#dk').onclick=toggleDark;$('#mo').onclick=()=>{S.paused=!S.paused;$('#screen'
 $('#rp').onclick=()=>{if(TPL[S.t].col==='baby'){const vp=$('#vp');vp.scrollTop=0;const n=$('#bs-neon');if(n)n.classList.remove('lit');vp.querySelectorAll('.bs-cake').forEach(e=>e.classList.remove('shone'));vp.querySelectorAll('.bs-calendar').forEach(e=>e.classList.remove('circled'));TPL[S.t].scroll(vp);return}if(TPL[S.t].col==='venue'){$('#vp').scrollTop=0;replayOpen();return}const vp=$('#vp');vp.scrollTop=0;vp._fw=0;let y=0;const tgt=TPL[S.t].col==='draft'?320:TPL[S.t].col==='venue'?180:620;const st=()=>{y+=8;vp.scrollTop=y;if(y<tgt)requestAnimationFrame(st)};setTimeout(st,500)};
 $('#eNames').oninput=e=>{S.names=e.target.value;render(true)};$('#eDate').oninput=e=>{S.date=e.target.value;render(true)};$('#eFont').onchange=e=>{S.font=e.target.value;vars()};
 const st=document.createElement('style');st.textContent='@keyframes rip{from{transform:scale(.4);opacity:.8}to{transform:scale(2.2);opacity:0}}';document.head.appendChild(st);
-list();render();if(TPL[S.t].id==='bs2')bsPage(0);insp();
+if(!/[?&]embed=1/.test(location.search)){list();render();if(TPL[S.t].id==='bs2')bsPage(0);insp();}   // embed: nothing is drawn until the wedding's data arrives
 </script>
 
 <!-- Embed mode (inside the gallery app, PicGrades only for now): ?embed=1&t=<id>
@@ -4477,14 +4491,31 @@ html.emb,html.emb body{background:transparent;overflow:hidden;margin:0}
 html.emb #screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;zoom:1!important;z-index:9000;margin:0!important;box-shadow:none!important}
 html.emb #screen #vp{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;zoom:1!important;border-radius:0!important}
 html.emb #screen #ov,html.emb #screen #bdrop,html.emb #toast{display:none!important}
+html.emb:not(.emb-ready) #screen{visibility:hidden}
 </style>
 <script>
 (function(){
  var Q=new URLSearchParams(location.search);
  if(Q.get('embed')!=='1')return;
  document.documentElement.classList.add('emb');
- var want=Q.get('t')||'v1r',ready=false;
+ var want=Q.get('t')||'v1r',ready=false,TX={};
  function post(m){try{parent.postMessage(Object.assign({pg:'studio-act'},m),location.origin)}catch(e){}}
+ // phone: the templates are drawn 390px wide — scale them to the real width so nothing spills off the screen
+ function fit(){var sc=document.getElementById('screen');if(!sc)return;var w=window.innerWidth,hh=window.innerHeight;
+  if(!sc.classList.contains('desk')&&w<700){var z=w/390;sc.style.setProperty('width','390px','important');sc.style.setProperty('height',(hh/z)+'px','important');sc.style.setProperty('zoom',String(z),'important')}
+  else{sc.style.removeProperty('width');sc.style.removeProperty('height');sc.style.removeProperty('zoom')}}
+ window.addEventListener('resize',fit);
+ // every word on the page, for the Words editor; the couple's own words go back in after each draw
+ function words(){var vp=document.getElementById('vp');if(!vp)return[];var out=[],i=0;
+  vp.querySelectorAll('*').forEach(function(el){if(el.children.length||el.closest('svg,style,script'))return;var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+   if(!t||t.length>160||!/[A-Za-z\u0900-\u0FFF]/.test(t))return;var k='w'+(i++),part=el.closest('[data-l]');
+   out.push({key:k,part:part?part.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Page',text:t,button:!!el.closest('button,[onclick]'),el:el})});return out}
+ function afterDraw(){var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});fit();
+  post({a:'texts',x:W.map(function(x){return{key:x.key,part:x.part,text:x.text,button:x.button}})})}
+ var baseRender=window.render;window.render=function(k){baseRender(k);if(ready)afterDraw()};
+ // a photo that does nothing when tapped: the app points to its Galleries button
+ document.addEventListener('click',function(e){var im=e.target.closest&&e.target.closest('#vp img');if(!im)return;
+  if(im.closest('button,a,[onclick],[data-cta],.g7-brush-box,.w-hero-stage,#w1stage,#w2stage,#w3stage'))return;post({a:'nophoto'})},true);
  // buttons inside the templates call toast('...'): send the action to the app instead of showing a toast
  window.toast=function(t){t=String(t||'');var l=t.toLowerCase(),m;
   if(/find me|selfie|scan proof/.test(l))return post({a:'findme'});
@@ -4507,10 +4538,11 @@ html.emb #screen #ov,html.emb #screen #bdrop,html.emb #toast{display:none!import
   S.ev=EVN.length;
   if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
   if(typeof d.dark==='boolean')S.dark=d.dark;
+  TX=d.texts||{};
   var i=TPL.findIndex(function(t){return t.id===want});if(i<0)i=0;
   var desk=document.querySelector('[data-vw="desk"]'),mob=document.querySelector('[data-vw="mob"]');
   if(window.innerWidth>=900&&desk)desk.click();else if(mob)mob.click();
-  sel(i);ready=true;post({a:'ready'});
+  ready=true;sel(i);document.documentElement.classList.add('emb-ready');post({a:'ready'});
  }
  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.pg==='studio-data')apply(d)});
  post({a:'hello'});
