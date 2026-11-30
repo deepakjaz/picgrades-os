@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className+=' emb';</script><style>html.emb:not(.emb-ready) body{visibility:hidden}html.emb,html.emb body{background:transparent}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PicGrades · Hub Template Studio (layers)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4540,6 +4541,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
   if(typeof d.dark==='boolean')S.dark=d.dark;
   TX=d.texts||{};
   var i=TPL.findIndex(function(t){return t.id===want});if(i<0)i=0;
+  if(d.hero&&TPL[i]&&TPL[i].hero)PH[TPL[i].hero]=d.hero;   // the couple's opening photo goes where this template's opening reads it
   var desk=document.querySelector('[data-vw="desk"]'),mob=document.querySelector('[data-vw="mob"]');
   if(window.innerWidth>=900&&desk)desk.click();else if(mob)mob.click();
   ready=true;sel(i);document.documentElement.classList.add('emb-ready');post({a:'ready'});

@@ -2859,8 +2859,8 @@ function customOf_(v) {
   var st = o.story;
   if (st && STORY_KINDS.indexOf(st.kind) > -1) {
     var key = /^[a-z0-9-]{1,32}(:\d{1,3})?$/, texts = {}, n = 0;
-    var cvKey = /^[A-Za-z0-9_-]{1,40}$/, isCv = st.kind === 'canvas';   // step 106: a canvas template's words and parts are named by its part ids
-    Object.keys(st.texts || {}).forEach(function (k) { var v = String(st.texts[k] || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 120); if ((isCv ? cvKey.test(k) : key.test(k) && k.indexOf(':') > 0) && v && n < 60) { texts[k] = v; n++; } });
+    var cvKey = /^[A-Za-z0-9_-]{1,40}$/, isCv = st.kind === 'canvas', isNt = /^nt-/.test(st.kind);   // 1 Dec: a new template's words are w0, w1 …   // step 106: a canvas template's words and parts are named by its part ids
+    Object.keys(st.texts || {}).forEach(function (k) { var v = String(st.texts[k] || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 120); if ((isCv ? cvKey.test(k) : isNt ? /^w\d{1,3}$/.test(k) : key.test(k) && k.indexOf(':') > 0) && v && n < 60) { texts[k] = v; n++; } });
     out.story = { kind: st.kind, findme: ['left', 'right', 'off'].indexOf(st.findme) > -1 ? st.findme : 'right', bar: st.bar === 'on' ? 'on' : 'off', texts: texts,
       sections: (Array.isArray(st.sections) ? st.sections : []).slice(0, 40).filter(function (q) { return q && (isCv ? cvKey.test(String(q.k)) : key.test(String(q.k)) && String(q.k).indexOf(':') < 0); }).map(function (q) { return { k: String(q.k), on: q.on !== false }; }) };
     tplTune_(st, out.story);
@@ -2876,13 +2876,14 @@ function customOf_(v) {
 }
 // Step 76: the Template Studio's Story (c1–c5) and Minimal (g1–g3) templates. What the couple changed in the Template editor:
 // photos (slot → one of the wedding's photo ids), colours (light / dark), hidden parts, motion, the names and the date line.
-var STORY_KINDS = ['living', 'editorial', 'c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3', 'canvas', 'c1i', 'c2i', 'c3i', 'c4i', 'c5i', 'g1i', 'g2i', 'g3i'];   // step 115: Gemini's iPhone versions
+var STORY_KINDS = ['living', 'editorial', 'c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3', 'canvas', 'c1i', 'c2i', 'c3i', 'c4i', 'c5i', 'g1i', 'g2i', 'g3i',   // step 115: Gemini's iPhone versions
+  'nt-v1r', 'nt-v7r', 'nt-v8r', 'nt-v9r', 'nt-g1', 'nt-g2', 'nt-g3', 'nt-g4', 'nt-g5', 'nt-g6', 'nt-g7', 'nt-w1', 'nt-w2', 'nt-w3'];   // 1 Dec: the 14 new templates
 var TPL_COLOURS = ['bg', 'ink', 'acc', 'acc2', 'card', 'sea'];
 function tplTune_(st, out) {
   if (out.kind === 'canvas' && st.doc) out.doc = canvasDoc_(st.doc);   // step 77 (step 103: a ready canvas template keeps only the couple's choices, no doc)
   // step 103: "Try your photos" — every template keeps the couple's choices: photos per spot, colours, hidden parts, motion, framing, names, date
   // each kind has its own spot names: Template Studio s12 / e3; Living Story & Editorial cover-0 / ev-1-2 / bride / groom; canvas part ids (bg-<section> for a background)
-  var SLOT = /^[cg]\di?$/.test(out.kind) ? /^[se]\d{1,3}$/ : out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^(cover-\d{1,2}|ev-\d{1,2}-\d{1,2}|bride|groom)$/;
+  var SLOT = /^nt-/.test(out.kind) ? /^(hero|ev-\d{1,2})$/ : /^[cg]\di?$/.test(out.kind) ? /^[se]\d{1,3}$/ : out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^(cover-\d{1,2}|ev-\d{1,2}-\d{1,2}|bride|groom)$/;
   var PART = out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^[a-z0-9-]{1,40}$/;
   var photos = {}, n = 0;
   Object.keys(st.photos || {}).forEach(function (k) { var id = String(st.photos[k] || ''); if (SLOT.test(k) && /^[A-Za-z0-9_-]{2,120}$/.test(id) && n < 80) { photos[k] = id; n++; } });
