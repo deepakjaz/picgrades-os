@@ -205,7 +205,7 @@
       if (ROLE === 'picgrades') group('New templates · PicGrades only', 'Not visible to couples, photographers or guests yet.', rest(l => l.group === 'pgnew'));
       const storyNames = {}; layouts.filter(story).forEach(l => { storyNames[l.name] = 1; });
       group('Free canvas', 'Every part placed by hand, separately for phone and laptop.', rest(canvas).map(r => { const n = r.querySelector('b'); if (n && storyNames[n.textContent]) n.textContent += ' · canvas'; return r; }));   // same name as a story: tell them apart
-      if (ROLE === 'picgrades') group('Minimal and older · PicGrades only', 'Hidden from couples and photographers.', (GALLERY.layout ? [layoutRow(null, false)] : []).concat(rest(older)), true);   // step 113: closed until tapped
+      if (ROLE === 'picgrades' && GALLERY.layout) group('Original Hub · PicGrades only', 'Go back to the plain Hub.', [layoutRow(null, false)], true);   // 1 Dec: Minimal and older layouts deleted
       collectionGroups(la, group);
     }
     box.querySelectorAll('.pgcp-pagestyles').forEach(ps => { const key = ps.dataset.pagekey; ps.innerHTML = ''; Object.keys(PAGE_DEFS[key].styles).forEach(k => ps.appendChild(styleCard(key, k, curStyle(key) === k))); });
