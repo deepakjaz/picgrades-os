@@ -58,6 +58,15 @@ const srv = http.createServer((req, res) => {
         await pg.close();
       }
     }
+    // the layout preview / Try your photos mount through PGTune → PGStoryStudio.mount
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('preview: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
+      await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const n = await pg.evaluate(() => { const box = document.createElement('div'); box.style.height = '600px'; document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
+        const live = PGTune.mount('nt-v9r', box, { names: 'Anika & Rohan', events: [{ name: 'Haldi' }] }, () => {}, { scroller: sc }); return !!(live && box.querySelector('iframe.pg-nt-frame')); });
+      ok(n, 'the layout preview (PGTune.mount) draws a new template');
+      ok(await pg.evaluate(() => PGStoryStudio.info('nt-v1r').name === 'Haveli · Silk Thread'), 'the preview knows the template name');
+      await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
   await b.close(); srv.close(); console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

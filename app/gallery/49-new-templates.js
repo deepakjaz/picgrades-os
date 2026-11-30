@@ -50,6 +50,13 @@
       destroy() { window.removeEventListener('message', onMsg); window.removeEventListener('resize', size); fr.remove(); box.classList.remove('pg-nt-box'); }
     };
   }
+  // the layout preview and Try your photos mount through PGStoryStudio.mount / .info (via 54-tune.js): send the new kinds here
+  const NAMES = { v1r: 'Haveli · Silk Thread', v7r: 'Vineyard Estate', v8r: 'Royal Fort', v9r: 'Grand Ballroom', g1: 'Heritage Courtyard · Dusk', g2: 'Misty Tea Estate', g3: 'Alabaster Gallery', g4: 'The Letter', g5: 'Window Light', g6: 'The Album', g7: 'Colour Splash', w1: 'The Wedding Wheel', w2: 'Touch the Water', w3: 'Deck of Moments' };
+  const baseMount = PGStoryStudio.mount, baseInfo = PGStoryStudio.info, baseColors = PGStoryStudio.colors;
+  const ntId = k => (/^nt-/.test(k || '') ? k.slice(3) : null);
+  PGStoryStudio.mount = (kind, box, data, act, opts) => (ntId(kind) ? mount(ntId(kind), box, data, act, opts) : baseMount(kind, box, data, act, opts));
+  PGStoryStudio.info = kind => (ntId(kind) ? { id: kind, name: NAMES[ntId(kind)] || kind, venue: '', pal: {}, dpal: {}, fd: '', motion: [] } : baseInfo(kind));
+  if (baseColors) PGStoryStudio.colors = (kind, dark) => (ntId(kind) ? [] : baseColors(kind, dark));
   IDS.forEach(id => {
     const kind = 'nt-' + id; let live = null;
     PGStoryStudio.mods[kind] = {
