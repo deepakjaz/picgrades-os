@@ -82,8 +82,8 @@ const srv = http.createServer((req, res) => {
       await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
       await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
       const n = await pg.evaluate(() => new Promise(res => { const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
-        const D = PGLayout.storyData(); const live = PGTune.mount('nt-g5', box, D, () => {}, { scroller: sc, tune: { texts: {} }, onWords: () => res({ words: live.texts().length, slots: live.slots().length }) }); setTimeout(() => res({ words: live.texts().length, slots: live.slots().length }), 12000); }));
-      ok(n.words > 5 && n.slots >= 3, 'Try your photos + Words: the template sends every word (' + n.words + ') and has photo slots (' + n.slots + ')');
+        const D = PGLayout.storyData(); const live = PGTune.mount('nt-g5', box, D, () => {}, { scroller: sc, tune: { texts: {} }, onWords: () => { if (live && live.texts().length && live.slots().length > 3) res({ words: live.texts().length, slots: live.slots().length }); } }); setTimeout(() => res({ words: live.texts().length, slots: live.slots().length }), 12000); }));
+      ok(n.words > 5 && n.slots > 3, 'Try your photos + Words: the template sends every word (' + n.words + ') and every photo on the page (' + n.slots + ' spots)');
       ok(await pg.evaluate(() => !!window.PGDashboard && !PGDashboard.allowed()), 'the Dashboard is there, and a guest cannot open it');
       await pg.close(); }
     // the layout preview / Try your photos mount through PGTune → PGStoryStudio.mount

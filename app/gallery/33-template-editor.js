@@ -72,14 +72,17 @@
   // ---- the live template ----
   function draw() {
     const sc = E.el.querySelector('.pgte-scroll'), y = sc.scrollTop;
+    if (E.inst && E.inst.update && E.inst.kind === E.kind) { E.inst.update(E.tune); E.inst.refresh(); syncBar(); panel(); return; }   // the new templates: change in place, no reload
     if (E.inst) E.inst.destroy();
     sc.innerHTML = '';
     E.inst = PGTune.mount(E.kind, sc, PGLayout.storyData(), a => showToast('Guests can use this once the Hub is applied'),
-      { tune: E.tune, scroller: sc, ovHost: E.el.querySelector('.pgte-phone'), dark: E.dark, pick: slot => pickPhoto(slot), pickText: k => pickText(k), doc: E.l.canvas, onWords: () => { if (E && E.tab === 'words') panel(); } });
+      { tune: E.tune, scroller: sc, ovHost: E.el.querySelector('.pgte-phone'), dark: E.dark, pick: slot => pickPhoto(slot), pickText: k => pickText(k), doc: E.l.canvas, onWords: () => { if (E && (E.tab === 'words' || E.tab === 'photos')) panel(); } });
     sc.scrollTop = y; E.inst.refresh();
+    syncBar(); panel();
+  }
+  function syncBar() {
     E.el.querySelector('.pgte-undo').disabled = !E.undo.length; E.el.querySelector('.pgte-redo').disabled = !E.redo.length;
     const dirty = JSON.stringify(E.tune) !== E.saved; E.el.querySelector('.pgte-save').textContent = dirty ? 'Save' : 'Saved'; E.el.querySelector('.pgte-save').disabled = !dirty;
-    panel();
   }
 
   // ---- the panel ----

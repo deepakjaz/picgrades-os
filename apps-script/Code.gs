@@ -2883,7 +2883,7 @@ function tplTune_(st, out) {
   if (out.kind === 'canvas' && st.doc) out.doc = canvasDoc_(st.doc);   // step 77 (step 103: a ready canvas template keeps only the couple's choices, no doc)
   // step 103: "Try your photos" — every template keeps the couple's choices: photos per spot, colours, hidden parts, motion, framing, names, date
   // each kind has its own spot names: Template Studio s12 / e3; Living Story & Editorial cover-0 / ev-1-2 / bride / groom; canvas part ids (bg-<section> for a background)
-  var SLOT = /^nt-/.test(out.kind) ? /^(hero|ev-\d{1,2})$/ : /^[cg]\di?$/.test(out.kind) ? /^[se]\d{1,3}$/ : out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^(cover-\d{1,2}|ev-\d{1,2}-\d{1,2}|bride|groom)$/;
+  var SLOT = /^nt-/.test(out.kind) ? /^(hero|ev-\d{1,2}|p\d{1,3})$/ : /^[cg]\di?$/.test(out.kind) ? /^[se]\d{1,3}$/ : out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^(cover-\d{1,2}|ev-\d{1,2}-\d{1,2}|bride|groom)$/;
   var PART = out.kind === 'canvas' ? /^[A-Za-z0-9_-]{1,40}$/ : /^[a-z0-9-]{1,40}$/;
   var photos = {}, n = 0;
   Object.keys(st.photos || {}).forEach(function (k) { var id = String(st.photos[k] || ''); if (SLOT.test(k) && /^[A-Za-z0-9_-]{2,120}$/.test(id) && n < 80) { photos[k] = id; n++; } });
