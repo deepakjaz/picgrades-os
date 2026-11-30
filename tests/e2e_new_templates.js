@@ -58,6 +58,34 @@ const srv = http.createServer((req, res) => {
         await pg.close();
       }
     }
+    // 1 Dec: phones of any width — the 390 design is scaled to the screen, nothing spills right; no demo before the data;
+    // Colour Splash: only the opening photo holds the finger, event photos let the page scroll; the Words list arrives
+    for (const [id, w] of [['v8r', 360], ['g1', 430], ['g7', 375]]) {
+      call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-' + id });
+      const pg = await b.newPage({ viewport: { width: w, height: 800 } }); pg.on('pageerror', e => errors.push(id + ' ' + w + ': ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
+      await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const fr = await (await pg.$('iframe.pg-nt-frame')).contentFrame();
+      await fr.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 }); await pg.waitForTimeout(700);
+      const r = await fr.evaluate(() => { const sc = document.getElementById('screen'), b = sc.getBoundingClientRect(); return { w: b.width, iw: innerWidth, sw: document.documentElement.scrollWidth, demo: /Anika & Rohan · Baby|Little Moments/.test(document.body.innerText) }; });
+      ok(Math.abs(r.w - r.iw) < 2 && r.sw <= r.iw + 1, w + ' ' + id + ': the page fits the phone width (' + Math.round(r.w) + ' / ' + r.iw + ')');
+      const app = await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+      ok(app, w + ' ' + id + ': the app itself is not wider than the screen');
+      if (id === 'g7') {
+        const t = await fr.evaluate(() => ({ open: getComputedStyle(document.querySelector('.g7-hero .g7-wrap')).touchAction, ev: [...document.querySelectorAll('.g7-ev-page .g7-wrap')].map(x => getComputedStyle(x).touchAction) }));
+        ok(t.open === 'none' && t.ev.length && t.ev.every(x => x === 'pan-y'), 'Colour Splash: the opening photo holds still while painting, event photos let the page scroll (' + t.open + ' / ' + t.ev.join() + ')');
+      }
+      await pg.close();
+    }
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('words: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
+      await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const n = await pg.evaluate(() => new Promise(res => { const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
+        const D = PGLayout.storyData(); const live = PGTune.mount('nt-g5', box, D, () => {}, { scroller: sc, tune: { texts: {} }, onWords: () => res({ words: live.texts().length, slots: live.slots().length }) }); setTimeout(() => res({ words: live.texts().length, slots: live.slots().length }), 12000); }));
+      ok(n.words > 5 && n.slots >= 3, 'Try your photos + Words: the template sends every word (' + n.words + ') and has photo slots (' + n.slots + ')');
+      ok(await pg.evaluate(() => !!window.PGDashboard && !PGDashboard.allowed()), 'the Dashboard is there, and a guest cannot open it');
+      await pg.close(); }
     // the layout preview / Try your photos mount through PGTune → PGStoryStudio.mount
     { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('preview: ' + e.message));
       await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
