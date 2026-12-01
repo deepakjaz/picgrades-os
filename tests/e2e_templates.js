@@ -148,6 +148,12 @@ const srv = http.createServer((req, res) => {
   const clearTarget = await np.evaluate(() => { const b = document.createElement('button'); b.className = 'pg-t1-clear'; b.textContent = '×'; document.body.appendChild(b); return b.getBoundingClientRect().height; });
   ok(clearTarget >= 44, 'event-name clear button has a 44 px tap area (the actual class is .pg-t1-clear)');
   await np.screenshot({ path: '/tmp/tpl_360.png' });
+  const ntPage = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  ntPage.on('pageerror', e => errors.push('nt.html: ' + e.message));
+  await ntPage.goto('http://localhost:8796/app/templates/nt.html?embed=1');
+  const ntLayout = await ntPage.evaluate(() => ({ body: getComputedStyle(document.body).display, screen: !!document.getElementById('screen'), width: document.body.scrollWidth }));
+  ok(ntLayout.body !== 'grid' && ntLayout.screen && ntLayout.width <= innerWidth + 1, 'new templates page uses only #screen, without the unused studio grid: ' + JSON.stringify(ntLayout));
+  await ntPage.close();
   console.log('page errors: ' + JSON.stringify(errors));
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);
