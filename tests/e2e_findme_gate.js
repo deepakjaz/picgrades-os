@@ -56,7 +56,8 @@ const srv = http.createServer((req, res) => {
 
   // 2. a guest Find me found (GE5, GE6, GE7)
   const join = call('guestJoin', { g: gid, name: 'Ravi Kumar', phone: '9876543210', device: 'devgatee2e1' });
-  const fmHd = DB.FindMe[0];
+  const fmHd = DB.FindMe && DB.FindMe[0] || ['at', 'galleryId', 'phone', 'guestId', 'name', 'sure', 'maybe', 'status', 'face'];
+  if (!DB.FindMe) DB.FindMe = [fmHd];
   DB.FindMe.push(fmHd.map(k => ({ at: '2026-11-15', galleryId: gid, phone: "'9876543210", guestId: join.guestId, name: 'Ravi Kumar', sure: 'GE5,GE6,GE7', maybe: '', status: 'ok' })[k] || ''));
   const fctx = await ctxOf(); const gstore = {}; gstore['pg_guest_' + gid] = JSON.stringify({ guestId: join.guestId, guestKey: join.guestKey, name: 'Ravi Kumar' });
   pg = await open(fctx, '/g/' + gid + '#gallery', gstore);
