@@ -508,7 +508,7 @@ button {
 }
 
 body:has(.tkg-global-nav.scrolled) .mk-counter-pill {
-  bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
 
 .mk-counter-btn {
@@ -718,8 +718,8 @@ body:has(.tkg-global-nav.scrolled) .mk-counter-pill {
 
 .tkg-global-nav.scrolled {
   transform: translateX(-50%) !important;
-  width: 104px !important;
-  height: 104px !important;
+  width: 64px !important;
+  height: 64px !important;
   border-radius: 9999px !important;
   opacity: 0.94 !important;
   background: rgba(255, 255, 255, 0.55) !important;
@@ -760,11 +760,11 @@ body:has(.tkg-global-nav.scrolled) .mk-counter-pill {
 .tkg-nav-item:nth-child(4) { transform: translate(calc(-50% + 52px), -50%) !important; }
 .tkg-nav-item:nth-child(5) { transform: translate(calc(-50% + 104px), -50%) !important; }
 
-.tkg-global-nav.scrolled .tkg-nav-item:nth-child(1) { transform: translate(calc(-50% - 36px), -50%) !important; }
-.tkg-global-nav.scrolled .tkg-nav-item:nth-child(2) { transform: translate(-50%, calc(-50% - 36px)) !important; }
+.tkg-global-nav.scrolled .tkg-nav-item:nth-child(1) { transform: translate(calc(-50% - 21px), -50%) !important; }
+.tkg-global-nav.scrolled .tkg-nav-item:nth-child(2) { transform: translate(-50%, calc(-50% - 21px)) !important; }
 .tkg-global-nav.scrolled .tkg-nav-item:nth-child(3) { transform: translate(-50%, -50%) !important; }
-.tkg-global-nav.scrolled .tkg-nav-item:nth-child(4) { transform: translate(-50%, calc(-50% + 36px)) !important; }
-.tkg-global-nav.scrolled .tkg-nav-item:nth-child(5) { transform: translate(calc(-50% + 36px), -50%) !important; }
+.tkg-global-nav.scrolled .tkg-nav-item:nth-child(4) { transform: translate(-50%, calc(-50% + 21px)) !important; }
+.tkg-global-nav.scrolled .tkg-nav-item:nth-child(5) { transform: translate(calc(-50% + 21px), -50%) !important; }
 
 .tkg-global-nav.scrolled .tkg-nav-item {
   width: 30px !important;
@@ -3829,4 +3829,15 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 @media (min-width:700px){
   .pgte.pgte-nt .pgte-phone{width:100%;max-width:none}
   .pg-dash-cards,.pg-dash-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* step 87: small-phone tap areas and compact scrolled navigation */
+.pg-t1-clear{width:44px;height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}
+.pgte-layer button{height:44px;min-width:72px;padding:0;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.pgte-layer button span{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:72px;height:28px;padding:0 10px;border-radius:14px;background:#fff;color:#141110;font:600 12px var(--font-sans)}
+.pgte-layer.off button span{background:rgba(255,255,255,.12);color:#fff}
+@media(max-width:699px){
+  .pgte-top{gap:4px;padding-left:10px;padding-right:10px}
+  .pgte-x,.pgte-ic{width:44px;height:44px;flex:none}
+  .pgte-btn{height:44px;min-width:54px;padding:0 12px;font-size:13px;white-space:nowrap}
 }
