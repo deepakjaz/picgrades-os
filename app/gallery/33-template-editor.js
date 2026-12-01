@@ -17,7 +17,7 @@
   const handles = k => !!(window.PGTune && PGTune.handles(k));
   const TABS = [['colours', 'Look'], ['photos', 'Photos'], ['parts', 'Parts'], ['words', 'Words'], ['more', 'More']];
   const isNt = k => /^nt-/.test(k || '');   // the new templates: only Try your photos + Words for now
-  const NT_TABS = [['photos', 'Try your photos'], ['words', 'Words']];
+  const NT_TABS = [['photos', 'Try your photos'], ['colours', 'Colours'], ['words', 'Words']];
   let E = null;   // { id, l, el, tune, saved, undo, redo, inst, dark, tab }
 
   // the couple's saved version of this template, or the one in use, or a fresh start
@@ -96,7 +96,8 @@
       const mode = E.dark ? 'dark' : 'light', own = (t.colors || {})[mode] || {};
       html = '<p class="pgte-note">The template’s own colours. Guests on dark mode see the dark set.</p>' + seg('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) +
         PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<label class="pgte-col"><span>' + esc(c.name) + '</span><input type="color" data-col="' + c.k + '" value="' + esc(String(own[c.k] || c.value).slice(0, 7)) + '">' +
-          (own[c.k] ? '<button type="button" class="pgte-mini" data-uncol="' + c.k + '">Reset</button>' : '<em>original</em>') + '</label>').join('') + fontRows(t);
+          (own[c.k] ? '<button type="button" class="pgte-mini" data-uncol="' + c.k + '">Reset</button>' : '<em>original</em>') + '</label>').join('') + fontRows(t) +
+        (isNt(E.kind) ? '<button type="button" class="pgte-mini pgte-fromphoto">Take colours from our photo</button><p class="pgte-note pgte-fromnote"></p>' : '');
     } else if (E.tab === 'photos') {
       const S = E.inst.slots(), mine = t.photos || {}, seen = {}, total = {};
       S.forEach(s => { s.label = s.label.replace(/^(Event|Chapter|Stop|Fold|Sticker|Story page) · /, '').replace(/\s*\(.*\)$/, '').replace(/^Create · /, ''); total[s.label] = (total[s.label] || 0) + 1; });
@@ -138,6 +139,7 @@
       change(t => { t[k] = v; if (k === 'findme' && v === 'right') delete t.findme; if (k === 'motion' && v === 'on') delete t.motion; });
     }));
     pane.querySelectorAll('[data-col]').forEach(inp => inp.addEventListener('change', () => change(t => { const m = E.dark ? 'dark' : 'light'; t.colors = t.colors || {}; t.colors[m] = Object.assign({}, t.colors[m], { [inp.dataset.col]: inp.value }); })));
+    const fp = pane.querySelector('.pgte-fromphoto'); if (fp) fp.addEventListener('click', fromPhoto);
     pane.querySelectorAll('[data-uncol]').forEach(b => b.addEventListener('click', () => change(t => { const m = E.dark ? 'dark' : 'light'; delete ((t.colors || {})[m] || {})[b.dataset.uncol]; })));
     pane.querySelectorAll('.pgte-slot').forEach(b => b.addEventListener('click', () => pickPhoto(b.dataset.slot)));
     pane.querySelectorAll('[data-frame]').forEach(b => b.addEventListener('click', () => frameSlot(b.dataset.frame)));
@@ -169,6 +171,31 @@
     return PGControl.save({ films: JSON.stringify(list) }).then(r => { GALLERY.films = r.films || list; draw(); panel(); showToast('Videos saved'); }).catch(e => showToast(e.message || 'Could not save'));
   }
   // step 108: fonts for a canvas template — closed rows; tap one to see the fonts, each written in itself
+  // the couple's opening photo gives the colours: a calm background from it, its strongest colour as the accent
+  function fromPhoto() {
+    const note = E.el.querySelector('.pgte-fromnote'), id = E.inst.photo('hero'); if (!id) return;
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onerror = () => { if (note) note.textContent = 'Could not read this photo. Pick the colours by hand.'; };
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'), W = 48, H = Math.max(1, Math.round(48 * im.height / im.width)); c.width = W; c.height = H;
+        const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, px = [];
+        for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+        const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), L = a => (0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]) / 255;
+        const sat = a => { const mx = Math.max(...a), mn = Math.min(...a); return mx ? (mx - mn) / mx : 0; };
+        const avg = list => list.reduce((s, a) => [s[0] + a[0], s[1] + a[1], s[2] + a[2]], [0, 0, 0]).map(v => v / Math.max(1, list.length));
+        const byL = px.slice().sort((a, b) => L(a) - L(b)), dark = byL.slice(0, Math.ceil(px.length * 0.15)), light = byL.slice(-Math.ceil(px.length * 0.15));
+        const vivid = px.filter(a => L(a) > 0.2 && L(a) < 0.85).sort((a, b) => sat(b) - sat(a)), acc = avg(vivid.slice(0, Math.max(1, Math.ceil(vivid.length * 0.08))));
+        const acc2 = avg(vivid.slice(Math.ceil(vivid.length * 0.15), Math.ceil(vivid.length * 0.3)) || [acc]);
+        const m = E.dark ? 'dark' : 'light', bg = avg(m === 'dark' ? dark : light), ink = m === 'dark' ? [245, 240, 234] : [28, 24, 21];
+        const card = bg.map((v, i) => v * 0.9 + ink[i] * 0.1);
+        change(t => { t.colors = t.colors || {}; const have = {}; PGTune.colors(E.kind, E.dark).forEach(x => { have[x.k] = 1; });
+          const set = { bg: hex(bg), ink: hex(ink), acc: hex(acc), acc2: hex(acc2), card: hex(card) }; Object.keys(set).forEach(k => { if (!have[k]) delete set[k]; });
+          t.colors[m] = Object.assign({}, t.colors[m], set); });
+      } catch (e) { if (note) note.textContent = 'Could not read this photo. Pick the colours by hand.'; }
+    };
+    im.src = pgImg(id, 400);
+  }
   function fontRows(t) {
     if (E.kind !== 'canvas' || !window.PGCanvas) return '';
     const base = (E.l.canvas || {}).fonts || {}, own = t.fonts || {};
@@ -271,7 +298,7 @@
   // ---- save this version, or apply it to the wedding ----
   function save(apply) {
     const custom = { base: E.id, story: clone(E.tune), blocks: [] }, body = { version: JSON.stringify({ id: E.id, custom }) };
-    if (apply) { body.layout = 'custom'; body.custom = JSON.stringify(custom); }
+    if (apply) { body.layout = 'custom'; body.custom = JSON.stringify(custom); if (E.l.theme) body.theme = E.l.theme; }   // 1 Dec: a template brings its own theme to the whole app
     const btn = E.el.querySelector(apply ? '.pgte-apply' : '.pgte-save'), was = btn.textContent; btn.disabled = true; btn.textContent = apply ? 'Applying…' : 'Saving…';
     return PGControl.save(body).then(r => {
       if (r.versions) GALLERY.versions = r.versions; else { GALLERY.versions = Object.assign({}, GALLERY.versions); GALLERY.versions[E.id] = custom; }

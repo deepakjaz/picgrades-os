@@ -12931,127 +12931,141 @@
       "id": "tpl-nt-v1r",
       "name": "Haveli · Silk Thread",
       "story": "nt-v1r",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Gold silk thread through the events",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-v1r"
     },
     {
       "id": "tpl-nt-v7r",
       "name": "Vineyard Estate",
       "story": "nt-v7r",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Photos hanging from the vine",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-v7r"
     },
     {
       "id": "tpl-nt-v8r",
       "name": "Royal Fort",
       "story": "nt-v8r",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Sealed royal scrolls, tap to unroll",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-v8r"
     },
     {
       "id": "tpl-nt-v9r",
       "name": "Grand Ballroom",
       "story": "nt-v9r",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Silk drapes open as you scroll",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-v9r"
     },
     {
       "id": "tpl-nt-g1",
       "name": "Heritage Courtyard · Dusk",
       "story": "nt-g1",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Keyhole arch opens to the courtyard",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g1"
     },
     {
       "id": "tpl-nt-g2",
       "name": "Misty Tea Estate",
       "story": "nt-g2",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Mist parts over the hills",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g2"
     },
     {
       "id": "tpl-nt-g3",
       "name": "Alabaster Gallery",
       "story": "nt-g3",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Museum mat frames",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g3"
     },
     {
       "id": "tpl-nt-g4",
       "name": "The Letter",
       "story": "nt-g4",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "An envelope opens",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g4"
     },
     {
       "id": "tpl-nt-g5",
       "name": "Window Light",
       "story": "nt-g5",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Shutters open as you scroll",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g5"
     },
     {
       "id": "tpl-nt-g6",
       "name": "The Album",
       "story": "nt-g6",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "A leather album you open",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g6"
     },
     {
       "id": "tpl-nt-g7",
       "name": "Colour Splash",
       "story": "nt-g7",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Touch to paint colour",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-g7"
     },
     {
       "id": "tpl-nt-w1",
       "name": "The Wedding Wheel",
       "story": "nt-w1",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Spin the events",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-w1"
     },
     {
       "id": "tpl-nt-w2",
       "name": "Touch the Water",
       "story": "nt-w2",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Ripples on the photo",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-w2"
     },
     {
       "id": "tpl-nt-w3",
       "name": "Deck of Moments",
       "story": "nt-w3",
-      "group": "pgnew",
+      "group": "story",
       "blocks": [],
       "idea": "Swipe the cards",
-      "by": "G"
+      "by": "G",
+      "theme": "nt-w3"
     }
   ]
 }

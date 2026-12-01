@@ -1175,6 +1175,664 @@
       "shadow": "soft",
       "icons": "line",
       "by": "G"
+    },
+    {
+      "id": "nt-v1r",
+      "name": "Haveli · Silk Thread",
+      "mood": "The colours of the Haveli · Silk Thread template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F6ECDF",
+        "surface": "#FFFBF4",
+        "glass": "#FFFBF4",
+        "ink": "#5E1515",
+        "ink2": "#93605c",
+        "line": "#dfccc1",
+        "accent": "#B8862F",
+        "accent2": "#9d6427",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#1C0E0B",
+        "surface": "#2A1510",
+        "glass": "#2A1510",
+        "ink": "#F3DDB0",
+        "ink2": "#a89576",
+        "line": "#3c2d24",
+        "accent": "#D6A049",
+        "accent2": "#dfb268",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-v7r",
+      "name": "Vineyard Estate",
+      "mood": "The colours of the Vineyard Estate template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F4EFE4",
+        "surface": "#FBF8F0",
+        "glass": "#FBF8F0",
+        "ink": "#3E3A26",
+        "ink2": "#7e7968",
+        "line": "#d9d4c7",
+        "accent": "#9A7B3E",
+        "accent2": "#7e6837",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#1B1C14",
+        "surface": "#25271B",
+        "glass": "#25271B",
+        "ink": "#EDE6D2",
+        "ink2": "#a49f90",
+        "line": "#3a3a30",
+        "accent": "#C8A867",
+        "accent2": "#d3bb87",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-v8r",
+      "name": "Royal Fort",
+      "mood": "The colours of the Royal Fort template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#0C1430",
+        "surface": "#101A3A",
+        "glass": "#101A3A",
+        "ink": "#F3E3BE",
+        "ink2": "#a29b8c",
+        "line": "#2f3345",
+        "accent": "#D4A24C",
+        "accent2": "#ddb66e",
+        "onAccent": "#111111"
+      },
+      "dark": {
+        "bg": "#05080F",
+        "surface": "#0A1024",
+        "glass": "#0A1024",
+        "ink": "#F3E3BE",
+        "ink2": "#a09681",
+        "line": "#292929",
+        "accent": "#C9963F",
+        "accent2": "#d6ad65",
+        "onAccent": "#ffffff"
+      }
+    },
+    {
+      "id": "nt-v9r",
+      "name": "Grand Ballroom",
+      "mood": "The colours of the Grand Ballroom template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F6F0E6",
+        "surface": "#FFFDF8",
+        "glass": "#FFFDF8",
+        "ink": "#3A3028",
+        "ink2": "#7c736a",
+        "line": "#dad3ca",
+        "accent": "#B8954F",
+        "accent2": "#927743",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#1C1915",
+        "surface": "#27231E",
+        "glass": "#27231E",
+        "ink": "#F1E8DA",
+        "ink2": "#a6a095",
+        "line": "#3c3833",
+        "accent": "#C9A35E",
+        "accent2": "#d5b883",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-g1",
+      "name": "Heritage Courtyard · Dusk",
+      "mood": "The colours of the Heritage Courtyard · Dusk template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F6F2EC",
+        "surface": "#EFE8DC",
+        "glass": "#EFE8DC",
+        "ink": "#1E1B18",
+        "ink2": "#6a6662",
+        "line": "#d6d2cc",
+        "accent": "#B8925A",
+        "accent2": "#7A5A32",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#12151C",
+        "surface": "#1B202B",
+        "glass": "#1B202B",
+        "ink": "#F9F7F3",
+        "ink2": "#a8a8a8",
+        "line": "#35373c",
+        "accent": "#CFA86E",
+        "accent2": "#E5C38E",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-g2",
+      "name": "Misty Tea Estate",
+      "mood": "The colours of the Misty Tea Estate template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Instrument Serif",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F4F6F2",
+        "surface": "#E8EDE6",
+        "glass": "#E8EDE6",
+        "ink": "#18261E",
+        "ink2": "#656f68",
+        "line": "#d3d7d2",
+        "accent": "#4B6B56",
+        "accent2": "#8C9E90",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#0F1713",
+        "surface": "#18241E",
+        "glass": "#18241E",
+        "ink": "#ECF1EC",
+        "ink2": "#9fa5a0",
+        "line": "#303834",
+        "accent": "#7FA38B",
+        "accent2": "#567360",
+        "onAccent": "#ffffff"
+      }
+    },
+    {
+      "id": "nt-g3",
+      "name": "Alabaster Gallery",
+      "mood": "The colours of the Alabaster Gallery template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Bodoni Moda",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#FAF9F6",
+        "surface": "#F1EFEA",
+        "glass": "#F1EFEA",
+        "ink": "#141413",
+        "ink2": "#646462",
+        "line": "#d8d7d4",
+        "accent": "#8E795E",
+        "accent2": "#C5B8A5",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#0E0E0D",
+        "surface": "#191917",
+        "glass": "#191917",
+        "ink": "#F5F4F0",
+        "ink2": "#a4a4a1",
+        "line": "#31312f",
+        "accent": "#BFA98A",
+        "accent2": "#5C554B",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-g4",
+      "name": "The Letter",
+      "mood": "The colours of the The Letter template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#FAF6F0",
+        "surface": "#F2ECE1",
+        "glass": "#F2ECE1",
+        "ink": "#231F1D",
+        "ink2": "#6e6a67",
+        "line": "#dad6d0",
+        "accent": "#8E3538",
+        "accent2": "#6B2427",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#171413",
+        "surface": "#211D1B",
+        "glass": "#211D1B",
+        "ink": "#F5EFE6",
+        "ink2": "#a7a29c",
+        "line": "#383533",
+        "accent": "#C86D70",
+        "accent2": "#E09496",
+        "onAccent": "#ffffff"
+      }
+    },
+    {
+      "id": "nt-g5",
+      "name": "Window Light",
+      "mood": "The colours of the Window Light template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F9F6EE",
+        "surface": "#F1ECE0",
+        "glass": "#F1ECE0",
+        "ink": "#1F1E1B",
+        "ink2": "#6b6a65",
+        "line": "#d8d6ce",
+        "accent": "#B58E52",
+        "accent2": "#7E6031",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#141412",
+        "surface": "#1E1D1A",
+        "glass": "#1E1D1A",
+        "ink": "#F5F1E8",
+        "ink2": "#a6a49d",
+        "line": "#363532",
+        "accent": "#CFA96B",
+        "accent2": "#E2C28B",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-g6",
+      "name": "The Album",
+      "mood": "The colours of the The Album template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#F5F1EA",
+        "surface": "#EAE3D7",
+        "glass": "#EAE3D7",
+        "ink": "#241E1A",
+        "ink2": "#6d6863",
+        "line": "#d6d1cb",
+        "accent": "#B89454",
+        "accent2": "#5C4332",
+        "onAccent": "#ffffff"
+      },
+      "dark": {
+        "bg": "#151210",
+        "surface": "#201B18",
+        "glass": "#201B18",
+        "ink": "#F3EDE4",
+        "ink2": "#a5a09a",
+        "line": "#363330",
+        "accent": "#CFA966",
+        "accent2": "#DFC18A",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-g7",
+      "name": "Colour Splash",
+      "mood": "The colours of the Colour Splash template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#121110",
+        "surface": "#1C1A18",
+        "glass": "#1C1A18",
+        "ink": "#F8F5F0",
+        "ink2": "#a8a5a2",
+        "line": "#343332",
+        "accent": "#D69E58",
+        "accent2": "#ECC28B",
+        "onAccent": "#111111"
+      },
+      "dark": {
+        "bg": "#0C0B0A",
+        "surface": "#161412",
+        "glass": "#161412",
+        "ink": "#F8F5F0",
+        "ink2": "#a5a3a0",
+        "line": "#2f2e2d",
+        "accent": "#E2AC66",
+        "accent2": "#F3CE9A",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-w1",
+      "name": "The Wedding Wheel",
+      "mood": "The colours of the The Wedding Wheel template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#0E0C0A",
+        "surface": "#191613",
+        "glass": "#191613",
+        "ink": "#F8F4EE",
+        "ink2": "#a6a39e",
+        "line": "#312f2c",
+        "accent": "#D4A857",
+        "accent2": "#E7C582",
+        "onAccent": "#111111"
+      },
+      "dark": {
+        "bg": "#090807",
+        "surface": "#141210",
+        "glass": "#141210",
+        "ink": "#F8F4EE",
+        "ink2": "#a4a19d",
+        "line": "#2d2b2a",
+        "accent": "#E2B968",
+        "accent2": "#F2D394",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-w2",
+      "name": "Touch the Water",
+      "mood": "The colours of the Touch the Water template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#091114",
+        "surface": "#111E23",
+        "glass": "#111E23",
+        "ink": "#F4F8F8",
+        "ink2": "#a2a7a8",
+        "line": "#2c3436",
+        "accent": "#7EC4CF",
+        "accent2": "#A8DCE4",
+        "onAccent": "#111111"
+      },
+      "dark": {
+        "bg": "#070D10",
+        "surface": "#0F1A1F",
+        "glass": "#0F1A1F",
+        "ink": "#F4F8F8",
+        "ink2": "#a1a6a7",
+        "line": "#2b3033",
+        "accent": "#8AD0DA",
+        "accent2": "#B4E2E8",
+        "onAccent": "#111111"
+      }
+    },
+    {
+      "id": "nt-w3",
+      "name": "Deck of Moments",
+      "mood": "The colours of the Deck of Moments template.",
+      "fonts": {
+        "script": "Great Vibes",
+        "display": "Cormorant Garamond",
+        "body": "Jost"
+      },
+      "radius": {
+        "tile": 22,
+        "button": 14,
+        "sheet": 28
+      },
+      "glass": {
+        "blur": 20,
+        "opacity": 0.65,
+        "border": 0.35
+      },
+      "shadow": "soft",
+      "motion": {
+        "duration": 240,
+        "easing": "cubic-bezier(.2,.8,.2,1)"
+      },
+      "light": {
+        "bg": "#100E0C",
+        "surface": "#1B1714",
+        "glass": "#1B1714",
+        "ink": "#F8F5F0",
+        "ink2": "#a7a4a0",
+        "line": "#33312e",
+        "accent": "#D9AE61",
+        "accent2": "#EBC888",
+        "onAccent": "#111111"
+      },
+      "dark": {
+        "bg": "#0B0A08",
+        "surface": "#161310",
+        "glass": "#161310",
+        "ink": "#F8F5F0",
+        "ink2": "#a5a39f",
+        "line": "#2f2d2b",
+        "accent": "#E5BC6E",
+        "accent2": "#F2D496",
+        "onAccent": "#111111"
+      }
     }
   ]
 }

@@ -4510,7 +4510,9 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
   HERO=(TPL[i]&&TPL[i].hero)||58;
   if(d.hero&&TPL[i]&&TPL[i].hero)PH[TPL[i].hero]=d.hero;   // the couple's opening photo goes where this template's opening reads it
   document.getElementById('screen').classList.toggle('desk',window.innerWidth>=900);
-  ready=true;sel(i);document.documentElement.classList.add('emb-ready');post({a:'ready'});
+  ready=true;sel(i);
+  var CO=(d.colors||{})[S.dark?'dark':'light']||{};S.cols={};Object.keys(CO).forEach(function(k){if(/^#[0-9a-fA-F]{3,8}$/.test(String(CO[k])))S.cols[k]=CO[k]});vars();   // the couple's own colours
+  document.documentElement.classList.add('emb-ready');post({a:'ready'});
  }
  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d.pg==='studio-data'||d.pg==='studio-edit')apply(d)});
  post({a:'hello'});

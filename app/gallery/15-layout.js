@@ -350,6 +350,7 @@
     if (cur && cur.story && !GALLERY.isStudio) { if (document.body.dataset.view && document.body.dataset.view !== 'hub') return; if (storyRender(view, cur.story)) return; }
     storyStop();
     let box = $('pgLay');
+    if (window.pgNtColours) pgNtColours(GALLERY.isStudio ? null : cur);   // 1 Dec: a new template's own colours on the whole app
     if (!cur || GALLERY.isStudio) { document.body.classList.remove('pg-lay-on'); if (box) box.remove(); if (window.PGX) PGX.palette(null); return; }
     if (!box) { box = h('div', 'pgl-grid'); box.id = 'pgLay'; view.prepend(box); }
     document.body.classList.add('pg-lay-on'); shownOn = screenOf();
@@ -363,7 +364,7 @@
     if (q === 'original') return null;   // preview of the original Hub
     const G = typeof GALLERY !== 'undefined' && GALLERY ? GALLERY : {};
     if (window.PGHubDraft && PGHubDraft()) return customOf(PGHubDraft());   // the Hub editor's draft, previewed on this phone only
-    const id = q || (window.pgDemoRotates && pgDemoRotates('layout') ? pgDemoPick('layout', LAYOUTS.filter(l => l.group !== 'progress' && l.group !== 'canvas' && l.group !== 'old' && l.group !== 'pgnew').map(l => l.id)) : G.layout || '');   // step 72: demo rotates
+    const id = q || (window.pgDemoRotates && pgDemoRotates('layout') ? pgDemoPick('layout', LAYOUTS.filter(l => l.group !== 'progress' && l.group !== 'canvas' && l.group !== 'old' && !/^nt-/.test(l.story || '')).map(l => l.id)) : G.layout || '');   // step 72: demo rotates
     if (id === 'custom') return G.custom && G.custom.blocks ? customOf(G.custom) : null;
     if (/^cv-/.test(id) && G.canvas && G.canvas.id === id && G.canvas.doc) return { id, name: G.canvas.name || 'Hub', story: 'canvas', tune: { doc: G.canvas.doc }, blocks: [] };   // step 77: a layout from a collection
     // (a ready layout can bring its own palette: "palette": { "id": "royal" })   // the wedding's own Hub (made in the Hub editor)

@@ -200,9 +200,8 @@
       }
       const copies = new Set(layouts.map(l => l.editor).filter(Boolean));   // step 101: the canvas copies of the story templates are not offered (one version of each template)
       const rest = f => layouts.filter(l => !shownIds[l.id] && !copies.has(l.id) && l.group !== 'kit' && l.group !== 'old' && f(l)).map(l => layoutRow(l, false, false));
-      group('Stories', 'One long page that tells the wedding as a story while guests scroll.', rest(l => story(l) && l.group !== 'pgnew'));
+      group('Stories', 'One long page that tells the wedding as a story while guests scroll.', rest(l => story(l)));   // 1 Dec: the 14 new templates are in Stories for everyone
       // 30 Nov: the 14 new templates — PicGrades only until approved (approve = group "story" in layouts.json)
-      if (ROLE === 'picgrades') group('New templates · PicGrades only', 'Not visible to couples, photographers or guests yet.', rest(l => l.group === 'pgnew'));
       const storyNames = {}; layouts.filter(story).forEach(l => { storyNames[l.name] = 1; });
       group('Free canvas', 'Every part placed by hand, separately for phone and laptop.', rest(canvas).map(r => { const n = r.querySelector('b'); if (n && storyNames[n.textContent]) n.textContent += ' · canvas'; return r; }));   // same name as a story: tell them apart
       if (ROLE === 'picgrades') group('Minimal and older · PicGrades only', 'Hidden from couples and photographers.', (GALLERY.layout ? [layoutRow(null, false)] : []).concat(rest(older)), true);   // step 113: closed until tapped
