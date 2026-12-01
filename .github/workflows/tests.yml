@@ -1,22 +1,62 @@
-# Runs every test on GitHub for each pull request and each change to main.
-# A red ✗ on the pull request means something broke — do not merge until it is green.
+# Run every backend test and every browser test on each PR.
+# Browser tests are split across isolated GitHub runners to avoid the old 60-minute serial timeout.
 name: tests
 on:
   pull_request:
   push:
     branches: [main]
 jobs:
-  test:
+  unit:
+    name: Backend tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tools used by the tests (ffmpeg, Python imaging)
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil
-      - name: Install test browsers
-        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium webkit
-      - name: Run all tests
-        run: npm test
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run all backend tests
+        run: npm run test:unit
+
+  browser:
+    name: Browser tests (${{ matrix.shard }}/12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install test tools and browsers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil
+          npx playwright install --with-deps chromium webkit
+      - name: Run browser test shard
+        run: npm run test:browser -- --browser-shard=${{ matrix.shard }}/12

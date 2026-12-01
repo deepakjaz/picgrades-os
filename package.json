@@ -4,7 +4,9 @@
   "description": "PicGrades order system and wedding gallery app",
   "scripts": {
     "test": "node tests/run.js",
-    "test:quick": "node tests/run.js --quick"
+    "test:quick": "node tests/run.js --quick",
+    "test:unit": "node tests/run.js --unit-only",
+    "test:browser": "node tests/run.js --browser-only"
   },
   "devDependencies": {
     "playwright": "^1.48.0"
