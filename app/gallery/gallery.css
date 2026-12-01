@@ -3842,3 +3842,8 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
   .pgte-x,.pgte-ic{width:44px;height:44px;flex:none}
   .pgte-btn{height:44px;min-width:54px;padding:0 12px;font-size:13px;white-space:nowrap}
 }
+
+/* step 87 follow-up: preserve the compact pill while giving the layer control a full tap area */
+.pgte-layer button{height:44px!important;min-height:44px!important;min-width:72px!important;margin:0!important;padding:0!important}
+.pgte-layer button span{height:28px!important;min-height:28px!important;min-width:72px!important;margin:0!important;padding:0 10px!important}
+.pgte-top .pgte-title .pgte-modebtn{max-width:100%;padding-left:5px;padding-right:5px;font-size:10px;letter-spacing:-.15px}
