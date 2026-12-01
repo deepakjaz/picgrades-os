@@ -3088,7 +3088,15 @@ function videoOk_(p) {
   if (!openTo_(g, p)) return { ok: true, allowed: false };
   var id = String(p.id || '');
   if (gallerySummary_(g).posts.some(function (x) { return x.type === 'video' && x.fileId === id; })) return { allowed: true };
-  // Only approved videos are in gallerySummary_ above. A review video stays private for the couple.
+  // A review video is private: only the authenticated couple link may stream it for moderation.
+  // Do not let a guest or a photographer's general gallery access bypass the approval step.
+  if (privileged_(g, p) === 'couple') {
+    ensureTab_('GuestPosts', POST_COLUMNS);
+    var pending = readTable_('GuestPosts').some(function (x) {
+      return x.galleryId === g.galleryId && x.fileId === id && x.type === 'video' && x.status === 'review';
+    });
+    if (pending) return { allowed: true, review: true };
+  }
   return { allowed: false };
 }
 
