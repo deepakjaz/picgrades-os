@@ -602,14 +602,23 @@
     var pin = el('input', { type: 'file', accept: 'image/*', multiple: '', class: 'pe-pin', style: 'display:none' });
     var pbtn = el('button', { type: 'button', class: 'pe-phone', html: ic('phone') + '<span>Phone</span>', onclick: function () { pin.click(); } });
     cols.forEach(function (c, i) { sel.appendChild(el('option', { value: String(i), text: c.name })); });
-    function show(i) {
-      grid.innerHTML = ''; var c = cols[+i]; if (!c) return;
-      c.photos.forEach(function (p) {
+    var pageSize = 20, shown = 0, items = [], more = null;
+    function appendBatch() {
+      var end = Math.min(items.length, shown + pageSize);
+      for (; shown < end; shown++) {
+        var p = items[shown];
         var t = el('button', { type: 'button', class: 'pe-pick', 'data-id': p.id }, [el('img', { src: thumbUrl(p.id, 240), alt: '', loading: 'lazy' }), el('i')]);
         t.addEventListener('click', function () { o.onTap(p.id); paint(); });
         grid.appendChild(t);
-      });
+      }
+      if (more) { more.remove(); more = null; }
+      if (shown < items.length) { more = el('button', { type: 'button', class: 'pe-more', text: 'More photos', onclick: appendBatch }); grid.appendChild(more); }
       paint();
+    }
+    grid.addEventListener('scroll', function () { if (shown < items.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 120) appendBatch(); });
+    function show(i) {
+      grid.innerHTML = ''; shown = 0; more = null; var c = cols[+i]; if (!c) return;
+      items = c.photos || []; appendBatch();
     }
     function paint() {
       var ids = o.single ? [] : chosenIds();

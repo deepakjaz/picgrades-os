@@ -1172,14 +1172,29 @@
     var box = el('div', { class: 'rl-picker', role: 'dialog', 'aria-label': 'Choose photos' }, [
       el('div', { class: 're-bar' }, [el('button', { type: 'button', class: 're-ib', 'aria-label': 'Back', html: ic('left'), onclick: function () { box.remove(); if (!S.P) showInspo(); } }), sel, count, next]), phoneRow, grid]);
     function upd() { count.textContent = o.single ? 'Choose one' : order.length ? order.length + ' of 80' : 'Up to 80'; grid.querySelectorAll('.rl-pick').forEach(function (t) { var n = order.indexOf(t.dataset.id); t.classList.toggle('on', n > -1); t.querySelector('i').textContent = n > -1 ? String(n + 1) : ''; }); next.disabled = !order.length; }
-    function show(i) {
-      grid.innerHTML = '';
-      (cols[i].photos || []).forEach(function (p) {
+    var pickerPage = 20, pickerMore = null, pickerItems = [], pickerShown = 0;
+    function addPickerBatch() {
+      var end = Math.min(pickerItems.length, pickerShown + pickerPage);
+      for (; pickerShown < end; pickerShown++) {
+        var p = pickerItems[pickerShown];
         var t = el('button', { type: 'button', class: 'rl-pick', 'data-id': p.id }, [el('img', { src: thumbUrl(p.id, 240), alt: '', loading: 'lazy' }), el('i')].concat(isVideo(p.id) ? [el('u', { text: '▶ ' + fmt(S.vids[p.id]) })] : []));
         t.addEventListener('click', function () { var n = order.indexOf(p.id); if (o.single) order = [p.id]; else if (n > -1) order.splice(n, 1); else if (order.length < 80) order.push(p.id); upd(); });
         grid.appendChild(t);
-      });
-      grid.scrollTop = 0; upd();
+      }
+      if (pickerMore) { pickerMore.remove(); pickerMore = null; }
+      if (pickerShown < pickerItems.length) {
+        pickerMore = el('button', { type: 'button', class: 'rl-more', text: 'More photos', onclick: addPickerBatch });
+        grid.appendChild(pickerMore);
+      }
+      upd();
+    }
+    grid.addEventListener('scroll', function () {
+      if (pickerShown < pickerItems.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 120) addPickerBatch();
+    });
+    function show(i) {
+      grid.innerHTML = ''; pickerMore = null; pickerShown = 0;
+      pickerItems = cols[i].photos || [];
+      grid.scrollTop = 0; addPickerBatch();
     }
     sel.addEventListener('change', function () { show(+sel.value); });
     next.addEventListener('click', function () {
@@ -1384,7 +1399,8 @@
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 100px "Cormorant Garamond"'), document.fonts.load('500 30px "IBM Plex Mono"')]).catch(function () {}) : Promise.resolve();
     Promise.all([
       fetch('/app/music/tracks.json').then(function (r) { return r.json(); }).catch(function () { return { tracks: [] }; }),
-      loadPhotos(S.photos.map(function (p) { return p.id; }), function (d, n) { loadMsg.textContent = 'Getting your photos ready… ' + d + ' / ' + n; }),
+      // Keep the first screen light. The full collection remains available in the picker and loads in 20-photo batches.
+      loadPhotos(S.photos.slice(0, 20).map(function (p) { return p.id; }), function (d, n) { loadMsg.textContent = 'Getting your photos ready… ' + d + ' / ' + n; }),
       fontsReady
     ]).then(function (r) {
       if (!S || S.wrap !== wrap) return;
