@@ -34,6 +34,7 @@
     return {
       pg: 'studio-data',
       names: tune.names || data.names || '', date: tune.date || [data.date, data.place].filter(Boolean).join(' · '), texts: tune.texts || {},
+      frame: tune.frame || {},
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
       dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark'
@@ -68,6 +69,7 @@
     return {
       kind: 'nt-' + id, root: fr, ov: null, events: [],
       slots: () => slotsFor(data || {}, opts.tune, 'nt-' + id), photo: k => (slotsFor(data || {}, opts.tune, 'nt-' + id).find(x => x.k === k) || {}).id || '',
+      boxOf: k => { try { const d = fr.contentDocument, n = d && d.querySelector('#vp img[data-ph="' + (fr.contentWindow.pgSpot ? fr.contentWindow.pgSpot(k) : '') + '"]'); if (!n) return null; const r = n.getBoundingClientRect(), op = fr.contentWindow.getComputedStyle(n).objectPosition.split(' '); return { ratio: r.width / r.height, dfy: /%$/.test(op[1] || '') ? parseFloat(op[1]) : 50 }; } catch (e) { return null; } },
       texts: () => WORDS[id] || [], layers: () => [], order: () => [], refresh: size,
       update(tune) { opts.tune = tune; try { fr.contentWindow.postMessage(Object.assign(dataFor(data || {}, tune), { pg: 'studio-edit' }), location.origin); } catch (e) {} },   // a change in the editor: no reload
       destroy() { window.removeEventListener('message', onMsg); window.removeEventListener('resize', size); fr.remove(); if (cover) cover.remove(); box.classList.remove('pg-nt-box'); }

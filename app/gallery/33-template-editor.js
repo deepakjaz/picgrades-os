@@ -263,6 +263,7 @@
     const id = E.inst.photo(slot); if (!id) return;
     const node = E.el.querySelector('.pss [data-slot="' + slot + '"]');
     let ratio = 0.8, dfy = 40;
+    const bx = !node && E.inst.boxOf && E.inst.boxOf(slot); if (bx) { ratio = bx.ratio || ratio; dfy = bx.dfy != null ? bx.dfy : dfy; }   // the new templates: the photo's holder inside their page
     if (node) { const r = node.getBoundingClientRect(); if (r.width && r.height) ratio = r.width / r.height; const op = getComputedStyle(node).objectPosition.split(' '); if (op[1] && /%$/.test(op[1])) dfy = parseFloat(op[1]); }
     PGFrame.open({ id, ratio, dfy, frame: (E.tune.frame || {})[slot], title: 'Frame this photo', onDone: f => change(t => { t.frame = Object.assign({}, t.frame); if (f) t.frame[slot] = f; else delete t.frame[slot]; if (!Object.keys(t.frame).length) delete t.frame; }) });
   }

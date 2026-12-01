@@ -4470,7 +4470,11 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
   vp.querySelectorAll('*').forEach(function(el){if(el.children.length||el.closest('svg,style,script'))return;var t=(el.textContent||'').replace(/\s+/g,' ').trim();
    if(!t||t.length>160||!/[A-Za-z\u0900-\u0FFF]/.test(t))return;var k='w'+(i++),part=el.closest('[data-l]');
    out.push({key:k,part:part?part.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Page',text:t,button:!!el.closest('button,[onclick]'),el:el})});return out}
- function afterDraw(){var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});fit();
+ // Move & zoom: a spot (hero, ev-N, pN) -> the photo number on the page; the couple's framing goes on that photo
+ var FR={},HERO=58;
+ window.pgSpot=function(k){if(k==='hero')return HERO;var m=/^ev-(\d+)$/.exec(k);if(m)return 200+(+m[1]);m=/^p(\d+)$/.exec(k);return m?+m[1]:-1};
+ function frames(){Object.keys(FR).forEach(function(k){var f=FR[k]||{},n=pgSpot(k);if(n<0)return;document.querySelectorAll('#vp img[data-ph="'+n+'"]').forEach(function(im){im.style.objectPosition=(f.fx==null?50:f.fx)+'% '+(f.fy==null?50:f.fy)+'%';var z=+f.z||1;im.style.transform=z>1?'scale('+z+')':'';im.style.transformOrigin=(f.fx==null?50:f.fx)+'% '+(f.fy==null?50:f.fy)+'%'})})}
+ function afterDraw(){frames();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});fit();
   var seenP={},P=[];document.querySelectorAll('#vp img[data-ph]').forEach(function(im){var n=im.getAttribute('data-ph');if(seenP[n]||!/^\d+$/.test(n))return;seenP[n]=1;var l=im.closest('[data-l]');P.push({k:'p'+n,label:l?l.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Photo',url:PH[n]})});post({a:'photos',x:P});
   post({a:'texts',x:W.map(function(x){return{key:x.key,part:x.part,text:x.text,button:x.button}})})}
  var baseRender=window.render;window.render=function(k){baseRender(k);if(ready)afterDraw()};
@@ -4500,8 +4504,10 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
   if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
   if(typeof d.dark==='boolean')S.dark=d.dark;
   TX=d.texts||{};
+  FR=d.frame||{};
   var SP=d.slotPhotos||{};Object.keys(SP).forEach(function(k){var m=/^p(\d{1,3})$/.exec(k);if(m&&SP[k])PH[+m[1]]=SP[k]});
   var i=TPL.findIndex(function(t){return t.id===want});if(i<0)i=0;
+  HERO=(TPL[i]&&TPL[i].hero)||58;
   if(d.hero&&TPL[i]&&TPL[i].hero)PH[TPL[i].hero]=d.hero;   // the couple's opening photo goes where this template's opening reads it
   document.getElementById('screen').classList.toggle('desk',window.innerWidth>=900);
   ready=true;sel(i);document.documentElement.classList.add('emb-ready');post({a:'ready'});
