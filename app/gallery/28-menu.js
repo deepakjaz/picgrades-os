@@ -42,6 +42,7 @@
     // step 65b: anyone can make their own wedding app (free for 30 days) — quietly, here in the menu only, never as a pop-up
     L.push(['h', 'PicGrades']);
     L.push([IC.heart, 'Create your own wedding gallery', () => { window.open(location.origin + '/app/?signup', '_blank', 'noopener'); }]);
+    L.push([IC.heart, 'Questions & answers', () => { window.open(location.origin + '/app/faq.html', '_blank', 'noopener'); }]);
     return L;
   }
   let wrap = null;
