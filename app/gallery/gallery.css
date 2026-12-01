@@ -3834,6 +3834,7 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 /* step 87: small-phone tap areas and compact scrolled navigation */
 .pg-t1-clear{width:44px;height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}
 .pgte-layer button{height:44px;min-width:72px;padding:0;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.pgte-layer .pgte-grip{width:44px;min-width:44px;height:44px}
 .pgte-layer button span{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:72px;height:28px;padding:0 10px;border-radius:14px;background:#fff;color:#141110;font:600 12px var(--font-sans)}
 .pgte-layer.off button span{background:rgba(255,255,255,.12);color:#fff}
 @media(max-width:699px){
