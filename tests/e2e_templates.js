@@ -24,10 +24,21 @@ const srv = http.createServer((req, res) => {
   const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(e.message));
-  await pg.route('https://lh3.googleusercontent.com/**', r => { const id = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
+  const heroLoads = [];
+  await pg.route('https://lh3.googleusercontent.com/**', r => { const url = r.request().url(); if (url.includes('=w1600')) heroLoads.push(url); const id = (url.match(/\\/d\\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
   await require('./fonts_local').install(pg);
   const URL = 'http://localhost:8796/g/' + pub.galleryId;
   const boot = async () => { await pg.waitForSelector('#pgBoot.hide', { state: 'attached' }); await pg.waitForTimeout(700); };
+  // Hub slideshow: it must not request all 40 full-size photos up front.
+  call('coupleLook', { g: pub.galleryId, coupleKey: ck, layout: '' });
+  await pg.goto(URL + '?couple=' + ck); await boot();
+  await pg.click('.tkg-nav-item[data-nav=gallery]'); await pg.waitForTimeout(250); heroLoads.length = 0;
+  await pg.click('.tkg-nav-item[data-nav=hub]'); await pg.waitForTimeout(900);
+  ok(heroLoads.length <= 3, 'Hub starts with no more than three 1600 px slideshow images: ' + heroLoads.length);
+  await pg.waitForTimeout(4300);
+  ok(heroLoads.length <= 4, 'Hub requests only one more full-size image as the slideshow advances: ' + heroLoads.length);
+  const navSize = await pg.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return new Promise(resolve => setTimeout(() => { const n = document.querySelector('.tkg-global-nav'); resolve(n ? { h: n.getBoundingClientRect().height, top: n.getBoundingClientRect().top, cls: n.className } : null); }, 550)); });
+  ok(navSize && navSize.h <= 64, 'scrolled phone navigation stays compact instead of expanding to 104 px: ' + JSON.stringify(navSize));
   const KINDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3'].filter(k => !ONLY || ONLY === k);
   for (const k of KINDS) {
     call('coupleLook', { g: pub.galleryId, coupleKey: ck, layout: 'tpl-' + k });
