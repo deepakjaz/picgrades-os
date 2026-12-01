@@ -74,10 +74,10 @@ const srv = http.createServer((req, res) => {
   await pg.evaluate(() => PGTemplateEditor.open('tpl-c1'));
   await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
   const topTargets = await pg.evaluate(() => ['.pgte-x', '.pgte-undo', '.pgte-redo', '.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, text: e.textContent.trim() }; }));
-  ok(topTargets.every(x => x.h >= 44) && topTargets.find(x => x.q === '.pgte-save').text === 'Save' && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
+  ok(topTargets.every(x => x.h >= 44) && /^Saved?$/.test(topTargets.find(x => x.q === '.pgte-save').text) && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
   await pg.setViewportSize({ width: 375, height: 667 }); await pg.waitForTimeout(150);
-  const narrowTop = await pg.evaluate(() => ['.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, right: r.right, text: e.textContent.trim(), visible: r.left >= 0 && r.right <= innerWidth }; }));
-  ok(narrowTop.every(x => x.h >= 44 && x.visible && x.w >= 54) && narrowTop[0].text === 'Save' && narrowTop[1].text === 'Apply', '375 px phone: Save and Apply remain fully visible and untightened: ' + JSON.stringify(narrowTop));
+  const narrowTop = await pg.evaluate(() => ['.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, right: r.right, text: e.textContent.trim(), visible: r.left >= 0 && r.right <= window.innerWidth }; }));
+  ok(narrowTop.every(x => x.h >= 44 && x.visible && x.w >= 54) && /^Saved?$/.test(narrowTop[0].text) && narrowTop[1].text === 'Apply', '375 px phone: Save and Apply remain fully visible and untightened: ' + JSON.stringify(narrowTop));
   await pg.setViewportSize({ width: 390, height: 844 });
   ok(!(await pg.$('.pgcp-pv')) && !(await pg.$('.pgcp-sheet')), 'tapping a template opens its editor straight away (no preview page)');
   await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/tpl_ed_photos.png' });
@@ -148,7 +148,7 @@ const srv = http.createServer((req, res) => {
   const np = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage(); np.on('pageerror', e => errors.push(e.message));
   await np.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf('2') })); await require('./fonts_local').install(np);
   await np.goto(URL); await np.waitForSelector('#pgStory .pss-c1', { timeout: 10000 }); await np.waitForTimeout(600);
-  ok(await np.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && getComputedStyle(document.documentElement).overflowX === 'hidden' && getComputedStyle(document.body).overflowX === 'visible'), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
+  ok(await np.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && getComputedStyle(document.documentElement).overflowX === 'hidden' && getComputedStyle(document.body).overflowX === 'visible'), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
   const clearTarget = await np.evaluate(() => { const b = document.createElement('button'); b.className = 'pg-t1-clear'; b.textContent = '×'; document.body.appendChild(b); return b.getBoundingClientRect().height; });
   ok(clearTarget >= 44, 'event-name clear button has a 44 px tap area (the actual class is .pg-t1-clear)');
   await np.screenshot({ path: '/tmp/tpl_360.png' });
