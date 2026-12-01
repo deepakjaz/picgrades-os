@@ -134,13 +134,28 @@ function pgRenderHub() {
   // hero slideshow: highlights from every event, always changing
   const hero = pgShuffle(all).slice(0, 40), A = document.getElementById('pghHeroA'), B = document.getElementById('pghHeroB'), now = document.getElementById('pghNow');
   let k = 0, on = A, cur = hero[0];
+  const heroPreloads = {};
+  function preloadHero(index) {
+    if (!hero.length) return;
+    index = (index + hero.length) % hero.length;
+    if (heroPreloads[index]) return;
+    const image = new Image(); heroPreloads[index] = image;
+    image.src = pgImg(hero[index].p.id, 1600);
+  }
   function show(x, layer) { layer.onerror = function () { this.onerror = null; this.src = pgImgFallback(x.p.id, 1600); }; layer.src = pgImg(x.p.id, 1600); }
-  if (hero.length) { show(hero[0], A); now.textContent = hero[0].ev || 'Root Moment'; }
+  // Warm only the first three hero photos. Each next photo is requested as the slideshow reaches it.
+  if (hero.length) {
+    preloadHero(0); preloadHero(1); preloadHero(2);
+    show(hero[0], A); now.textContent = hero[0].ev || 'Root Moment';
+  }
   clearInterval(pgHeroTimer);
   if (hero.length > 1) pgHeroTimer = setInterval(() => {
     if (document.hidden || !document.getElementById('view-hub').classList.contains('active')) return;
     k = (k + 1) % hero.length; const x = hero[k], off = on === A ? B : A;
-    off.onload = () => { off.classList.add('is-on'); on.classList.remove('is-on'); on = off; cur = x; now.textContent = x.ev || 'Root Moment'; };
+    off.onload = () => {
+      off.classList.add('is-on'); on.classList.remove('is-on'); on = off; cur = x; now.textContent = x.ev || 'Root Moment';
+      delete heroPreloads[k]; preloadHero(k + 2);
+    };
     show(x, off);
   }, 4500);
   const heroEl = document.getElementById('pghHero');

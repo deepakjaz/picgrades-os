@@ -74,6 +74,16 @@ const srv = http.createServer((req, res) => {
     ok(music.some(u => u.indexOf('/app/music/preview/') !== 0), 'the whole song starts downloading while they choose photos ' + JSON.stringify(music));
     await pg.screenshot({ path: '/tmp/s98_picker_phone.png' });
 
+    // Back from the editor uses the app sheet, not the browser confirm dialog.
+    await pg.click('.rl-picker .rl-pick'); await pg.waitForTimeout(150);
+    await pg.click('.rl-picker .re-next'); await pg.waitForSelector('.re-v-edit');
+    let dialogs = 0; pg.on('dialog', async d => { dialogs++; await d.dismiss(); });
+    await pg.click('.re-v-edit .re-ib'); await pg.waitForSelector('.re-sheet');
+    ok(dialogs === 0 && await pg.locator('.re-sheet').innerText().then(t => /Leave this reel/.test(t) && /Stay here/.test(t) && /Leave reel/.test(t)), 'Back opens the in-app leave sheet without a browser confirm');
+    await pg.click('.re-sheet button:has-text("Stay here")');
+    ok(await pg.locator('.re-v-edit').isVisible(), 'Stay here keeps the reel editor open');
+    await pg.click('.re-v-edit .re-ib'); await pg.click('.re-sheet button:has-text("Leave reel")');
+    ok(await pg.locator('.re-v-inspo').isVisible(), 'Leave reel returns to the style list');
     await pg.evaluate(() => PGReel.close());
     console.log('page errors: ' + JSON.stringify(errors));
     ok(!errors.length, 'no page errors');

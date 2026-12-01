@@ -24,10 +24,21 @@ const srv = http.createServer((req, res) => {
   const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(e.message));
-  await pg.route('https://lh3.googleusercontent.com/**', r => { const id = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
+  const heroLoads = [];
+  await pg.route('https://lh3.googleusercontent.com/**', r => { const url = r.request().url(); if (url.includes('=w1600')) heroLoads.push(url); const id = (url.match(new RegExp('/d/([^=?]+)')) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
   await require('./fonts_local').install(pg);
   const URL = 'http://localhost:8796/g/' + pub.galleryId;
   const boot = async () => { await pg.waitForSelector('#pgBoot.hide', { state: 'attached' }); await pg.waitForTimeout(700); };
+  // Hub slideshow: it must not request all 40 full-size photos up front.
+  call('coupleLook', { g: pub.galleryId, coupleKey: ck, layout: '' });
+  await pg.goto(URL + '?couple=' + ck); await boot();
+  await pg.click('.tkg-nav-item[data-nav=gallery]'); await pg.waitForTimeout(250); heroLoads.length = 0;
+  await pg.click('.tkg-nav-item[data-nav=hub]'); await pg.waitForTimeout(900);
+  ok(heroLoads.length <= 3, 'Hub starts with no more than three 1600 px slideshow images: ' + heroLoads.length);
+  await pg.waitForTimeout(4300);
+  ok(heroLoads.length <= 4, 'Hub requests only one more full-size image as the slideshow advances: ' + heroLoads.length);
+  const navSize = await pg.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return new Promise(resolve => setTimeout(() => { const n = document.querySelector('.tkg-global-nav'); resolve(n ? { h: n.getBoundingClientRect().height, top: n.getBoundingClientRect().top, cls: n.className } : null); }, 550)); });
+  ok(navSize && navSize.h <= 80, 'scrolled phone navigation stays compact at 80 px instead of expanding to 104 px: ' + JSON.stringify(navSize));
   const KINDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3'].filter(k => !ONLY || ONLY === k);
   for (const k of KINDS) {
     call('coupleLook', { g: pub.galleryId, coupleKey: ck, layout: 'tpl-' + k });
@@ -62,6 +73,12 @@ const srv = http.createServer((req, res) => {
   // the template editor still serves story layouts without an editor version yet — its own checks, opened directly
   await pg.evaluate(() => PGTemplateEditor.open('tpl-c1'));
   await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
+  const topTargets = await pg.evaluate(() => ['.pgte-x', '.pgte-undo', '.pgte-redo', '.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, text: e.textContent.trim() }; }));
+  ok(topTargets.every(x => x.h >= 44) && /^Saved?$/.test(topTargets.find(x => x.q === '.pgte-save').text) && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
+  await pg.setViewportSize({ width: 375, height: 667 }); await pg.waitForTimeout(150);
+  const narrowTop = await pg.evaluate(() => ['.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, right: r.right, text: e.textContent.trim(), visible: r.left >= 0 && r.right <= window.innerWidth }; }));
+  ok(narrowTop.every(x => x.h >= 44 && x.visible && x.w >= 54) && /^Saved?$/.test(narrowTop[0].text) && narrowTop[1].text === 'Apply', '375 px phone: Save and Apply remain fully visible and untightened: ' + JSON.stringify(narrowTop));
+  await pg.setViewportSize({ width: 390, height: 844 });
   ok(!(await pg.$('.pgcp-pv')) && !(await pg.$('.pgcp-sheet')), 'tapping a template opens its editor straight away (no preview page)');
   await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/tpl_ed_photos.png' });
   const slots = await pg.$$eval('.pgte-slot', x => x.length);
@@ -93,6 +110,8 @@ const srv = http.createServer((req, res) => {
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte .pss')).getPropertyValue('--bg').trim() === '#203040'), 'a colour changes the page');
   await pg.screenshot({ path: '/tmp/tpl_ed_colours.png' });
   await pg.click('[data-tab=parts]'); await pg.waitForTimeout(200);
+  const layerTarget = await pg.locator('.pgte-layer button[data-layer]').first().evaluate(e => ({ h: e.getBoundingClientRect().height, visual: e.querySelector('span') && e.querySelector('span').getBoundingClientRect().height }));
+  ok(layerTarget.h >= 44 && layerTarget.visual <= 30, 'layer control has a 44 px tap area while its pill stays small: ' + JSON.stringify(layerTarget));
   await pg.click('[data-layer="wax-seal"]'); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte [data-l="Wax seal"]')).display === 'none'), 'a part can be hidden');
   await pg.screenshot({ path: '/tmp/tpl_ed_parts.png' });
@@ -129,8 +148,17 @@ const srv = http.createServer((req, res) => {
   const np = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage(); np.on('pageerror', e => errors.push(e.message));
   await np.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf('2') })); await require('./fonts_local').install(np);
   await np.goto(URL); await np.waitForSelector('#pgStory .pss-c1', { timeout: 10000 }); await np.waitForTimeout(600);
-  ok(await np.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'a 360 px phone: nothing sticks out sideways');
+  ok(await np.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(document.documentElement).overflowX) && ['visible', 'clip'].includes(getComputedStyle(document.body).overflowX)), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
+  const clearTarget = await np.evaluate(() => { const b = document.createElement('button'); b.className = 'pg-t1-clear'; b.textContent = '×'; document.body.appendChild(b); return b.getBoundingClientRect().height; });
+  ok(clearTarget >= 44, 'event-name clear button has a 44 px tap area (the actual class is .pg-t1-clear)');
   await np.screenshot({ path: '/tmp/tpl_360.png' });
+  const ntPage = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  ntPage.on('pageerror', e => errors.push('nt.html: ' + e.message));
+  await ntPage.route('**fonts.g**', r => r.abort());
+  await ntPage.goto('http://localhost:8796/app/templates/nt.html?embed=1');
+  const ntLayout = await ntPage.evaluate(() => ({ body: getComputedStyle(document.body).display, screen: !!document.getElementById('screen'), width: document.body.scrollWidth, viewportWidth: window.innerWidth }));
+  ok(ntLayout.body !== 'grid' && ntLayout.screen && ntLayout.width <= ntLayout.viewportWidth + 1, 'new templates page uses only #screen, without the unused studio grid: ' + JSON.stringify(ntLayout));
+  await ntPage.close();
   console.log('page errors: ' + JSON.stringify(errors));
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);

@@ -1370,7 +1370,13 @@
     });
     S.msg = el('p', { class: 'rl-msg', 'aria-live': 'polite' });
     S.edit = el('div', { class: 're-view re-v-edit' }, [
-      el('div', { class: 're-bar' }, [el('button', { type: 'button', class: 're-ib', 'aria-label': 'Back to styles', html: ic('left'), onclick: function () { if (confirm('Leave this reel and choose another style?')) { S.P = null; closeSheet(); showInspo(); } } }),
+      el('div', { class: 're-bar' }, [el('button', { type: 'button', class: 're-ib', 'aria-label': 'Back to styles', html: ic('left'), onclick: function () {
+          sheet('Leave this reel?', function (body) {
+            body.appendChild(el('p', { class: 're-hint', text: 'Your changes to this reel will be lost.' }));
+            body.appendChild(el('button', { type: 'button', class: 're-track', text: 'Stay here', onclick: closeSheet }));
+            body.appendChild(el('button', { type: 'button', class: 're-track', text: 'Leave reel', onclick: function () { S.P = null; closeSheet(); showInspo(); } }));
+          });
+        } }),
         el('div', { class: 're-logo', html: LOGO + '<span>Reel Edits</span>' }), el('span', { class: 're-q', text: '1080p' }), el('button', { type: 'button', class: 're-next', html: 'Next &#8250;', onclick: goExport })]),
       S.stage,
       el('div', { class: 're-ctl' }, [S.playBtn, S.timeEl, el('div', { class: 're-ur' }, [S.undoBtn, S.redoBtn])]),
