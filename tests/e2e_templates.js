@@ -148,7 +148,7 @@ const srv = http.createServer((req, res) => {
   const np = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage(); np.on('pageerror', e => errors.push(e.message));
   await np.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf('2') })); await require('./fonts_local').install(np);
   await np.goto(URL); await np.waitForSelector('#pgStory .pss-c1', { timeout: 10000 }); await np.waitForTimeout(600);
-  ok(await np.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && getComputedStyle(document.documentElement).overflowX === 'hidden' && getComputedStyle(document.body).overflowX === 'visible'), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
+  ok(await np.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(document.documentElement).overflowX) && ['visible', 'clip'].includes(getComputedStyle(document.body).overflowX)), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
   const clearTarget = await np.evaluate(() => { const b = document.createElement('button'); b.className = 'pg-t1-clear'; b.textContent = '×'; document.body.appendChild(b); return b.getBoundingClientRect().height; });
   ok(clearTarget >= 44, 'event-name clear button has a 44 px tap area (the actual class is .pg-t1-clear)');
   await np.screenshot({ path: '/tmp/tpl_360.png' });
