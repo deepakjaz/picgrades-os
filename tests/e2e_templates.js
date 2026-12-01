@@ -156,8 +156,8 @@ const srv = http.createServer((req, res) => {
   ntPage.on('pageerror', e => errors.push('nt.html: ' + e.message));
   await ntPage.route('**fonts.g**', r => r.abort());
   await ntPage.goto('http://localhost:8796/app/templates/nt.html?embed=1');
-  const ntLayout = await ntPage.evaluate(() => ({ body: getComputedStyle(document.body).display, screen: !!document.getElementById('screen'), width: document.body.scrollWidth }));
-  ok(ntLayout.body !== 'grid' && ntLayout.screen && ntLayout.width <= window.innerWidth + 1, 'new templates page uses only #screen, without the unused studio grid: ' + JSON.stringify(ntLayout));
+  const ntLayout = await ntPage.evaluate(() => ({ body: getComputedStyle(document.body).display, screen: !!document.getElementById('screen'), width: document.body.scrollWidth, viewportWidth: window.innerWidth }));
+  ok(ntLayout.body !== 'grid' && ntLayout.screen && ntLayout.width <= ntLayout.viewportWidth + 1, 'new templates page uses only #screen, without the unused studio grid: ' + JSON.stringify(ntLayout));
   await ntPage.close();
   console.log('page errors: ' + JSON.stringify(errors));
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
