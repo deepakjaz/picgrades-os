@@ -75,6 +75,10 @@ const srv = http.createServer((req, res) => {
   await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
   const topTargets = await pg.evaluate(() => ['.pgte-x', '.pgte-undo', '.pgte-redo', '.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, text: e.textContent.trim() }; }));
   ok(topTargets.every(x => x.h >= 44) && topTargets.find(x => x.q === '.pgte-save').text === 'Save' && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
+  await pg.setViewportSize({ width: 375, height: 667 }); await pg.waitForTimeout(150);
+  const narrowTop = await pg.evaluate(() => ['.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, right: r.right, text: e.textContent.trim(), visible: r.left >= 0 && r.right <= innerWidth }; }));
+  ok(narrowTop.every(x => x.h >= 44 && x.visible && x.w >= 54) && narrowTop[0].text === 'Save' && narrowTop[1].text === 'Apply', '375 px phone: Save and Apply remain fully visible and untightened: ' + JSON.stringify(narrowTop));
+  await pg.setViewportSize({ width: 390, height: 844 });
   ok(!(await pg.$('.pgcp-pv')) && !(await pg.$('.pgcp-sheet')), 'tapping a template opens its editor straight away (no preview page)');
   await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/tpl_ed_photos.png' });
   const slots = await pg.$$eval('.pgte-slot', x => x.length);
