@@ -88,6 +88,10 @@ const reviewPost = postHead.map(h => h === 'galleryId' ? gid : h === 'postId' ? 
 DB.GuestPosts.push(reviewPost);
 const reviewVideo = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE' });
 assert(reviewVideo.allowed === false, 'a video with status review is refused by the public stream check');
+const reviewVideoWrongKey = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE', coupleKey: 'not-the-couple-key' });
+assert(reviewVideoWrongKey.allowed === false, 'a review video cannot be streamed with an invalid couple key');
+const reviewVideoCouple = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE', coupleKey: ck });
+assert(reviewVideoCouple.allowed === true && reviewVideoCouple.review === true, 'the couple can stream a review video before approving it');
 
 // the couple keeps the old rules: the brother's selfie shows the groom as "maybe"
 r = call('findFaces', { g: gid, d: pack(BROTHER), device: 'devcouple01', coupleKey: ck });
