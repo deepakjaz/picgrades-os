@@ -62,6 +62,8 @@ const srv = http.createServer((req, res) => {
   // the template editor still serves story layouts without an editor version yet — its own checks, opened directly
   await pg.evaluate(() => PGTemplateEditor.open('tpl-c1'));
   await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
+  const topTargets = await pg.evaluate(() => ['.pgte-x', '.pgte-undo', '.pgte-redo', '.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, text: e.textContent.trim() }; }));
+  ok(topTargets.every(x => x.h >= 44) && topTargets.find(x => x.q === '.pgte-save').text === 'Save' && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
   ok(!(await pg.$('.pgcp-pv')) && !(await pg.$('.pgcp-sheet')), 'tapping a template opens its editor straight away (no preview page)');
   await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/tpl_ed_photos.png' });
   const slots = await pg.$$eval('.pgte-slot', x => x.length);
@@ -93,6 +95,8 @@ const srv = http.createServer((req, res) => {
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte .pss')).getPropertyValue('--bg').trim() === '#203040'), 'a colour changes the page');
   await pg.screenshot({ path: '/tmp/tpl_ed_colours.png' });
   await pg.click('[data-tab=parts]'); await pg.waitForTimeout(200);
+  const layerTarget = await pg.locator('.pgte-layer button').first().evaluate(e => ({ h: e.getBoundingClientRect().height, visual: e.querySelector('span') && e.querySelector('span').getBoundingClientRect().height }));
+  ok(layerTarget.h >= 44 && layerTarget.visual <= 30, 'layer control has a 44 px tap area while its pill stays small: ' + JSON.stringify(layerTarget));
   await pg.click('[data-layer="wax-seal"]'); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte [data-l="Wax seal"]')).display === 'none'), 'a part can be hidden');
   await pg.screenshot({ path: '/tmp/tpl_ed_parts.png' });
@@ -129,7 +133,9 @@ const srv = http.createServer((req, res) => {
   const np = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage(); np.on('pageerror', e => errors.push(e.message));
   await np.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf('2') })); await require('./fonts_local').install(np);
   await np.goto(URL); await np.waitForSelector('#pgStory .pss-c1', { timeout: 10000 }); await np.waitForTimeout(600);
-  ok(await np.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'a 360 px phone: nothing sticks out sideways');
+  ok(await np.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && getComputedStyle(document.documentElement).overflowX === 'hidden' && getComputedStyle(document.body).overflowX === 'visible'), 'a 360 px phone: no sideways scroll; html clips the page while body remains visible so collection scrolling is not trapped');
+  const clearTarget = await np.evaluate(() => { const b = document.createElement('button'); b.className = 'pg-t1-clear'; b.textContent = '×'; document.body.appendChild(b); return b.getBoundingClientRect().height; });
+  ok(clearTarget >= 44, 'event-name clear button has a 44 px tap area (the actual class is .pg-t1-clear)');
   await np.screenshot({ path: '/tmp/tpl_360.png' });
   console.log('page errors: ' + JSON.stringify(errors));
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
