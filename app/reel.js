@@ -110,6 +110,7 @@
     '.rl-pcount{margin-left:auto;font:600 .8rem/1 inherit;white-space:nowrap;flex:none;color:rgba(255,255,255,.75)}' +
     '.rl-pgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 10px);align-content:start}' +
     '.rl-pick{position:relative;aspect-ratio:3/4;border:0;padding:0;background:#222;cursor:pointer}.rl-pick img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.rl-more{grid-column:1/-1;min-height:44px;margin:10px 14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#24201d;color:#fff;font:600 13px inherit}' +
     '.rl-pick i{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:12px;border:2px solid #fff;background:rgba(0,0,0,.25);font:800 12px/20px inherit;font-style:normal;text-align:center;color:#111}' +
     '.rl-pick.on i{background:#FAC646;border-color:#FAC646}.rl-pick.on img{opacity:.75}' +
     '.rl-pick u{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:600 11px/1.3 inherit;text-decoration:none}' +
@@ -1172,14 +1173,29 @@
     var box = el('div', { class: 'rl-picker', role: 'dialog', 'aria-label': 'Choose photos' }, [
       el('div', { class: 're-bar' }, [el('button', { type: 'button', class: 're-ib', 'aria-label': 'Back', html: ic('left'), onclick: function () { box.remove(); if (!S.P) showInspo(); } }), sel, count, next]), phoneRow, grid]);
     function upd() { count.textContent = o.single ? 'Choose one' : order.length ? order.length + ' of 80' : 'Up to 80'; grid.querySelectorAll('.rl-pick').forEach(function (t) { var n = order.indexOf(t.dataset.id); t.classList.toggle('on', n > -1); t.querySelector('i').textContent = n > -1 ? String(n + 1) : ''; }); next.disabled = !order.length; }
-    function show(i) {
-      grid.innerHTML = '';
-      (cols[i].photos || []).forEach(function (p) {
+    var pickerPage = 20, pickerMore = null, pickerItems = [], pickerShown = 0;
+    function addPickerBatch() {
+      var end = Math.min(pickerItems.length, pickerShown + pickerPage);
+      pickerItems.slice(pickerShown, end).forEach(function (p) {
         var t = el('button', { type: 'button', class: 'rl-pick', 'data-id': p.id }, [el('img', { src: thumbUrl(p.id, 240), alt: '', loading: 'lazy' }), el('i')].concat(isVideo(p.id) ? [el('u', { text: '▶ ' + fmt(S.vids[p.id]) })] : []));
         t.addEventListener('click', function () { var n = order.indexOf(p.id); if (o.single) order = [p.id]; else if (n > -1) order.splice(n, 1); else if (order.length < 80) order.push(p.id); upd(); });
         grid.appendChild(t);
       });
-      grid.scrollTop = 0; upd();
+      pickerShown = end;
+      if (pickerMore) { pickerMore.remove(); pickerMore = null; }
+      if (pickerShown < pickerItems.length) {
+        pickerMore = el('button', { type: 'button', class: 'rl-more', text: 'More photos', onclick: addPickerBatch });
+        grid.appendChild(pickerMore);
+      }
+      upd();
+    }
+    grid.addEventListener('scroll', function () {
+      if (pickerShown < pickerItems.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 120) addPickerBatch();
+    });
+    function show(i) {
+      grid.innerHTML = ''; pickerMore = null; pickerShown = 0;
+      pickerItems = cols[i].photos || [];
+      grid.scrollTop = 0; addPickerBatch();
     }
     sel.addEventListener('change', function () { show(+sel.value); });
     next.addEventListener('click', function () {
@@ -1384,7 +1400,8 @@
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 100px "Cormorant Garamond"'), document.fonts.load('500 30px "IBM Plex Mono"')]).catch(function () {}) : Promise.resolve();
     Promise.all([
       fetch('/app/music/tracks.json').then(function (r) { return r.json(); }).catch(function () { return { tracks: [] }; }),
-      loadPhotos(S.photos.map(function (p) { return p.id; }), function (d, n) { loadMsg.textContent = 'Getting your photos ready… ' + d + ' / ' + n; }),
+      // Keep the first screen light. The full collection remains available in the picker and loads in 20-photo batches.
+      loadPhotos(S.photos.slice(0, 20).map(function (p) { return p.id; }), function (d, n) { loadMsg.textContent = 'Getting your photos ready… ' + d + ' / ' + n; }),
       fontsReady
     ]).then(function (r) {
       if (!S || S.wrap !== wrap) return;

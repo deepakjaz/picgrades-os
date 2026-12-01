@@ -66,8 +66,10 @@ const srv = http.createServer((req, res) => {
     await pg.locator('.re-ins .re-use').first().click();
     await pg.waitForSelector('.rl-picker'); await pg.waitForTimeout(300);
     const pick = await pg.evaluate(() => { const s = document.querySelector('.rl-picker .re-colsel'); return { col: s.options[s.selectedIndex].text, chosen: document.querySelectorAll('.rl-picker .rl-pick.on, .rl-picker .rl-pick i:not(:empty)').length, next: document.querySelector('.rl-picker .re-next').disabled, tiles: document.querySelectorAll('.rl-picker .rl-pick').length }; });
-    ok(pick.col === 'Your photos' && pick.tiles === 30, 'the picker opens on the guest\'s own photos ' + JSON.stringify(pick));
+    ok(pick.col === 'Your photos' && pick.tiles === 20, 'the picker opens on the guest\'s own photos with the first 20 only ' + JSON.stringify(pick));
     ok(pick.chosen === 0 && pick.next, 'nothing is chosen for them — they pick the photos (up to 80) themselves');
+    await pg.locator('.rl-picker .rl-more').click(); await pg.waitForFunction(() => document.querySelectorAll('.rl-picker .rl-pick').length === 30);
+    ok(await pg.locator('.rl-picker .rl-pick').count() === 30, 'More photos loads the remaining 10 without losing the first batch');
     await pg.waitForTimeout(500);
     ok(music.some(u => u.indexOf('/app/music/preview/') !== 0), 'the whole song starts downloading while they choose photos ' + JSON.stringify(music));
     await pg.screenshot({ path: '/tmp/s98_picker_phone.png' });

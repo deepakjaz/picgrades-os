@@ -408,6 +408,7 @@
     '.pe-ord b{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:10px;background:#FAC646;color:#111;font:800 11px/20px "Plus Jakarta Sans",system-ui,sans-serif}' +
     '.pe-ord div{display:flex;justify-content:center;gap:6px;margin-top:6px}.pe-ord button{width:30px;height:30px;border-radius:15px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}.pe-ord button svg{width:16px;height:16px}.pe-ord button:disabled{opacity:.3}' +
     '.pe-picker{position:absolute;inset:0;z-index:8;background:#000;display:flex;flex-direction:column}' +
+    '.pe-more{grid-column:1/-1;min-height:44px;margin:10px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#29231e;color:#fff;font:600 13px inherit}' +
     '.pe-shbody{flex:1;overflow-y:auto;padding:4px 14px calc(env(safe-area-inset-bottom,0px) + 20px)}' +
     '.pe-shstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}.pe-shth{flex:none;width:88px;height:auto;border-radius:6px}' +
     '.pe-cap{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#111;color:#fff;padding:10px 12px;font:15px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;resize:none}' +
@@ -602,14 +603,23 @@
     var pin = el('input', { type: 'file', accept: 'image/*', multiple: '', class: 'pe-pin', style: 'display:none' });
     var pbtn = el('button', { type: 'button', class: 'pe-phone', html: ic('phone') + '<span>Phone</span>', onclick: function () { pin.click(); } });
     cols.forEach(function (c, i) { sel.appendChild(el('option', { value: String(i), text: c.name })); });
-    function show(i) {
-      grid.innerHTML = ''; var c = cols[+i]; if (!c) return;
-      c.photos.forEach(function (p) {
+    var pageSize = 20, shown = 0, items = [], more = null;
+    function appendBatch() {
+      var end = Math.min(items.length, shown + pageSize);
+      items.slice(shown, end).forEach(function (p) {
         var t = el('button', { type: 'button', class: 'pe-pick', 'data-id': p.id }, [el('img', { src: thumbUrl(p.id, 240), alt: '', loading: 'lazy' }), el('i')]);
         t.addEventListener('click', function () { o.onTap(p.id); paint(); });
         grid.appendChild(t);
       });
+      shown = end;
+      if (more) { more.remove(); more = null; }
+      if (shown < items.length) { more = el('button', { type: 'button', class: 'pe-more', text: 'More photos', onclick: appendBatch }); grid.appendChild(more); }
       paint();
+    }
+    grid.addEventListener('scroll', function () { if (shown < items.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 120) appendBatch(); });
+    function show(i) {
+      grid.innerHTML = ''; shown = 0; more = null; var c = cols[+i]; if (!c) return;
+      items = c.photos || []; appendBatch();
     }
     function paint() {
       var ids = o.single ? [] : chosenIds();
