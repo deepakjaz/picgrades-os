@@ -25,7 +25,7 @@ const srv = http.createServer((req, res) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(e.message));
   const heroLoads = [];
-  await pg.route('https://lh3.googleusercontent.com/**', r => { const url = r.request().url(); if (url.includes('=w1600')) heroLoads.push(url); const id = (url.match(/\\/d\\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
+  await pg.route('https://lh3.googleusercontent.com/**', r => { const url = r.request().url(); if (url.includes('=w1600')) heroLoads.push(url); const id = (url.match(new RegExp('/d/([^=?]+)')) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(id) }); });
   await require('./fonts_local').install(pg);
   const URL = 'http://localhost:8796/g/' + pub.galleryId;
   const boot = async () => { await pg.waitForSelector('#pgBoot.hide', { state: 'attached' }); await pg.waitForTimeout(700); };
@@ -106,7 +106,7 @@ const srv = http.createServer((req, res) => {
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte .pss')).getPropertyValue('--bg').trim() === '#203040'), 'a colour changes the page');
   await pg.screenshot({ path: '/tmp/tpl_ed_colours.png' });
   await pg.click('[data-tab=parts]'); await pg.waitForTimeout(200);
-  const layerTarget = await pg.locator('.pgte-layer button').first().evaluate(e => ({ h: e.getBoundingClientRect().height, visual: e.querySelector('span') && e.querySelector('span').getBoundingClientRect().height }));
+  const layerTarget = await pg.locator('.pgte-layer button[data-layer]').first().evaluate(e => ({ h: e.getBoundingClientRect().height, visual: e.querySelector('span') && e.querySelector('span').getBoundingClientRect().height }));
   ok(layerTarget.h >= 44 && layerTarget.visual <= 30, 'layer control has a 44 px tap area while its pill stays small: ' + JSON.stringify(layerTarget));
   await pg.click('[data-layer="wax-seal"]'); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte [data-l="Wax seal"]')).display === 'none'), 'a part can be hidden');
