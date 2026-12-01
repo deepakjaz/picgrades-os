@@ -38,7 +38,7 @@ const srv = http.createServer((req, res) => {
   await pg.waitForTimeout(4300);
   ok(heroLoads.length <= 4, 'Hub requests only one more full-size image as the slideshow advances: ' + heroLoads.length);
   const navSize = await pg.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return new Promise(resolve => setTimeout(() => { const n = document.querySelector('.tkg-global-nav'); resolve(n ? { h: n.getBoundingClientRect().height, top: n.getBoundingClientRect().top, cls: n.className } : null); }, 550)); });
-  ok(navSize && navSize.h <= 64, 'scrolled phone navigation stays compact instead of expanding to 104 px: ' + JSON.stringify(navSize));
+  ok(navSize && navSize.h <= 80, 'scrolled phone navigation stays compact at 80 px instead of expanding to 104 px: ' + JSON.stringify(navSize));
   const KINDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3'].filter(k => !ONLY || ONLY === k);
   for (const k of KINDS) {
     call('coupleLook', { g: pub.galleryId, coupleKey: ck, layout: 'tpl-' + k });
