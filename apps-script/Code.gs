@@ -2995,7 +2995,9 @@ function findFaces_(p) {
   var guest = null;
   if (!privileged_(g, p)) {
     guest = guestFor_(g, p);
-    // Every guest sign-in must run its own face check. A phone number is never proof of a previous match.
+    // Restore this signed-in guest's own saved result, but never look it up by phone number.
+    var done = foundRow_(g, guest.guestId);
+    if (done) return withItems_(g, foundOut_(done, true));
   }
   var f = readFacesFile_(g), scale = f.scale || 250, me = faceBytes_(String(p.d || ''));
   if (!me) return { ok: false, error: 'The face could not be read. Please try again.' };
