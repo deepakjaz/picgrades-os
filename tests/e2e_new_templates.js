@@ -85,6 +85,11 @@ const srv = http.createServer((req, res) => {
         const D = PGLayout.storyData(); const live = PGTune.mount('nt-g5', box, D, () => {}, { scroller: sc, tune: { texts: {} }, onWords: () => { if (live && live.texts().length && live.slots().length > 3) res({ words: live.texts().length, slots: live.slots().length }); } }); setTimeout(() => res({ words: live.texts().length, slots: live.slots().length }), 12000); }));
       ok(n.words > 5 && n.slots > 3, 'Try your photos + Words: the template sends every word (' + n.words + ') and every photo on the page (' + n.slots + ' spots)');
       ok(await pg.evaluate(() => !!window.PGDashboard && !PGDashboard.allowed()), 'the Dashboard is there, and a guest cannot open it');
+      const fz = await pg.evaluate(() => new Promise(res => { const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
+        const live = PGTune.mount('nt-v7r', box, PGLayout.storyData(), () => {}, { scroller: sc, tune: { frame: { hero: { fx: 12, fy: 88, z: 2 } } } });
+        const t0 = Date.now(), chk = () => { try { const fr = box.querySelector('iframe'), d = fr.contentDocument, n = fr.contentWindow.pgSpot && d.querySelector('#vp img[data-ph="' + fr.contentWindow.pgSpot('hero') + '"]');
+          if (n && n.style.transform) return res({ pos: n.style.objectPosition, tr: n.style.transform, box: !!live.boxOf('hero'), can: PGTune.canFrame('nt-v7r') }); } catch (e) {} if (Date.now() - t0 > 12000) return res({}); setTimeout(chk, 300); }; chk(); }));
+      ok(fz.pos === '12% 88%' && fz.tr === 'scale(2)' && fz.box && fz.can, 'Move & zoom works on the new templates (' + JSON.stringify(fz) + ')');
       await pg.close(); }
     // the layout preview / Try your photos mount through PGTune → PGStoryStudio.mount
     { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('preview: ' + e.message));

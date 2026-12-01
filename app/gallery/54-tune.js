@@ -162,7 +162,7 @@
     return mountStory(kind, box, D, act, o);
   }
   function colors(kind, dark, doc) { return isStudio(kind) ? PGStoryStudio.colors(kind, dark) : kind === 'canvas' ? canvasColors(doc, dark) : []; }
-  const canFrame = kind => isStudio(kind) && !/^nt-/.test(kind);   // the new templates run in a frame: no Move & zoom there   // Move & zoom on the page itself: the studio templates (canvas has it in the Advanced editor)
+  const canFrame = kind => isStudio(kind);   // 1 Dec: the new templates have Move & zoom too   // Move & zoom on the page itself: the studio templates (canvas has it in the Advanced editor)
 
   // step 107: the design kits — every canvas template's parts, ready to add to another canvas template
   function kits(exceptId) {
