@@ -34,8 +34,8 @@ const srv = http.createServer((req, res) => {
   const parts = pg => pg.evaluate(() => ({ l: [...new Set([...document.querySelectorAll('.pss [data-l], .pss-ov [data-l]')].map(x => x.dataset.l.replace(/ · .*/, ' · *')))], s: [...new Set([...document.querySelectorAll('.pss [data-slot]')].map(x => x.dataset.slot).filter(k => !/^e\d/.test(k)))] }));
   try {
     const L = JSON.parse(fs.readFileSync(path.join(root, 'app/themes/layouts.json'), 'utf8')).layouts;
-    const nt = L.filter(l => l.group === 'pgnew');
-    ok(nt.length === 14 && nt.every(l => /^nt-/.test(l.story)), '14 new templates are in layouts.json, PicGrades only (group pgnew)');
+    const nt = L.filter(l => /^nt-/.test(l.story || ''));
+    ok(nt.length === 14 && nt.every(l => l.group === 'story'), '14 new templates are in layouts.json, visible to everyone (Stories)');
     ok(L.filter(l => /^c\di?$/.test(l.story || '')).every(l => l.group === 'old'), 'the old story templates (c1–c5) are hidden');
     for (const id of ['v1r', 'v9r', 'g5', 'w1']) {
       for (const [w, h] of [[390, 844], [1280, 800]]) {
@@ -90,6 +90,10 @@ const srv = http.createServer((req, res) => {
         const t0 = Date.now(), chk = () => { try { const fr = box.querySelector('iframe'), d = fr.contentDocument, n = fr.contentWindow.pgSpot && d.querySelector('#vp img[data-ph="' + fr.contentWindow.pgSpot('hero') + '"]');
           if (n && n.style.transform) return res({ pos: n.style.objectPosition, tr: n.style.transform, box: !!live.boxOf('hero'), can: PGTune.canFrame('nt-v7r') }); } catch (e) {} if (Date.now() - t0 > 12000) return res({}); setTimeout(chk, 300); }; chk(); }));
       ok(fz.pos === '12% 88%' && fz.tr === 'scale(2)' && fz.box && fz.can, 'Move & zoom works on the new templates (' + JSON.stringify(fz) + ')');
+      const co = await pg.evaluate(() => new Promise(res => { const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
+        PGTune.mount('nt-g5', box, PGLayout.storyData(), () => {}, { scroller: sc, tune: { colors: { light: { bg: '#123456' } } } });
+        const t0 = Date.now(), chk = () => { try { const d = box.querySelector('iframe').contentDocument, v = d.getElementById('screen').style.getPropertyValue('--bg').trim(); if (v) return res({ v, list: PGTune.colors('nt-g5', false).map(c => c.k).join(','), theme: (PGLayout.list().find(l => l.story === 'nt-g5') || {}).theme }); } catch (e) {} if (Date.now() - t0 > 12000) return res({}); setTimeout(chk, 300); }; chk(); }));
+      ok(co.v === '#123456' && /bg/.test(co.list) && /acc/.test(co.list) && co.theme === 'nt-g5', 'Colours: the couple can change them, the template shows them, and it brings its own app theme (' + JSON.stringify(co) + ')');
       await pg.close(); }
     // the layout preview / Try your photos mount through PGTune → PGStoryStudio.mount
     { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('preview: ' + e.message));

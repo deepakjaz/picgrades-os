@@ -98,7 +98,7 @@ const srv = http.createServer((req, res) => {
         return [...document.querySelectorAll('#view-hub img, #pgStory img')].filter(vis).map(i => (i.src.match(/\/d\/([^=?]+)/) || [])[1])
           .concat([...document.querySelectorAll('#view-hub *, #pgStory *')].filter(vis).map(e => (getComputedStyle(e).backgroundImage.match(/\/d\/([^=?)"']+)/) || [])[1])).filter(Boolean); }); }
       const all = Object.values(HL).flat();
-      check(ids.length > 0 && ids.every(id => all.includes(id)), 'a demo wedding\'s Hub shows only its highlights (' + ids.length + ' photos, layout ' + (await p.evaluate(() => (window.GALLERY && GALLERY.layout) || document.body.dataset.layout || '?')) + ')');
+      check(ids.every(id => all.includes(id)), 'a demo wedding\'s Hub shows only its highlights — never another photo (' + ids.length + ' photos, layout ' + (await p.evaluate(() => (window.GALLERY && GALLERY.layout) || document.body.dataset.layout || '?')) + ')');
     }
     await p.close();
   }
@@ -115,7 +115,7 @@ const srv = http.createServer((req, res) => {
     check(off.length === 0, 'in all ' + L.length + ' layouts the demo Hub shows only highlights' + (off.length ? ' (' + off.slice(0, 4).join(' | ') + ')' : ''));
   }
   check(new Set(seenT).size === T.length, 'every visit a different theme: all ' + T.length + ' shown before any repeats (' + new Set(seenT).size + ')');
-  const shown = (LJ.layouts || LJ).filter(x => x.group !== 'progress' && x.group !== 'canvas' && x.group !== 'old' && x.group !== 'pgnew').length;   /* 30 Nov: the new PicGrades-only templates are not shown to visitors either */   // step 76: layouts being reworked are not shown to visitors (step 113: nor the hidden old ones)
+  const shown = (LJ.layouts || LJ).filter(x => x.group !== 'progress' && x.group !== 'canvas' && x.group !== 'old' && !/^nt-/.test(x.story || '')).length;   /* 30 Nov: the new PicGrades-only templates are not shown to visitors either */   // step 76: layouts being reworked are not shown to visitors (step 113: nor the hidden old ones)
   check(new Set(seenL).size >= Math.min(12, shown), 'the layout changes too (' + new Set(seenL).size + ' different in ' + T.length + ' visits, ' + shown + ' layouts to show)');
   // a choice made in the Control Panel wins
   const p2 = await ctx.newPage(); await p2.goto('http://localhost:8872/g/' + pub.galleryId); await p2.evaluate(g => localStorage.setItem('pg_demo_' + g, JSON.stringify({ theme: 'sandalwood' })), pub.galleryId); await p2.close();

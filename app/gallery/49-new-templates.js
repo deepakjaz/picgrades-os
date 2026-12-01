@@ -1,11 +1,12 @@
 // 30 Nov: the 14 new Hub templates (Template Studio) inside the real gallery.
-// They are shown only to PicGrades staff (layouts.json group "pgnew") until Deepak approves each one;
-// approving = changing that layout's group to "story" in layouts.json.
+// 1 Dec: approved — visible to everyone in Stories (layouts.json group "story").
 // Each template runs in the slim template page (app/templates/nt.html, ?embed=1) filled with THIS wedding's
 // names, events and photos; its buttons (Find me, Upload, Reel, Post, Blessings, an event) call the app.
 (function () {
   if (!window.PGStoryStudio) return;
   const IDS = ['v1r', 'v7r', 'v8r', 'v9r', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'w1', 'w2', 'w3'];
+  const PAL = {"v1r": {"pal": {"bg": "#F6ECDF", "ink": "#5E1515", "acc": "#B8862F", "card": "#FFFBF4"}, "dpal": {"bg": "#1C0E0B", "ink": "#F3DDB0", "acc": "#D6A049", "card": "#2A1510"}, "fd": "Cormorant Garamond"}, "v7r": {"pal": {"bg": "#F4EFE4", "ink": "#3E3A26", "acc": "#9A7B3E", "card": "#FBF8F0"}, "dpal": {"bg": "#1B1C14", "ink": "#EDE6D2", "acc": "#C8A867", "card": "#25271B"}, "fd": "Cormorant Garamond"}, "v8r": {"pal": {"bg": "#0C1430", "ink": "#F3E3BE", "acc": "#D4A24C", "card": "#101A3A"}, "dpal": {"bg": "#05080F", "ink": "#F3E3BE", "acc": "#C9963F", "card": "#0A1024"}, "fd": "Cormorant Garamond"}, "v9r": {"pal": {"bg": "#F6F0E6", "ink": "#3A3028", "acc": "#B8954F", "card": "#FFFDF8"}, "dpal": {"bg": "#1C1915", "ink": "#F1E8DA", "acc": "#C9A35E", "card": "#27231E"}, "fd": "Cormorant Garamond"}, "g1": {"pal": {"bg": "#F6F2EC", "ink": "#1E1B18", "acc": "#B8925A", "acc2": "#7A5A32", "card": "#EFE8DC"}, "dpal": {"bg": "#12151C", "ink": "#F9F7F3", "acc": "#CFA86E", "acc2": "#E5C38E", "card": "#1B202B"}, "fd": "Cormorant Garamond"}, "g2": {"pal": {"bg": "#F4F6F2", "ink": "#18261E", "acc": "#4B6B56", "acc2": "#8C9E90", "card": "#E8EDE6"}, "dpal": {"bg": "#0F1713", "ink": "#ECF1EC", "acc": "#7FA38B", "acc2": "#567360", "card": "#18241E"}, "fd": "Instrument Serif"}, "g3": {"pal": {"bg": "#FAF9F6", "ink": "#141413", "acc": "#8E795E", "acc2": "#C5B8A5", "card": "#F1EFEA"}, "dpal": {"bg": "#0E0E0D", "ink": "#F5F4F0", "acc": "#BFA98A", "acc2": "#5C554B", "card": "#191917"}, "fd": "Bodoni Moda"}, "g4": {"pal": {"bg": "#FAF6F0", "ink": "#231F1D", "acc": "#8E3538", "acc2": "#6B2427", "card": "#F2ECE1"}, "dpal": {"bg": "#171413", "ink": "#F5EFE6", "acc": "#C86D70", "acc2": "#E09496", "card": "#211D1B"}, "fd": "Cormorant Garamond"}, "g5": {"pal": {"bg": "#F9F6EE", "ink": "#1F1E1B", "acc": "#B58E52", "acc2": "#7E6031", "card": "#F1ECE0"}, "dpal": {"bg": "#141412", "ink": "#F5F1E8", "acc": "#CFA96B", "acc2": "#E2C28B", "card": "#1E1D1A"}, "fd": "Cormorant Garamond"}, "g6": {"pal": {"bg": "#F5F1EA", "ink": "#241E1A", "acc": "#B89454", "acc2": "#5C4332", "card": "#EAE3D7"}, "dpal": {"bg": "#151210", "ink": "#F3EDE4", "acc": "#CFA966", "acc2": "#DFC18A", "card": "#201B18"}, "fd": "Cormorant Garamond"}, "g7": {"pal": {"bg": "#121110", "ink": "#F8F5F0", "acc": "#D69E58", "acc2": "#ECC28B", "card": "#1C1A18"}, "dpal": {"bg": "#0C0B0A", "ink": "#F8F5F0", "acc": "#E2AC66", "acc2": "#F3CE9A", "card": "#161412"}, "fd": "Cormorant Garamond"}, "w1": {"pal": {"bg": "#0E0C0A", "ink": "#F8F4EE", "acc": "#D4A857", "acc2": "#E7C582", "card": "#191613"}, "dpal": {"bg": "#090807", "ink": "#F8F4EE", "acc": "#E2B968", "acc2": "#F2D394", "card": "#141210"}, "fd": "Cormorant Garamond"}, "w2": {"pal": {"bg": "#091114", "ink": "#F4F8F8", "acc": "#7EC4CF", "acc2": "#A8DCE4", "card": "#111E23"}, "dpal": {"bg": "#070D10", "ink": "#F4F8F8", "acc": "#8AD0DA", "acc2": "#B4E2E8", "card": "#0F1A1F"}, "fd": "Cormorant Garamond"}, "w3": {"pal": {"bg": "#100E0C", "ink": "#F8F5F0", "acc": "#D9AE61", "acc2": "#EBC888", "card": "#1B1714"}, "dpal": {"bg": "#0B0A08", "ink": "#F8F5F0", "acc": "#E5BC6E", "acc2": "#F2D496", "card": "#161310"}, "fd": "Cormorant Garamond"}};   // each template's own colours (from app/templates/nt.html)
+  const COLOR_NAMES = { bg: 'Background', ink: 'Text', acc: 'Accent', acc2: 'Second accent', card: 'Cards' };
   const WORDS = {}, PHOTOS = {}, BYURL = {};   // the words / photos each template showed last time; photo id by its address
   const idFromUrl = u => BYURL[u] || '';   // the words each template showed last time (for the Words tab while the page reloads)
   const url = id => { const u = id ? (window.pgImg ? pgImg(id, 1400) : 'https://lh3.googleusercontent.com/d/' + id + '=w1400') : ''; if (u) BYURL[u] = id; return u; };
@@ -34,7 +35,7 @@
     return {
       pg: 'studio-data',
       names: tune.names || data.names || '', date: tune.date || [data.date, data.place].filter(Boolean).join(' · '), texts: tune.texts || {},
-      frame: tune.frame || {},
+      frame: tune.frame || {}, colors: tune.colors || {},
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
       dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark'
@@ -86,8 +87,18 @@
   const baseMount = PGStoryStudio.mount, baseInfo = PGStoryStudio.info, baseColors = PGStoryStudio.colors;
   const ntId = k => (/^nt-/.test(k || '') ? k.slice(3) : null);
   PGStoryStudio.mount = (kind, box, data, act, opts) => (ntId(kind) ? mount(ntId(kind), box, data, act, opts) : baseMount(kind, box, data, act, opts));
-  PGStoryStudio.info = kind => (ntId(kind) ? { id: kind, name: NAMES[ntId(kind)] || kind, venue: '', pal: {}, dpal: {}, fd: '', motion: [] } : baseInfo(kind));
-  if (baseColors) PGStoryStudio.colors = (kind, dark) => (ntId(kind) ? [] : baseColors(kind, dark));
+  PGStoryStudio.info = kind => (ntId(kind) ? { id: kind, name: NAMES[ntId(kind)] || kind, venue: '', pal: (PAL[ntId(kind)] || {}).pal || {}, dpal: (PAL[ntId(kind)] || {}).dpal || {}, fd: (PAL[ntId(kind)] || {}).fd || '', motion: [] } : baseInfo(kind));
+  if (baseColors) PGStoryStudio.colors = (kind, dark) => { if (!ntId(kind)) return baseColors(kind, dark); const p = (PAL[ntId(kind)] || {})[dark ? 'dpal' : 'pal'] || {}; return Object.keys(COLOR_NAMES).filter(k => /^#/.test(p[k] || '')).map(k => ({ k, name: COLOR_NAMES[k], value: p[k] })); };
+  // the couple's own colours also go on the rest of the app (gallery, moments, nav), over the template's theme
+  function appColours(cur) {
+    const r = document.documentElement.style, V = { bg: ['--bg-cream'], card: ['--bg-box'], ink: ['--ink'], acc: ['--cta-peach'], acc2: ['--accent-terracotta'] };
+    Object.values(V).forEach(a => a.forEach(v => r.removeProperty(v)));
+    const t = cur && ntId(cur.story) && cur.tune, dark = document.documentElement.getAttribute('data-tkg-theme') === 'dark';
+    const c = t && t.colors && t.colors[dark ? 'dark' : 'light']; if (!c) return;
+    Object.keys(V).forEach(k => { if (/^#[0-9a-f]{6}$/i.test(c[k] || '')) V[k].forEach(v => r.setProperty(v, c[k])); });
+  }
+  let lastCur = null; window.pgNtColours = cur => { lastCur = cur; appColours(cur); };
+  new MutationObserver(() => appColours(lastCur)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tkg-theme'] });
   IDS.forEach(id => {
     const kind = 'nt-' + id; let live = null;
     PGStoryStudio.mods[kind] = {
