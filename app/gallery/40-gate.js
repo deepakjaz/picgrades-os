@@ -21,7 +21,7 @@
     const can = findmeOn();
     sheet.innerHTML = '<div class="pggt-grab"></div><p class="pggt-eyebrow">' + pgEsc(evName || 'The wedding') + '</p>' +
       '<h3 id="pggtTitle">' + (can ? 'Find yourself first' : 'These photos are private') + '</h3>' +
-      '<p>' + (can ? 'Find your photos before you make a Reel, Post or add a moment, or open an event. Tap Find me to start.'
+      '<p>' + (can ? 'If you attended, our photographer has captured you. Find your photos before you make a Reel, Post or add a moment, or open an event. Tap Find me to start.'
         : 'The couple shares the Wedding Highlights with everyone. For more photos, please ask the couple.') + '</p>' +
       '<div class="pggt-acts">' + (can ? '<button type="button" class="pggt-main" data-a="find">Find me</button>' : '') +
       ((GALLERY.highlights || []).length ? '<button type="button" class="pggt-alt" data-a="hl">See the Wedding Highlights</button>' : '') +
