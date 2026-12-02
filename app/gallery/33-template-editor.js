@@ -16,8 +16,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const handles = k => !!(window.PGTune && PGTune.handles(k));
   const TABS = [['colours', 'Look'], ['photos', 'Photos'], ['parts', 'Parts'], ['words', 'Words'], ['more', 'More']];
-  const isNt = k => /^nt-/.test(k || '');   // the new templates: only Try your photos + Words for now
-  const NT_TABS = [['photos', 'Photos'], ['colours', 'Colours'], ['words', 'Words'], ['header', 'Header']];
+  const isNt = k => /^nt-/.test(k || '');
   let E = null;   // { id, l, el, tune, saved, undo, redo, inst, dark, tab }
 
   // the couple's saved version of this template, or the one in use, or a fresh start
@@ -41,7 +40,7 @@
       '<button type="button" class="pgte-ic pgte-undo" aria-label="Undo">↶</button><button type="button" class="pgte-ic pgte-redo" aria-label="Redo">↷</button>' +
       '<button type="button" class="pgte-btn pgte-save">Save</button><button type="button" class="pgte-btn pgte-apply">Apply</button></div>' +
       '<div class="pgte-body"><div class="pgte-stage"><div class="pgte-phone"><div class="pgte-scroll"></div></div><p class="pgte-tip">Scroll the page to see it move. Tap any photo to change it.</p></div>' +
-      '<div class="pgte-panel"><div class="pgte-tabs" role="tablist">' + (isNt(l.story) ? NT_TABS : TABS).map(([k, n]) => '<button type="button" role="tab" data-tab="' + k + '">' + n + '</button>').join('') + '<button type="button" class="pgte-drawer-toggle" aria-label="Open tools" aria-expanded="false">⌃</button></div><div class="pgte-pane"></div></div></div>';
+      '<div class="pgte-panel"><div class="pgte-tabs" role="tablist">' + TABS.map(([k, n]) => '<button type="button" role="tab" data-tab="' + k + '">' + n + '</button>').join('') + '<button type="button" class="pgte-drawer-toggle" aria-label="Open tools" aria-expanded="false">⌃</button></div><div class="pgte-pane"></div></div></div>';
     el.querySelector('.pgte-x').addEventListener('click', () => { close(); if (!E && window.pgBackToPanel) pgBackToPanel(); });   // clean-up #1: back to where it was opened from
     el.querySelector('.pgte-undo').addEventListener('click', () => { if (!E.undo.length) return; E.redo.push(JSON.stringify(E.tune)); E.tune = JSON.parse(E.undo.pop()); draw(); });
     el.querySelector('.pgte-redo').addEventListener('click', () => { if (!E.redo.length) return; E.undo.push(JSON.stringify(E.tune)); E.tune = JSON.parse(E.redo.pop()); draw(); });
@@ -92,12 +91,7 @@
     if (E.tab === 'colours' && !PGTune.colors(E.kind, E.dark, E.l.canvas).length) E.tab = 'photos';
     E.el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === E.tab); b.setAttribute('aria-selected', b.dataset.tab === E.tab); if (b.dataset.tab === 'colours') b.hidden = !PGTune.colors(E.kind, E.dark, E.l.canvas).length; });
     let html = '';
-    if (E.tab === 'header' && isNt(E.kind)) {
-      const hp = t.header || {}, pos = (k, label, def) => '<div class="pgte-group"><b>' + label + '</b><div class="pgte-seg" data-hpos="' + k + '">' +
-        [['left', 'Left'], ['right', 'Right']].map(([v, n]) => '<button type="button" data-v="' + v + '" class="' + ((hp[k] || def) === v ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>';
-      html = '<p class="pgte-note">Choose which side each header item sits on. This only changes its horizontal position.</p>' +
-        pos('logo', 'Logo', 'left') + pos('menu', 'Burger', 'right') + pos('findme', 'Find me', 'right');
-    } else if (E.tab === 'colours') {
+    if (E.tab === 'colours') {
       const mode = E.dark ? 'dark' : 'light', own = (t.colors || {})[mode] || {};
       html = '<p class="pgte-note">The template’s own colours. Guests on dark mode see the dark set.</p>' + seg('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) +
         PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<label class="pgte-col"><span>' + esc(c.name) + '</span><input type="color" data-col="' + c.k + '" value="' + esc(String(own[c.k] || c.value).slice(0, 7)) + '">' +
@@ -134,18 +128,25 @@
     } else {
       html = '<div class="pgte-group"><b>Motion</b><p class="pgte-note">' + (E.kind === 'canvas' ? 'Calm: parts only fade in — nothing keeps moving. ' : '') + 'Off keeps every part still (the page still opens as guests scroll).</p>' + seg('motion', t.motion === 'off' ? 'off' : t.motion === 'calm' ? 'calm' : 'on', E.kind === 'canvas' ? [['on', 'On'], ['calm', 'Calm'], ['off', 'Off']] : [['on', 'On'], ['off', 'Off']]) + '</div>' +
         filmsGroup() +
-        '<div class="pgte-group"><b>Find me button</b><p class="pgte-note">Floats on the page while guests scroll.</p>' + seg('findme', t.findme || 'right', [['left', 'Left'], ['right', 'Right'], ['off', 'Off']]) + '</div>' +
+        (isNt(E.kind)
+          ? '<div class="pgte-group"><b>Logo</b><p class="pgte-note">Choose where the logo sits in the template header.</p>' + seg('logo', (t.header || {}).logo || 'left', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) + '</div>' +
+            '<div class="pgte-group"><b>Find me</b><p class="pgte-note">Choose which side the Find me button sits on.</p>' + seg('findme', (t.header || {}).findme || 'right', [['left', 'Left'], ['right', 'Right']]) + '</div>'
+          : '<div class="pgte-group"><b>Find me button</b><p class="pgte-note">Floats on the page while guests scroll.</p>' + seg('findme', t.findme || 'right', [['left', 'Left'], ['right', 'Right'], ['off', 'Off']]) + '</div>') +
         '<div class="pgte-group"><b>Start again</b><p class="pgte-note">Back to the template as it was made (Undo brings your version back).</p><button type="button" class="pgte-mini pgte-reset">Start again</button></div>';
     }
     pane.innerHTML = html;
-    pane.querySelectorAll('[data-hpos] button').forEach(b => b.addEventListener('click', () => {
-      const k = b.closest('[data-hpos]').dataset.hpos, v = b.dataset.v;
-      change(t => { t.header = Object.assign({}, t.header, { [k]: v }); });
-    }));
     pane.querySelectorAll('[data-set] button').forEach(b => b.addEventListener('click', () => {
       const k = b.closest('[data-set]').dataset.set, v = b.dataset.v;
       if (k === 'dark') { E.dark = v === 'dark'; draw(); return; }
-      change(t => { t[k] = v; if (k === 'findme' && v === 'right') delete t.findme; if (k === 'motion' && v === 'on') delete t.motion; });
+      change(t => {
+        if (isNt(E.kind) && (k === 'logo' || k === 'findme')) {
+          t.header = Object.assign({}, t.header, { [k]: v });
+        } else {
+          t[k] = v;
+          if (k === 'findme' && v === 'right') delete t.findme;
+        }
+        if (k === 'motion' && v === 'on') delete t.motion;
+      });
     }));
     pane.querySelectorAll('[data-col]').forEach(inp => inp.addEventListener('change', () => change(t => { const m = E.dark ? 'dark' : 'light'; t.colors = t.colors || {}; t.colors[m] = Object.assign({}, t.colors[m], { [inp.dataset.col]: inp.value }); })));
     const fp = pane.querySelector('.pgte-fromphoto'); if (fp) fp.addEventListener('click', fromPhoto);
