@@ -2698,9 +2698,9 @@ body.pgsel-mode .pgx-cell.pgsel-on img{opacity:.75}
 body.pgsel-mode .pgx-cell{-webkit-touch-callout:none;user-select:none}
 
 /* step 63b: no photos without Find me */
-.pggt-back{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+ .pggt-back{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 .pggt-back.show{opacity:1;pointer-events:auto}
-.pggt-sheet{position:fixed;left:0;right:0;bottom:0;z-index:301;max-width:520px;margin:0 auto;background:var(--bg-box);color:var(--ink);border-radius:22px 22px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+ .pggt-sheet{position:fixed;left:0;right:0;bottom:0;z-index:100001;max-width:520px;margin:0 auto;background:var(--bg-box);color:var(--ink);border-radius:22px 22px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
 .pggt-sheet.show{transform:none}
 .pggt-grab{width:40px;height:4px;border-radius:2px;background:var(--border-hairline);margin:0 auto 14px}
 .pggt-eyebrow{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
