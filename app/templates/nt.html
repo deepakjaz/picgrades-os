@@ -4473,17 +4473,22 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
  // Move & zoom: a spot (hero, ev-N, pN) -> the photo number on the page; the couple's framing goes on that photo
  var FR={},HP={},HERO=58;
  function applyHeader(){
-  var keys=['logo','findme','menu'], ranks={logo:1,findme:2,menu:4};
+  var keys=['logo','findme'], ranks={logo:1,findme:2};
   document.querySelectorAll('.hdr').forEach(function(bar){
    bar.style.justifyContent='flex-start';
    var items=keys.map(function(k){return bar.querySelector('[data-header-item="'+k+'"]')}).filter(Boolean), right=[];
    items.forEach(function(el){
-    var k=el.getAttribute('data-header-item'), side=(HP[k] || (k==='logo'?'left':'right'))==='left'?'left':'right';
+    var k=el.getAttribute('data-header-item');
+    if(k==='logo'&&HP.logo==='center'){
+     el.style.position='absolute';el.style.left='50%';el.style.top='50%';el.style.transform='translate(-50%,-50%)';el.style.marginLeft='';return;
+    }
+    if(k==='logo'){el.style.position='';el.style.left='';el.style.top='';el.style.transform='';}
+    var side=(HP[k] || (k==='logo'?'left':'right'))==='left'?'left':'right';
     el.style.order=(side==='left'?0:10)+ranks[k];el.style.marginLeft='';
     if(side==='right')right.push(el);
    });
    var logo=bar.querySelector('[data-header-item="logo"]'), theme=bar.querySelector('.ib:not([data-header-item])');
-   if(theme && logo){theme.style.order=13;theme.style.marginLeft='';right.push(theme);}
+   if(theme&&logo){theme.style.order=13;theme.style.marginLeft='';right.push(theme);}
    right.sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0)});
    if(right.length)right[0].style.marginLeft='auto';
   });
