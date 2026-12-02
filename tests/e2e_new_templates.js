@@ -106,7 +106,7 @@ const srv = http.createServer((req, res) => {
       await pg.close(); }
     // Logo and Find me positioning: verify the More settings reach the real embedded template.
     { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('More: ' + e.message));
-      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\\/d\\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
       await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
       await pg.evaluate(() => {
         const box = document.createElement('div'); box.style.cssText = 'width:390px;height:600px;position:relative'; document.body.appendChild(box);
