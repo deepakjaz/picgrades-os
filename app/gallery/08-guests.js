@@ -46,7 +46,7 @@ const _openReel = pgOpenReel;
 pgOpenReel = function (photos, choose) {
   if (pgOpenMode() || pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
   pgNeedGuest(() => {
-    if (GALLERY.faceSearch && !pgStore('found')) { showToast('First find your photos — then make your reel'); setTimeout(() => document.getElementById('pgcFind').click(), 300); return; }
+    if (GALLERY.faceSearch && !pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click(); return; }
     _openReel(photos, choose);
   }, 'Tell us who you are to make a reel.');
 };
@@ -115,7 +115,10 @@ function pgCheckMyPosts() {
 // ---------- upload to Root Moment ----------
 (function pgUpload() {
   const $ = (id) => document.getElementById(id); let files = [];
-  const open = () => pgNeedGuest(() => { files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show'); }, 'Tell us who you are to share your moments.');
+  const open = () => pgNeedGuest(() => {
+    if (GALLERY.faceSearch && !pgStore('found') && !pgIsCouple() && !pgIsStaff()) { if (window.PGGate) PGGate.askFindMe('Add a moment'); else document.querySelector('[data-findme]')?.click(); return; }
+    files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show');
+  }, 'Tell us who you are to share your moments.');
   const close = () => { $('upBackdrop').classList.remove('show'); $('upSheet').classList.remove('show'); };
   $('pgcUpload').addEventListener('click', open); $('pgmAdd').addEventListener('click', open);
   $('upClose').addEventListener('click', close); $('upBackdrop').addEventListener('click', close);
