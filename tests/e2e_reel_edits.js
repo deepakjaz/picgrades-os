@@ -39,7 +39,7 @@ const srv = http.createServer((req, res) => {
   console.log('Hub nav shows the couple initials:', await pg.textContent('#pgNavMono'), '| header:', await pg.textContent('#pgMono'));
   await pg.click('#pghReel'); await pg.waitForSelector('.rl-wrap[data-view=inspo]', { timeout: 30000 }); await pg.waitForTimeout(1500);
   console.log('styles feed:', await pg.locator('.re-ins').count(), 'styles | first:', await pg.textContent('.re-ins b'));
-  const styleTracks = await pg.$eval('.re-ins', cards => cards.slice(0, 6).map(c => {
+  const styleTracks = await pg.$$eval('.re-ins', cards => cards.slice(0, 6).map(c => {
     const line = c.querySelector('.re-ins-info span');
     return line ? line.textContent.split('♪ ').pop().trim() : '';
   }));
