@@ -4475,6 +4475,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
  function applyHeader(){
   var keys=['logo','findme','menu'], ranks={logo:1,findme:2,menu:4};
   document.querySelectorAll('.hdr').forEach(function(bar){
+   bar.style.justifyContent='flex-start';
    var items=keys.map(function(k){return bar.querySelector('[data-header-item="'+k+'"]')}).filter(Boolean), right=[];
    items.forEach(function(el){
     var k=el.getAttribute('data-header-item'), side=(HP[k] || (k==='logo'?'left':'right'))==='left'?'left':'right';
