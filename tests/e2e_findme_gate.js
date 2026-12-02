@@ -91,8 +91,22 @@ const srv = http.createServer((req, res) => {
           topElement: top && (top.tagName + (top.className && '.' + String(top.className).replace(/\\s+/g, '.'))),
           topIsButton: !!(top && (top === b || b.contains(top))) };
       });
-      console.log('Find me close-button hit test:', JSON.stringify(hit));
-      await checkpoint('close gate button', () => testPg.locator('.pggt-sheet [data-a="x"]').click());
+      // Emit the hit-test through the runner's failure-only log filter so the
+      // next Actions run preserves the browser geometry even when click times out.
+      console.log('FAIL diagnostic close-button hit test: ' + JSON.stringify(hit));
+      const closeButton = testPg.locator('.pggt-sheet [data-a="x"]');
+      await checkpoint('close gate button readiness', async () => {
+        await closeButton.waitFor({ state: 'visible' });
+        const state = await closeButton.evaluate(b => ({
+          disabled: b.disabled, rect: (() => { const r=b.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(),
+          sheetClass: b.closest('.pggt-sheet').className,
+          backClass: document.querySelector('.pggt-back').className,
+          pointerEvents: getComputedStyle(b).pointerEvents,
+          animation: b.getAnimations().map(a => ({playState:a.playState,currentTime:a.currentTime}))
+        }));
+        console.log('FAIL diagnostic close-button readiness: ' + JSON.stringify(state));
+      });
+      await checkpoint('close gate button', () => closeButton.click());
       await checkpoint('gate hidden', () => testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' }));
       await checkpoint('menu overlay detached', () => testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' }));
     };
