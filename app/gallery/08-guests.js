@@ -46,7 +46,7 @@ const _openReel = pgOpenReel;
 pgOpenReel = function (photos, choose) {
   if (pgOpenMode() || pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
   pgNeedGuest(() => {
-    if (!GALLERY.found && !pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click(); return; }
+    if (GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click(); return; }
     _openReel(photos, choose);
   }, 'Tell us who you are to make a reel.');
 };
