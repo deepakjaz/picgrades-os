@@ -17,7 +17,7 @@
   const handles = k => !!(window.PGTune && PGTune.handles(k));
   const TABS = [['colours', 'Look'], ['photos', 'Photos'], ['parts', 'Parts'], ['words', 'Words'], ['more', 'More']];
   const isNt = k => /^nt-/.test(k || '');   // the new templates: only Try your photos + Words for now
-  const NT_TABS = [['photos', 'Try your photos'], ['colours', 'Colours'], ['words', 'Words'], ['header', 'Header']];
+  const NT_TABS = [['photos', 'Photos'], ['colours', 'Colours'], ['words', 'Words'], ['header', 'Header']];
   let E = null;   // { id, l, el, tune, saved, undo, redo, inst, dark, tab }
 
   // the couple's saved version of this template, or the one in use, or a fresh start
