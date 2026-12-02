@@ -116,7 +116,7 @@ function pgCheckMyPosts() {
 (function pgUpload() {
   const $ = (id) => document.getElementById(id); let files = [];
   const open = () => pgNeedGuest(() => {
-    if (GALLERY.faceSearch && !pgStore('found') && !pgIsCouple() && !pgIsStaff()) { if (window.PGGate) PGGate.askFindMe('Add a moment'); else document.querySelector('[data-findme]')?.click(); return; }
+    if (!GALLERY.found && !pgStore('found') && !pgIsCouple() && !pgIsStaff()) { if (window.PGGate) PGGate.askFindMe('Add a moment'); else document.querySelector('[data-findme]')?.click(); return; }
     files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show');
   }, 'Tell us who you are to share your moments.');
   const close = () => { $('upBackdrop').classList.remove('show'); $('upSheet').classList.remove('show'); };
