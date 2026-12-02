@@ -104,24 +104,24 @@ const srv = http.createServer((req, res) => {
       ok(n, 'the layout preview (PGTune.mount) draws a new template');
       ok(await pg.evaluate(() => PGStoryStudio.info('nt-v1r').name === 'Haveli · Silk Thread'), 'the preview knows the template name');
       await pg.close(); }
-    // Header positioning: wait for the embedded template to finish rendering before measuring its real header.
-    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('header: ' + e.message));
+    // Logo and Find me positioning: verify the More settings reach the real embedded template.
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('More: ' + e.message));
       await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\\/d\\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
       await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
       await pg.evaluate(() => {
         const box = document.createElement('div'); box.style.cssText = 'width:390px;height:600px;position:relative'; document.body.appendChild(box);
         const data = { names: 'Anika & Rohan', cover: ['IS00'], pool: ['IS00'], events: [{ name: 'Haldi', featured: ['IS00'], photos: ['IS00'] }] };
-        PGTune.mount('nt-v1r', box, data, () => {}, { scroller: box, tune: { header: { logo: 'right', menu: 'left', findme: 'left' } } });
+        PGTune.mount('nt-v1r', box, data, () => {}, { scroller: box, tune: { header: { logo: 'center', findme: 'left' } } });
       });
       const fr = await (await pg.$('iframe.pg-nt-frame')).contentFrame();
       await fr.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 });
       const r = await fr.evaluate(() => {
         const root = document.getElementById('screen').getBoundingClientRect(), mid = root.left + root.width / 2;
         const x = k => { const el = document.querySelector('[data-header-item="' + k + '"]'); if (!el) return null; const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
-        return { logo: x('logo'), menu: x('menu'), findme: x('findme'), width: root.width, mid };
+        return { logo: x('logo'), findme: x('findme'), width: root.width, mid };
       });
-      ok(r.width > 0 && r.logo != null && r.menu != null && r.findme != null, 'Header: the real embedded template renders all three movable header items (' + JSON.stringify(r) + ')');
-      ok(r.logo > r.mid && r.menu < r.mid && r.findme < r.mid, 'Header: logo sits on the right while burger and Find me sit on the left (' + JSON.stringify(r) + ')');
+      ok(r.width > 0 && r.logo != null && r.findme != null, 'More: the embedded template renders Logo and Find me (' + JSON.stringify(r) + ')');
+      ok(Math.abs(r.logo-r.mid)<8 && r.findme<r.mid, 'More: Logo is centred and Find me is on the left (' + JSON.stringify(r) + ')');
       await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
