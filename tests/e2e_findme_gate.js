@@ -65,6 +65,18 @@ const srv = http.createServer((req, res) => {
       return { shown: s.classList.contains('show'), title: s.querySelector('h3').textContent, body: s.querySelector('p:not(.pggt-eyebrow)').textContent, button: s.querySelector('[data-a="find"]').textContent };
     });
     const closeGate = async () => { await testPg.locator('.pggt-sheet [data-a="x"]').click(); await testPg.waitForTimeout(80); };
+    await testPg.evaluate(() => pgOpenEvent('Wedding Highlights'));
+    check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
+    await testPg.evaluate(() => {
+      const openEvent = GALLERY.events.find(e => !e.isHighlights && e.name !== 'Wedding Highlights');
+      if (openEvent) { openEvent.teaserOnly = false; window.__openEventName = openEvent.name; }
+    });
+    const openName = await testPg.evaluate(() => window.__openEventName || '');
+    if (openName) {
+      await testPg.evaluate(name => pgOpenEvent(name), openName);
+      check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active') && document.getElementById('pgxTitle').textContent === window.__openEventName), 'guest before Find me can open an event the couple left open');
+    } else check(false, 'test fixture has an event to leave open');
+    await testPg.evaluate(() => switchView('hub'));
     await testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3)));
     const reelGate = await signature(); check(reelGate.shown && reelGate.title === 'Find yourself first' && reelGate.button === 'Find me', 'Reel: shared Find yourself first gate');
     await closeGate();
