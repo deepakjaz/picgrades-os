@@ -44,11 +44,16 @@ document.addEventListener('click', (e) => {
 // Reels: couple and photographer anytime; guests after their name + Find me (when face search is on)
 const _openReel = pgOpenReel;
 pgOpenReel = function (photos, choose) {
-  if (pgOpenMode() || pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
-  pgNeedGuest(() => {
-    if (GALLERY.faceSearch && !pgStore('found')) { showToast('First find your photos — then make your reel'); setTimeout(() => document.getElementById('pgcFind').click(), 300); return; }
-    _openReel(photos, choose);
-  }, 'Tell us who you are to make a reel.');
+  if (pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
+  const needsFindMe = GALLERY && GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found');
+  if (needsFindMe) {
+    pgNeedGuest(() => {
+      if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click();
+    }, 'Tell us who you are to make a reel.');
+    return;
+  }
+  if (pgOpenMode()) return _openReel(photos, choose);
+  pgNeedGuest(() => _openReel(photos, choose), 'Tell us who you are to make a reel.');
 };
 
 // ---------- saved "Find me" collections (on this phone + a link for any phone) ----------
@@ -115,7 +120,21 @@ function pgCheckMyPosts() {
 // ---------- upload to Root Moment ----------
 (function pgUpload() {
   const $ = (id) => document.getElementById(id); let files = [];
-  const open = () => pgNeedGuest(() => { files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show'); }, 'Tell us who you are to share your moments.');
+  // Guests must complete Find me before adding a moment; couple and staff can always open it.
+  const open = () => {
+    const needsFindMe = !pgIsCouple() && !pgIsStaff() && GALLERY && GALLERY.faceSearch &&
+      (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found');
+    if (needsFindMe) {
+      pgNeedGuest(() => {
+        if (window.PGGate) PGGate.askFindMe('Add a moment');
+        else document.querySelector('[data-findme]')?.click();
+      }, 'Tell us who you are before adding a moment.');
+      return;
+    }
+    pgNeedGuest(() => {
+      files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show');
+    }, 'Tell us who you are to share your moments.');
+  };
   const close = () => { $('upBackdrop').classList.remove('show'); $('upSheet').classList.remove('show'); };
   $('pgcUpload').addEventListener('click', open); $('pgmAdd').addEventListener('click', open);
   $('upClose').addEventListener('click', close); $('upBackdrop').addEventListener('click', close);

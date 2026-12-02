@@ -7,9 +7,10 @@
 // Part of the wedding gallery (app/gallery.html). Files load in number order.
 (function pgGate() {
   const on = () => !!(typeof GALLERY !== 'undefined' && GALLERY && GALLERY.gated);
-  const findmeOn = () => (GALLERY.features || {}).findme !== 'off' && GALLERY.faceSearch;
+  const findmeOn = () => (GALLERY.features || {}).findme !== 'off' && !!GALLERY.faceSearch;
   const evOf = name => (GALLERY.events || []).find(e => e.name === name) || null;
   const blocked = ev => !!(ev && ev.teaserOnly && !ev.isHighlights);
+  const needsFindMe = ev => on() && blocked(ev) && !GALLERY.found && !pgStore('found') && !pgIsCouple() && !pgIsStaff();
 
   // ---- the privacy message ----
   const back = document.createElement('div'); back.className = 'pggt-back';
@@ -19,9 +20,9 @@
   back.addEventListener('click', close);
   function ask(evName) {
     const can = findmeOn();
-    sheet.innerHTML = '<div class="pggt-grab"></div><p class="pggt-eyebrow">' + pgEsc(evName || 'The wedding photos') + '</p>' +
-      '<h3 id="pggtTitle">' + (can ? 'Find yourself to see the photos' : 'These photos are private') + '</h3>' +
-      '<p>' + (can ? 'To keep everyone’s photos private, each guest sees the photos they are in. If you attended, our photographer has captured you: take a quick selfie and we will find your photos.'
+    sheet.innerHTML = '<div class="pggt-grab"></div><p class="pggt-eyebrow">' + pgEsc(evName || 'The wedding') + '</p>' +
+      '<h3 id="pggtTitle">' + (can ? 'Find yourself first' : 'These photos are private') + '</h3>' +
+      '<p>' + (can ? 'If you attended, our photographer has captured you. Find your photos before you make a Reel, Post or add a moment, or open an event. Tap Find me to start.'
         : 'The couple shares the Wedding Highlights with everyone. For more photos, please ask the couple.') + '</p>' +
       '<div class="pggt-acts">' + (can ? '<button type="button" class="pggt-main" data-a="find">Find me</button>' : '') +
       ((GALLERY.highlights || []).length ? '<button type="button" class="pggt-alt" data-a="hl">See the Wedding Highlights</button>' : '') +
@@ -29,6 +30,7 @@
     back.classList.add('show'); sheet.classList.add('show');
     const f = sheet.querySelector('.pggt-main') || sheet.querySelector('button'); if (f) f.focus();
   }
+  function askFindMe(label) { ask(label || 'Find me'); }
   sheet.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     close();
@@ -40,14 +42,14 @@
   // ---- opening an event: blocked before Find me ----
   const realOpenEvent = window.pgOpenEvent;
   if (realOpenEvent) window.pgOpenEvent = function (name, photos) {
-    if (on() && !photos && blocked(evOf(name))) return ask(name);
+    if (!photos && needsFindMe(evOf(name))) return askFindMe(name);
     const r = realOpenEvent.apply(this, arguments);
     paintMore(name);
     return r;
   };
   const realOpenCollection = window.openCollection;
   window.openCollection = function (name, idx) {
-    if (on() && blocked(evOf(name))) return ask(name);
+    if (needsFindMe(evOf(name))) return askFindMe(name);
     return realOpenCollection.apply(this, arguments);
   };
   // the Hub's photos open the Wedding Highlights when they are one of them
@@ -57,7 +59,7 @@
       const hl = evOf('Wedding Highlights'), i = hl ? hl.photos.findIndex(p => p.id === id) : -1;
       if (i > -1) return realOpenCollection('Wedding Highlights', i);
       const ev = (GALLERY.events || []).find(e => !e.isHighlights && e.photos.some(p => p.id === id));
-      if (ev && blocked(ev)) return ask(ev.name);
+      if (ev && needsFindMe(ev)) return askFindMe(ev.name);
     }
     return realOpenPhoto.apply(this, arguments);
   };
@@ -124,5 +126,5 @@
       : findmeOn() ? 'The Wedding Highlights are for everyone. Use Find me to see your photos and every event’s highlights.'
       : 'The Wedding Highlights are for everyone. For more photos, please ask the couple.';
   });
-  window.PGGate = { ask, found, choice, on };
+  window.PGGate = { ask, askFindMe, found, choice, on };
 })();

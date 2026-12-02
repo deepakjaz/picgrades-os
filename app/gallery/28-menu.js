@@ -25,12 +25,14 @@
       if (k === 'rooms' && !on('notes')) return;
       L.push([navIcon(k), t, () => { const a = document.querySelector('.tkg-nav-item[data-nav="' + k + '"]'); if (a) a.click(); }, v === k]);
     });
-    // Make a reel is available from the menu for every role, not only from the Hub card.
-    L.push(['h', 'Create']);
-    L.push([IC.share, 'Make a reel', () => { const b = document.getElementById('pghReel'); if (b) b.click(); }]);
     L.push(['h', 'Your photos']);
     const fm = document.querySelector('[data-findme]');
     if (fm && on('findme') && GALLERY && GALLERY.faceSearch) L.push([IC.find, window.PGRules && PGRules.found() && !PGRules.free() ? 'Your photos' : 'Find me', () => fm.click()]);
+    // Keep the creation shortcuts in the burger menu; the shared entry points
+    // enforce the Find me gate for guests and allow the couple/staff through.
+    const samplePhotos = () => (GALLERY.events || []).reduce((all, ev) => all.concat(ev.photos || []), []).slice(0, 7).map(p => ({ id: p.id }));
+    if (typeof window.pgOpenReel === 'function') L.push([IC.heart, 'Make a reel', () => window.pgOpenReel(samplePhotos())]);
+    if (typeof window.pgOpenPost === 'function') L.push([IC.heart, 'Make a post', () => window.pgOpenPost(samplePhotos().slice(0, 3))]);
     if (on('hearts')) L.push([IC.heart, 'Loved photos', () => pgStatTap('hearts')]);
     L.push(['h', 'This gallery']);
     if (on('share') && window.pgShare) L.push([IC.share, 'Share the gallery', () => pgShare()]);
@@ -52,7 +54,10 @@
   function close() {
     if (!wrap) return; const w = wrap; wrap = null;
     document.body.classList.remove('pgmenu-on'); btn.setAttribute('aria-expanded', 'false');
-    setTimeout(() => w.remove(), 320); btn.focus({ preventScroll: true });
+    // Remove the backdrop before a menu action opens another sheet. Keeping the
+    // transparent menu layer for its exit animation can sit above the next sheet
+    // and intercept its buttons (notably the Find me gate).
+    w.remove(); btn.focus({ preventScroll: true });
   }
   function open() {
     if (wrap) return close();

@@ -11,6 +11,16 @@ pgAfter('pgLoadSavedSets', () => pgAlbumsCollection());
 let pgPostLoad = null;
 function pgAllCollections() { return (GALLERY.personal || []).concat(GALLERY.events || []).concat((GALLERY.root || []).length ? [{ name: 'Root Moment', photos: GALLERY.root }] : []).map(c => ({ name: c.name, photos: c.photos.map(p => ({ id: p.id })) })); }
 function pgOpenPost(photos) {
+  if (!pgIsCouple() && !pgIsStaff() && GALLERY && GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found')) {
+    pgNeedGuest(() => {
+      if (!pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Post'); else document.querySelector('[data-findme]')?.click(); return; }
+      pgOpenPost(photos);
+    }, 'Tell us who you are to make a post.');
+    return;
+  }
+  if (pgOpenMode() && !pgIsCouple() && !pgIsStaff()) {
+    // Open mode skips identity checks, but never skips the Find me privacy gate above.
+  }
   if (!pgPostLoad) pgPostLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/app/post.js'; s.onload = res; s.onerror = () => { pgPostLoad = null; rej(new Error('Could not open the post maker. Check the internet.')); }; document.head.appendChild(s); });
   const labels = {}; (GALLERY.events || []).forEach(e => e.photos.forEach(p => { labels[p.id] = e.name; }));
   pgPostLoad.then(() => PGPost.open({
