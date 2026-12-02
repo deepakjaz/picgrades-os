@@ -28,6 +28,11 @@
     L.push(['h', 'Your photos']);
     const fm = document.querySelector('[data-findme]');
     if (fm && on('findme') && GALLERY && GALLERY.faceSearch) L.push([IC.find, window.PGRules && PGRules.found() && !PGRules.free() ? 'Your photos' : 'Find me', () => fm.click()]);
+    // Keep the creation shortcuts in the burger menu; the shared entry points
+    // enforce the Find me gate for guests and allow the couple/staff through.
+    const samplePhotos = () => (GALLERY.events || []).reduce((all, ev) => all.concat(ev.photos || []), []).slice(0, 7).map(p => ({ id: p.id }));
+    if (on('reels') && typeof window.pgOpenReel === 'function') L.push([IC.heart, 'Make a reel', () => window.pgOpenReel(samplePhotos())]);
+    if (on('posts') && typeof window.pgOpenPost === 'function') L.push([IC.heart, 'Make a post', () => window.pgOpenPost(samplePhotos().slice(0, 3))]);
     if (on('hearts')) L.push([IC.heart, 'Loved photos', () => pgStatTap('hearts')]);
     L.push(['h', 'This gallery']);
     if (on('share') && window.pgShare) L.push([IC.share, 'Share the gallery', () => pgShare()]);
