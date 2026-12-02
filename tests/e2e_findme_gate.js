@@ -104,9 +104,11 @@ const srv = http.createServer((req, res) => {
     await testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3)));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
     await closeGate();
-    await testPg.click('#pgcUpload'); const momentGate = await signature();
-    check(momentGate.shown && momentGate.title === reelGate.title && momentGate.body === reelGate.body && momentGate.button === reelGate.button, 'Add a moment: exactly the same Find me message');
-    await closeGate();
+    // Add a moment is not part of the Find me gate. A named guest can submit it;
+    // the couple's approval controls whether it appears in Root Moment.
+    await testPg.click('#pgcUpload');
+    check(await testPg.locator('#upSheet.show').count() === 1, 'Add a moment: opens for a named guest before Find me');
+    await testPg.click('#upClose');
     await testPg.evaluate(() => pgOpenEvent('Haldi')); const eventGate = await signature();
     check(eventGate.shown && eventGate.title === reelGate.title && eventGate.body === reelGate.body && eventGate.button === reelGate.button, 'Events: exactly the same Find me message');
     await closeGate(); await ctx.close();
