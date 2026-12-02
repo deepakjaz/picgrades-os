@@ -109,16 +109,17 @@ const srv = http.createServer((req, res) => {
       await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
       await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
       const r = await pg.evaluate(() => new Promise(resolve => {
-        const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
-        PGTune.mount('nt-g5', box, PGLayout.storyData(), () => {}, { scroller: sc, tune: { header: { logo: 'right', menu: 'left', findme: 'left' } } });
+        const box = document.createElement('div'); box.style.cssText = 'width:390px;height:600px;position:relative'; document.body.appendChild(box);
+        const data = PGLayout.storyData(); if (!Array.isArray(data.cover) || !data.cover.length) data.cover = ['IS00']; if (!Array.isArray(data.pool) || !data.pool.length) data.pool = ['IS00'];
+        PGTune.mount('nt-g5', box, data, () => {}, { scroller: box, tune: { header: { logo: 'right', menu: 'left', findme: 'left' } } });
         const start = Date.now(), check = () => { try {
-          const d = box.querySelector('iframe').contentDocument, root = d.getElementById('screen').getBoundingClientRect();
+          const d = box.querySelector('iframe').contentDocument, root = d.getElementById('screen').getBoundingClientRect(), mid = root.left + root.width / 2;
           const x = k => { const el = d.querySelector('[data-header-item="' + k + '"]'); const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
-          const v = { logo: x('logo'), menu: x('menu'), findme: x('findme'), width: root.width };
-          if (v.width && v.logo > v.menu && v.logo > v.findme) return resolve(v);
+          const v = { logo: x('logo'), menu: x('menu'), findme: x('findme'), width: root.width, mid: mid };
+          if (v.width && v.logo > v.mid && v.menu < v.mid && v.findme < v.mid) return resolve(v);
         } catch (e) {} if (Date.now() - start > 12000) return resolve({}); setTimeout(check, 200); }; check();
       }));
-      ok(r.logo > r.menu && r.logo > r.findme, 'Header: logo, burger and Find me can be moved to their selected sides (' + JSON.stringify(r) + ')');
+      ok(r.width && r.logo > r.mid && r.menu < r.mid && r.findme < r.mid, 'Header: logo sits on the right while burger and Find me sit on the left (' + JSON.stringify(r) + ')');
       await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
