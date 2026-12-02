@@ -4499,7 +4499,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
  window.pgSpot=function(k){if(k==='hero')return HERO;var m=/^ev-(\d+)$/.exec(k);if(m)return 200+(+m[1]);m=/^p(\d+)$/.exec(k);return m?+m[1]:-1};
  function frames(){Object.keys(FR).forEach(function(k){var f=FR[k]||{},n=pgSpot(k);if(n<0)return;document.querySelectorAll('#vp img[data-ph="'+n+'"]').forEach(function(im){im.style.objectPosition=(f.fx==null?50:f.fx)+'% '+(f.fy==null?50:f.fy)+'%';var z=+f.z||1;im.style.transform=z>1?'scale('+z+')':'';im.style.transformOrigin=(f.fx==null?50:f.fx)+'% '+(f.fy==null?50:f.fy)+'%'})})}
  function afterDraw(){frames();applyHeader();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});fit();
-  var seenP={},P=[];document.querySelectorAll('#vp img[data-ph]').forEach(function(im){var n=im.getAttribute('data-ph');if(seenP[n]||!/^\d+$/.test(n))return;seenP[n]=1;var l=im.closest('[data-l]');P.push({k:'p'+n,label:l?l.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Photo',url:PH[n]})});post({a:'photos',x:P});
+  var seenP={},P=[],reserved={};reserved[HERO]=1;for(var ri=0;ri<12;ri++)reserved[200+ri]=1;document.querySelectorAll('#vp img[data-ph]').forEach(function(im){var n=im.getAttribute('data-ph');if(reserved[n]||seenP[n]||!/^\d+$/.test(n))return;seenP[n]=1;var l=im.closest('[data-l]');P.push({k:'p'+n,label:l?l.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Photo',url:PH[n]})});post({a:'photos',x:P});
   post({a:'texts',x:W.map(function(x){return{key:x.key,part:x.part,text:x.text,button:x.button}})})}
  var baseRender=window.render;window.render=function(k){baseRender(k);if(ready)afterDraw()};
  // a photo that does nothing when tapped: the app points to its Galleries button
