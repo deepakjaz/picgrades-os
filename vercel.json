@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/docs/privacy.md",
+      "destination": "/privacy.html"
+    },
+    {
       "source": "/g/:id",
       "destination": "/app/gallery.html?g=:id"
     },
