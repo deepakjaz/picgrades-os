@@ -4473,7 +4473,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
  // Move & zoom: a spot (hero, ev-N, pN) -> the photo number on the page; the couple's framing goes on that photo
  var FR={},HP={},HERO=58;
  function applyHeader(){
-  var keys=['logo','findme'], ranks={logo:1,findme:2};
+  var keys=['logo','findme','menu'], ranks={logo:1,findme:2,menu:4};
   document.querySelectorAll('.hdr').forEach(function(bar){
    bar.style.justifyContent='flex-start';
    var items=keys.map(function(k){return bar.querySelector('[data-header-item="'+k+'"]')}).filter(Boolean), right=[];
