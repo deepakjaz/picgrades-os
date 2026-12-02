@@ -45,7 +45,7 @@ const srv = http.createServer((req, res) => {
   await shot(pg, '1-guest-gallery');
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
   let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
-  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
+  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-root', 'tapping Haldi → privacy message, Haldi stays closed');
   check((sh.txt.match(/our photographer has captured you/g) || []).length === 1, 'the photographer sentence appears only once');
   // Face search disabled: Find me cannot run, so show the private-photo message and public Highlights only.
   await pg.evaluate(() => { GALLERY.faceSearch = false; });
@@ -60,7 +60,7 @@ const srv = http.createServer((req, res) => {
   await pg.locator('.pggt-sheet [data-a="hl"]').waitFor({ state: 'visible' });
   await shot(pg, '2-privacy');
   await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
-  check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
+  check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-root' && document.getElementById('pgSetLabel').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
   await pg.evaluate(() => pgOpenEvent('Sangeet')); await pg.waitForTimeout(300);
   await pg.click('.pggt-sheet [data-a="find"]'); await pg.waitForTimeout(500);
   check(await pg.evaluate(() => [...document.querySelectorAll('.show,[open]')].some(x => /name|phone|mobile/i.test(x.innerText || ''))), '"Find me" asks for name and phone first');
@@ -86,7 +86,7 @@ const srv = http.createServer((req, res) => {
       await checkpoint('menu overlay detached', () => testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' }));
     };
     await checkpoint('open Wedding Highlights', () => testPg.evaluate(() => pgOpenEvent('Wedding Highlights')));
-    check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
+    check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-root').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
     await testPg.evaluate(() => {
       const openEvent = GALLERY.events.find(e => !e.isHighlights && e.name !== 'Wedding Highlights');
       if (openEvent) { openEvent.teaserOnly = false; window.__openEventName = openEvent.name; }
@@ -94,7 +94,7 @@ const srv = http.createServer((req, res) => {
     const openName = await testPg.evaluate(() => window.__openEventName || '');
     if (openName) {
       await checkpoint('open unrestricted event', () => testPg.evaluate(name => pgOpenEvent(name), openName));
-      check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active') && CURRENT_SET === window.__openEventName), 'guest before Find me can open an event the couple left open');
+      check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-root').classList.contains('active') && CURRENT_SET === window.__openEventName), 'guest before Find me can open an event the couple left open');
     } else check(false, 'test fixture has an event to leave open');
     await checkpoint('return to hub', () => testPg.evaluate(() => switchView('hub')));
     await checkpoint('open reel from hub', () => testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3))));
@@ -130,8 +130,8 @@ const srv = http.createServer((req, res) => {
   const on = await photosOnPhone(pg);
   check(['GE1', 'GE2', 'GE5', 'GE6', 'GE7', 'GT1'].every(x => on.includes(x)) && !on.includes('GE8'), 'found guest: event highlights + own photos, nothing else ' + JSON.stringify(on));
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(500);
-  let ev = await pg.evaluate(() => ({ view: document.querySelector('.pg-view.active').id, n: document.querySelectorAll('#view-event .pgx-cell').length, more: (document.querySelector('.pggt-more') || {}).innerText || '' }));
-  check(ev.view === 'view-event' && ev.n === 2 && /Ask the couple for every Haldi photo/.test(ev.more), 'found guest: Haldi opens with its 2 highlights and "Ask the couple…" ' + JSON.stringify(ev));
+  let ev = await pg.evaluate(() => ({ view: document.querySelector('.pg-view.active').id, n: document.querySelectorAll('#view-root .pgx-cell').length, more: (document.querySelector('.pggt-more') || {}).innerText || '' }));
+  check(ev.view === 'view-root' && ev.n === 2 && /Ask the couple for every Haldi photo/.test(ev.more), 'found guest: Haldi opens with its 2 highlights and "Ask the couple…" ' + JSON.stringify(ev));
   await pg.click('.pggt-more .pggt-alt'); await pg.fill('.pggt-form input', 'ravi@mail.com');
   await pg.locator('.pggt-more').scrollIntoViewIfNeeded(); await shot(pg, '3-ask-more');
   await pg.click('.pggt-form button'); await pg.waitForTimeout(700);
@@ -151,7 +151,7 @@ const srv = http.createServer((req, res) => {
   // 4. the guest now sees all of Haldi
   const pg2 = await open(fctx, '/g/' + gid + '#gallery', gstore); await pg2.waitForTimeout(800);
   await pg2.evaluate(() => pgOpenEvent('Haldi')); await pg2.waitForTimeout(500);
-  ev = await pg2.evaluate(() => ({ n: document.querySelectorAll('#view-event .pgx-cell').length, more: !!document.querySelector('.pggt-more') }));
+  ev = await pg2.evaluate(() => ({ n: document.querySelectorAll('#view-root .pgx-cell').length, more: !!document.querySelector('.pggt-more') }));
   check(ev.n === 10 && !ev.more, 'after approval: all 10 Haldi photos, no request box ' + JSON.stringify(ev));
   await pg2.close();
 
@@ -165,7 +165,7 @@ const srv = http.createServer((req, res) => {
   const octx = await ctxOf(); pg = await open(octx, '/g/' + gid + '#gallery');
   check((await photosOnPhone(pg)).length === 20 && await pg.evaluate(() => !GALLERY.gated), 'open: a new guest sees every photo');
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
-  check(await pg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.querySelectorAll('#view-event .pgx-cell').length === 10), 'open: Haldi opens straight away');
+  check(await pg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.querySelectorAll('#view-root .pgx-cell').length === 10), 'open: Haldi opens straight away');
   await pg.close();
 
   console.log('page errors:', JSON.stringify(errors)); check(errors.length === 0, 'no page errors');
