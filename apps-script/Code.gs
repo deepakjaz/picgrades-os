@@ -1833,13 +1833,12 @@ function guestSees_(g, m, p) {
   var st = picksOf_(g.storyPicks), ids = {}, add = function (l) { (l || []).forEach(function (id) { if (id) ids[id] = true; }); };
   add(st.wh); add(st.cover); add([st.bride, st.groom, st.welcome]); add(hubPhotos_(g));   // step 76: the photos chosen for the Hub's template
   var guest = null, row = null, full = {};
-  try { guest = guestFor_(g, p); row = foundRow_(g, guest.phone); } catch (e) {}
+  try { guest = guestFor_(g, p); row = foundRow_(g, guest.guestId); } catch (e) {}
   if (row) {
     add(String(row.sure || '').split(',').filter(String));
     Object.keys(st.hl || {}).forEach(function (k) { add(st.hl[k]); });
     ensureTab_('DownloadRequests', DLREQ_COLUMNS);
-    var d = digits_(guest.phone);
-    readTable_('DownloadRequests').forEach(function (x) { if (x.galleryId === g.galleryId && x.kind === 'more' && x.status === 'approved' && digits_(x.phone) === d) full[x.event] = true; });
+    readTable_('DownloadRequests').forEach(function (x) { if (x.galleryId === g.galleryId && x.kind === 'more' && x.status === 'approved' && String(x.guestId || '') === guest.guestId) full[x.event] = true; });
     (m.events || []).forEach(function (e) { if (full[e.name]) add((e.photos || []).map(function (x) { return x.id; })); });
   }
   return { found: !!row, sure: row ? String(row.sure || '').split(',').filter(String) : [], ids: ids, full: full, story: st };
@@ -2214,10 +2213,9 @@ function guestJoin_(p) {
   var inv = inviteForJoin_(g, p.inv, phone);   // step 89: joined with an invite link? (full or off → a normal guest)
   var key = randomId_(24), id = 'gst_' + randomId_(10);
   appendRow_('Guests', { at: fmt_(new Date()), galleryId: g.galleryId, guestId: id, keyHash: hash_(key), name: name, phone: phone, device: String(p.device || '').slice(0, 40), status: 'ok', side: sideOf_(p.side), attended: p.attended === 'yes' || p.attended === 'no' ? p.attended : '', inviteId: inv.link ? inv.link.linkId : '' });
-  var out = { guestId: id, guestKey: key, name: name }, done = foundRow_(g, phone);
+  var out = { guestId: id, guestKey: key, name: name };
   if (inv.full) out.inviteFull = true;
   if (inv.link) out.invited = true;   // the app reloads so the guest gets every photo
-  if (done) out.found = foundOut_(done, true);   // same number on a new phone: their photos come back, no second search
   return out;
 }
 
@@ -2527,10 +2525,10 @@ function privileged_(g, p) {
   }
   return '';
 }
-function foundRow_(g, phone) {
-  var d = digits_(phone); if (!d) return null;
+function foundRow_(g, guestId) {
+  guestId = String(guestId || ''); if (!guestId) return null;
   ensureTab_('FindMe', FIND_COLUMNS);
-  return readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && digits_(x.phone) === d && x.status === 'ok'; })[0] || null;
+  return readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && String(x.guestId || '') === guestId && x.status === 'ok'; }).pop() || null;
 }
 function foundOut_(row, again) {
   var ids = function (s) { return String(s || '').split(',').filter(String); };
@@ -2538,7 +2536,7 @@ function foundOut_(row, again) {
 }
 /** Public (guest): the photos Find me already found for this mobile number, if any. */
 function myFind_(p) {
-  var g = publishedGallery_(p.g), guest = guestFor_(g, p), row = foundRow_(g, guest.phone);
+  var g = publishedGallery_(p.g), guest = guestFor_(g, p), row = foundRow_(g, guest.guestId);
   return row ? { found: withItems_(g, foundOut_(row, true)) } : { found: null };
 }
 /** Public (guest): ask for photos that are not theirs. */
@@ -2567,12 +2565,12 @@ function askAccess_(p) {
   ensureTab_('FindMe', FIND_COLUMNS);
   var d = digits_(guest.phone);
   if (p.event) return askMore_(g, guest, email, String(p.event).slice(0, 80));
-  var row = readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && digits_(x.phone) === d && x.status === 'close'; }).pop();
+  var row = readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && String(x.guestId || '') === guest.guestId && x.status === 'close'; }).pop();
   // step 60d: no close match, but 2 searches found nobody → a request for help (no photos: the couple or photographer replies)
   var kind = row ? 'access' : guestMisses_(g, guest.phone) >= GUEST_TRIES_BEFORE_HELP ? 'help' : '';
   if (!kind) return { ok: false, error: 'Please use Find me first.' };
   ensureTab_('DownloadRequests', DLREQ_COLUMNS);
-  var old = readTable_('DownloadRequests').filter(function (x) { return x.galleryId === g.galleryId && (x.kind === 'access' || x.kind === 'help') && digits_(x.phone) === d && x.status === 'waiting'; })[0];
+  var old = readTable_('DownloadRequests').filter(function (x) { return x.galleryId === g.galleryId && (x.kind === 'access' || x.kind === 'help') && String(x.guestId || '') === guest.guestId && x.status === 'waiting'; })[0];
   if (old) return { reqId: old.reqId, already: true };
   var reqId = (kind === 'help' ? 'hp_' : 'ac_') + randomId_(10);
   appendRow_('DownloadRequests', { at: fmt_(new Date()), galleryId: g.galleryId, reqId: reqId, guestId: guest.guestId, name: guest.name, phone: "'" + guest.phone, email: email, ids: kind === 'access' ? row.sure : '', status: 'waiting', grant: '', decidedAt: '', decidedBy: '', kind: kind });
@@ -2580,11 +2578,11 @@ function askAccess_(p) {
 }
 /** step 63b: a guest Find me found asks to see every photo of one event. Approving opens that event for their mobile number. */
 function askMore_(g, guest, email, event) {
-  if (!foundRow_(g, guest.phone)) return { ok: false, error: 'Please use Find me first.' };
+  if (!foundRow_(g, guest.guestId)) return { ok: false, error: 'Please use Find me first.' };
   if (!(loadManifest_(g).events || []).some(function (e) { return e.name === event; })) return { ok: false, error: 'Event not found.' };
   var d = digits_(guest.phone);
   ensureTab_('DownloadRequests', DLREQ_COLUMNS);
-  var old = readTable_('DownloadRequests').filter(function (x) { return x.galleryId === g.galleryId && x.kind === 'more' && x.event === event && digits_(x.phone) === d && (x.status === 'waiting' || x.status === 'approved'); })[0];
+  var old = readTable_('DownloadRequests').filter(function (x) { return x.galleryId === g.galleryId && x.kind === 'more' && x.event === event && String(x.guestId || '') === guest.guestId && (x.status === 'waiting' || x.status === 'approved'); })[0];
   if (old) return { reqId: old.reqId, already: true, status: old.status };
   var reqId = 'mo_' + randomId_(10);
   appendRow_('DownloadRequests', { at: fmt_(new Date()), galleryId: g.galleryId, reqId: reqId, guestId: guest.guestId, name: guest.name, phone: "'" + guest.phone, email: email, ids: '', status: 'waiting', grant: '', decidedAt: '', decidedBy: '', kind: 'more', event: event });
@@ -2623,7 +2621,7 @@ function dlDecide_(p) {
   } else if (decision === 'approved' && row.kind === 'access') {
     // a close match the couple recognised: this mobile number now has its photos, like a normal Find me
     ensureTab_('FindMe', FIND_COLUMNS);
-    var d = digits_(row.phone), fm = readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && digits_(x.phone) === d && x.status === 'close'; }).pop();
+    var fm = readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && String(x.guestId || '') === String(row.guestId || '') && x.status === 'close'; }).pop();
     if (fm) updateRowByNumber_('FindMe', fm._row, { status: 'ok' });
     var link2 = String(getSettings_().siteUrl || 'https://picgrades-os.vercel.app').replace(/\/+$/, '') + '/g/' + g.galleryId + '?dl=' + grant;
     sendEmail_(row.email, 'Your photos from ' + g.title, 'You can see your photos now',
@@ -2997,7 +2995,8 @@ function findFaces_(p) {
   var guest = null;
   if (!privileged_(g, p)) {
     guest = guestFor_(g, p);
-    var done = foundRow_(g, guest.phone);
+    // Restore this signed-in guest's own saved result, but never look it up by phone number.
+    var done = foundRow_(g, guest.guestId);
     if (done) return withItems_(g, foundOut_(done, true));
   }
   var f = readFacesFile_(g), scale = f.scale || 250, me = faceBytes_(String(p.d || ''));
@@ -3091,13 +3090,16 @@ function videoOk_(p) {
   if (!openTo_(g, p)) return { ok: true, allowed: false };
   var id = String(p.id || '');
   if (gallerySummary_(g).posts.some(function (x) { return x.type === 'video' && x.fileId === id; })) return { allowed: true };
-  // a video still waiting for the couple's review (the couple has to watch it to decide)
-  var c = CacheService.getScriptCache(), k = 'vok:' + g.galleryId + ':' + id, hit = c.get(k);
-  if (hit) return { allowed: hit === '1' };
-  ensureTab_('GuestPosts', POST_COLUMNS);
-  var ok = readTable_('GuestPosts').some(function (x) { return x.galleryId === g.galleryId && x.fileId === id && x.type === 'video' && x.status === 'review'; });
-  c.put(k, ok ? '1' : '0', 300);
-  return { allowed: ok };
+  // A review video is private: only the authenticated couple link may stream it for moderation.
+  // Do not let a guest or a photographer's general gallery access bypass the approval step.
+  if (privileged_(g, p) === 'couple') {
+    ensureTab_('GuestPosts', POST_COLUMNS);
+    var pending = readTable_('GuestPosts').some(function (x) {
+      return x.galleryId === g.galleryId && x.fileId === id && x.type === 'video' && x.status === 'review';
+    });
+    if (pending) return { allowed: true, review: true };
+  }
+  return { allowed: false };
 }
 
 /** Counts requests in a time window (shared by everyone). false = over the limit. */

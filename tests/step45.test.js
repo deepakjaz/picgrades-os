@@ -23,9 +23,9 @@ r = call('findFaces', { g: gid, d: face(10, 1)[1], device: 'devonce0001', guestI
 assert(r.ok && r.again && r.sure.includes('Q1') && !r.sure.includes('Q2'), 'a second search (even with another face) gives back her own result only');
 // same number in an incognito window
 const again = call('guestJoin', { g: gid, name: 'Neha S', phone: '+91 9876543210', device: 'devonce0002' });
-assert(again.ok && again.found && again.found.sure.includes('Q1'), 'the same number on a new phone gets her photos back, no new search');
-r = call('findFaces', { g: gid, d: face(10, 1)[1], device: 'devonce0002', guestId: again.guestId, guestKey: again.guestKey });
-assert(r.again && !r.sure.includes('Q2'), 'and cannot search for someone else');
+assert(again.ok && !again.found, 'the same number on a new phone does not inherit the first guest’s Find me result');
+r = call('findFaces', { g: gid, d: me, device: 'devonce0002', guestId: again.guestId, guestKey: again.guestKey });
+assert(r.ok && !r.again && r.sure.includes('Q1') && r.sure.includes('Q3'), 'the new guest must complete their own face search');
 assert(call('myFind', { g: gid, guestId: again.guestId, guestKey: again.guestKey }).found.sure.length === 3, 'myFind restores the result');
 // a guest with no match may try again (a bad selfie is not their one search)
 const ravi = call('guestJoin', { g: gid, name: 'Ravi', phone: '9000000001', device: 'devonce0003' });

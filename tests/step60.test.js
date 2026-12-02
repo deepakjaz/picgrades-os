@@ -38,6 +38,13 @@ const find = (who, v) => call('findFaces', Object.assign({ d: pack(v) }, who));
 
 const priya = guest('Priya'); let r = find(priya, near(PRIYA, 0.05, u1));
 assert(r.ok && r.sure.length === 3 && !r.maybe.length && !r.close, 'Priya: 3 very close photos → let in: ' + r.sure.join());
+// A second sign-in using Priya's number must not inherit Priya's saved result.
+const samePhone = call('guestJoin', { g: gid, name: 'Another person', phone: '9000000001', device: 'dev-same-phone-01' });
+const otherGuest = { g: gid, guestId: samePhone.guestId, guestKey: samePhone.guestKey, device: 'dev-same-phone-01' };
+assert(!call('myFind', otherGuest).found, 'another guest using the same phone number gets no saved Find me photos');
+const otherGallery = call('getGallery', otherGuest).gallery;
+assert(!(otherGallery.pool || []).some(p => ['P1','P2','P3'].includes(p.id)), 'another guest using the same phone number gets no saved photos in the gallery');
+
 const bro = guest('Brother'); r = find(bro, BROTHER);
 assert(r.ok && !r.sure.length && !r.maybe.length && !r.close, 'the groom\'s brother (0.45 from the groom) is NOT let in, and sees no "maybe"');
 const mix = guest('Look-alike'); r = find(mix, mixed);
@@ -74,6 +81,18 @@ const hr = q.waiting.find(x => x.kind === 'help');
 assert(hr && hr.ids.length === 0 && hr.email === 'str@example.com', 'the couple sees a help request with no photos');
 assert(!call('dlDecide', { g: gid, coupleKey: ck, reqId: hr.reqId, decision: 'approve' }).ok, 'a help request cannot be "approved" (there are no photos to send)');
 assert(call('dlDecide', { g: gid, coupleKey: ck, reqId: hr.reqId, decision: 'decline' }).status === 'declined', 'it can be marked as done');
+// A video waiting for review must never pass the public stream check.
+call('getGallery', { g: gid });
+const postHead = DB.GuestPosts[0];
+const reviewPost = postHead.map(h => h === 'galleryId' ? gid : h === 'postId' ? 'review-video-test' : h === 'fileId' ? 'REVIEW_VIDEO_FILE' : h === 'type' ? 'video' : h === 'status' ? 'review' : '');
+DB.GuestPosts.push(reviewPost);
+const reviewVideo = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE' });
+assert(reviewVideo.allowed === false, 'a video with status review is refused by the public stream check');
+const reviewVideoWrongKey = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE', coupleKey: 'not-the-couple-key' });
+assert(reviewVideoWrongKey.allowed === false, 'a review video cannot be streamed with an invalid couple key');
+const reviewVideoCouple = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE', coupleKey: ck });
+assert(reviewVideoCouple.allowed === true && reviewVideoCouple.review === true, 'the couple can stream a review video before approving it');
+
 // the couple keeps the old rules: the brother's selfie shows the groom as "maybe"
 r = call('findFaces', { g: gid, d: pack(BROTHER), device: 'devcouple01', coupleKey: ck });
 assert(r.maybe.length + r.sure.length >= 4, 'the couple searching the brother\'s selfie still sees the groom (as sure / maybe)');
