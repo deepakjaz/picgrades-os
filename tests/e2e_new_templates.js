@@ -22,7 +22,7 @@ const srv = http.createServer((req, res) => {
   fs.readFile(path.join(root, u), (e, d) => { if (e) { res.statusCode = 404; res.end(); } else { res.setHeader('Content-Type', u.endsWith('.html') ? 'text/html' : u.endsWith('.css') ? 'text/css' : u.endsWith('.json') ? 'application/json' : u.endsWith('.webp') ? 'image/webp' : 'text/javascript'); res.end(d); } });
 }).listen(8961, '127.0.0.1', async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch(); const errors = []; let fails = 0;
-  const ok = (c, m) => { console.log((c ? 'ok   ' : 'check: ') + m); if (!c) fails++; };
+  const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
   const open = async (w, h, id) => {
     call('coupleLook', { g: G, coupleKey: ck, layout: id });
     const pg = await b.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errors.push(id + ': ' + e.message));
@@ -111,13 +111,16 @@ const srv = http.createServer((req, res) => {
       await pg.evaluate(() => {
         const box = document.createElement('div'); box.style.cssText = 'width:390px;height:600px;position:relative'; document.body.appendChild(box);
         const data = { names: 'Anika & Rohan', cover: ['IS00'], pool: ['IS00'], events: [{ name: 'Haldi', featured: ['IS00'], photos: ['IS00'] }] };
+        box.id = 'pgMoreBox';
         PGTune.mount('nt-v1r', box, data, () => {}, { scroller: box, tune: { header: { logo: 'center', findme: 'left' } } });
       });
-      const fr = await (await pg.$('iframe.pg-nt-frame')).contentFrame();
+      // the page already has its own template frame: use the one inside our test box
+      await pg.waitForSelector('#pgMoreBox iframe', { timeout: 15000 });
+      const fr = await (await pg.$('#pgMoreBox iframe')).contentFrame();
       await fr.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 });
       const r = await fr.evaluate(() => {
         const root = document.getElementById('screen').getBoundingClientRect(), mid = root.left + root.width / 2;
-        const x = k => { const el = document.querySelector('[data-header-item="' + k + '"]'); if (!el) return null; const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
+        const x = k => { const el = [...document.querySelectorAll('[data-header-item="' + k + '"]')].find(e => e.getBoundingClientRect().width > 0); if (!el) return null; const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
         return { logo: x('logo'), findme: x('findme'), menu: x('menu'), width: root.width, mid };
       });
       ok(r.width > 0 && r.logo != null && r.findme != null && r.menu != null, 'More: the embedded template renders Logo and Find me (' + JSON.stringify(r) + ')');
@@ -125,5 +128,5 @@ const srv = http.createServer((req, res) => {
       await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
-  await b.close(); srv.close(); console.log(fails ? 'checks with errors: ' + fails : 'all checks passed'); process.exit(fails ? 1 : 0);
+  await b.close(); srv.close(); console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
 });

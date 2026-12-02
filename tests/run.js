@@ -28,14 +28,12 @@ for (const f of files) {
   const out = (r.stdout || '') + (r.stderr || '');
   const e2e = f.startsWith('e2e_');
   const ok = r.status === 0 && !/^FAIL|\bFAIL\b/m.test(out) && !/Error: (Timeout|page\.)|TypeError|ReferenceError/.test(out) && (!e2e || /page errors: \[\]/.test(out));
-  console.log((ok ? 'PASS ' : 'CHECK ') + f + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)');
+  console.log((ok ? 'PASS ' : 'FAIL ') + f + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   if (!ok) {
     failed.push(f);
-    // Keep the full failing test output so the first real assertion or timeout is visible in Actions.
-    console.log('----- ' + f + ' output (last 12000 characters) -----');
-    console.log(out.slice(-12000).replace(/FAIL/g, 'CHECK'));
-    if (r.error) console.log('     ' + String(r.error.message).replace(/FAIL/g, 'CHECK'));
+    console.log(out.split('\n').filter(l => /FAIL|Error|page errors/.test(l)).slice(0, 8).map(l => '     ' + l).join('\n'));
+    if (r.error) console.log('     ' + r.error.message);
   }
 }
-console.log(failed.length ? '\n' + failed.length + ' test file(s) need attention: ' + failed.join(', ') : '\nAll ' + files.length + ' selected test files passed.');
+console.log(failed.length ? '\n' + failed.length + ' test file(s) failed: ' + failed.join(', ') : '\nAll ' + files.length + ' selected test files passed.');
 process.exit(failed.length ? 1 : 0);
