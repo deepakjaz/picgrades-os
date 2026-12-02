@@ -22,7 +22,7 @@ const srv = http.createServer((req, res) => {
   fs.readFile(path.join(root, u), (e, d) => { if (e) { res.statusCode = 404; res.end(); } else { res.setHeader('Content-Type', u.endsWith('.html') ? 'text/html' : u.endsWith('.css') ? 'text/css' : u.endsWith('.json') ? 'application/json' : u.endsWith('.webp') ? 'image/webp' : 'text/javascript'); res.end(d); } });
 }).listen(8961, '127.0.0.1', async () => {
   const { chromium } = require('playwright'); const b = await chromium.launch(); const errors = []; let fails = 0;
-  const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+  const ok = (c, m) => { console.log((c ? 'ok   ' : 'check: ') + m); if (!c) fails++; };
   const open = async (w, h, id) => {
     call('coupleLook', { g: G, coupleKey: ck, layout: id });
     const pg = await b.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => errors.push(id + ': ' + e.message));
@@ -104,7 +104,23 @@ const srv = http.createServer((req, res) => {
       ok(n, 'the layout preview (PGTune.mount) draws a new template');
       ok(await pg.evaluate(() => PGStoryStudio.info('nt-v1r').name === 'Haveli · Silk Thread'), 'the preview knows the template name');
       await pg.close(); }
+    // Header positioning: each item can be assigned to either side without changing its action.
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('header: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\\/d\\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
+      await pg.goto('http://127.0.0.1:8961/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const r = await pg.evaluate(() => new Promise(resolve => {
+        const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
+        PGTune.mount('nt-g5', box, PGLayout.storyData(), () => {}, { scroller: sc, tune: { header: { logo: 'right', menu: 'left', findme: 'left' } } });
+        const start = Date.now(), check = () => { try {
+          const d = box.querySelector('iframe').contentDocument, root = d.getElementById('screen').getBoundingClientRect();
+          const x = k => { const el = d.querySelector('[data-header-item="' + k + '"]'); const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
+          const v = { logo: x('logo'), menu: x('menu'), findme: x('findme'), width: root.width };
+          if (v.width && v.logo > v.menu && v.logo > v.findme) return resolve(v);
+        } catch (e) {} if (Date.now() - start > 12000) return resolve({}); setTimeout(check, 200); }; check();
+      }));
+      ok(r.logo > r.menu && r.logo > r.findme, 'Header: logo, burger and Find me can be moved to their selected sides (' + JSON.stringify(r) + ')');
+      await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
-  await b.close(); srv.close(); console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
+  await b.close(); srv.close(); console.log(fails ? 'checks with errors: ' + fails : 'all checks passed'); process.exit(fails ? 1 : 0);
 });

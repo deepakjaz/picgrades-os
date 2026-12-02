@@ -17,7 +17,7 @@
   const handles = k => !!(window.PGTune && PGTune.handles(k));
   const TABS = [['colours', 'Look'], ['photos', 'Photos'], ['parts', 'Parts'], ['words', 'Words'], ['more', 'More']];
   const isNt = k => /^nt-/.test(k || '');   // the new templates: only Try your photos + Words for now
-  const NT_TABS = [['photos', 'Try your photos'], ['colours', 'Colours'], ['words', 'Words']];
+  const NT_TABS = [['photos', 'Try your photos'], ['colours', 'Colours'], ['words', 'Words'], ['header', 'Header']];
   let E = null;   // { id, l, el, tune, saved, undo, redo, inst, dark, tab }
 
   // the couple's saved version of this template, or the one in use, or a fresh start
@@ -92,7 +92,12 @@
     if (E.tab === 'colours' && !PGTune.colors(E.kind, E.dark, E.l.canvas).length) E.tab = 'photos';
     E.el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === E.tab); b.setAttribute('aria-selected', b.dataset.tab === E.tab); if (b.dataset.tab === 'colours') b.hidden = !PGTune.colors(E.kind, E.dark, E.l.canvas).length; });
     let html = '';
-    if (E.tab === 'colours') {
+    if (E.tab === 'header' && isNt(E.kind)) {
+      const hp = t.header || {}, pos = (k, label, def) => '<div class="pgte-group"><b>' + label + '</b><div class="pgte-seg" data-hpos="' + k + '">' +
+        [['left', 'Left'], ['right', 'Right']].map(([v, n]) => '<button type="button" data-v="' + v + '" class="' + ((hp[k] || def) === v ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>';
+      html = '<p class="pgte-note">Choose which side each header item sits on. This only changes its horizontal position.</p>' +
+        pos('logo', 'Logo', 'left') + pos('menu', 'Burger', 'right') + pos('findme', 'Find me', 'right');
+    } else if (E.tab === 'colours') {
       const mode = E.dark ? 'dark' : 'light', own = (t.colors || {})[mode] || {};
       html = '<p class="pgte-note">The template’s own colours. Guests on dark mode see the dark set.</p>' + seg('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) +
         PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<label class="pgte-col"><span>' + esc(c.name) + '</span><input type="color" data-col="' + c.k + '" value="' + esc(String(own[c.k] || c.value).slice(0, 7)) + '">' +
@@ -133,6 +138,10 @@
         '<div class="pgte-group"><b>Start again</b><p class="pgte-note">Back to the template as it was made (Undo brings your version back).</p><button type="button" class="pgte-mini pgte-reset">Start again</button></div>';
     }
     pane.innerHTML = html;
+    pane.querySelectorAll('[data-hpos] button').forEach(b => b.addEventListener('click', () => {
+      const k = b.closest('[data-hpos]').dataset.hpos, v = b.dataset.v;
+      change(t => { t.header = Object.assign({}, t.header, { [k]: v }); });
+    }));
     pane.querySelectorAll('[data-set] button').forEach(b => b.addEventListener('click', () => {
       const k = b.closest('[data-set]').dataset.set, v = b.dataset.v;
       if (k === 'dark') { E.dark = v === 'dark'; draw(); return; }
