@@ -8,14 +8,14 @@ const gallery = fs.readFileSync(path.join(root, 'app/gallery.html'), 'utf8');
 const client = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
-const rewrite = vercel.rewrites.find(x => x.source === '/docs/privacy.md');
+const redirect = (vercel.redirects || []).find(x => x.source === '/docs/privacy.md');
 if (!gallery.includes('href="/privacy.html"') || !client.includes('href="/privacy.html"') || !home.includes('href="/privacy.html"')) {
   throw new Error('All PicGrades privacy links must open /privacy.html');
 }
 if (gallery.includes('href="/docs/privacy.md"') || client.includes('href="/docs/privacy.md"')) {
   throw new Error('A user-facing page still links directly to the raw Markdown file');
 }
-if (!rewrite || rewrite.destination !== '/privacy.html') throw new Error('The old privacy URL must resolve to the branded page');
+if (!redirect || redirect.destination !== '/privacy.html') throw new Error('The old privacy URL must redirect to the branded page');
 
 const srv = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
