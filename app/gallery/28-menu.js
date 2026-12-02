@@ -53,7 +53,10 @@
   function close() {
     if (!wrap) return; const w = wrap; wrap = null;
     document.body.classList.remove('pgmenu-on'); btn.setAttribute('aria-expanded', 'false');
-    setTimeout(() => w.remove(), 320); btn.focus({ preventScroll: true });
+    // Remove the backdrop before a menu action opens another sheet. Keeping the
+    // transparent menu layer for its exit animation can sit above the next sheet
+    // and intercept its buttons (notably the Find me gate).
+    w.remove(); btn.focus({ preventScroll: true });
   }
   function open() {
     if (wrap) return close();
