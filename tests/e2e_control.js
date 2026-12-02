@@ -38,6 +38,8 @@ const srv = http.createServer((req, res) => {
   await pg.screenshot({ path: '/tmp/s34_panel_look.png' });
   // tap a theme → preview window; nothing changes for guests yet
   const pvReady = async () => { await pg.waitForSelector('.pgcp-pv'); await pg.waitForSelector('.pgcp-pv-wait[hidden]', { state: 'attached', timeout: 20000 }); await pg.waitForTimeout(900); };
+  // Only the Original Hub layout preview uses the full app iframe.
+  const inFrame = fn => pg.frameLocator('.pgcp-pv iframe').locator('html').evaluate(fn);
   await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pg.waitForSelector('.pgcp-pv-liteview');
   console.log('theme sample preview:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-hero').count() === 1,
     '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0, '| wedding unchanged:', call('getGallery', { g: pub.galleryId }).gallery.theme === '', '| this page unchanged:', await pg.evaluate(() => !PGTheme.current()));
@@ -63,8 +65,6 @@ const srv = http.createServer((req, res) => {
   let G = call('getGallery', { g: pub.galleryId }).gallery;
   console.log('layout saved:', G.layout, '+ kept theme:', G.theme, '| Hub shows it:', await pg.evaluate(() => PGLayout.current()));
   await pg.screenshot({ path: '/tmp/s34_panel_look2.png' });
-  // The Original Hub preview still uses the full app iframe.
-  const inFrame = fn => pg.frameLocator('.pgcp-pv iframe').locator('html').evaluate(fn);
   // event page style (step 36): preview on the Event page, then Apply
   await pg.locator('.pgcp-style[data-pagekey=event][data-style=mosaic]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=event][data-style=mosaic]'); await pg.waitForSelector('.pgcp-pv-liteview .pgcp-lp-style');
   console.log('event style sample:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-style .pgcp-mini').count() === 1, '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0, '| wedding unchanged:', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages));
