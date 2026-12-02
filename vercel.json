@@ -54,5 +54,12 @@
     "api/stream.js": {
       "includeFiles": "app/config.js"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/docs/privacy.md",
+      "destination": "/privacy.html",
+      "permanent": false
+    }
+  ]
 }
