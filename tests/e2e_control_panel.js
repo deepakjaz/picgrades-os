@@ -93,6 +93,21 @@ const srv = http.createServer((req, res) => {
   // 5. Control Panel: a double tap opens one panel
   await pg2.evaluate(() => { PGControl.open(); PGControl.open(); }); await pg2.waitForTimeout(300);
   check(await pg2.evaluate(() => document.querySelectorAll('.pgcp-sheet').length) === 1, 'a double tap on the gear opens one Control Panel');
+  // Theme and Page Style previews are samples, not the full wedding app.
+  await pg2.evaluate(() => PGControl.go('theme'));
+  await pg2.waitForSelector('.pgcp-tcard');
+  await pg2.click('.pgcp-tcard');
+  await pg2.waitForSelector('.pgcp-pv-liteview');
+  const themePreview = await pg2.evaluate(() => ({ lite: !!document.querySelector('.pgcp-pv-liteview'), iframe: !!document.querySelector('.pgcp-pv iframe') }));
+  if (!themePreview.lite || themePreview.iframe) throw new Error('Theme preview must be lightweight and have no iframe: ' + JSON.stringify(themePreview));
+  await pg2.click('.pgcp-pv-back');
+  await pg2.evaluate(() => PGControl.go('pages'));
+  await pg2.waitForSelector('.pgcp-style');
+  await pg2.click('.pgcp-style');
+  await pg2.waitForSelector('.pgcp-pv-liteview .pgcp-lp-style');
+  const pagePreview = await pg2.evaluate(() => ({ lite: !!document.querySelector('.pgcp-pv-liteview'), iframe: !!document.querySelector('.pgcp-pv iframe') }));
+  if (!pagePreview.lite || pagePreview.iframe) throw new Error('Page Style preview must be lightweight and have no iframe: ' + JSON.stringify(pagePreview));
+  await pg2.click('.pgcp-pv-back');
   await pg2.evaluate(() => PGControl.go('story')); await pg2.waitForSelector('.pgsp-pane');
   await pg2.click('.pgsp-th[data-key=cover][data-i="1"] [data-do=del]'); await pg2.waitForTimeout(60);
   check(await pg2.evaluate(() => getComputedStyle(document.querySelector('.pgsp-pane')).opacity === '1' && document.querySelectorAll('.pgsp-th[data-key=cover]').length === 1), 'Control Panel › Story: removing a cover photo shows at once, the pane stays clear');
