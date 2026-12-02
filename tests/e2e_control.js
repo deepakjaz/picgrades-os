@@ -38,10 +38,10 @@ const srv = http.createServer((req, res) => {
   await pg.screenshot({ path: '/tmp/s34_panel_look.png' });
   // tap a theme → preview window; nothing changes for guests yet
   const pvReady = async () => { await pg.waitForSelector('.pgcp-pv'); await pg.waitForSelector('.pgcp-pv-wait[hidden]', { state: 'attached', timeout: 20000 }); await pg.waitForTimeout(900); };
-  await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pvReady();
+  await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pg.waitForSelector('.pgcp-pv-liteview');
+  console.log('theme sample preview:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-hero').count() === 1,
+    '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0, '| wedding unchanged:', call('getGallery', { g: pub.galleryId }).gallery.theme === '', '| this page unchanged:', await pg.evaluate(() => !PGTheme.current()));
   const inFrame = fn => pg.frameLocator('.pgcp-pv iframe').locator('html').evaluate(fn);
-  console.log('preview open:', await pg.textContent('.pgcp-pv-name'), '| preview shows', await inFrame(() => document.documentElement.dataset.pgTheme), '| as a guest:', await inFrame(() => PGControl.role()),
-    '| wedding unchanged:', call('getGallery', { g: pub.galleryId }).gallery.theme === '', '| this page unchanged:', await pg.evaluate(() => !PGTheme.current()));
   await pg.screenshot({ path: '/tmp/s34b_pv_hub.png' });
   for (const v of ['gallery', 'photo', 'rooms']) { await pg.click('.pgcp-pv-pages [data-page=' + v + ']'); await pg.waitForTimeout(900); await pg.screenshot({ path: '/tmp/s34b_pv_' + v + '.png' }); }
   console.log('preview page switch (photo → root view):', await (async () => { await pg.click('.pgcp-pv-pages [data-page=photo]'); await pg.waitForTimeout(700); return inFrame(() => document.querySelector('.pg-view.active').id); })());
@@ -69,20 +69,20 @@ const srv = http.createServer((req, res) => {
   console.log('layout saved:', G.layout, '+ kept theme:', G.theme, '| Hub shows it:', await pg.evaluate(() => PGLayout.current()));
   await pg.screenshot({ path: '/tmp/s34_panel_look2.png' });
   // event page style (step 36): preview on the Event page, then Apply
-  await pg.locator('.pgcp-style[data-pagekey=event][data-style=mosaic]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=event][data-style=mosaic]'); await pvReady();
-  console.log('event style preview:', await pg.textContent('.pgcp-pv-name'), '| preview shows', await inFrame(() => (document.querySelector('#view-event.active .pgx-grid') || {}).className), '| wedding unchanged:', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages));
+  await pg.locator('.pgcp-style[data-pagekey=event][data-style=mosaic]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=event][data-style=mosaic]'); await pg.waitForSelector('.pgcp-pv-liteview .pgcp-lp-style');
+  console.log('event style sample:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-style .pgcp-mini').count() === 1, '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0, '| wedding unchanged:', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages));
   await pg.screenshot({ path: '/tmp/s36_pv_mosaic.png' });
   await pg.click('.pgcp-pv-apply'); await pg.waitForTimeout(900);
   console.log('Apply → saved', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages), '| this phone', await pg.evaluate(() => PGGrids.eventStyle()));
   // Events page style (step 37)
-  await pg.locator('.pgcp-style[data-pagekey=events][data-style=shapes]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=events][data-style=shapes]'); await pvReady();
-  console.log('events style preview:', await pg.textContent('.pgcp-pv-name'), '| preview page', await inFrame(() => document.querySelector('.pg-view.active').id + ' ' + document.getElementById('pgGalleryMasonry').className));
+  await pg.locator('.pgcp-style[data-pagekey=events][data-style=shapes]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=events][data-style=shapes]'); await pg.waitForSelector('.pgcp-pv-liteview .pgcp-lp-style');
+  console.log('events style sample:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-style .pgcp-mini').count() === 1, '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0);
   await pg.screenshot({ path: '/tmp/s37_pv_shapes.png' });
   await pg.click('.pgcp-pv-apply'); await pg.waitForTimeout(900);
   console.log('Apply → saved', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages), '| this phone', await pg.evaluate(() => PGEvents.style()));
   // photo view style (step 38)
-  await pg.locator('.pgcp-style[data-pagekey=viewer][data-style=classic]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=viewer][data-style=classic]'); await pvReady();
-  console.log('photo view preview:', await pg.textContent('.pgcp-pv-name'), '| classic view in the preview:', await inFrame(() => !!document.querySelector('.pgcv')));
+  await pg.locator('.pgcp-style[data-pagekey=viewer][data-style=classic]').scrollIntoViewIfNeeded(); await pg.click('.pgcp-style[data-pagekey=viewer][data-style=classic]'); await pg.waitForSelector('.pgcp-pv-liteview .pgcp-lp-style');
+  console.log('photo view style sample:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-style .pgcp-mini').count() === 1, '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0);
   await pg.screenshot({ path: '/tmp/s38_pv_classic.png' });
   await pg.click('.pgcp-pv-apply'); await pg.waitForTimeout(900);
   console.log('Apply → saved', JSON.stringify(call('getGallery', { g: pub.galleryId }).gallery.pages), '| this phone', await pg.evaluate(() => pgViewerClassic.style()));
@@ -141,7 +141,7 @@ const srv = http.createServer((req, res) => {
   await st.click('input[data-plan=post]'); await st.waitForTimeout(700);
   console.log('… unlocked again:', call('getGallery', { g: pub.galleryId }).gallery.features.post);
   await st.evaluate(() => PGControl.go('look')); await st.waitForTimeout(300); await st.click('.pgcp-tcard[data-theme="midnight-velvet"]');
-  await st.waitForSelector('.pgcp-pv-wait[hidden]', { state: 'attached', timeout: 20000 }); await st.click('.pgcp-pv-apply'); await st.waitForTimeout(900);
+  await st.waitForSelector('.pgcp-pv-liteview', { state: 'attached', timeout: 8000 }); await st.click('.pgcp-pv-apply'); await st.waitForTimeout(900);
   console.log('PicGrades changed the theme (last change wins):', call('getGallery', { g: pub.galleryId }).gallery.theme);
   await ctx3.close();
   // the couple's phone sees the newest look after reopening
