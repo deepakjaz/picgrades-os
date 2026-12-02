@@ -120,9 +120,6 @@ const srv = http.createServer((req, res) => {
     await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
     await closeGate();
-    await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
-    const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
-    await closeGate();
     // Add a moment is not part of the Find me gate. A named guest can submit it;
     // the couple's approval controls whether it appears in Root Moment.
     await checkpoint('click Add a moment', () => testPg.click('#pgcUpload'));
