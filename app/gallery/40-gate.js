@@ -10,6 +10,7 @@
   const findmeOn = () => (GALLERY.features || {}).findme !== 'off';
   const evOf = name => (GALLERY.events || []).find(e => e.name === name) || null;
   const blocked = ev => !!(ev && ev.teaserOnly && !ev.isHighlights);
+  const needsFindMe = ev => on() && blocked(ev) && !GALLERY.found && !pgStore('found') && !pgIsCouple() && !pgIsStaff();
 
   // ---- the privacy message ----
   const back = document.createElement('div'); back.className = 'pggt-back';
@@ -41,15 +42,14 @@
   // ---- opening an event: blocked before Find me ----
   const realOpenEvent = window.pgOpenEvent;
   if (realOpenEvent) window.pgOpenEvent = function (name, photos) {
-    if (on() && findmeOn() && !GALLERY.found && !photos && blocked(evOf(name)) && !pgIsCouple() && !pgIsStaff()) return askFindMe(name);
-    if (on() && !photos && blocked(evOf(name))) return ask(name);
+    if (!photos && needsFindMe(evOf(name))) return askFindMe(name);
     const r = realOpenEvent.apply(this, arguments);
     paintMore(name);
     return r;
   };
   const realOpenCollection = window.openCollection;
   window.openCollection = function (name, idx) {
-    if (on() && blocked(evOf(name))) return ask(name);
+    if (needsFindMe(evOf(name))) return askFindMe(name);
     return realOpenCollection.apply(this, arguments);
   };
   // the Hub's photos open the Wedding Highlights when they are one of them
@@ -59,7 +59,7 @@
       const hl = evOf('Wedding Highlights'), i = hl ? hl.photos.findIndex(p => p.id === id) : -1;
       if (i > -1) return realOpenCollection('Wedding Highlights', i);
       const ev = (GALLERY.events || []).find(e => !e.isHighlights && e.photos.some(p => p.id === id));
-      if (ev && blocked(ev)) return ask(ev.name);
+      if (ev && needsFindMe(ev)) return askFindMe(ev.name);
     }
     return realOpenPhoto.apply(this, arguments);
   };
