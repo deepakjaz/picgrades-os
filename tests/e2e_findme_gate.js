@@ -45,7 +45,7 @@ const srv = http.createServer((req, res) => {
   await shot(pg, '1-guest-gallery');
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
   let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
-  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-root', 'tapping Haldi → privacy message, Haldi stays closed');
+  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
   check((sh.txt.match(/our photographer has captured you/g) || []).length === 1, 'the photographer sentence appears only once');
   // Face search disabled: Find me cannot run, so show the private-photo message and public Highlights only.
   await pg.evaluate(() => { GALLERY.faceSearch = false; });
@@ -113,7 +113,7 @@ const srv = http.createServer((req, res) => {
     await checkpoint('open Wedding Highlights', () => testPg.evaluate(() => pgOpenEvent('Wedding Highlights')));
     check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
     await testPg.evaluate(() => {
-      const openEvent = GALLERY.events.find(e => !e.isHighlights && e.name !== 'Wedding Highlights');
+      const openEvent = GALLERY.events.find(e => e.name === 'Sangeet');
       if (openEvent) { openEvent.teaserOnly = false; window.__openEventName = openEvent.name; }
     });
     const openName = await testPg.evaluate(() => window.__openEventName || '');
@@ -128,17 +128,26 @@ const srv = http.createServer((req, res) => {
     // The burger menu offers Find me only; Reel and Post stay on their Hub cards.
     await checkpoint('open burger menu', () => testPg.evaluate(() => PGMenu.open()));
     const menuLabels = await testPg.locator('.pgmenu .pgmenu-i').allTextContents();
-    check(menuLabels.some(x => /Find me/.test(x)) && !menuLabels.some(x => /Make a reel|Make a post/.test(x)),
-      'burger menu: Find me is available; Make a reel and Make a post are absent');
-    await checkpoint('close burger menu', () => testPg.evaluate(() => PGMenu.close()));
+    check(menuLabels.some(x => /Find me/.test(x)) && menuLabels.some(x => /Make a reel/.test(x)) && menuLabels.some(x => /Make a post/.test(x)),
+      'burger menu: Find me, Make a reel and Make a post are available');
+    await checkpoint('click Make a reel in menu', () => testPg.locator('.pgmenu .pgmenu-i').filter({ hasText: 'Make a reel' }).click());
+    const menuReelGate = await signature();
+    check(menuReelGate.shown && menuReelGate.title === 'Find yourself first', 'burger Make a reel is gated before Find me');
+    await closeGate();
+    await checkpoint('reopen burger menu', () => testPg.evaluate(() => PGMenu.open()));
+    await checkpoint('click Make a post in menu', () => testPg.locator('.pgmenu .pgmenu-i').filter({ hasText: 'Make a post' }).click());
+    const menuPostGate = await signature();
+    check(menuPostGate.shown && menuPostGate.title === 'Find yourself first', 'burger Make a post is gated before Find me');
+    await closeGate();
     await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
     await closeGate();
-    // Add a moment is not part of the Find me gate. A named guest can submit it;
-    // the couple's approval controls whether it appears in Root Moment.
+    // Add a moment uses the same Find me gate for guests.
     await checkpoint('click Add a moment', () => testPg.click('#pgcUpload'));
-    check(await testPg.locator('#upSheet.show').count() === 1, 'Add a moment: opens for a named guest before Find me');
-    await checkpoint('close Add a moment', () => testPg.click('#upClose'));
+    const momentGate = await signature();
+    check(momentGate.shown && momentGate.title === 'Find yourself first', 'Add a moment is gated before Find me');
+    check(await testPg.locator('#upSheet.show').count() === 0, 'Add a moment upload sheet stays closed before Find me');
+    await closeGate();
     await checkpoint('open gated Haldi event', () => testPg.evaluate(() => pgOpenEvent('Haldi'))); const eventGate = await signature();
     check(eventGate.shown && eventGate.title === reelGate.title && eventGate.body === reelGate.body && eventGate.button === reelGate.button, 'Events: exactly the same Find me message');
     await closeGate(); await ctx.close();
@@ -152,8 +161,8 @@ const srv = http.createServer((req, res) => {
   const on = await photosOnPhone(pg);
   check(['GE1', 'GE2', 'GE5', 'GE6', 'GE7', 'GT1'].every(x => on.includes(x)) && !on.includes('GE8'), 'found guest: event highlights + own photos, nothing else ' + JSON.stringify(on));
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(500);
-  let ev = await pg.evaluate(() => ({ view: document.querySelector('.pg-view.active').id, n: document.querySelectorAll('#view-root .pgx-cell').length, more: (document.querySelector('.pggt-more') || {}).innerText || '' }));
-  check(ev.view === 'view-root' && ev.n === 2 && /Ask the couple for every Haldi photo/.test(ev.more), 'found guest: Haldi opens with its 2 highlights and "Ask the couple…" ' + JSON.stringify(ev));
+  let ev = await pg.evaluate(() => ({ view: document.querySelector('.pg-view.active').id, n: document.querySelectorAll('#view-event .pgx-cell').length, more: (document.querySelector('.pggt-more') || {}).innerText || '' }));
+  check(ev.view === 'view-event' && ev.n === 2 && /Ask the couple for every Haldi photo/.test(ev.more), 'found guest: Haldi opens with its 2 highlights and "Ask the couple…" ' + JSON.stringify(ev));
   await pg.click('.pggt-more .pggt-alt'); await pg.fill('.pggt-form input', 'ravi@mail.com');
   await pg.locator('.pggt-more').scrollIntoViewIfNeeded(); await shot(pg, '3-ask-more');
   await pg.click('.pggt-form button'); await pg.waitForTimeout(700);
@@ -173,7 +182,7 @@ const srv = http.createServer((req, res) => {
   // 4. the guest now sees all of Haldi
   const pg2 = await open(fctx, '/g/' + gid + '#gallery', gstore); await pg2.waitForTimeout(800);
   await pg2.evaluate(() => pgOpenEvent('Haldi')); await pg2.waitForTimeout(500);
-  ev = await pg2.evaluate(() => ({ n: document.querySelectorAll('#view-root .pgx-cell').length, more: !!document.querySelector('.pggt-more') }));
+  ev = await pg2.evaluate(() => ({ n: document.querySelectorAll('#view-event .pgx-cell').length, more: !!document.querySelector('.pggt-more') }));
   check(ev.n === 10 && !ev.more, 'after approval: all 10 Haldi photos, no request box ' + JSON.stringify(ev));
   await pg2.close();
 
@@ -187,7 +196,7 @@ const srv = http.createServer((req, res) => {
   const octx = await ctxOf(); pg = await open(octx, '/g/' + gid + '#gallery');
   check((await photosOnPhone(pg)).length === 20 && await pg.evaluate(() => !GALLERY.gated), 'open: a new guest sees every photo');
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
-  check(await pg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.querySelectorAll('#view-root .pgx-cell').length === 10), 'open: Haldi opens straight away');
+  check(await pg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.querySelectorAll('#view-event .pgx-cell').length === 10), 'open: Haldi opens straight away');
   await pg.close();
 
   console.log('page errors:', JSON.stringify(errors)); check(errors.length === 0, 'no page errors');
