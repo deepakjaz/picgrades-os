@@ -44,11 +44,16 @@ document.addEventListener('click', (e) => {
 // Reels: couple and photographer anytime; guests after their name + Find me (when face search is on)
 const _openReel = pgOpenReel;
 pgOpenReel = function (photos, choose) {
-  if (pgOpenMode() || pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
-  pgNeedGuest(() => {
-    if (GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click(); return; }
-    _openReel(photos, choose);
-  }, 'Tell us who you are to make a reel.');
+  if (pgIsCouple() || pgIsStaff()) return _openReel(photos, choose);
+  const needsFindMe = GALLERY && GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found');
+  if (needsFindMe) {
+    pgNeedGuest(() => {
+      if (window.PGGate) PGGate.askFindMe('Reel'); else document.querySelector('[data-findme]')?.click();
+    }, 'Tell us who you are to make a reel.');
+    return;
+  }
+  if (pgOpenMode()) return _openReel(photos, choose);
+  pgNeedGuest(() => _openReel(photos, choose), 'Tell us who you are to make a reel.');
 };
 
 // ---------- saved "Find me" collections (on this phone + a link for any phone) ----------
