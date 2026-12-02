@@ -50,6 +50,25 @@ const srv = http.createServer((req, res) => {
   await pg.click('.rl-picker .re-next'); await pg.waitForSelector('.rl-wrap[data-view=edit]'); await pg.waitForTimeout(900);
   let st = await pg.evaluate(() => PGReel.state()); console.log('editor:', JSON.stringify(st));
   await pg.screenshot({ path: '/tmp/s22_editor.png' });
+  // Step 131: each built-in Reel template has a different suitable default track.
+  const styleTracks = ['south', 'soft', 'dynamic', 'travel', 'festival', 'party'].map(k => {
+    PGReel.setStyle(k); return PGReel.state().track && PGReel.state().track.id;
+  });
+  if (styleTracks.some(x => !x) || new Set(styleTracks).size !== 6) throw new Error('Reel templates must use six different default tracks: ' + styleTracks.join(', '));
+  PGReel.setStyle(third);
+  const trackBeforePreview = PGReel.state().track.id;
+  await pg.click('.re-tool[data-tool=audio]');
+  await pg.waitForSelector('.re-track-play');
+  const musicChoices = await pg.locator('.re-track-play').count();
+  if (musicChoices !== 20) throw new Error('The Audio picker should offer all 20 library tracks; found ' + musicChoices);
+  await pg.locator('.re-track-play').first().click();
+  await pg.waitForFunction(() => { const b = document.querySelector('.re-track-play'); return b && b.textContent === 'Stop'; }, null, { timeout: 10000 });
+  if (PGReel.state().track.id !== trackBeforePreview) throw new Error('Previewing a track must not apply it');
+  const applyId = await pg.locator('.re-track[data-track-id]').evaluateAll((rows, current) => rows.find(r => r.dataset.trackId !== current).dataset.trackId, trackBeforePreview);
+  await pg.locator('.re-track[data-track-id="' + applyId + '"] .re-track-apply').click();
+  if (PGReel.state().track.id !== applyId) throw new Error('Apply should set the selected music track');
+  await pg.click('.re-sh-done');
+  console.log('Reel music: six unique template defaults | all 20 tracks can be previewed before applying');
   // text
   await pg.click('.re-tool[data-tool=text]'); await pg.fill('.re-ta', 'Anika weds Rohan'); await pg.locator('.re-sheet .rl-chip', { hasText: 'Box' }).click(); await pg.waitForTimeout(300);
   await pg.screenshot({ path: '/tmp/s22_text.png' }); await pg.click('.re-sh-done'); await pg.waitForTimeout(300);
