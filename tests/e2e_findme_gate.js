@@ -46,6 +46,7 @@ const srv = http.createServer((req, res) => {
   await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
   let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
   check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
+  check((sh.txt.match(/our photographer has captured you/g) || []).length === 1, 'the photographer sentence appears only once');
   await shot(pg, '2-privacy');
   await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
   check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
