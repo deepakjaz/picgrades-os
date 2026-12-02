@@ -37,9 +37,28 @@ const srv = http.createServer((req, res) => {
   }
   const photosOnPhone = pg => pg.evaluate(() => { const o = new Set(); (GALLERY.events || []).forEach(e => e.photos.forEach(p => o.add(p.id))); (GALLERY.root || []).concat(GALLERY.pool || []).forEach(p => o.add(p.id)); return [...o].sort(); });
 
+  // 1. a guest who has not done Find me
+  const gctx = await ctxOf(); let pg = await open(gctx, '/g/' + gid + '#gallery');
+  let names = await pg.evaluate(() => [...document.querySelectorAll('#pgGalleryMasonry h3, #pgGalleryMasonry .pge-name, #pgGalleryMasonry b')].map(x => x.textContent));
+  check(names[0] === 'Wedding Highlights' && names.includes('Haldi') && names.includes('Sangeet'), 'guest gallery: Wedding Highlights first, then the events ' + JSON.stringify(names));
+  check(JSON.stringify(await photosOnPhone(pg)) === '["GE0","GT0"]', 'the phone holds only the Wedding Highlights: ' + JSON.stringify(await photosOnPhone(pg)));
+  await shot(pg, '1-guest-gallery');
+  await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
+  let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
+  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
+  await shot(pg, '2-privacy');
+  await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
+  check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
+  await pg.evaluate(() => pgOpenEvent('Sangeet')); await pg.waitForTimeout(300);
+  await pg.click('.pggt-sheet [data-a="find"]'); await pg.waitForTimeout(500);
+  check(await pg.evaluate(() => [...document.querySelectorAll('.show,[open]')].some(x => /name|phone|mobile/i.test(x.innerText || ''))), '"Find me" asks for name and phone first');
+  await pg.close();
+
+  // 2. a guest Find me found (GE5, GE6, GE7)
+  const join = call('guestJoin', { g: gid, name: 'Ravi Kumar', phone: '9876543210', device: 'devgatee2e1' });
   // All four guest entry points use the same Find yourself first message and Find me action.
   {
-    const store = {}; store['pg_guest_' + gid] = JSON.stringify({ guestId: 'guest-gate-test', guestKey: 'guest-key-test', name: 'Asha Test' });
+    const store = {}; store['pg_guest_' + gid] = JSON.stringify({ guestId: join.guestId, guestKey: join.guestKey, name: 'Ravi Kumar' });
     const ctx = await ctxOf(); const testPg = await open(ctx, '/g/' + gid, store);
     const signature = () => testPg.evaluate(() => {
       const s = document.querySelector('.pggt-sheet');
@@ -60,25 +79,6 @@ const srv = http.createServer((req, res) => {
     await closeGate(); await ctx.close();
   }
 
-  // 1. a guest who has not done Find me
-  const gctx = await ctxOf(); let pg = await open(gctx, '/g/' + gid + '#gallery');
-  let names = await pg.evaluate(() => [...document.querySelectorAll('#pgGalleryMasonry h3, #pgGalleryMasonry .pge-name, #pgGalleryMasonry b')].map(x => x.textContent));
-  check(names[0] === 'Wedding Highlights' && names.includes('Haldi') && names.includes('Sangeet'), 'guest gallery: Wedding Highlights first, then the events ' + JSON.stringify(names));
-  check(JSON.stringify(await photosOnPhone(pg)) === '["GE0","GT0"]', 'the phone holds only the Wedding Highlights: ' + JSON.stringify(await photosOnPhone(pg)));
-  await shot(pg, '1-guest-gallery');
-  await pg.evaluate(() => pgOpenEvent('Haldi')); await pg.waitForTimeout(400);
-  let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
-  check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
-  await shot(pg, '2-privacy');
-  await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
-  check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
-  await pg.evaluate(() => pgOpenEvent('Sangeet')); await pg.waitForTimeout(300);
-  await pg.click('.pggt-sheet [data-a="find"]'); await pg.waitForTimeout(500);
-  check(await pg.evaluate(() => [...document.querySelectorAll('.show,[open]')].some(x => /name|phone|mobile/i.test(x.innerText || ''))), '"Find me" asks for name and phone first');
-  await pg.close();
-
-  // 2. a guest Find me found (GE5, GE6, GE7)
-  const join = call('guestJoin', { g: gid, name: 'Ravi Kumar', phone: '9876543210', device: 'devgatee2e1' });
   const fmHd = DB.FindMe && DB.FindMe[0] || ['at', 'galleryId', 'phone', 'guestId', 'name', 'sure', 'maybe', 'status', 'face'];
   if (!DB.FindMe) DB.FindMe = [fmHd];
   DB.FindMe.push(fmHd.map(k => ({ at: '2026-11-15', galleryId: gid, phone: "'9876543210", guestId: join.guestId, name: 'Ravi Kumar', sure: 'GE5,GE6,GE7', maybe: '', status: 'ok' })[k] || ''));
