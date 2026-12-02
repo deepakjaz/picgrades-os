@@ -3847,3 +3847,7 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 .pgte-layer button{height:44px!important;min-height:44px!important;min-width:72px!important;margin:0!important;padding:0!important}
 .pgte-layer button span{height:28px!important;min-height:28px!important;min-width:72px!important;margin:0!important;padding:0 10px!important}
 .pgte-top .pgte-title .pgte-modebtn{max-width:100%;padding-left:5px;padding-right:5px;font-size:10px;letter-spacing:-.15px}
+
+
+/* step 128: keep the app header out of the Dashboard; its own Back button stays visible */
+body[data-view="dashboard"] .mk-header{display:none!important}
