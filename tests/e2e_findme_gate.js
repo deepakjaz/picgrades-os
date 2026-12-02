@@ -56,8 +56,8 @@ const srv = http.createServer((req, res) => {
   });
   check(noFaceSearch.title === 'These photos are private' && !noFaceSearch.find && noFaceSearch.highlights,
     'face search off: private message, no unusable Find me button, Wedding Highlights remain available');
-  await pg.evaluate(() => { GALLERY.faceSearch = true; });
-  await pg.click('.pggt-sheet [data-a="x"]');
+  await pg.evaluate(() => { GALLERY.faceSearch = true; pgOpenEvent('Haldi'); });
+  await pg.locator('.pggt-sheet [data-a="hl"]').waitFor({ state: 'visible' });
   await shot(pg, '2-privacy');
   await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
   check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
