@@ -37,6 +37,29 @@ const srv = http.createServer((req, res) => {
   }
   const photosOnPhone = pg => pg.evaluate(() => { const o = new Set(); (GALLERY.events || []).forEach(e => e.photos.forEach(p => o.add(p.id))); (GALLERY.root || []).concat(GALLERY.pool || []).forEach(p => o.add(p.id)); return [...o].sort(); });
 
+  // All four guest entry points use the same Find yourself first message and Find me action.
+  {
+    const store = {}; store['pg_guest_' + gid] = JSON.stringify({ guestId: 'guest-gate-test', guestKey: 'guest-key-test', name: 'Asha Test' });
+    const ctx = await ctxOf(); const testPg = await open(ctx, '/g/' + gid, store);
+    const signature = () => testPg.evaluate(() => {
+      const s = document.querySelector('.pggt-sheet');
+      return { shown: s.classList.contains('show'), title: s.querySelector('h3').textContent, body: s.querySelector('p:not(.pggt-eyebrow)').textContent, button: s.querySelector('[data-a="find"]').textContent };
+    });
+    const closeGate = async () => { await testPg.locator('.pggt-sheet [data-a="x"]').click(); await testPg.waitForTimeout(80); };
+    await testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3)));
+    const reelGate = await signature(); check(reelGate.shown && reelGate.title === 'Find yourself first' && reelGate.button === 'Find me', 'Reel: shared Find yourself first gate');
+    await closeGate();
+    await testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3)));
+    const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
+    await closeGate();
+    await testPg.click('#pgcUpload'); const momentGate = await signature();
+    check(momentGate.shown && momentGate.title === reelGate.title && momentGate.body === reelGate.body && momentGate.button === reelGate.button, 'Add a moment: exactly the same Find me message');
+    await closeGate();
+    await testPg.evaluate(() => pgOpenEvent('Haldi')); const eventGate = await signature();
+    check(eventGate.shown && eventGate.title === reelGate.title && eventGate.body === reelGate.body && eventGate.button === reelGate.button, 'Events: exactly the same Find me message');
+    await closeGate(); await ctx.close();
+  }
+
   // 1. a guest who has not done Find me
   const gctx = await ctxOf(); let pg = await open(gctx, '/g/' + gid + '#gallery');
   let names = await pg.evaluate(() => [...document.querySelectorAll('#pgGalleryMasonry h3, #pgGalleryMasonry .pge-name, #pgGalleryMasonry b')].map(x => x.textContent));
