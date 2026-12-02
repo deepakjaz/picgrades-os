@@ -4477,7 +4477,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
   document.querySelectorAll('.hdr').forEach(function(bar){
    var items=keys.map(function(k){return bar.querySelector('[data-header-item="'+k+'"]')}).filter(Boolean), right=[];
    items.forEach(function(el){
-    var k=el.getAttribute('data-header-item'), side=HP[k]==='left'?'left':'right';
+    var k=el.getAttribute('data-header-item'), side=(HP[k] || (k==='logo'?'left':'right'))==='left'?'left':'right';
     el.style.order=(side==='left'?0:10)+ranks[k];el.style.marginLeft='';
     if(side==='right')right.push(el);
    });
