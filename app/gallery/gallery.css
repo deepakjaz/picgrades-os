@@ -3869,3 +3869,6 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgcp-lp-style .pgcp-mini i{background:var(--lp-line);border-radius:5px}
 .pgcp-pv-lite .pgcp-pv-foot{min-height:82px}
 @media(min-width:700px){.pgcp-pv-lite .pgcp-pv-phone.laptop{border-radius:12px}.pgcp-pv-lite .pgcp-pv-stage{padding:12px}}
+
+/* step 133: a photo tile in the editor's Photos list stays inside its own box — a long event name is cut with "…" instead of widening the tile over the next one */
+.pgte-slot{width:100%;box-sizing:border-box}
