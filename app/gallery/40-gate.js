@@ -7,7 +7,7 @@
 // Part of the wedding gallery (app/gallery.html). Files load in number order.
 (function pgGate() {
   const on = () => !!(typeof GALLERY !== 'undefined' && GALLERY && GALLERY.gated);
-  const findmeOn = () => (GALLERY.features || {}).findme !== 'off' && GALLERY.faceSearch;
+  const findmeOn = () => (GALLERY.features || {}).findme !== 'off';
   const evOf = name => (GALLERY.events || []).find(e => e.name === name) || null;
   const blocked = ev => !!(ev && ev.teaserOnly && !ev.isHighlights);
 
