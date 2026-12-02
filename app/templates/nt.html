@@ -4473,7 +4473,7 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
  // Move & zoom: a spot (hero, ev-N, pN) -> the photo number on the page; the couple's framing goes on that photo
  var FR={},HP={},HERO=58;
  function applyHeader(){
-  var keys=['logo','findme','menu'], ranks={logo:1,findme:2,menu:3};
+  var keys=['logo','findme','menu'], ranks={logo:1,findme:2,menu:4};
   document.querySelectorAll('.hdr').forEach(function(bar){
    var items=keys.map(function(k){return bar.querySelector('[data-header-item="'+k+'"]')}).filter(Boolean), right=[];
    items.forEach(function(el){
@@ -4482,7 +4482,8 @@ html.emb:not(.emb-ready) #screen{visibility:hidden}
     if(side==='right')right.push(el);
    });
    var logo=bar.querySelector('[data-header-item="logo"]'), theme=bar.querySelector('.ib:not([data-header-item])');
-   if(theme && logo){theme.style.order=14;theme.style.marginLeft='';right.push(theme);}
+   if(theme && logo){theme.style.order=13;theme.style.marginLeft='';right.push(theme);}
+   right.sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0)});
    if(right.length)right[0].style.marginLeft='auto';
   });
   document.querySelectorAll('.pinping[data-header-item="findme"]').forEach(function(el){
