@@ -48,6 +48,9 @@ const srv = http.createServer((req, res) => {
   await pg.$eval('.re-feed', f => f.scrollTo(0, f.clientHeight * 2)); await pg.waitForTimeout(1200);
   const third = await pg.$eval('.re-ins:nth-child(3)', e => e.dataset.style);
   await pg.locator('.re-ins:nth-child(3) .re-use').click(); await pg.waitForSelector('.rl-picker'); await pg.waitForTimeout(500);
+  const pickerLayer = await pg.$eval('.rl-picker', e => ({ position: getComputedStyle(e).position, z: getComputedStyle(e).zIndex }));
+  const pickerReceivesTap = await pg.locator('.rl-pick').first().evaluate(e => { const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return top === e || e.contains(top); });
+  if (pickerLayer.position !== 'absolute' || +pickerLayer.z < 7 || !pickerReceivesTap) throw new Error('Photo picker must sit above the style preview canvas and receive taps: ' + JSON.stringify({ pickerLayer, pickerReceivesTap }));
   console.log('picker numbers:', (await pg.$$eval('.rl-pick.on i', l => l.map(i => i.textContent))).join(','), '| collections:', await pg.$$eval('.re-colsel option', l => l.length));
   for (let k = 0, n = Math.min(8, await pg.locator('.rl-pick').count()); k < n; k++) await pg.locator('.rl-pick').nth(k).click();   // step 28: the Hub reel starts with nothing chosen
   await pg.locator('.rl-pick').nth(1).click(); await pg.waitForTimeout(200); await pg.screenshot({ path: '/tmp/s22_picker.png' });
