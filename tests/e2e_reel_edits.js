@@ -39,6 +39,11 @@ const srv = http.createServer((req, res) => {
   console.log('Hub nav shows the couple initials:', await pg.textContent('#pgNavMono'), '| header:', await pg.textContent('#pgMono'));
   await pg.click('#pghReel'); await pg.waitForSelector('.rl-wrap[data-view=inspo]', { timeout: 30000 }); await pg.waitForTimeout(1500);
   console.log('styles feed:', await pg.locator('.re-ins').count(), 'styles | first:', await pg.textContent('.re-ins b'));
+  const styleTracks = await pg.$eval('.re-ins', cards => cards.map(c => {
+    const line = c.querySelector('.re-ins-info span');
+    return line ? line.textContent.split('♪ ').pop().trim() : '';
+  }));
+  if (styleTracks.length !== 6 || styleTracks.some(x => !x) || new Set(styleTracks).size !== 6) throw new Error('Each Reel template must show a different default music track: ' + styleTracks.join(', '));
   await pg.screenshot({ path: '/tmp/s22_feed.png' });
   await pg.$eval('.re-feed', f => f.scrollTo(0, f.clientHeight * 2)); await pg.waitForTimeout(1200);
   const third = await pg.$eval('.re-ins:nth-child(3)', e => e.dataset.style);
@@ -50,12 +55,7 @@ const srv = http.createServer((req, res) => {
   await pg.click('.rl-picker .re-next'); await pg.waitForSelector('.rl-wrap[data-view=edit]'); await pg.waitForTimeout(900);
   let st = await pg.evaluate(() => PGReel.state()); console.log('editor:', JSON.stringify(st));
   await pg.screenshot({ path: '/tmp/s22_editor.png' });
-  // Step 131: each built-in Reel template has a different suitable default track.
-  const styleTracks = ['south', 'soft', 'dynamic', 'travel', 'festival', 'party'].map(k => {
-    PGReel.setStyle(k); return PGReel.state().track && PGReel.state().track.id;
-  });
-  if (styleTracks.some(x => !x) || new Set(styleTracks).size !== 6) throw new Error('Reel templates must use six different default tracks: ' + styleTracks.join(', '));
-  PGReel.setStyle(third);
+  // Step 131: auditioning music must not change the selected default track.
   const trackBeforePreview = PGReel.state().track.id;
   await pg.click('.re-tool[data-tool=audio]');
   await pg.waitForSelector('.re-track-play');
