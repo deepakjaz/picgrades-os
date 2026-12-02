@@ -11,7 +11,7 @@ pgAfter('pgLoadSavedSets', () => pgAlbumsCollection());
 let pgPostLoad = null;
 function pgAllCollections() { return (GALLERY.personal || []).concat(GALLERY.events || []).concat((GALLERY.root || []).length ? [{ name: 'Root Moment', photos: GALLERY.root }] : []).map(c => ({ name: c.name, photos: c.photos.map(p => ({ id: p.id })) })); }
 function pgOpenPost(photos) {
-  if (!pgOpenMode() && !pgIsCouple() && !pgIsStaff() && !GALLERY.found && !pgStore('found')) {
+  if (!pgOpenMode() && !pgIsCouple() && !pgIsStaff() && GALLERY.faceSearch && (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found')) {
     pgNeedGuest(() => { if (!pgStore('found')) { if (window.PGGate) PGGate.askFindMe('Post'); else document.querySelector('[data-findme]')?.click(); return; } pgOpenPost(photos); }, 'Tell us who you are to make a post.');
     return;
   }
