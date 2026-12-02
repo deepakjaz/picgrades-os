@@ -31,8 +31,10 @@ const srv = http.createServer((req, res) => {
   const browser = await chromium.launch();
   const errors = [];
   try {
-    for (const width of [390, 1200]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 } });
+    const viewports = [{ width: 375, height: 667 }, { width: 390, height: 844 }, { width: 430, height: 932 }, { width: 1280, height: 800 }];
+    for (const viewport of viewports) {
+      const width = viewport.width;
+      const page = await browser.newPage({ viewport });
       page.on('pageerror', e => errors.push(e.message));
       await page.goto('http://127.0.0.1:8962/privacy.html');
       await page.waitForSelector('h1');
