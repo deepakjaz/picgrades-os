@@ -3851,3 +3851,21 @@ body.pg-draft-wait .pg-signin.show{visibility:visible}
 
 /* step 128: keep the app header out of the Dashboard; its own Back button stays visible */
 body[data-view="dashboard"] .mk-header{display:none!important}
+
+/* step 129: lightweight Theme and Page Style samples — never load the wedding app */
+.pgcp-pv-lite .pgcp-pv-phone{overflow:hidden;background:var(--lp-bg,#f6efea);color:var(--lp-ink,#1e1a17);border-radius:18px;box-shadow:0 8px 30px #0003}
+.pgcp-pv-liteview{height:100%;overflow:auto;box-sizing:border-box;color:var(--lp-ink);background:var(--lp-bg);font-family:var(--font-sans)}
+.pgcp-lp-hero{height:43%;min-height:190px;background-color:var(--lp-line);background-position:center;background-size:cover;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;box-sizing:border-box;color:#fff}
+.pgcp-lp-hero span{font:500 29px var(--font-serif)}.pgcp-lp-hero small{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.pgcp-lp-body{padding:22px 18px}.pgcp-lp-body>small,.pgcp-lp-head small{font-size:10px;letter-spacing:.12em;color:var(--lp-muted)}
+.pgcp-lp-body h2,.pgcp-lp-page h2{font:500 25px var(--font-serif);margin:8px 0;color:var(--lp-ink)}
+.pgcp-lp-body p,.pgcp-lp-page p{font-size:12px;color:var(--lp-muted)}
+.pgcp-lp-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
+.pgcp-lp-cards i{height:92px;border-radius:9px;background:var(--lp-card);border:1px solid var(--lp-line)}
+.pgcp-lp-nav{display:flex;justify-content:space-around;padding:18px 0;border-top:1px solid var(--lp-line);margin-top:20px}
+.pgcp-lp-nav i{width:20px;height:4px;border-radius:4px;background:var(--lp-accent)}
+.pgcp-lp-head{padding:24px 18px 12px;display:grid;gap:5px}.pgcp-lp-head b{font:500 21px var(--font-serif)}
+.pgcp-lp-page{padding:12px 18px}.pgcp-lp-style .pgcp-mini{display:grid;width:100%;height:270px;box-sizing:border-box;background:var(--lp-card);border:1px solid var(--lp-line);border-radius:12px;overflow:hidden}
+.pgcp-lp-style .pgcp-mini i{background:var(--lp-line);border-radius:5px}
+.pgcp-pv-lite .pgcp-pv-foot{min-height:82px}
+@media(min-width:700px){.pgcp-pv-lite .pgcp-pv-phone.laptop{border-radius:12px}.pgcp-pv-lite .pgcp-pv-stage{padding:12px}}

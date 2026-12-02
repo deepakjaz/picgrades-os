@@ -61,7 +61,7 @@ const srv = http.createServer((req, res) => {
   console.log('panel choices:', (await p.locator('.pgcp-style[data-pagekey=comments] b').allTextContents()).join(' · '));
   await p.locator('.pgcp-style[data-pagekey=comments][data-style=typing]').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/s47_panel.png' });
-  await p.click('.pgcp-style[data-pagekey=comments][data-style=typing]'); await p.waitForSelector('.pgcp-pv-wait[hidden]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(2500);
+  await p.click('.pgcp-style[data-pagekey=comments][data-style=typing]'); await p.waitForSelector('.pgcp-pv-liteview', { state: 'attached', timeout: 8000 }); await p.waitForTimeout(2500);
   await p.screenshot({ path: '/tmp/s47_panel_preview.png' });
   await p.click('.pgcp-pv-apply'); await p.waitForTimeout(900);
   console.log('saved for the wedding:', call('getGallery', { g: gid }).gallery.pages.comments);
