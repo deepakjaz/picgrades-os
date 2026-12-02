@@ -31,7 +31,9 @@ for (const f of files) {
   console.log((ok ? 'PASS ' : 'FAIL ') + f + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   if (!ok) {
     failed.push(f);
-    console.log(out.split('\n').filter(l => /FAIL|Error|page errors/.test(l)).slice(0, 8).map(l => '     ' + l).join('\n'));
+    // Keep the full failing test output so the first real assertion or timeout is visible in Actions.
+    console.log('----- ' + f + ' output (last 12000 characters) -----');
+    console.log(out.slice(-12000));
     if (r.error) console.log('     ' + r.error.message);
   }
 }
