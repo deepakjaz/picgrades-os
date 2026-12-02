@@ -41,13 +41,8 @@ const srv = http.createServer((req, res) => {
   await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pg.waitForSelector('.pgcp-pv-liteview');
   console.log('theme sample preview:', await pg.textContent('.pgcp-pv-name'), '| sample rendered:', await pg.locator('.pgcp-pv-liteview .pgcp-lp-hero').count() === 1,
     '| no iframe:', await pg.locator('.pgcp-pv iframe').count() === 0, '| wedding unchanged:', call('getGallery', { g: pub.galleryId }).gallery.theme === '', '| this page unchanged:', await pg.evaluate(() => !PGTheme.current()));
-  const inFrame = fn => pg.frameLocator('.pgcp-pv iframe').locator('html').evaluate(fn);
+  // Theme previews are lightweight samples (no app iframe or iframe-only page/theme controls).
   await pg.screenshot({ path: '/tmp/s34b_pv_hub.png' });
-  for (const v of ['gallery', 'photo', 'rooms']) { await pg.click('.pgcp-pv-pages [data-page=' + v + ']'); await pg.waitForTimeout(900); await pg.screenshot({ path: '/tmp/s34b_pv_' + v + '.png' }); }
-  console.log('preview page switch (photo → root view):', await (async () => { await pg.click('.pgcp-pv-pages [data-page=photo]'); await pg.waitForTimeout(700); return inFrame(() => document.querySelector('.pg-view.active').id); })());
-  await pg.click('.pgcp-pv-dark'); await pg.waitForTimeout(500);
-  console.log('dark in preview:', await inFrame(() => document.documentElement.getAttribute('data-tkg-theme')), '| this page still', await pg.evaluate(() => document.documentElement.getAttribute('data-tkg-theme') || 'light'));
-  await pg.click('.pgcp-pv-pages [data-page=hub]'); await pg.waitForTimeout(700); await pg.screenshot({ path: '/tmp/s34b_pv_dark.png' });
   console.log('cache untouched by the preview:', await pg.evaluate(() => !localStorage.getItem('pg_theme_cache')));
   await pg.click('.pgcp-pv-back'); await pg.waitForTimeout(300);
   console.log('Back = no change:', !(await pg.locator('.pgcp-pv').count()), call('getGallery', { g: pub.galleryId }).gallery.theme === '');
