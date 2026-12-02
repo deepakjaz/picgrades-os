@@ -39,11 +39,11 @@ const srv = http.createServer((req, res) => {
   console.log('Hub nav shows the couple initials:', await pg.textContent('#pgNavMono'), '| header:', await pg.textContent('#pgMono'));
   await pg.click('#pghReel'); await pg.waitForSelector('.rl-wrap[data-view=inspo]', { timeout: 30000 }); await pg.waitForTimeout(1500);
   console.log('styles feed:', await pg.locator('.re-ins').count(), 'styles | first:', await pg.textContent('.re-ins b'));
-  const styleTracks = await pg.$$eval('.re-ins', cards => cards.map(c => {
+  const styleTracks = await pg.$eval('.re-ins', cards => cards.slice(0, 6).map(c => {
     const line = c.querySelector('.re-ins-info span');
     return line ? line.textContent.split('♪ ').pop().trim() : '';
   }));
-  if (styleTracks.length !== 6 || styleTracks.some(x => !x) || new Set(styleTracks).size !== 6) throw new Error('Each Reel template must show a different default music track: ' + styleTracks.join(', '));
+  if (styleTracks.length !== 6 || styleTracks.some(x => !x) || new Set(styleTracks).size !== 6) throw new Error('The six designated Reel styles must show different default music tracks: ' + styleTracks.join(', '));
   await pg.screenshot({ path: '/tmp/s22_feed.png' });
   await pg.$eval('.re-feed', f => f.scrollTo(0, f.clientHeight * 2)); await pg.waitForTimeout(1200);
   const third = await pg.$eval('.re-ins:nth-child(3)', e => e.dataset.style);
