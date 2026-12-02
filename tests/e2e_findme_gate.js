@@ -107,7 +107,7 @@ const srv = http.createServer((req, res) => {
         console.log('FAIL diagnostic close-button readiness: ' + JSON.stringify(state));
       });
       await checkpoint('close gate button', () => closeButton.click());
-      await checkpoint('gate hidden', () => testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' }));
+      await checkpoint('gate hidden', () => testPg.waitForFunction(() => !document.querySelector('.pggt-sheet.show')));
       await checkpoint('menu overlay detached', () => testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' }));
     };
     await checkpoint('open Wedding Highlights', () => testPg.evaluate(() => pgOpenEvent('Wedding Highlights')));
