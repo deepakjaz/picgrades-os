@@ -79,8 +79,9 @@
     '.re-sh-body{overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}' +
     '.re-hint{font-size:12px;color:rgba(255,255,255,.6);margin:0 0 10px}' +
     '.re-track{width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 10px;border:0;border-radius:12px;background:none;color:#fff;font:600 14px/1.2 inherit;text-align:left;cursor:pointer}' +
-    '.re-track i{width:38px;height:38px;border-radius:10px;background:#2a2622;display:grid;place-items:center;flex:none}.re-track i svg{width:20px;height:20px}.re-track span{flex:1}.re-track small{color:rgba(255,255,255,.5)}' +
+    '.re-track i{width:38px;height:38px;border-radius:10px;background:#2a2622;display:grid;place-items:center;flex:none}.re-track i svg{width:20px;height:20px}.re-track span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.re-track small{color:rgba(255,255,255,.5)}' +
     '.re-track.on{background:rgba(250,198,70,.12)}.re-track.on i{background:#FAC646;color:#111}' +
+    '.re-track-action{flex:none;min-width:56px;min-height:44px;padding:0 10px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font:700 12px/1 inherit;cursor:pointer}.re-track-action:disabled{opacity:.55}.re-track-apply{background:#FAC646;color:#111;border-color:#FAC646}.re-track-apply:disabled{background:rgba(250,198,70,.18);color:#FAC646;border-color:rgba(250,198,70,.25)}'
     '.re-ta{min-height:64px;padding:10px 12px;resize:none;font-size:18px}' +
     '.re-dot{flex:none;width:32px;height:32px;border-radius:16px;border:2px solid rgba(255,255,255,.25);cursor:pointer}.re-dot.on{border-color:#fff;box-shadow:0 0 0 2px #FAC646}' +
     '.re-sl{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:12.5px;margin:8px 0}.re-sl span:last-child{text-align:right;color:rgba(255,255,255,.6)}.re-range{width:100%;accent-color:#FAC646}' +
@@ -206,11 +207,11 @@
   // layouts: how photos are placed in one shot. trans: how one shot changes to the next. fx: effects on the beat.
   var SERIF = '"Cormorant Garamond", Georgia, serif', MONO = '"IBM Plex Mono", monospace', SANS = '"Plus Jakarta Sans", system-ui, sans-serif';
   var TEMPLATES = {
-    south: { name: 'South · Kasavu', music: 'road-trip', beats: [4], layouts: ['single'], trans: ['slide', 'fade'], card: 'kasavu', frame: true,
+    south: { name: 'South · Kasavu', music: 'indian-classical', beats: [4], layouts: ['single'], trans: ['slide', 'fade'], card: 'kasavu', frame: true,
       fx: { pulse: 0.012, flashEvery: 8, flash: '231,200,115', flashA: 0.18 }, paper: '#F3EAD9', ink: '#3B2A1A', gold: '#C9A24A', gold2: '#E7C873', deep: '#5B1F14' },
-    soft: { name: 'Soft', music: 'road-trip', beats: [4, 6], layouts: ['single', 'single', 'duo'], trans: ['fade', 'zoomfade'], card: 'minimal',
+    soft: { name: 'Soft', music: 'tere-sang', beats: [4, 6], layouts: ['single', 'single', 'duo'], trans: ['fade', 'zoomfade'], card: 'minimal',
       fx: { pulse: 0, leak: true }, paper: '#F6EFEA', ink: '#2B2522', gold: '#B89A6A', deep: '#7A5C4A' },
-    dynamic: { name: 'Dynamic', music: 'cocktail-night', beats: [2, 2, 1], layouts: ['punch', 'split2', 'single', 'grid3', 'punch'], trans: ['cut', 'whip', 'zoom', 'cut'], card: 'bold',
+    dynamic: { name: 'Dynamic', music: 'indian-trap', beats: [2, 2, 1], layouts: ['punch', 'split2', 'single', 'grid3', 'punch'], trans: ['cut', 'whip', 'zoom', 'cut'], card: 'bold',
       fx: { pulse: 0.03, shake: 10, flashEvery: 4, flash: '255,255,255', flashA: 0.35 }, paper: '#0E0E0E', ink: '#FFFFFF', gold: '#FFD23F', deep: '#FFD23F' },
     travel: { name: 'Travel', music: 'road-trip', beats: [4, 2], layouts: ['strip', 'polaroid', 'single', 'tv', 'polaroid'], trans: ['whip', 'slide', 'cut'], card: 'film',
       fx: { pulse: 0.01, leak: true }, paper: '#EFE6D6', ink: '#1E1A16', gold: '#D9822B', deep: '#1E1A16' },
@@ -589,7 +590,7 @@
   function clock(aud) { var ac = S.ac; var base = aud ? aud.t0 : null; var p0 = performance.now(); return function () { return aud && ac ? ac.currentTime - base : (performance.now() - p0) / 1000; }; }
 
   // ---------- preview ----------
-  function stopPreview() { if (!S) return; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; if (S.aud) { try { S.aud.src.stop(); } catch (e) {} S.aud = null; } if (S.playBtn) S.playBtn.innerHTML = '&#9654;'; pauseVideos(); }
+  function stopPreview() { if (!S) return; stopTrackPreview(); if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; if (S.aud) { try { S.aud.src.stop(); } catch (e) {} S.aud = null; } if (S.playBtn) S.playBtn.innerHTML = '&#9654;'; pauseVideos(); }
 
 
   // ---------- export ----------
@@ -764,7 +765,7 @@
     build(body); S.edit.appendChild(box); S.sheetEl = box;
     return body;
   }
-  function closeSheet() { if (S) S.frameSel = null; if (S && S.sheetEl) { S.sheetEl.remove(); S.sheetEl = null; } if (S && S.selEl) { S.selEl.remove(); S.selEl = null; } }
+  function closeSheet() { if (S) { S.frameSel = null; stopTrackPreview(); } if (S && S.sheetEl) { S.sheetEl.remove(); S.sheetEl = null; } if (S && S.selEl) { S.selEl.remove(); S.selEl = null; } }
   function chips(row, list, cur, onPick) {
     row.innerHTML = '';
     list.forEach(function (it) {
@@ -778,15 +779,50 @@
     r.addEventListener('input', function () { v.textContent = r.value + (unit || ''); onInput(+r.value); });
     return el('label', { class: 're-sl' }, [el('span', { text: label }), r, v]);
   }
+  function stopTrackPreview() {
+    if (!S || !S.trackPreview) return;
+    var p = S.trackPreview; S.trackPreview = null;
+    if (p.source) { p.source.onended = null; try { p.source.stop(); } catch (e) {} }
+    if (p.button) { p.button.disabled = false; p.button.textContent = 'Play'; p.button.setAttribute('aria-label', 'Play ' + p.title); }
+  }
+  function previewTrack(tr, button) {
+    if (!tr) return;
+    if (S.trackPreview && S.trackPreview.id === tr.id) { stopTrackPreview(); return; }
+    stopTrackPreview();
+    var p = { id: tr.id, title: tr.title, button: button, source: null }; S.trackPreview = p;
+    button.disabled = true; button.textContent = 'Loading…';
+    var ac = audioCtx(); if (ac.resume) ac.resume();
+    (tr.own ? loadTrack(tr) : loadPreview(tr)).then(function (buf) {
+      if (!S || S.trackPreview !== p) return;
+      var start = function () {
+        if (!S || S.trackPreview !== p) return;
+        var src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); p.source = src;
+        button.disabled = false; button.textContent = 'Stop'; button.setAttribute('aria-label', 'Stop preview of ' + tr.title);
+        src.onended = function () { if (S && S.trackPreview === p) { S.trackPreview = null; button.textContent = 'Play'; button.setAttribute('aria-label', 'Play ' + tr.title); } };
+        src.start(0, 0, Math.min(buf.duration, 12));
+      };
+      if (ac.state === 'suspended' && ac.resume) ac.resume().then(start).catch(function () { if (S && S.trackPreview === p) { stopTrackPreview(); msg('The music preview could not start. Tap Play to try again.'); } });
+      else start();
+    }).catch(function () {
+      if (S && S.trackPreview === p) { stopTrackPreview(); msg('This track preview could not load. Please try again.'); }
+    });
+  }
   function toolAudio() {
     sheet('Audio', function (b) {
-      b.appendChild(el('p', { class: 're-hint', text: 'Cuts land on the beat of the music. Your own song stays on this phone and is gone when you close.' }));
+      b.appendChild(el('p', { class: 're-hint', text: 'Tap Play to listen. Tap Apply when you want this track in your reel.' }));
       S.tracks.concat([{ id: '', title: 'No music' }]).forEach(function (t) {
-        b.appendChild(el('button', { type: 'button', class: 're-track' + ((S.track ? S.track.id : '') === t.id ? ' on' : ''), onclick: function () {
-          stopPreview(); S.track = t.id ? t : null; changed(); toolAudio();
-        } }, [el('i', { html: ic('audio') }), el('span', { text: t.title }), el('small', { text: t.bpm ? Math.round(t.bpm) + ' bpm' : '' })]));
+        var selected = (S.track ? S.track.id : '') === t.id;
+        var row = el('div', { class: 're-track' + (selected ? ' on' : ''), 'data-track-id': t.id }, [
+          el('i', { html: ic('audio') }), el('span', { text: t.title }),
+          el('small', { text: t.bpm ? Math.round(t.bpm) + ' bpm' : '' }),
+          t.id ? el('button', { type: 'button', class: 're-track-action re-track-play', text: 'Play', 'aria-label': 'Play ' + t.title, onclick: function (e) { e.stopPropagation(); previewTrack(t, e.currentTarget); } }) : null,
+          el('button', { type: 'button', class: 're-track-action re-track-apply', text: selected ? 'Applied' : 'Apply', disabled: selected, onclick: function () {
+            stopPreview(); stopTrackPreview(); S.track = t.id ? t : null; changed(); toolAudio();
+          } })
+        ]);
+        b.appendChild(row);
       });
-      b.appendChild(el('button', { type: 'button', class: 're-track re-own', onclick: function () { S.ownInput.click(); } }, [el('i', { html: ic('add') }), el('span', { text: 'Your music…' }), el('small', { text: 'MP3, M4A' })]));
+      b.appendChild(el('button', { type: 'button', class: 're-track re-own', onclick: function () { stopTrackPreview(); S.ownInput.click(); } }, [el('i', { html: ic('add') }), el('span', { text: 'Your music…' }), el('small', { text: 'MP3, M4A' })]));
     });
   }
   function toolText(item) {
