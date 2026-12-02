@@ -59,17 +59,17 @@ const srv = http.createServer((req, res) => {
   let st = await pg.evaluate(() => PGReel.state()); console.log('editor:', JSON.stringify(st));
   await pg.screenshot({ path: '/tmp/s22_editor.png' });
   // Step 131: auditioning music must not change the selected default track.
-  const trackBeforePreview = PGReel.state().track.id;
+  const trackBeforePreview = await pg.evaluate(() => PGReel.state().track.id);
   await pg.click('.re-tool[data-tool=audio]');
   await pg.waitForSelector('.re-track-play');
   const musicChoices = await pg.locator('.re-track-play').count();
   if (musicChoices !== 20) throw new Error('The Audio picker should offer all 20 library tracks; found ' + musicChoices);
   await pg.locator('.re-track-play').first().click();
   await pg.waitForFunction(() => { const b = document.querySelector('.re-track-play'); return b && b.textContent === 'Stop'; }, null, { timeout: 10000 });
-  if (PGReel.state().track.id !== trackBeforePreview) throw new Error('Previewing a track must not apply it');
+  if (await pg.evaluate(() => PGReel.state().track.id) !== trackBeforePreview) throw new Error('Previewing a track must not apply it');
   const applyId = await pg.locator('.re-track[data-track-id]').evaluateAll((rows, current) => rows.find(r => r.dataset.trackId !== current).dataset.trackId, trackBeforePreview);
   await pg.locator('.re-track[data-track-id="' + applyId + '"] .re-track-apply').click();
-  if (PGReel.state().track.id !== applyId) throw new Error('Apply should set the selected music track');
+  if (await pg.evaluate(() => PGReel.state().track.id) !== applyId) throw new Error('Apply should set the selected music track');
   await pg.click('.re-sh-done');
   console.log('Reel music: six unique template defaults | all 20 tracks can be previewed before applying');
   // text
