@@ -43,6 +43,20 @@ const srv = http.createServer((req, res) => {
   await pg.addInitScript(() => { try { localStorage.setItem('pg_storyq_' + location.pathname.split('/').pop(), '1'); } catch (e) {} });
   const go = async () => { await pg.goto('http://localhost:8862/g/' + pub.galleryId + '?couple=' + ck); await pg.waitForSelector('#pgBoot.hide', { state: 'attached' }); await pg.waitForTimeout(700); };
   await go();
+  // Dashboard is a focused screen: hide the global app header, but keep its own Back control.
+  await pg.evaluate(() => PGDashboard.open());
+  await pg.waitForSelector('#view-dashboard.active .pg-dash-back');
+  const dashboardHeader = await pg.evaluate(() => ({
+    view: document.body.dataset.view,
+    headerDisplay: getComputedStyle(document.querySelector('.mk-header')).display,
+    backVisible: (() => { const r = document.querySelector('#view-dashboard .pg-dash-back').getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(document.querySelector('#view-dashboard .pg-dash-back')).visibility !== 'hidden'; })()
+  }));
+  check(dashboardHeader.view === 'dashboard' && dashboardHeader.headerDisplay === 'none' && dashboardHeader.backVisible,
+    'Dashboard hides the logo, theme and menu header while keeping its Back button visible ' + JSON.stringify(dashboardHeader));
+  await pg.click('#view-dashboard .pg-dash-back');
+  await pg.waitForTimeout(250);
+  check(await pg.evaluate(() => document.body.dataset.view !== 'dashboard' && getComputedStyle(document.querySelector('.mk-header')).display !== 'none'),
+    'Dashboard Back returns to the app with its header visible');
   // 2. star on a slow connection: shows at once, the sheet stays clear, a bar runs; three quick taps end as one saved choice
   slow = 1500;
   await pg.evaluate(() => openCollection('Haldi', 2)); await pg.waitForTimeout(600);
