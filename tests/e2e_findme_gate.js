@@ -72,19 +72,20 @@ const srv = http.createServer((req, res) => {
   {
     const store = {}; store['pg_guest_' + gid] = JSON.stringify({ guestId: join.guestId, guestKey: join.guestKey, name: 'Ravi Kumar' });
     const ctx = await ctxOf(); const testPg = await open(ctx, '/g/' + gid, store);
+    const checkpoint = async (label, fn) => {
+      try { return await fn(); }
+      catch (e) { console.log('FAIL checkpoint ' + label + ': ' + (e && e.stack || e)); throw e; }
+    };
     const signature = () => testPg.evaluate(() => {
       const s = document.querySelector('.pggt-sheet');
       return { shown: s.classList.contains('show'), title: s.querySelector('h3').textContent, body: s.querySelector('p:not(.pggt-eyebrow)').textContent, button: s.querySelector('[data-a="find"]').textContent };
     });
     const closeGate = async () => {
-      await testPg.locator('.pggt-sheet [data-a="x"]').click();
-      await testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' });
-      // The menu closes with a 320 ms transition. Wait for its overlay to be
-      // removed before opening it again, otherwise the exiting overlay can
-      // intercept the next menu click in WebKit/Chromium.
-      await testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' });
+      await checkpoint('close gate button', () => testPg.locator('.pggt-sheet [data-a="x"]').click());
+      await checkpoint('gate hidden', () => testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' }));
+      await checkpoint('menu overlay detached', () => testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' }));
     };
-    await testPg.evaluate(() => pgOpenEvent('Wedding Highlights'));
+    await checkpoint('open Wedding Highlights', () => testPg.evaluate(() => pgOpenEvent('Wedding Highlights')));
     check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
     await testPg.evaluate(() => {
       const openEvent = GALLERY.events.find(e => !e.isHighlights && e.name !== 'Wedding Highlights');
@@ -92,31 +93,31 @@ const srv = http.createServer((req, res) => {
     });
     const openName = await testPg.evaluate(() => window.__openEventName || '');
     if (openName) {
-      await testPg.evaluate(name => pgOpenEvent(name), openName);
+      await checkpoint('open unrestricted event', () => testPg.evaluate(name => pgOpenEvent(name), openName));
       check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active') && CURRENT_SET === window.__openEventName), 'guest before Find me can open an event the couple left open');
     } else check(false, 'test fixture has an event to leave open');
-    await testPg.evaluate(() => switchView('hub'));
-    await testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3)));
+    await checkpoint('return to hub', () => testPg.evaluate(() => switchView('hub')));
+    await checkpoint('open reel from hub', () => testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3))));
     const reelGate = await signature(); check(reelGate.shown && reelGate.title === 'Find yourself first' && reelGate.button === 'Find me', 'Reel: shared Find yourself first gate');
     await closeGate();
     // Burger-menu routes must use the same gate as the Hub cards.
-    await testPg.evaluate(() => PGMenu.open());
-    await testPg.getByRole('button', { name: 'Make a reel' }).click(); await testPg.waitForTimeout(180);
+    await checkpoint('open burger menu', () => testPg.evaluate(() => PGMenu.open()));
+    await checkpoint('click menu Make a reel', () => testPg.getByRole('button', { name: 'Make a reel' }).click()); await testPg.waitForTimeout(180);
     const menuReelGate = await signature(); check(menuReelGate.shown && menuReelGate.title === reelGate.title && menuReelGate.body === reelGate.body && menuReelGate.button === reelGate.button, 'Burger menu Make a reel: same Find me gate');
     await closeGate();
     await testPg.evaluate(() => PGMenu.open());
-    await testPg.getByRole('button', { name: 'Make a post' }).click(); await testPg.waitForTimeout(180);
+    await checkpoint('click menu Make a post', () => testPg.getByRole('button', { name: 'Make a post' }).click()); await testPg.waitForTimeout(180);
     const menuPostGate = await signature(); check(menuPostGate.shown && menuPostGate.title === reelGate.title && menuPostGate.body === reelGate.body && menuPostGate.button === reelGate.button, 'Burger menu Make a post: same Find me gate');
     await closeGate();
-    await testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3)));
+    await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
     await closeGate();
     // Add a moment is not part of the Find me gate. A named guest can submit it;
     // the couple's approval controls whether it appears in Root Moment.
-    await testPg.click('#pgcUpload');
+    await checkpoint('click Add a moment', () => testPg.click('#pgcUpload'));
     check(await testPg.locator('#upSheet.show').count() === 1, 'Add a moment: opens for a named guest before Find me');
-    await testPg.click('#upClose');
-    await testPg.evaluate(() => pgOpenEvent('Haldi')); const eventGate = await signature();
+    await checkpoint('close Add a moment', () => testPg.click('#upClose'));
+    await checkpoint('open gated Haldi event', () => testPg.evaluate(() => pgOpenEvent('Haldi'))); const eventGate = await signature();
     check(eventGate.shown && eventGate.title === reelGate.title && eventGate.body === reelGate.body && eventGate.button === reelGate.button, 'Events: exactly the same Find me message');
     await closeGate(); await ctx.close();
   }
