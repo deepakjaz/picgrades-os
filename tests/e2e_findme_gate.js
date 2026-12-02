@@ -47,6 +47,17 @@ const srv = http.createServer((req, res) => {
   let sh = await pg.evaluate(() => { const s = document.querySelector('.pggt-sheet'); return { show: s.classList.contains('show'), txt: s.innerText, view: document.querySelector('.pg-view.active').id }; });
   check(sh.show && /Find yourself/.test(sh.txt) && /our photographer has captured you/.test(sh.txt) && sh.view !== 'view-event', 'tapping Haldi → privacy message, Haldi stays closed');
   check((sh.txt.match(/our photographer has captured you/g) || []).length === 1, 'the photographer sentence appears only once');
+  // Face search disabled: Find me cannot run, so show the private-photo message and public Highlights only.
+  await pg.evaluate(() => { GALLERY.faceSearch = false; });
+  await pg.evaluate(() => pgOpenEvent('Sangeet')); await pg.waitForTimeout(250);
+  const noFaceSearch = await pg.evaluate(() => {
+    const s = document.querySelector('.pggt-sheet');
+    return { title: s.querySelector('h3').textContent, find: !!s.querySelector('[data-a="find"]'), highlights: !!s.querySelector('[data-a="hl"]'), text: s.innerText };
+  });
+  check(noFaceSearch.title === 'These photos are private' && !noFaceSearch.find && noFaceSearch.highlights,
+    'face search off: private message, no unusable Find me button, Wedding Highlights remain available');
+  await pg.evaluate(() => { GALLERY.faceSearch = true; });
+  await pg.click('.pggt-sheet [data-a="x"]');
   await shot(pg, '2-privacy');
   await pg.click('.pggt-sheet [data-a="hl"]'); await pg.waitForTimeout(500);
   check(await pg.evaluate(() => document.querySelector('.pg-view.active').id === 'view-event' && document.getElementById('pgxTitle').textContent === 'Wedding Highlights'), '"See the Wedding Highlights" opens them');
