@@ -131,11 +131,13 @@ const srv = http.createServer((req, res) => {
     check(menuLabels.some(x => /Find me/.test(x)) && menuLabels.some(x => /Make a reel/.test(x)) && menuLabels.some(x => /Make a post/.test(x)),
       'burger menu: Find me, Make a reel and Make a post are available');
     await checkpoint('click Make a reel in menu', () => testPg.locator('.pgmenu .pgmenu-i').filter({ hasText: 'Make a reel' }).click());
+    await testPg.locator('.pggt-sheet.show').waitFor({ state: 'visible' });
     const menuReelGate = await signature();
     check(menuReelGate.shown && menuReelGate.title === 'Find yourself first', 'burger Make a reel is gated before Find me');
     await closeGate();
     await checkpoint('reopen burger menu', () => testPg.evaluate(() => PGMenu.open()));
     await checkpoint('click Make a post in menu', () => testPg.locator('.pgmenu .pgmenu-i').filter({ hasText: 'Make a post' }).click());
+    await testPg.locator('.pggt-sheet.show').waitFor({ state: 'visible' });
     const menuPostGate = await signature();
     check(menuPostGate.shown && menuPostGate.title === 'Find yourself first', 'burger Make a post is gated before Find me');
     await closeGate();
