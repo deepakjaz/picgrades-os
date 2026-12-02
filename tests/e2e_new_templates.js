@@ -118,10 +118,10 @@ const srv = http.createServer((req, res) => {
       const r = await fr.evaluate(() => {
         const root = document.getElementById('screen').getBoundingClientRect(), mid = root.left + root.width / 2;
         const x = k => { const el = document.querySelector('[data-header-item="' + k + '"]'); if (!el) return null; const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
-        return { logo: x('logo'), findme: x('findme'), width: root.width, mid };
+        return { logo: x('logo'), findme: x('findme'), menu: x('menu'), width: root.width, mid };
       });
-      ok(r.width > 0 && r.logo != null && r.findme != null, 'More: the embedded template renders Logo and Find me (' + JSON.stringify(r) + ')');
-      ok(Math.abs(r.logo-r.mid)<8 && r.findme<r.mid, 'More: Logo is centred and Find me is on the left (' + JSON.stringify(r) + ')');
+      ok(r.width > 0 && r.logo != null && r.findme != null && r.menu != null, 'More: the embedded template renders Logo and Find me (' + JSON.stringify(r) + ')');
+      ok(Math.abs(r.logo-r.mid)<8 && r.findme<r.mid && r.menu>r.mid, 'More: Logo is centred and Find me is on the left (' + JSON.stringify(r) + ')');
       await pg.close(); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
   console.log('page errors: ' + JSON.stringify(errors)); ok(errors.length === 0, 'no page errors');
