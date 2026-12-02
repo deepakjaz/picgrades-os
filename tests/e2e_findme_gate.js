@@ -74,11 +74,20 @@ const srv = http.createServer((req, res) => {
     const openName = await testPg.evaluate(() => window.__openEventName || '');
     if (openName) {
       await testPg.evaluate(name => pgOpenEvent(name), openName);
-      check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active') && document.getElementById('pgxTitle').textContent === window.__openEventName), 'guest before Find me can open an event the couple left open');
+      check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active') && CURRENT_SET === window.__openEventName), 'guest before Find me can open an event the couple left open');
     } else check(false, 'test fixture has an event to leave open');
     await testPg.evaluate(() => switchView('hub'));
     await testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3)));
     const reelGate = await signature(); check(reelGate.shown && reelGate.title === 'Find yourself first' && reelGate.button === 'Find me', 'Reel: shared Find yourself first gate');
+    await closeGate();
+    // Burger-menu routes must use the same gate as the Hub cards.
+    await testPg.evaluate(() => PGMenu.open());
+    await testPg.getByRole('button', { name: 'Make a reel' }).click(); await testPg.waitForTimeout(180);
+    const menuReelGate = await signature(); check(menuReelGate.shown && menuReelGate.title === reelGate.title && menuReelGate.body === reelGate.body && menuReelGate.button === reelGate.button, 'Burger menu Make a reel: same Find me gate');
+    await closeGate();
+    await testPg.evaluate(() => PGMenu.open());
+    await testPg.getByRole('button', { name: 'Make a post' }).click(); await testPg.waitForTimeout(180);
+    const menuPostGate = await signature(); check(menuPostGate.shown && menuPostGate.title === reelGate.title && menuPostGate.body === reelGate.body && menuPostGate.button === reelGate.button, 'Burger menu Make a post: same Find me gate');
     await closeGate();
     await testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3)));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
