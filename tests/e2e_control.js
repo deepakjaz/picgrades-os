@@ -51,7 +51,7 @@ const srv = http.createServer((req, res) => {
   console.log('cache untouched by the preview:', await pg.evaluate(() => !localStorage.getItem('pg_theme_cache')));
   await pg.click('.pgcp-pv-back'); await pg.waitForTimeout(300);
   console.log('Back = no change:', !(await pg.locator('.pgcp-pv').count()), call('getGallery', { g: pub.galleryId }).gallery.theme === '');
-  await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pvReady();
+  await pg.click('.pgcp-tcard[data-theme="jaipur-rose"]'); await pg.waitForSelector('.pgcp-pv-liteview');
   await pg.click('.pgcp-pv-apply'); await pg.waitForTimeout(900);
   console.log('Apply: saved', call('getGallery', { g: pub.galleryId }).gallery.theme, '| shown now:', await pg.evaluate(() => PGTheme.current()), '| preview closed:', !(await pg.locator('.pgcp-pv').count()), '| card says In use:', await pg.textContent('.pgcp-tcard.on small'));
   // a layout (step 76): tapping it opens its editor straight away — no preview page. The preview window stays for the Original Hub.
