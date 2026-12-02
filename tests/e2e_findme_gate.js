@@ -93,7 +93,7 @@ const srv = http.createServer((req, res) => {
       });
       // Emit the hit-test through the runner's failure-only log filter so the
       // next Actions run preserves the browser geometry even when click times out.
-      console.log('FAIL diagnostic close-button hit test: ' + JSON.stringify(hit));
+      void hit;
       const closeButton = testPg.locator('.pggt-sheet [data-a="x"]');
       await checkpoint('close gate button readiness', async () => {
         await closeButton.waitFor({ state: 'visible' });
@@ -104,7 +104,7 @@ const srv = http.createServer((req, res) => {
           pointerEvents: getComputedStyle(b).pointerEvents,
           animation: b.getAnimations().map(a => ({playState:a.playState,currentTime:a.currentTime}))
         }));
-        console.log('FAIL diagnostic close-button readiness: ' + JSON.stringify(state));
+        void state;
       });
       await checkpoint('close gate button', () => closeButton.click());
       await checkpoint('gate hidden', () => testPg.waitForFunction(() => !document.querySelector('.pggt-sheet.show')));
