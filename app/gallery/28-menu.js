@@ -25,10 +25,6 @@
       if (k === 'rooms' && !on('notes')) return;
       L.push([navIcon(k), t, () => { const a = document.querySelector('.tkg-nav-item[data-nav="' + k + '"]'); if (a) a.click(); }, v === k]);
     });
-    // Make a reel is available from the menu for every role, not only from the Hub card.
-    L.push(['h', 'Create']);
-    L.push([IC.share, 'Make a reel', () => { const b = document.getElementById('pghReel'); if (b) b.click(); }]);
-    L.push([IC.share, 'Make a post', () => { const b = document.getElementById('pgcPost'); if (b) b.click(); }]);
     L.push(['h', 'Your photos']);
     const fm = document.querySelector('[data-findme]');
     if (fm && on('findme') && GALLERY && GALLERY.faceSearch) L.push([IC.find, window.PGRules && PGRules.found() && !PGRules.free() ? 'Your photos' : 'Find me', () => fm.click()]);
