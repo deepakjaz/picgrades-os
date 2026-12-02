@@ -35,7 +35,7 @@
     return {
       pg: 'studio-data',
       names: tune.names || data.names || '', date: tune.date || [data.date, data.place].filter(Boolean).join(' · '), texts: tune.texts || {},
-      frame: tune.frame || {}, colors: tune.colors || {},
+      frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {},
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
       dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark'
