@@ -81,6 +81,17 @@ const srv = http.createServer((req, res) => {
       return { shown: s.classList.contains('show'), title: s.querySelector('h3').textContent, body: s.querySelector('p:not(.pggt-eyebrow)').textContent, button: s.querySelector('[data-a="find"]').textContent };
     });
     const closeGate = async () => {
+      const hit = await testPg.evaluate(() => {
+        const b = document.querySelector('.pggt-sheet [data-a="x"]');
+        if (!b) return { exists: false };
+        const r = b.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { exists: true, rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+          sheet: getComputedStyle(b.closest('.pggt-sheet')).transform,
+          pointerEvents: getComputedStyle(b).pointerEvents,
+          topElement: top && (top.tagName + (top.className && '.' + String(top.className).replace(/\\s+/g, '.'))),
+          topIsButton: !!(top && (top === b || b.contains(top))) };
+      });
+      console.log('Find me close-button hit test:', JSON.stringify(hit));
       await checkpoint('close gate button', () => testPg.locator('.pggt-sheet [data-a="x"]').click());
       await checkpoint('gate hidden', () => testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' }));
       await checkpoint('menu overlay detached', () => testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' }));
@@ -100,14 +111,14 @@ const srv = http.createServer((req, res) => {
     await checkpoint('open reel from hub', () => testPg.evaluate(() => pgOpenReel(GALLERY.events[0].photos.slice(0, 3))));
     const reelGate = await signature(); check(reelGate.shown && reelGate.title === 'Find yourself first' && reelGate.button === 'Find me', 'Reel: shared Find yourself first gate');
     await closeGate();
-    // Burger-menu routes must use the same gate as the Hub cards.
+    // The burger menu offers Find me only; Reel and Post stay on their Hub cards.
     await checkpoint('open burger menu', () => testPg.evaluate(() => PGMenu.open()));
-    await checkpoint('click menu Make a reel', () => testPg.getByRole('button', { name: 'Make a reel' }).click()); await testPg.waitForTimeout(180);
-    const menuReelGate = await signature(); check(menuReelGate.shown && menuReelGate.title === reelGate.title && menuReelGate.body === reelGate.body && menuReelGate.button === reelGate.button, 'Burger menu Make a reel: same Find me gate');
-    await closeGate();
-    await testPg.evaluate(() => PGMenu.open());
-    await checkpoint('click menu Make a post', () => testPg.getByRole('button', { name: 'Make a post' }).click()); await testPg.waitForTimeout(180);
-    const menuPostGate = await signature(); check(menuPostGate.shown && menuPostGate.title === reelGate.title && menuPostGate.body === reelGate.body && menuPostGate.button === reelGate.button, 'Burger menu Make a post: same Find me gate');
+    const menuLabels = await testPg.locator('.pgmenu .pgmenu-i').allTextContents();
+    check(menuLabels.some(x => /Find me/.test(x)) && !menuLabels.some(x => /Make a reel|Make a post/.test(x)),
+      'burger menu: Find me is available; Make a reel and Make a post are absent');
+    await checkpoint('close burger menu', () => testPg.evaluate(() => PGMenu.close()));
+    await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
+    const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
     await closeGate();
     await checkpoint('open post from hub', () => testPg.evaluate(() => pgOpenPost(GALLERY.events[0].photos.slice(0, 3))));
     const postGate = await signature(); check(postGate.shown && postGate.title === reelGate.title && postGate.body === reelGate.body && postGate.button === reelGate.button, 'Post: exactly the same Find me message');
