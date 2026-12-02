@@ -120,10 +120,21 @@ function pgCheckMyPosts() {
 // ---------- upload to Root Moment ----------
 (function pgUpload() {
   const $ = (id) => document.getElementById(id); let files = [];
-  // Add a moment is open to every named guest; the couple decides what appears in Root Moment.
-  const open = () => pgNeedGuest(() => {
-    files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show');
-  }, 'Tell us who you are to share your moments.');
+  // Guests must complete Find me before adding a moment; couple and staff can always open it.
+  const open = () => {
+    const needsFindMe = !pgIsCouple() && !pgIsStaff() && GALLERY && GALLERY.faceSearch &&
+      (GALLERY.features || {}).findme !== 'off' && !GALLERY.found && !pgStore('found');
+    if (needsFindMe) {
+      pgNeedGuest(() => {
+        if (window.PGGate) PGGate.askFindMe('Add a moment');
+        else document.querySelector('[data-findme]')?.click();
+      }, 'Tell us who you are before adding a moment.');
+      return;
+    }
+    pgNeedGuest(() => {
+      files = []; $('upList').innerHTML = ''; $('upGo').disabled = true; $('upForm').classList.remove('hidden'); $('upDone').classList.add('hidden'); $('upStatus').textContent = ''; $('upBackdrop').classList.add('show'); $('upSheet').classList.add('show');
+    }, 'Tell us who you are to share your moments.');
+  };
   const close = () => { $('upBackdrop').classList.remove('show'); $('upSheet').classList.remove('show'); };
   $('pgcUpload').addEventListener('click', open); $('pgmAdd').addEventListener('click', open);
   $('upClose').addEventListener('click', close); $('upBackdrop').addEventListener('click', close);
