@@ -307,7 +307,51 @@
     return { names: 'Anika & Rohan', date: '14 December 2026', place: 'Udaipur', studio: '', cover: r('cover', 3), pool: r('hl', 6), loved: [], notes: [], couple: undefined, demo: true,
       events: [ev('Getting ready', 'ready', 5), ev('Sangeet', 'sangeet', 4), ev('Wedding', 'wedding', 6), ev('Reception', 'reception', 3)], can: { findme: true, reel: true, post: true, memory: true } }; })();
   const PAGES = [['hub', 'Hub'], ['gallery', 'Events'], ['event', 'Event'], ['photo', 'Photo'], ['moments', 'Moments'], ['rooms', 'Notes']];
+  function lightLookPreview(want, box) {
+    const themes = window.PGTheme ? PGTheme.list() : [];
+    const pk = want.pages ? Object.keys(want.pages)[0] : null;
+    const themeId = 'theme' in want ? want.theme : (GALLERY.theme || '');
+    const t = themes.find(x => x.id === themeId) || ORIGINAL_T;
+    const style = pk ? want.pages[pk] : '';
+    const pageName = pk ? PAGE_DEFS[pk].title : 'Wedding home';
+    const styleName = pk ? PAGE_DEFS[pk].styles[style][0] : '';
+    const wrap = h('div', 'pgcp-pv pgcp-pv-lite'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Preview');
+    wrap.innerHTML = '<div class="pgcp-pv-top"><button type="button" class="pgcp-pv-back" aria-label="Back">‹ Back</button><div class="pgcp-pv-name"></div><button type="button" class="pgcp-pv-size" aria-label="Preview on a phone or a laptop"></button><button type="button" class="pgcp-pv-dark" aria-pressed="false">Dark</button></div>' +
+      '<div class="pgcp-pv-stage"><div class="pgcp-pv-phone"><div class="pgcp-pv-liteview"></div></div></div>' +
+      '<div class="pgcp-pv-foot"><p class="pgcp-pv-note">A sample preview — the full wedding app is not loaded.</p><div class="pgcp-pv-acts"><button type="button" class="mk-btn-peach ios-wide pgcp-pv-apply">' + (ROLE === 'demo' ? 'Apply on this phone' : 'Apply to the wedding') + '</button></div></div>';
+    const phone = wrap.querySelector('.pgcp-pv-phone'), view = wrap.querySelector('.pgcp-pv-liteview');
+    const state = { dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark' };
+    const escAttr = v => String(v || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    const render = () => {
+      const L = t.light || ORIGINAL_T.light, D = t.dark || {};
+      const bg = state.dark ? (D.bg || '#171513') : L.bg, surface = state.dark ? (D.surface || '#24211f') : L.surface;
+      const ink = state.dark ? (D.ink || '#f5eee8') : L.ink, muted = state.dark ? (D.ink2 || '#b8ada4') : L.ink2;
+      const line = state.dark ? (D.line || '#403a35') : L.line, accent = L.accent || '#b8431d';
+      view.style.cssText = '--lp-bg:'+bg+';--lp-card:'+surface+';--lp-ink:'+ink+';--lp-muted:'+muted+';--lp-line:'+line+';--lp-accent:'+accent+';font-family:'+JSON.stringify(t.fonts && t.fonts.body || 'Inter')+';background:'+bg+';color:'+ink;
+      const title = esc(GALLERY.title || 'Anika & Rohan'), img = coverPhoto();
+      if (pk) {
+        const sample = styleCard(pk, style, false).querySelector('.pgcp-mini');
+        view.innerHTML = '<div class="pgcp-lp-head"><small>'+esc(pageName)+'</small><b>'+esc(styleName)+'</b></div><div class="pgcp-lp-page"><h2>'+esc(GALLERY.title || 'Wedding moments')+'</h2><p>'+esc(PAGE_DEFS[pk].styles[style][1])+'</p><div class="pgcp-lp-style"></div></div>';
+        view.querySelector('.pgcp-lp-style').appendChild(sample);
+      } else {
+        view.innerHTML = '<div class="pgcp-lp-hero" style="'+(img ? 'background-image:linear-gradient(0deg,rgba(0,0,0,.48),transparent),url(\''+escAttr(img)+'\')' : '')+'"><span>'+title+'</span><small>Our wedding</small></div><div class="pgcp-lp-body"><small>THE CELEBRATION</small><h2>'+title+'</h2><p>Every moment, together.</p><div class="pgcp-lp-cards"><i></i><i></i><i></i></div><div class="pgcp-lp-nav"><i></i><i></i><i></i></div></div>';
+      }
+    };
+    const dk = wrap.querySelector('.pgcp-pv-dark'), paintDark = () => { dk.textContent = state.dark ? 'Light' : 'Dark'; dk.setAttribute('aria-pressed', state.dark ? 'true' : 'false'); };
+    dk.addEventListener('click', () => { state.dark = !state.dark; paintDark(); render(); }); paintDark();
+    const size = wrap.querySelector('.pgcp-pv-size'); let dev = 'phone';
+    const fit = () => { const stage=wrap.querySelector('.pgcp-pv-stage'), r=stage.getBoundingClientRect(), W=dev==='phone'?390:900, H=dev==='phone'?720:620, k=Math.min(r.width/W,r.height/H,1); phone.classList.toggle('laptop',dev==='laptop'); phone.style.width=Math.floor(W*k)+'px'; phone.style.height=Math.floor(H*k)+'px'; view.style.width='100%'; };
+    size.textContent='Laptop'; size.addEventListener('click',()=>{dev=dev==='phone'?'laptop':'phone';size.textContent=dev==='phone'?'Laptop':'Phone';fit();});
+    const close=()=>wrap.remove(); wrap.querySelector('.pgcp-pv-back').addEventListener('click',close);
+    const same = pk ? style === curStyle(pk) : themeId === (GALLERY.theme || '');
+    const ap=wrap.querySelector('.pgcp-pv-apply'); if(same){ap.textContent='This is in use now';ap.disabled=true;}
+    ap.addEventListener('click',()=>{const part=pk?{pages:JSON.stringify({[pk]:style})}:{theme:themeId};ap.disabled=true;ap.textContent='Applying…';saveLook(part,box,ok=>{if(ok)close();else{ap.disabled=false;ap.textContent=ROLE==='demo'?'Apply on this phone':'Apply to the wedding';}});});
+    document.body.appendChild(wrap); render(); fit();
+    window.addEventListener('resize',fit);
+  }
+
   function preview(want, box) {
+    if ('theme' in want || want.pages) return lightLookPreview(want, box);
     const themes = window.PGTheme ? PGTheme.list() : [], layouts = window.PGLayout ? PGLayout.list() : [];
     const lay = 'layout' in want ? layouts.find(x => x.id === want.layout) || null : layouts.find(x => x.id === GALLERY.layout) || null;
     // a layout comes with its own theme; "Keep my theme" tries it with the wedding's current theme instead
