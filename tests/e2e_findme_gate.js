@@ -76,7 +76,14 @@ const srv = http.createServer((req, res) => {
       const s = document.querySelector('.pggt-sheet');
       return { shown: s.classList.contains('show'), title: s.querySelector('h3').textContent, body: s.querySelector('p:not(.pggt-eyebrow)').textContent, button: s.querySelector('[data-a="find"]').textContent };
     });
-    const closeGate = async () => { await testPg.locator('.pggt-sheet [data-a="x"]').click(); await testPg.waitForTimeout(80); };
+    const closeGate = async () => {
+      await testPg.locator('.pggt-sheet [data-a="x"]').click();
+      await testPg.locator('.pggt-sheet').waitFor({ state: 'hidden' });
+      // The menu closes with a 320 ms transition. Wait for its overlay to be
+      // removed before opening it again, otherwise the exiting overlay can
+      // intercept the next menu click in WebKit/Chromium.
+      await testPg.locator('.pgmenu-wrap').waitFor({ state: 'detached' });
+    };
     await testPg.evaluate(() => pgOpenEvent('Wedding Highlights'));
     check(await testPg.evaluate(() => !document.querySelector('.pggt-sheet.show') && document.getElementById('view-event').classList.contains('active')), 'guest before Find me can open Wedding Highlights');
     await testPg.evaluate(() => {
