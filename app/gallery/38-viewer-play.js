@@ -42,7 +42,7 @@
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); } catch (e) {}
     if (window.showToast) showToast('Slideshow · tap the photo to stop');
   }
-  function stop() { if (!timer) return; clearInterval(timer); timer = null; paint(); try { if (lock) lock.release(); } catch (e) {} lock = null; }
+  function stop() { if (!timer) return; clearInterval(timer); timer = null; window.pgvStoppedAt = Date.now(); document.body.classList.remove('pgv-clean'); paint(); try { if (lock) lock.release(); } catch (e) {} lock = null; }
   btn.addEventListener('click', e => { e.stopPropagation(); if (timer) stop(); else play(); });
   // the guest takes over: any touch on the photos or the filmstrip, a key, or leaving the viewer
   ['pointerdown', 'touchstart', 'wheel'].forEach(ev => view.addEventListener(ev, e => { if (timer && !btn.contains(e.target)) stop(); }, { passive: true }));

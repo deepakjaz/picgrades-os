@@ -4056,3 +4056,10 @@ html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
 .pgpub-warn .pgpub-wgo{background:var(--ink);color:var(--bg-cream,#fff);border-color:transparent}
 /* step 149: Colour Splash is only dark — no light/dark button in the top bar */
 body.pg-only-dark #pgModeBtn{display:none!important}
+/* step 151: slideshow — only the photos: the filmstrip, the icons, the top bar and the counter fade away while it plays,
+   and come back when it stops (a tap, a key or leaving) */
+body.pgv-playing .mk-filmstrip-rail,body.pgv-playing #pgvTop,body.pgv-playing #pgvBar,body.pgv-playing .mk-counter-pill,
+body.pgv-playing .mk-header,body.pgv-playing .tkg-global-nav,body.pgv-playing .mk-actions-wrap,body.pgv-playing .pgv-arrow,
+body.pgv-playing .pgv-nav,body.pgv-playing .pg-viewdir,body.pgv-playing .pgv-info-panel,body.pgv-playing .pgs-findme{opacity:0!important;pointer-events:none!important;transition:opacity .4s ease!important}
+body.pgv-playing #view-root{cursor:none}
+.mk-filmstrip-rail,#pgvTop,#pgvBar,.mk-counter-pill{transition:opacity .3s ease}
