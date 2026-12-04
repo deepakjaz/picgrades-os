@@ -42,6 +42,10 @@ h4{margin:14px 0 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:upperc
 #screen.desk #bdrop{display:block;position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.15)}
 #screen.desk:not(.wide) #vp,#screen.desk:not(.wide) #ov{left:0!important;right:0!important;margin:0 auto!important;width:390px!important;zoom:1.35;box-shadow:0 0 0 1px #ffffff22,0 30px 60px #0008}
 #screen.desk #vp{background:var(--bg)}
+/* step 152 (Deepak): a laptop arch made for wide screens — the whole carved wall covers the hero and the couple photo sits in its opening; phones keep their arch */
+#vp .rt-desk{display:none}
+@container (min-width:900px){#vp [data-hero].rt-real{height:min(100cqh,960px)!important}#vp [data-hero].rt-real .rzoom{display:none!important}#vp [data-hero].rt-real .rt-desk{display:block;position:absolute;inset:0;overflow:hidden}
+#vp .rt-desk-in{position:absolute;left:50%;top:50%;width:max(100%,calc(min(100cqh,960px) * 1.7917));transform:translate(-50%,-50%)}}
 @media (prefers-reduced-motion:reduce){#screen *,#screen *:before,#screen *:after{animation:none!important;transition:none!important}#screen .wgrid{display:none}#screen .lglow,#screen .bulb,#screen .crys{opacity:1!important}#screen .rise{opacity:1;transform:none}}
 
 
@@ -221,7 +225,7 @@ h4{margin:14px 0 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:upperc
 <script>
 const PH={};
 const DEMO_IMG=["/app/demo-wedding/cover-1-l.webp", "/app/demo-wedding/sangeet-1-l.webp", "/app/demo-wedding/wedding-1-l.webp", "/app/demo-wedding/reception-1-l.webp", "/app/demo-wedding/hl-1-l.webp", "/app/demo-wedding/ready-1-l.webp", "/app/demo-wedding/cover-2-l.webp", "/app/demo-wedding/sangeet-2-l.webp", "/app/demo-wedding/wedding-2-l.webp", "/app/demo-wedding/reception-2-l.webp", "/app/demo-wedding/hl-2-l.webp", "/app/demo-wedding/ready-2-l.webp", "/app/demo-wedding/cover-3-l.webp", "/app/demo-wedding/sangeet-3-l.webp", "/app/demo-wedding/wedding-3-l.webp", "/app/demo-wedding/reception-3-l.webp", "/app/demo-wedding/hl-3-l.webp", "/app/demo-wedding/ready-3-l.webp", "/app/demo-wedding/sangeet-4-l.webp", "/app/demo-wedding/wedding-4-l.webp", "/app/demo-wedding/hl-4-l.webp", "/app/demo-wedding/ready-4-l.webp", "/app/demo-wedding/wedding-5-l.webp", "/app/demo-wedding/hl-5-l.webp", "/app/demo-wedding/ready-5-l.webp", "/app/demo-wedding/wedding-6-l.webp", "/app/demo-wedding/hl-6-l.webp"];
-const REF=[];const AST={"arch": "/app/templates/assets/fce4069dad03.webp", "toran": "/app/templates/assets/ba9176a59ae0.webp", "bell": "/app/templates/assets/f19b796d1c7f.webp", "diya": "/app/templates/assets/d633f51e23db.webp", "brocade": "/app/templates/assets/bd5233ed6787.webp", "lotus": "/app/templates/assets/e8a0f6af7ac0.webp", "cut_haldi": "/app/templates/assets/15e1c5ee8ac4.webp", "cut_mehendi": "/app/templates/assets/1e5bb2c60852.webp", "cut_sangeet": "/app/templates/assets/5bdba5ab1893.webp", "cut_reception": "/app/templates/assets/55a0945ab888.webp", "grapes": "/app/templates/assets/f9cea01dad43.webp", "chandelier": "/app/templates/assets/c3ddac67ffbf.webp", "aartilamp": "/app/templates/assets/8a1fca4eaffe.webp", "marble": "/app/templates/assets/bd2c1e7c8dc0.webp", "lake": "/app/templates/assets/837f46111a14.webp"};
+const REF=[];const AST={"arch": "/app/templates/assets/fce4069dad03.webp", "archDesk": "/app/templates/assets/fbb8cf511c1d.webp", "toran": "/app/templates/assets/ba9176a59ae0.webp", "bell": "/app/templates/assets/f19b796d1c7f.webp", "diya": "/app/templates/assets/d633f51e23db.webp", "brocade": "/app/templates/assets/bd5233ed6787.webp", "lotus": "/app/templates/assets/e8a0f6af7ac0.webp", "cut_haldi": "/app/templates/assets/15e1c5ee8ac4.webp", "cut_mehendi": "/app/templates/assets/1e5bb2c60852.webp", "cut_sangeet": "/app/templates/assets/5bdba5ab1893.webp", "cut_reception": "/app/templates/assets/55a0945ab888.webp", "grapes": "/app/templates/assets/f9cea01dad43.webp", "chandelier": "/app/templates/assets/c3ddac67ffbf.webp", "aartilamp": "/app/templates/assets/8a1fca4eaffe.webp", "marble": "/app/templates/assets/bd2c1e7c8dc0.webp", "lake": "/app/templates/assets/837f46111a14.webp"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const S={t:0,ev:5,dark:false,names:'Anika & Rohan',date:'14.12.26 · Surat',paused:false,cols:{}};
 const EVN=['Haldi','Mehendi','Sangeet','Wedding','Reception','Cocktail','Pooja','Baraat','Vidaai','Brunch','Garba','After party'];
@@ -827,13 +831,17 @@ function realT(c){return{...c,col:'venue',render(){const E=evs(),R=c.real||{k:1,
  setTimeout(()=>{const h=document.querySelector('#vp [data-hero]');if(h)h.classList.add('go')},60);
  const mono=`<svg width="54" height="54" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" style="stroke:var(--acc)" stroke-width="1.4"/><circle cx="32" cy="32" r="25" fill="none" style="stroke:var(--acc)" stroke-width=".6"/><line x1="32" y1="18" x2="32" y2="46" style="stroke:var(--acc)" stroke-width=".8"/><text x="20" y="38" text-anchor="middle" font-family="Cormorant Garamond" font-size="17" style="fill:var(--ink)">${nm()[0][0]||''}</text><text x="44" y="38" text-anchor="middle" font-family="Cormorant Garamond" font-size="17" style="fill:var(--ink)">${(nm()[1]||' ')[0]}</text></svg>`;
  return `${ov(`<div class="hdr" data-l="Header"><div class="ib" data-l="Day / Night" onclick="toggleDark()" style="--glass:#00000033;--hdrInk:#fff">${S.dark?ICON.moon:'☀'}</div><div class="ibs"><div class="ib" data-header-item="findme" data-l="Find me" style="--glass:#00000033;--hdrInk:#fff" onclick="toast('Find me · take a selfie to find your photos')">${ICON.face}</div><div class="ib" data-header-item="menu" data-l="Menu" style="--glass:#00000033;--hdrInk:#fff" onclick="toast('Menu')">${ICON.menu}</div></div></div>`)}
-${c.vec?vecHero(c):` <section data-hero data-l="Screen 1 · Image only" style="position:relative;height:${H}px;overflow:hidden;background:${R.bg}">
+${c.vec?vecHero(c):` <section data-hero${R.desk?' class="rt-real"':''} data-l="Screen 1 · Image only" style="position:relative;height:${H}px;overflow:hidden;background:${R.bg}">
   ${R.backdrop?L('Venue view (real)',`<img src="${AST[R.backdrop]}" class="cover" style="object-position:50% 72%" alt="">`,'div',`class="bdv" style="position:absolute;left:0;right:0;top:0;height:${dy+70}px"`):''}
   <div class="rzoom" style="position:absolute;inset:0;transform-origin:${cx}px ${cy}px">
    ${R.inner?L('View through the arch (real)',`<img src="${AST[R.inner]}" class="cover" alt="">`,'div',`style="position:absolute;left:${OPX-2}px;top:${OPY-4}px;width:${OPW+4}px;height:${BOT-OPY+6}px;overflow:hidden"`):''}
    ${L('Couple photo (inside the arch)',`<div class="vph" style="position:absolute;inset:0">${img(c.hero,'cover kb','object-position:'+(c.pos||'50% 30%'))}</div>`,'div',`id="vh" style="position:absolute;left:${OPX-2}px;top:${OPY-4}px;width:${OPW+4}px;height:${BOT-OPY+6}px;overflow:hidden"`)}
    ${L(R.label,`<img src="${AST[R.asset]}" style="width:${dw}px;display:block" alt="">`,'div',`style="position:absolute;left:${dx}px;top:${dy}px;pointer-events:none"`)}
   </div>
+  ${R.desk?`<div class="rt-desk" aria-hidden="false"><div class="rt-desk-in" style="aspect-ratio:${R.desk.ar}">
+   ${L('Couple photo (laptop arch)',`<div class="vph" style="position:absolute;inset:0">${img(c.hero,'cover kb','object-position:'+(c.pos||'50% 30%'))}</div>`,'div',`style="position:absolute;left:${R.desk.op[0]-.4}%;top:${R.desk.op[2]-.4}%;width:${R.desk.op[1]-R.desk.op[0]+.8}%;height:${R.desk.op[3]-R.desk.op[2]+.8}%;overflow:hidden"`)}
+   ${L('Carved sandstone wall (laptop)',`<img src="${AST[R.desk.asset]}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;display:block">`,'div','style="position:absolute;inset:0;pointer-events:none"')}
+  </div></div>`:''}
   <i class="scrollcue" data-l="Scroll cue"></i>
  </section>`}
  <section data-l="Screen 2 · Names" style="padding:46px 20px 10px;text-align:center">
@@ -2478,7 +2486,7 @@ const W4_old={id:'w4',col:'gemini',src:'Gemini',name:'Torchlight · Night Diya',
 /* ===== FINAL PASS 30 Nov: Gemini's 15 templates (laptop full-screen) ===== */
 
 const V1R=realT({id:'v1r',desk:true,name:'Haveli · Silk Thread',venue:'Temple / mandir wedding',note:'Events on a gold silk thread. Real carved arch made with Canva AI.',place:'Mandir Temple',hero:58,film:26,hub:'lotus',fd:'Cormorant Garamond',fb:'Jost',
- real:{asset:'arch',label:'Carved sandstone arch (real)',nw:1760,k:.304,dy:0,h:710,op:[363,1397],apex:535,bot:1894,bg:'radial-gradient(ellipse at 50% 35%,#FFF7EA,#EBD9C2 80%)'},
+ real:{asset:'arch',label:'Carved sandstone arch (real)',desk:{asset:'archDesk',op:[36.2,63.9,21.5,80],ar:2752/1536},nw:1760,k:.304,dy:0,h:710,op:[363,1397],apex:535,bot:1894,bg:'radial-gradient(ellipse at 50% 35%,#FFF7EA,#EBD9C2 80%)'},
  filmFx:'rv-pop',filmShape:'width:290px;height:360px;margin:0 auto;border-radius:145px 145px 14px 14px;border:1.5px solid var(--acc);box-shadow:0 14px 30px #5a2a1033',
  pal:{bg:'#F6ECDF',ink:'#5E1515',acc:'#B8862F',card:'#FFFBF4',soft:'#F1E2CC',line2:'#E2CDA8',muted:'#7A6A5E',nav:'#4A0F0F',navInk:'#F3DDB0',nextInk:'#fff'},
  dpal:{bg:'#1C0E0B',ink:'#F3DDB0',acc:'#D6A049',card:'#2A1510',soft:'#3A1E16',line2:'#4E2C20',muted:'#C9B08A',nav:'#120706',navInk:'#F3DDB0',nextInk:'#1C0E0B'},

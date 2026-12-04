@@ -59,6 +59,17 @@ const srv = http.createServer((req, res) => {
         await pg.evaluate(() => PGMenu.open()); await pg.waitForTimeout(300); ok(!/Light mode|Dark mode/.test(await pg.evaluate(() => (document.querySelector('.pgmenu') || {}).innerText || '')), 'Colour Splash: the menu has no Light / Dark mode either'); }
       await pg.close();
     }
+    // step 152: Haveli — the laptop arch (wide carved wall) on a laptop, the phone arch on a phone
+    call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-v1r' });
+    for (const [w, hgt, desk] of [[1440, 900, true], [390, 844, false]]) {
+      const pg = await b.newPage({ viewport: { width: w, height: hgt } }); pg.on('pageerror', e => errors.push('haveli: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8980/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const fr = await (await pg.$('iframe.pg-nt-frame')).contentFrame(); await fr.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 }); await pg.waitForTimeout(1500);
+      const r = await fr.evaluate(() => { const d = document.querySelector('#vp .rt-desk'), m = document.querySelector('#vp [data-hero] .rzoom'), im = d && d.querySelector('img[src*="fbb8cf511c1d"]'); return { desk: !!d && getComputedStyle(d).display !== 'none', mob: !!m && getComputedStyle(m).display !== 'none', loaded: !!(im && im.complete && im.naturalWidth) }; });
+      ok(desk ? r.desk && !r.mob && r.loaded : !r.desk && r.mob, 'Haveli ' + (desk ? 'laptop: the wide carved wall with the photo in its opening' : 'phone: the phone arch as before') + ' ' + JSON.stringify(r));
+      await pg.close();
+    }
   } catch (e) { ok(false, 'test crashed: ' + e.message); }
   ok(!errors.length, 'page errors: ' + JSON.stringify(errors.slice(0, 3)));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);
