@@ -1798,7 +1798,7 @@ function getGallery_(p) {
   m.logoUrl = logoUrlOf_(g.pages, g.logo);
   m.films = filmsOf_(g.films);   // step 111
   m.advanced = String(g.advanced) === 'on';   // step 112
-  var cpx = jsonObj_(g.couplePhotos); m.couplePhotos = { bride: (cpx.bride || []).slice(0, 24), groom: (cpx.groom || []).slice(0, 24), both: (cpx.both || []).slice(0, 12) };   // step 110   // step 99d: the couple's own logo (only when they chose 'Our logo')
+  var cpx = jsonObj_(g.couplePhotos); m.couplePhotos = { bride: (cpx.bride || []).slice(0, 60), groom: (cpx.groom || []).slice(0, 60), both: (cpx.both || []).slice(0, 40) };   // step 146: more, for the Hub's shuffle   // step 110   // step 99d: the couple's own logo (only when they chose 'Our logo')
   if (/^cv-/.test(m.layout)) { var cvx = canvasFor_(g, m.layout); if (cvx) m.canvas = { id: cvx.id, name: cvx.name, doc: cvx.doc, base: cvx.base }; else m.layout = ''; }   // step 77: a free-canvas layout from a collection
   m.story = picksOf_(g.storyPicks);
   m.photographer = photographerOf_(g.photographer); if (m.photographer.name) m.studio = m.photographer.name; m.credit = String(g.credit || '').toLowerCase() !== 'off';
@@ -1862,6 +1862,7 @@ function gateManifest_(g, m, p) {
   m.found = see.found; m.gated = true;
   var keep = function (o) { var out = {}; Object.keys(o || {}).forEach(function (id) { if (see.ids[id]) out[id] = o[id]; }); return out; };
   m.likes = keep(m.likes); m.notes = keep(m.notes);
+  if (m.couplePhotos) { var only = function (l) { return (l || []).filter(function (id) { return see.ids[id]; }); }; m.couplePhotos = { bride: only(m.couplePhotos.bride), groom: only(m.couplePhotos.groom), both: only(m.couplePhotos.both) }; }   // step 146: before Find me, only photos this phone may see
   m.recentNotes = (m.recentNotes || []).filter(function (n) { return see.ids[n.photoId]; });
   return m;
 }
@@ -2061,7 +2062,7 @@ function saveFaces_(p, user) {
     var total = Object.keys(ids).length;
     var status = p.done && read >= total ? 'Ready' : 'Reading';
     var patch = { facesFileId: fileId, faceCount: faceCount, facesPhotos: read, facesStatus: status, updatedAt: fmt_(new Date()) };
-    if (status === 'Ready') patch.facesAt = fmt_(new Date());
+    if (status === 'Ready') { patch.facesAt = fmt_(new Date()); try { var sp = picksOf_(g.storyPicks); if (sp.bride || sp.groom) patch.couplePhotos = JSON.stringify(couplePhotosOf_(f, sp)); } catch (e) {} }   // step 146: faces read → the couple's photos from the varmala portraits
     updateRowByNumber_('Galleries', g._row, patch);
     return { status: status, faceCount: faceCount, photosRead: read, photosTotal: total };
   } finally { lock.releaseLock(); }
@@ -2109,22 +2110,41 @@ function savePeople_(p, user) {
     if (total > PEOPLE_KEYS_MAX) return { ok: false, error: 'Too many faces in the people list.' };
     var seenRole = {}; for (var i = clean.length - 1; i >= 0; i--) { var rl = clean[i].role; if (rl) { if (seenRole[rl]) delete clean[i].role; else seenRole[rl] = 1; } }   // one bride, one groom (the latest)
     var f = readFacesFile_(g); f.people = clean; writeFacesFile_(g, f);
-    updateRowByNumber_('Galleries', g._row, { couplePhotos: JSON.stringify(couplePhotosOf_(f)) });
+    updateRowByNumber_('Galleries', g._row, { couplePhotos: JSON.stringify(couplePhotosOf_(f, picksOf_(g.storyPicks))) });
     return { people: clean };
   } finally { lock.releaseLock(); }
 }
+// Step 146 (Deepak): the bride's and the groom's varmala portraits (Story & highlights) work as a filter: the biggest face in each
+// portrait is looked for in every photo (the same face distance as Find me's "sure"), so the couple's own photos are known
+// without anyone tagging people. A person the photographer tagged as bride / groom still wins.
+var COUPLE_SURE = 0.5, FACE_SCALE = 250;
+function faceVec_(packed, scale) { var b = Utilities.base64Decode(String(packed || '')), out = []; if (b.length < 128) return null; for (var i = 0; i < 128; i++) { var v = b[i]; if (v > 127) v -= 256; out.push(v / (scale || FACE_SCALE)); } return out; }   // Apps Script gives signed bytes; handle both
+function faceDist_(a, b, lim) { var t = 0, l2 = lim * lim; for (var i = 0; i < 128; i++) { var d = a[i] - b[i]; t += d * d; if (t > l2) return 1e9; } return Math.sqrt(t); }
+function portraitMatches_(f, pid) {
+  var ph = (f.photos || {})[pid]; if (!ph || !(ph.f || []).length) return [];
+  var big = ph.f.slice().sort(function (a, b) { return (b[0][2] * b[0][3]) - (a[0][2] * a[0][3]); })[0], me = faceVec_(big[1], f.scale); if (!me) return [];
+  var hits = [];
+  Object.keys(f.photos || {}).forEach(function (id) {
+    var e = f.photos[id], best = 1e9, area = 0;
+    (e.f || []).forEach(function (fc) { var v = faceVec_(fc[1], f.scale); if (!v) return; var d = faceDist_(me, v, COUPLE_SURE); if (d < best) { best = d; area = (fc[0][2] || 0) * (fc[0][3] || 0); } });
+    if (best <= COUPLE_SURE) hits.push({ pid: id, a: area, d: best });
+  });
+  hits.sort(function (a, b) { return b.a - a.a; });
+  return hits.map(function (x) { return x.pid; });
+}
 /** Step 110: the bride's and the groom's photos (biggest face first) and the ones with both — for the couple's spots in templates. */
-function couplePhotosOf_(f) {
+function couplePhotosOf_(f, picks) {
   var out = { bride: [], groom: [], both: [] }, sizes = {};
   ['bride', 'groom'].forEach(function (role) {
-    var p = (f.people || []).filter(function (q) { return q.role === role && !q.hide; })[0]; if (!p) return;
+    var p = (f.people || []).filter(function (q) { return q.role === role && !q.hide; })[0];
+    if (!p) { var pick = picks && picks[role]; if (pick) { try { out[role] = portraitMatches_(f, pick).slice(0, 60); if (out[role].indexOf(pick) < 0) out[role].unshift(pick); } catch (e) {} } return; }   // step 146
     var list = [];
     (p.faces || []).forEach(function (k) { if ((p.out || []).indexOf(k) >= 0) return; var i = k.lastIndexOf(':'), pid = k.slice(0, i), n = +k.slice(i + 1), ph = (f.photos || {})[pid]; if (!ph) return;
       var b = ((ph.f || [])[n] || [])[0] || [0, 0, 0, 0]; list.push({ pid: pid, a: (b[2] || 0) * (b[3] || 0) }); });
     list.sort(function (a, b) { return b.a - a.a; });
     var seen = {}; list.forEach(function (x) { if (!seen[x.pid] && out[role].length < 24) { seen[x.pid] = 1; out[role].push(x.pid); } });
   });
-  var g = {}; out.groom.forEach(function (pid) { g[pid] = 1; }); out.both = out.bride.filter(function (pid) { return g[pid]; }).slice(0, 12);
+  var g = {}; out.groom.forEach(function (pid) { g[pid] = 1; }); out.both = out.bride.filter(function (pid) { return g[pid]; }).slice(0, 40);
   return out;
 }
 /** Photos of the hand-joined person a face ('photoId:n') belongs to; hidden people do not count. */
@@ -2797,8 +2817,11 @@ function storyPicks_(p) {
   Object.keys(want.hl).forEach(function (k) { if (evs[k]) { var ids = want.hl[k].filter(function (x) { return evs[k][x]; }); if (ids.length) hl[k] = ids; } });
   var out = { cover: want.cover.filter(function (x) { return all[x]; }), bride: all[want.bride] ? want.bride : '', groom: all[want.groom] ? want.groom : '', hl: hl, wh: want.wh.filter(function (x) { return all[x]; }), rm: want.rm.filter(function (x) { return all[x]; }), welcome: all[want.welcome] ? want.welcome : '' };
   ensureTab_('Galleries', GALLERY_COLUMNS);
-  updateRowByNumber_('Galleries', g._row, { storyPicks: JSON.stringify(out), updatedAt: fmt_(new Date()) });
-  return { story: out };
+  var patchSP = { storyPicks: JSON.stringify(out), updatedAt: fmt_(new Date()) }, before = picksOf_(g.storyPicks);
+  if ((out.bride !== before.bride || out.groom !== before.groom) && g.facesFileId) { try { patchSP.couplePhotos = JSON.stringify(couplePhotosOf_(readFacesFile_(g), out)); } catch (e) {} }   // step 146: new varmala portrait → find the couple again
+  updateRowByNumber_('Galleries', g._row, patchSP);
+  var cpo = patchSP.couplePhotos ? jsonObj_(patchSP.couplePhotos) : null;
+  return cpo ? { story: out, couplePhotos: { bride: (cpo.bride || []).slice(0, 60), groom: (cpo.groom || []).slice(0, 60), both: (cpo.both || []).slice(0, 40) } } : { story: out };
 }
 // The wedding's photographer (step 42): shown as "Photographed by", on the photographer page and in the Hub.
 // Empty = the studio of the order. Set in the app's Control Panel by PicGrades or the wedding's photographer.

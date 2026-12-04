@@ -36,6 +36,7 @@
       : pgApi('storyPicks', Object.assign(r === 'couple' ? {} : { token: token() }, { picks: next })))
       .then(res => {
         saved = res.story || next;
+        if (res.couplePhotos) { GALLERY.couplePhotos = res.couplePhotos; refreshHub(); }   // step 146: new varmala portrait → the couple's photos found again
         if (!waiting) { GALLERY.story = saved; if (window.pgKeepCopy) pgKeepCopy({ story: saved }); }
         done.forEach(d => d.ok(saved));
       }, err => {

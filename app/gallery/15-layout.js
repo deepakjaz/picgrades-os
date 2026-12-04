@@ -93,14 +93,21 @@
       place: GALLERY.city || GALLERY.place || ''
     };
   }
-  const picks = (D, n) => pgShuffle(D.all).slice(0, n).map(x => x.p);
+  const picks = (D, n) => { const c = coupleOnly(D); return c ? pgShuffle(c).slice(0, n) : pgShuffle(D.all).slice(0, n).map(x => x.p); };
   const rot = (box, photos, w) => { const c = h('div', 'pg-cover pgl-fill'); pgRotCover(c, photos.length ? photos : [{ id: '' }], w); box.appendChild(c); return c; };
   const eyebrow = D => [D.date, D.place].filter(Boolean).join(' · ');
 
   // ---------- blocks ----------
   const B = {};
+  // step 146 (Deepak): the Hub's shuffle shows only the couple — their cover picks and the photos found from the varmala portraits
+  const coupleOnly = D => {
+    const CP = (typeof GALLERY !== 'undefined' && GALLERY.couplePhotos) || {}, st = (typeof GALLERY !== 'undefined' && GALLERY.story) || {}, have = {};
+    D.all.forEach(x => { have[x.p.id] = x.p; });
+    const ids = [].concat(st.cover || [], CP.both || [], CP.bride || [], CP.groom || [], [st.bride, st.groom, st.welcome]).filter((id, i, a) => id && have[id] && a.indexOf(id) === i);
+    return ids.length >= 3 ? ids.map(id => have[id]) : null;   // too few known: all photos, as before
+  };
   B.hero = (el, b, D) => {
-    const v = b.variant, P = D.all.map(x => x.p);
+    const v = b.variant, P = coupleOnly(D) || D.all.map(x => x.p);
     tapOn(el, () => { const p = pgPick(P); if (p) pgOpenPhoto(p.id); });
     const cap = '<div class="pgl-eye">' + esc(eyebrow(D) || 'Wedding Hub') + '</div><h2 class="pgl-names">' + esc(D.names) + '</h2>';
     if (v === 'split') {
