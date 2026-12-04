@@ -59,6 +59,7 @@
       return;
     }
     lastTap = now;
+    if (window.pgvStoppedAt && Date.now() - window.pgvStoppedAt < 700) { body.classList.remove('pgv-clean'); return; }   // step 151: the tap that stopped the slideshow brings everything back
     tapTimer = setTimeout(() => body.classList.toggle('pgv-clean'), 320);
   }
   hero.addEventListener('click', (e) => { if (Date.now() - lastTouch < 700) return; tap(e.clientX, e.clientY); });
