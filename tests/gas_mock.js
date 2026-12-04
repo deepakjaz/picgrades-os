@@ -62,6 +62,8 @@ global.UrlFetchApp = { fetch: (url, options) => {
     const rows = Object.keys(DRIVE.files).filter(id => DRIVE.files[id].parent === parent && !DRIVE.files[id].trashed).sort().map(id => {
       const f = DRIVE.files[id], row = { id: id, createdTime: f.createdTime || '2026-11-20T12:00:00.000Z' };
       if (f.time) row.imageMediaMetadata = { time: f.time };
+      if (f.width) row.imageMediaMetadata = Object.assign(row.imageMediaMetadata || {}, { width: f.width, height: f.height || f.width });   // step 144
+      if (f.size) row.size = String(f.size);
       return row;
     });
     const slice = rows.slice(page * size, (page + 1) * size), body = { files: slice };

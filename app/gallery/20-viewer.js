@@ -53,8 +53,7 @@
       '<div class="pgcv-acts"><button type="button" class="pgcv-btn pgcv-like" aria-label="Like">' + ICON_HEART_OUTLINE + ICON_HEART_FILLED + '<span></span></button>' +
       '<button type="button" class="pgcv-btn pgcv-note" aria-label="Notes">' + ICON_NOTE + '<span></span></button>' +
       '<button type="button" class="pgcv-btn pgcv-share" aria-label="Share">' + ICON_SEND + '</button>' +
-      '<button type="button" class="pgcv-btn pgcv-dl" aria-label="Download web photo">' + IC.dl + '</button>' +
-      (window.PGControl && ['couple', 'photographer', 'picgrades'].indexOf(PGControl.role()) > -1 ? '<button type="button" class="pgcv-btn pgcv-original" aria-label="Download original">Original</button>' : '') + '</div></div>' +
+      '<button type="button" class="pgcv-btn pgcv-dl" aria-label="Download photo">' + IC.dl + '</button></div></div>' +   // step 144: one icon (Full / Web for the couple)
       '<div class="pgcv-stage"><img class="pgcv-img" alt="" decoding="async"></div>' +
       '<button type="button" class="pgcv-arrow pgcv-prev" aria-label="Previous photo">' + IC.prev + '</button>' +
       '<button type="button" class="pgcv-arrow pgcv-next" aria-label="Next photo">' + IC.next + '</button>';
@@ -65,8 +64,7 @@
     el.querySelector('.pgcv-like').addEventListener('click', () => pgToggleLike(cur()));
     el.querySelector('.pgcv-note').addEventListener('click', () => { const m = cur(); openNotes(m, m.title); });
     el.querySelector('.pgcv-share').addEventListener('click', () => pgShare());
-    el.querySelector('.pgcv-dl').addEventListener('click', () => pgDownload(cur()));
-    const originalBtn = el.querySelector('.pgcv-original'); if (originalBtn) originalBtn.addEventListener('click', () => pgDownload(cur(), true));
+    el.querySelector('.pgcv-dl').addEventListener('click', e => pgSaveTap(cur(), e.currentTarget));
     // swipe on a phone; double-tap = heart (same as everywhere else)
     const stage = el.querySelector('.pgcv-stage'); let x0 = null, y0 = 0, lastTap = 0;
     stage.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });

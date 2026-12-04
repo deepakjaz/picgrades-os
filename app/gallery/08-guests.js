@@ -272,7 +272,7 @@ function pgReloadPosts() { return pgApi('getGallery').then(r => { GALLERY.guestP
         pgZoomable(item, media, feed, { noTouch: true }); pgPinchPop(item, () => media);   // step 142
         const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'pgm-btn'; dl.setAttribute('aria-label', 'Download photo');
         dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
-        dl.addEventListener('click', e => { e.stopPropagation(); pgDownload(m); }); acts.appendChild(dl);
+        dl.addEventListener('click', e => { e.stopPropagation(); pgSaveTap(m, dl); }); acts.appendChild(dl);
       } else if (p.type === 'album' || p.type === 'post') {   // step 142: albums too — the photo on screen
         pgPinchPop(item, () => { const ims = media.querySelectorAll('img'); return ims[Math.round(media.scrollLeft / Math.max(1, media.clientWidth))] || ims[0]; });
       }

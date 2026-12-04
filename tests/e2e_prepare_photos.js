@@ -138,7 +138,7 @@ srv.listen(8952, async () => {
     let downloadedId = '', downloadedUrl = '';
     await guest.route('https://lh3.googleusercontent.com/**', async route => {
       const reqUrl = route.request().url(), reqId = (reqUrl.match(/\/d\/([^=?]+)/) || [])[1] || '';
-      if (/=d$/.test(reqUrl) || !downloadedUrl) { downloadedUrl = reqUrl; downloadedId = reqId; }   // thumbnails (=w…) load too; keep the download request
+      if (/=(d|s2048)$/.test(reqUrl) || !downloadedUrl) { downloadedUrl = reqUrl; downloadedId = reqId; }   // thumbnails (=w…) load too; keep the download request
       const f = DRIVE.files[reqId];
       if (!f) return route.abort();
       await route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(f.bytes || []) });
@@ -159,15 +159,17 @@ srv.listen(8952, async () => {
     ok(guestBytes.length === webFile.bytes.length && guestBytes.equals(Buffer.from(webFile.bytes)), 'guest download bytes exactly match the saved web copy');
     ok(guestBytes.readUInt16BE(jfif + 12) === 300 && guestBytes.readUInt16BE(jfif + 14) === 300, 'downloaded web copy retains its 300 DPI JFIF tag');
 
-    // Without a web-map entry, a guest receives the original file bytes unchanged.
+    // Step 144: without a web copy yet, a guest still gets a web photo — Google's own 2048 px copy, never the original file.
     downloadedId = ''; downloadedUrl = '';
     const [fallbackDownload] = await Promise.all([
       guest.waitForEvent('download', { timeout: 20000 }),
       guest.evaluate(id => { delete GALLERY.webMap[id]; return pgDownload({ id, ceremony: 'Ceremony', n: 1 }); }, PHOTO)
     ]);
     const fallbackBytes = fs.readFileSync(await fallbackDownload.path());
-    ok(downloadedId === PHOTO && downloadedUrl.endsWith('=d'), 'guest without a web copy downloads the original Drive file');
-    ok(fallbackBytes.equals(originalBytes), 'guest fallback download preserves original bytes exactly');
+    ok(downloadedId === PHOTO && downloadedUrl.endsWith('=s2048') && fallbackBytes.length > 0, 'guest without a web copy gets Google\'s 2048 px copy, not the original file');
+    downloadedId = ''; downloadedUrl = '';
+    await Promise.all([guest.waitForEvent('download', { timeout: 20000 }), guest.evaluate(id => pgDownload({ id, ceremony: 'Ceremony', n: 1 }, true), PHOTO)]);
+    ok(!downloadedUrl.endsWith('=d'), 'a guest asking for Full size still gets the web photo (Full is only for the couple / photographer)');
 
     // Privileged original action also downloads the true Drive original, untouched.
     let originalId = '', originalUrl = '';

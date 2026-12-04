@@ -534,6 +534,16 @@
   }
 
   // ---- Publish (step 62b): a new wedding is a Draft; guests can open the link only after the couple or the photographer publishes ----
+  // step 144: Publish while big photos are still being prepared → say what it means, they choose (we share the risk)
+  function prepWarn(btn) {
+    const box = btn.closest('.pgpub'); if (!box || box.querySelector('.pgpub-warn')) return;
+    const pr = GALLERY.prep || {}, w = h('div', 'pgpub-warn', '<b>Your photos are still being prepared</b><p>' + (pr.big || 0) + ' photos are big (over 2048 px or 2 MB). Web copies are ' + (pr.done || 0) + ' of ' + (pr.total || 0) + ' ready. ' +
+      'You can publish now, but the gallery will load slowly for guests until preparing finishes.</p><div><button type="button" class="pgpub-wgo">See Prepare photos</button><button type="button" class="pgpub-wany">Publish anyway</button><button type="button" class="pgpub-wno">Cancel</button></div>');
+    box.appendChild(w);
+    w.querySelector('.pgpub-wgo').addEventListener('click', () => goTo('prep'));
+    w.querySelector('.pgpub-wno').addEventListener('click', () => w.remove());
+    w.querySelector('.pgpub-wany').addEventListener('click', () => { w.remove(); btn.dataset.anyway = '1'; btn.click(); });
+  }
   function publishStrip() {
     const wrap = h('div', 'pgpub');
     const paint = () => {
@@ -545,6 +555,8 @@
         [cover, cover ? 'Cover photos chosen' : 'Cover photos not chosen (optional · Story tab)', true]];
       if (fm) items.push([!!GALLERY.faceSearch, GALLERY.faceSearch ? 'Faces are read: Find me is ready' : 'Faces not read yet: Find me will not work', false,
         !GALLERY.faceSearch && pgSavedToken() ? '/app/faces.html?g=' + encodeURIComponent(GALLERY_ID) : '']);   // step 65c: read them now, on this phone
+      const pr = GALLERY.prep || null, prepLeft = pr && pr.big > 0 && pr.done < pr.total;   // step 144: big photos still being prepared
+      if (pr && pr.big > 0) items.push([!prepLeft, prepLeft ? 'Big photos: web copies are being made (' + pr.done + ' of ' + pr.total + ')' : 'Web photos ready: fast for every guest', true]);
       const ready = photos > 0;
       wrap.className = 'pgpub ' + (live ? 'live' : 'draft');
       wrap.innerHTML = '<div class="pgpub-row"><span class="pgpub-dot"></span><div class="pgpub-txt"><b>' + (live ? 'Live' : 'Draft') + '</b><small>' +
@@ -554,6 +566,7 @@
           (href ? ' <a class="pgpub-go" href="' + esc(href) + '" target="_blank" rel="noopener">Read faces now</a>' : '') + '</li>').join('') + '</ul>');
       const b = wrap.querySelector('.pgpub-btn'); if (!b) return;
       b.addEventListener('click', () => {
+        if (!live && prepLeft && !b.dataset.anyway) return prepWarn(b);   // step 144: warn first, they choose
         if (live && !confirmBox()) return;
         b.disabled = true; b.textContent = live ? 'Unpublishing…' : 'Publishing…';
         pgApi('publishGallery', Object.assign(ROLE === 'couple' ? {} : { token: token() }, { publish: !live })).then(r => {
