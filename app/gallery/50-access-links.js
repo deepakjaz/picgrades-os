@@ -6,6 +6,7 @@
   'use strict';
 
   const SIZES = [10, 25, 50, 100];
+  const FULL_MSG = 'This invite link is full, so you see the highlights. The couple has been told — ask them for a new link.';   // step 139
   let root = null, links = [], editing = null, size = 10, dlOn = true, confirmId = '', showAll = false, removed = null, toastTimer = 0;
 
   const esc = t => pgEsc(t);
@@ -30,6 +31,8 @@
       '<button class="pgac-main" data-edit="' + esc(l.linkId) + '"><span class="pgac-copy"><b>' + esc(l.name) + '</b>' +
         '<span class="pgac-meta">' + l.used + ' of ' + l.size + '<i class="pgac-badge' + (l.download === 'on' ? ' is-on' : '') + '">Download ' + (l.download === 'on' ? 'on' : 'off') + '</i>' + (off ? '<i class="pgac-badge">Off</i>' : '') + '</span></span>' +
         '<span class="pgac-edit">Edit ›</span></button>' +
+      (l.turned > 0 && !off ? '<div class="pgac-fullnote" role="status"><p><b>This link is full.</b> ' + l.turned + (l.turned === 1 ? ' person' : ' people') + ' could not join, so they see only the highlights. Make it bigger, or make a new link for them.</p>' +   // step 139
+        '<div><button class="pgac-btn" data-edit="' + esc(l.linkId) + '">Make it bigger</button><button class="pgac-btn" data-add>New link</button><button class="pgac-btn" data-seen="' + esc(l.linkId) + '">OK</button></div></div>' : '') +
       (asking
         ? '<div class="pgac-confirm"><p>Turn off ' + esc(l.name) + '? ' + (l.used ? l.used + (l.used === 1 ? ' person' : ' people') + ' will lose access.' : 'No one has joined yet.') + '</p>' +
           '<div><button class="pgac-btn" data-cancel>Cancel</button><button class="pgac-btn pgac-danger" data-off="' + esc(l.linkId) + '">Turn off</button></div></div>'
@@ -125,6 +128,7 @@
     if (d.off) return setState(d.off, 'off');
     if (d.on) return setState(d.on, 'on');
     if (d.copy) return find(d.copy) && copy(find(d.copy));
+    if (d.seen) { const l = find(d.seen); if (l) l.turned = 0; render(); return pgApi('inviteSeen', { linkId: d.seen }).catch(e => showToast(e.message)); }   // step 139
     if ('shut' in d) return shut();
     if (d.size) { size = Number(d.size); root.querySelectorAll('.pgac-size').forEach(b => b.classList.toggle('is-on', Number(b.dataset.size) === size)); return; }
     if ('dl' in d) { dlOn = !dlOn; t.setAttribute('aria-pressed', dlOn); t.querySelector('.pgac-tog').classList.toggle('is-on', dlOn); return; }
@@ -160,11 +164,28 @@
     asked = true;
     if (!pgGuest()) { pgNeedGuest(() => {}, 'You are invited to see all the wedding photos. Tell us who you are.'); return; }
     pgApi('inviteJoin', Object.assign({ inv: code }, pgGuestBody())).then(r => {
-      if (r.inviteFull) { showToast('This link is full. Ask the couple for a new link.'); return; }
+      if (r.inviteFull) { showToast(FULL_MSG); return; }
       showToast('Opening all the photos…'); setTimeout(() => location.reload(), 700);
     }).catch(e => showToast(e.message));
   }
   if (window.pgAfter) pgAfter('pgRenderHub', () => setTimeout(guestInvite, 0));
+
+  // ---------- Step 139: the couple / photographer hears when a link is full ----------
+  // Once per visit: if someone could not join a link, a note at the bottom says so; "See" opens Who can see.
+  let warned = false;
+  function fullAlert() {
+    if (warned || typeof GALLERY === 'undefined' || !GALLERY || GALLERY.isStudio || GALLERY.demo || !window.PGControl) return;
+    const role = PGControl.role(); if (['couple', 'photographer', 'picgrades'].indexOf(role) < 0) return;
+    warned = true;
+    pgApi('inviteList').then(r => {
+      const full = (r.links || []).filter(l => l.status === 'on' && l.turned > 0); if (!full.length || document.querySelector('.pgac-alert')) return;
+      const n = full.reduce((t, l) => t + l.turned, 0), a = document.createElement('div'); a.className = 'pgac-alert'; a.setAttribute('role', 'status');
+      a.innerHTML = '<p><b>' + (full.length === 1 ? 'Your “' + esc(full[0].name) + '” link is full' : full.length + ' invite links are full') + '</b>' + n + (n === 1 ? ' person' : ' people') + ' could not join. Make the link bigger or make a new one.</p><button type="button" data-see>See</button><button type="button" data-x aria-label="Close">✕</button>';
+      a.addEventListener('click', e => { if (e.target.closest('[data-see]')) { a.remove(); open(); } else if (e.target.closest('[data-x]')) a.remove(); });
+      document.body.appendChild(a);
+    }).catch(() => {});
+  }
+  if (window.pgAfter) pgAfter('pgRenderHub', () => setTimeout(fullAlert, 1500));
 
   window.PGAccess = { open: open, close: close };
 })();
