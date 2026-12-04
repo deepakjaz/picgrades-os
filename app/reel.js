@@ -1131,9 +1131,20 @@
     for (var i = 0; i < tags.length; i++) { var t = String(tags[i]).toLowerCase(), c = cols.filter(function (c) { return String(c.name || '').toLowerCase().indexOf(t) > -1; })[0]; if (c) { if (!S.evMix) S.evMix = {}; if (!S.evMix[c.name]) S.evMix[c.name] = shuffle(c.photos.slice()).slice(0, 20).map(function (p) { return p.id; }); return S.evMix[c.name]; } }   // that event's photos, mixed (the same mix while Reel Edits is open)
     return null;
   }
+  // step 140: a style made for no one event (or an event this wedding doesn't have) gets its own mix from every collection,
+  // so no two styles show the same photos
+  function mixFor(k) {
+    S.kMix = S.kMix || {}; if (S.kMix[k]) return S.kMix[k];
+    if (S.opt.start && (S.firstIds || []).length > 1) return (S.kMix[k] = shuffle(S.firstIds));   // opened from Your photos: the guest's own photos, in a new order for each style
+    var cols = (S.opt.collections || []).filter(function (c) { return (c.photos || []).length && c.name !== 'Your photos'; }); if (!cols.length) return null;
+    var pools = cols.map(function (c) { return shuffle(c.photos.slice()); }), out = [], seen = {};
+    while (out.length < 14 && pools.some(function (p) { return p.length; })) pools.forEach(function (p) { var x = p.shift(); if (x && !seen[x.id] && out.length < 14) { seen[x.id] = 1; out.push(x.id); } });
+    return (S.kMix[k] = out);
+  }
+  function stylePhotos(k) { return eventPhotos(TEMPLATES[k]) || mixFor(k) || S.firstIds; }
   function usePhotosOf(k, then) {
     if (!S.opt.choose || S.ownPick) { if (then) then(); return; }
-    var ids = eventPhotos(TEMPLATES[k]) || S.firstIds; if (!ids || !ids.length) { if (then) then(); return; }
+    var ids = stylePhotos(k); if (!ids || !ids.length) { if (then) then(); return; }
     var want = ids.join(','); if (S.photosFor === want) { if (then) then(); return; }
     var missing = ids.filter(function (id) { return !S.bitmaps[id]; });
     var swap = function () { if (!S) return; var ok = ids.filter(function (id) { return S.bitmaps[id]; }); if (!ok.length) return; S.photos = ok.map(function (id) { return { id: id, on: true }; }); S.photosFor = want; };
@@ -1146,8 +1157,9 @@
   // and only the one on screen: scrolling on, leaving the feed or switching apps stops it.
   function previewStyle(k, card) {
     if (S.view !== 'inspo') return;
-    var wantIds = (eventPhotos(TEMPLATES[k]) || S.firstIds || []).join(','); S.tried = S.tried || {};
-    if (S.opt.choose && !S.ownPick && S.photosFor !== wantIds && !S.tried[wantIds]) { S.tried[wantIds] = 1; usePhotosOf(k, function () { if (S && S.view === 'inspo' && S.inspoK === k) previewStyle(k, card); }); }   // tried once: a failed load never loops
+    var wantIds = (stylePhotos(k) || []).join(','); S.tried = S.tried || {};
+    var have = wantIds && wantIds.split(',').every(function (id) { return S.bitmaps[id]; });   // step 140: back to a style already seen → its own photos again (no loading)
+    if (S.opt.choose && !S.ownPick && S.photosFor !== wantIds && (have || !S.tried[wantIds])) { S.tried[wantIds] = 1; usePhotosOf(k, function () { if (S && S.view === 'inspo' && S.inspoK === k) previewStyle(k, card); }); }   // tried once: a failed load never loops
     stopLoop(); pickStyle(k); S.inspoK = k; S.inspoCard = card;
     card.querySelector('.re-ins-slot').appendChild(S.canvas); card.appendChild(muteBtn()); paintMute();
     var P = plan(), L = Math.max(1, Math.min(P.dur, 12)), t0 = performance.now(), ctx = S.canvas.getContext('2d'), my = S.inspoRun = {};
@@ -1495,5 +1507,5 @@
     frame: function (t) { if (S) draw(S.canvas.getContext('2d'), curPlan(), t); return S ? curPlan().dur : 0; },  // used by tests
     forOf: function (k) { return (TEMPLATES[k] || {}).forWhat || []; }, photoIds: function () { return S ? S.photos.map(function (p) { return p.id; }) : []; },   // used by tests (step 136)
     setStyle: function (k) { if (S && TEMPLATES[k]) { if (S.view === 'edit' && S.P) applyStyle(k); else pickStyle(k); } },
-    state: function () { return S ? { frame: JSON.parse(JSON.stringify(S.frame || {})), frameSel: S.frameSel || null, tx: S.tx || {}, names: S.names, date: S.date, textHits: (S.textHits || []).slice(), t: S.t, fxOff: S.fxOff || {}, sound: !!S.inspoSound, soundPlaying: !!S.inspoAud, segs: S.P ? S.P.segs.map(function (g) { return { type: g.type, layout: g.layout, ids: (g.ids || []).slice(), start: g.start, dur: g.dur }; }) : [], view: S.view, style: S.tid, track: S.track, own: !!(S.buffers && S.buffers.own), dur: S.P ? S.P.dur : 0, shots: S.P ? S.P.shots : 0, texts: (S.texts || []).length, stks: (S.stks || []).length, textItems: JSON.parse(JSON.stringify(S.texts || [])), stickerItems: JSON.parse(JSON.stringify(S.stks || [])), filter: S.filter, undo: (S.undo || []).length } : null; } };
+    state: function () { return S ? { choose: !!(S.opt && S.opt.choose), frame: JSON.parse(JSON.stringify(S.frame || {})), frameSel: S.frameSel || null, tx: S.tx || {}, names: S.names, date: S.date, textHits: (S.textHits || []).slice(), t: S.t, fxOff: S.fxOff || {}, sound: !!S.inspoSound, soundPlaying: !!S.inspoAud, segs: S.P ? S.P.segs.map(function (g) { return { type: g.type, layout: g.layout, ids: (g.ids || []).slice(), start: g.start, dur: g.dur }; }) : [], view: S.view, style: S.tid, track: S.track, own: !!(S.buffers && S.buffers.own), dur: S.P ? S.P.dur : 0, shots: S.P ? S.P.shots : 0, texts: (S.texts || []).length, stks: (S.stks || []).length, textItems: JSON.parse(JSON.stringify(S.texts || [])), stickerItems: JSON.parse(JSON.stringify(S.stks || [])), filter: S.filter, undo: (S.undo || []).length } : null; } };
 })();
