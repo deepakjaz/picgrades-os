@@ -43,7 +43,10 @@
     el.addEventListener('gesturestart', e => e.preventDefault()); el.addEventListener('gesturechange', e => e.preventDefault());
     el.addEventListener('touchmove', e => { if (e.touches.length === 2 && e.cancelable) e.preventDefault(); }, { passive: false });
   }
-  window.addEventListener('resize', () => { paintCols(); grids.forEach(fn => fn()); });
+  // step 137: only a new WIDTH draws the grids again. On iPhone the address bar slides in and out while scrolling, which changes only
+  // the height and fired this every time — the collection drew itself again from the first photo and reloaded the pictures.
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; paintCols(); grids.forEach(fn => fn()); });
 
   // one grid: items = [{ src(w), video, alt }], open(i); style = grid | collage | mosaic
   const MOSAIC = [[2, 2], [1, 1], [1, 1], [1, 2], [1, 1], [2, 1], [1, 1], [1, 1], [1, 2], [2, 2], [1, 1], [1, 1]];

@@ -257,6 +257,17 @@ const srv = http.createServer((req, res) => {
       await pg.click('.pgte-x'); await pg.waitForTimeout(600);
       ok(await pg.evaluate(() => !!document.querySelector('.pgcp-sheet')), 'Back returns to Settings');
       await pg.close(); }
+    // ---------------- step 137: iPhone — the address bar moving (height only) must not redraw a collection from its first photo ----------------
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('grid: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => typeof GALLERY !== 'undefined' && GALLERY.events && window.pgOpenEvent, null, { timeout: 15000 });
+      await pg.evaluate(() => pgOpenEvent(GALLERY.events[0].name)); await pg.waitForTimeout(1200);
+      const mark = await pg.evaluate(() => { const im = document.querySelector('#view-event img'); if (!im) return false; im.dataset.keep = 'x'; return true; });
+      await pg.setViewportSize({ width: 390, height: 760 }); await pg.waitForTimeout(400); await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(400);
+      ok(mark && await pg.evaluate(() => !!document.querySelector('#view-event img[data-keep="x"]')), 'iPhone address bar (height only): the collection is not drawn again from the first photo');
+      await pg.setViewportSize({ width: 430, height: 844 }); await pg.waitForTimeout(400);
+      ok(await pg.evaluate(() => !document.querySelector('#view-event img[data-keep="x"]')), 'a new width (turning the phone) still lays the grid out again');
+      await pg.close(); }
     // ---------------- other phones: 375 × 667 and 430 × 932 ----------------
     for (const [w, h] of [[375, 667], [430, 932]]) {
       const { pg } = await openEditor(w, h, 'w1');
