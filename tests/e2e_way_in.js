@@ -48,8 +48,9 @@ const srv = http.createServer((req, res) => {
     call('addNote', { g: G, photoId: ids[0], device: 'devwayin00001', name: 'Meera', text: 'So happy for you two!' });
     for (const id of ['v1r', 'g1']) { const r = await scan(id); ok(/So happy for you two!/.test(r.txt) && !FAKE.test(r.txt), id + ': shows the real blessing'); }
     // step 149: Colour Splash is made only in dark — no light/dark button in the top bar; other templates keep it
-    for (const [id, want] of [['g7', false], ['v1r', true]]) {
-      call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-' + id });
+    for (const [id, want] of [['g7', false], ['g7-own', false], ['v1r', true]]) {
+      if (id === 'g7-own') { call('coupleLook', { g: G, coupleKey: ck, layout: 'custom', custom: JSON.stringify({ blocks: [], base: 'tpl-nt-g7', story: { kind: 'nt-g7' } }) }); ok(call('getGallery', { g: G }).gallery.layout === 'custom', 'the couple\'s own version is saved as their Hub'); }   // the couple applied their own version
+      else call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-' + id });
       const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(id + ': ' + e.message));
       await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
       await pg.goto('http://127.0.0.1:8980/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 }); await pg.waitForTimeout(400);
