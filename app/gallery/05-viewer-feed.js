@@ -95,9 +95,27 @@ async function pgAsJpeg(blob) {
     return out || blob;
   } finally { URL.revokeObjectURL(url); }
 }
+// Step 144 (Deepak, 4 Dec): guests (also family and friends on an invite link) always get the web photo (2048 px);
+// the couple, the photographer and PicGrades choose Full size or Web. No web copy prepared yet → Google's own 2048 px copy.
+const pgCanFull = () => !!(window.PGControl && ['couple', 'photographer', 'picgrades'].indexOf(PGControl.role()) > -1);
+function pgSaveTap(m, btn) {
+  if (!m) return;
+  if (!pgCanFull()) return pgDownload(m);
+  document.querySelectorAll('.pgdl-menu').forEach(x => x.remove());
+  const menu = document.createElement('div'); menu.className = 'pgdl-menu'; menu.setAttribute('role', 'menu');
+  menu.innerHTML = '<button type="button" role="menuitem" data-full><b>Full size</b><small>The original photo</small></button><button type="button" role="menuitem" data-web><b>Web</b><small>2048 px · lighter, for sharing</small></button>';
+  const r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, bottom: 80 };
+  menu.style.top = Math.round(Math.min(r.bottom + 8, innerHeight - 140)) + 'px'; menu.style.right = Math.round(Math.max(8, innerWidth - r.right)) + 'px';
+  document.body.appendChild(menu);
+  const shut = e => { if (e && menu.contains(e.target)) return; menu.remove(); document.removeEventListener('pointerdown', shut, true); };
+  setTimeout(() => document.addEventListener('pointerdown', shut, true), 0);
+  menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shut(); pgDownload(m, 'full' in b.dataset); });
+}
+window.pgSaveTap = pgSaveTap;
 async function pgDownload(m, original) {
   if (!m) return;
-  const sourceId = original ? m.id : pgWebId(m.id);
+  if (original && !pgCanFull()) original = false;   // step 144: Full size only for the couple, the photographer and PicGrades
+  const sourceId = original ? m.id : pgWebId(m.id), googleWeb = !original && sourceId === m.id;   // no prepared copy: Google makes the 2048 px one
   const name = pgFileName(m);
   const saveBlob = (blob) => {
     const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
@@ -107,17 +125,18 @@ async function pgDownload(m, original) {
     setTimeout(() => URL.revokeObjectURL(url), 5000); showToast('Photo saved');
   };
   try {
-    if (pgBlobCache[sourceId]) { await saveBlob(pgBlobCache[sourceId]); return; }
+    const ck = sourceId + (googleWeb ? ':web' : '');
+    if (pgBlobCache[ck]) { await saveBlob(pgBlobCache[ck]); return; }
     showToast('Getting the photo…');
-    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + '=d'); if (!r.ok) throw new Error('fetch');
+    const r = await fetch('https://lh3.googleusercontent.com/d/' + sourceId + (googleWeb ? '=s2048' : '=d')); if (!r.ok) throw new Error('fetch');
     const blob = await r.blob(); // Download bytes are already the Drive file; never resize or re-encode here.
-    pgBlobCache[sourceId] = blob;
+    pgBlobCache[ck] = blob;
     const keys = Object.keys(pgBlobCache); if (keys.length > 6) delete pgBlobCache[keys[0]];   // keep only the last few photos in memory
     try { await saveBlob(blob); }
     catch (e) { if (e && e.name === 'AbortError') return; if (e && e.name === 'NotAllowedError') { showToast('Photo ready — tap download again to save'); return; } throw e; }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
-    window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(sourceId), '_blank', 'noopener');
+    window.open(googleWeb ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(sourceId) + '=s2048' : 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(sourceId), '_blank', 'noopener');
   }
 }
 
@@ -213,20 +232,7 @@ async function pgDownload(m, original) {
   // step 69: after switching between up/down and left/right, stay on the same photo
   window.pgvRelayout = () => { if (!items.length) return; lockUntil = Date.now() + 300; feed.scrollTo({ top: 0, left: 0, behavior: 'auto' }); scrollToIdx(feedIdx, false); };
   // buttons
-  document.getElementById('pgvSave').addEventListener('click', () => pgDownload(MOMENTS[activeIdx]));
-  function addOriginalSave() {
-    const save = document.getElementById('pgvSave');
-    const role = window.PGControl && PGControl.role ? PGControl.role() : 'guest';
-    if (!save || !['couple', 'photographer', 'picgrades'].includes(role) || document.getElementById('pgvSaveOriginal')) return;
-    const original = document.createElement('button');
-    original.type = 'button'; original.className = 'pgv-ic'; original.id = 'pgvSaveOriginal';
-    original.setAttribute('aria-label', 'Download original'); original.title = 'Download original';
-    original.innerHTML = save.innerHTML;
-    original.addEventListener('click', () => pgDownload(MOMENTS[activeIdx], true));
-    save.after(original);
-  }
-  document.addEventListener('pg:role', addOriginalSave);
-  addOriginalSave();
+  document.getElementById('pgvSave').addEventListener('click', e => pgSaveTap(MOMENTS[activeIdx], e.currentTarget));   // step 144: one download button (Full / Web for the couple)
   const zb = document.getElementById('pgvZoom');
   zb.addEventListener('click', () => { const it = cur(); if (!it) return; load(feedIdx); it.z.toggle(); zb.classList.toggle('on', it.z.zoomed()); });
   feed.addEventListener('scroll', () => zb.classList.remove('on'), { passive: true });
@@ -250,7 +256,7 @@ async function pgDownload(m, original) {
       const m = ROOT_SET[i], img = item.querySelector('.pgm-img'); if (!m || !img) return;
       const z = pgZoomable(item, img, feed, { noTouch: true }); zs.push(z); pgPinchPop(item, () => img);   // step 142: pinch springs back (Instagram)
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pgm-btn'; b.setAttribute('aria-label', 'Download photo'); b.innerHTML = ICON_SAVE;
-      b.addEventListener('click', (e) => { e.stopPropagation(); pgDownload(m); });
+      b.addEventListener('click', (e) => { e.stopPropagation(); pgSaveTap(m, b); });
       const acts = item.querySelector('.pgm-actions'); if (acts) acts.appendChild(b);
     });
     let t = null;

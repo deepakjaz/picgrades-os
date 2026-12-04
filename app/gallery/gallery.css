@@ -4045,3 +4045,12 @@ html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
 .pgx-mtip::before{content:'';position:absolute;top:-6px;right:16px;border:6px solid transparent;border-top:0;border-bottom-color:#fff}
 @keyframes pgxTip{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .pgx-glow{box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.6)!important}
+/* step 144: one download button — the couple chooses Full size or Web */
+.pgdl-menu{position:fixed;z-index:100003;min-width:220px;padding:6px;border-radius:14px;background:#1c1916;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px}
+.pgdl-menu button{display:block;min-height:52px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer;font-family:var(--font-sans)}
+.pgdl-menu button:hover,.pgdl-menu button:focus-visible{background:rgba(255,255,255,.1)}
+.pgdl-menu b{display:block;font:600 14px var(--font-sans)}.pgdl-menu small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+.pgpub-warn{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#d97706 12%,transparent);font:400 13.5px/1.45 var(--font-sans);color:var(--ink)}
+.pgpub-warn b{display:block;font-weight:600;margin-bottom:4px}.pgpub-warn p{margin:0 0 10px}.pgpub-warn div{display:flex;flex-wrap:wrap;gap:6px}
+.pgpub-warn button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--bg-box);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
+.pgpub-warn .pgpub-wgo{background:var(--ink);color:var(--bg-cream,#fff);border-color:transparent}
