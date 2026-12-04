@@ -3870,6 +3870,8 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgcp-pv-lite .pgcp-pv-foot{min-height:82px}
 @media(min-width:700px){.pgcp-pv-lite .pgcp-pv-phone.laptop{border-radius:12px}.pgcp-pv-lite .pgcp-pv-stage{padding:12px}}
 
+/* step 133: a photo tile in the editor's Photos list stays inside its own box — a long event name is cut with "…" instead of widening the tile over the next one */
+.pgte-slot{width:100%;box-sizing:border-box}
 /* step 134: the new template editor (the 14 new templates) — Deepak's mockup: dark bar, the design first, five tools in a dock.
    Phone: Photos / Layers / Words slide in from the side; Look / More open under the design (it gets smaller, never covered, at most 40 %).
    Laptop (700 px and wider): the design on the left, the tools in a fixed panel on the right. */
