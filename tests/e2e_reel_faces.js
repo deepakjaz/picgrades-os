@@ -47,8 +47,9 @@ const server = http.createServer((req, res) => {
     ok(await page.evaluate(() => Math.abs(window.pgFaceBoxes.T4F0[0][1] - 0.01) < 1e-9), 'face boxes are turned from thousandths into 0–1');
     // how much of the frame is red (the face) across the reel, with the faces the app passed in, then with none
     const red = () => page.evaluate(() => {
-      const c = document.querySelector('.re-v-edit .re-stage canvas'), x = c.getContext('2d'), d = PGReel.state().dur; let n = 0;
-      for (let k = 1; k <= 8; k++) { PGReel.frame(d * k / 9); const px = x.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < px.length; i += 64) if (px[i] > 180 && px[i + 1] < 90 && px[i + 2] < 90) n++; }
+      // the middle of every photo shot (the times depend on the template's music, so they are read from the reel itself)
+      const c = document.querySelector('.re-v-edit .re-stage canvas'), x = c.getContext('2d'), T = (PGReel.state().segs || []).filter(q => q.type === 'shot').map(q => q.start + q.dur / 2); let n = 0;
+      for (const t of T) { PGReel.frame(t); const px = x.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < px.length; i += 64) if (px[i] > 180 && px[i + 1] < 90 && px[i + 2] < 90) n++; }
       return n;
     });
     const withFaces = await red();
