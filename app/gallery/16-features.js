@@ -15,7 +15,8 @@
     ['download', 'Downloads', 'Save photos to the phone'],
     ['share', 'Share', 'Share the gallery link'],
     ['install', 'Add to Home Screen', 'Keep the gallery as an app'],
-    ['sameTime', 'At this time on the wedding day', 'Show guests 1–3 photos from around this time of day']
+    ['sameTime', 'At this time on the wedding day', 'Show guests 1–3 photos from around this time of day'],
+    ['films', 'Videos', 'Your wedding films play in the Hub (Control Panel › Videos)']   // step 138
   ];
   // what each function shows on screen (hidden when it is off)
   const HIDE = {
@@ -27,7 +28,8 @@
     hearts: '.pgcv-like,#pgvLike,.pgm-like,#pghLovedSec,.pgl-loved,.pgh-heart',
     download: '.pgcv-dl,#pgvSave,.pgm-actions [aria-label="Download photo"]',
     share: '.pgcv-share,#pgvShare,.pgm-actions [aria-label="Share"]',
-    install: '#pghInstall,.pgl-install'
+    install: '#pghInstall,.pgl-install',
+    films: '.pgc-films'   // step 138: the templates' film cards hide their play button themselves (nt.html)
   };
   const on = k => !(typeof GALLERY !== 'undefined' && GALLERY && GALLERY.features && GALLERY.features[k] && GALLERY.features[k] !== 'on');
   window.pgFeatureOn = on;

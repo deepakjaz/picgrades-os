@@ -2654,7 +2654,7 @@ function dlGrant_(p) {
 // Each function of a wedding app can be switched on or off. Root Moment itself is always on.
 // Three levels: PicGrades' master switches ('allowed', by plan — set later from the admin side) → the photographer and the couple ('features').
 // A function PicGrades has not allowed is 'locked': nobody else can switch it on.
-var FEATURE_KEYS = ['findme', 'reel', 'post', 'upload', 'notes', 'hearts', 'download', 'share', 'install', 'sameTime'];
+var FEATURE_KEYS = ['findme', 'reel', 'post', 'upload', 'notes', 'hearts', 'download', 'share', 'install', 'sameTime', 'films', 'filmOrder'];   // step 138: films = the Videos master switch; filmOrder off = shuffle
 function jsonObj_(s) { try { var o = JSON.parse(String(s || '') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 /** on / off / locked for every function of this wedding. */
 function featuresOf_(g) {
@@ -2747,8 +2747,9 @@ function saveLook_(g, p) {
 /** Step 111: a clean list of films — at most 12, each { k: 'yt' | 'drive', id, sh: 1 for a Short }. */
 function filmsOf_(v) {
   var a = v; if (typeof a === 'string') { try { a = JSON.parse(a || '[]'); } catch (e) { a = []; } }
-  return (Array.isArray(a) ? a : []).filter(function (f) { return f && (f.k === 'yt' && /^[A-Za-z0-9_-]{6,20}$/.test(String(f.id)) || f.k === 'drive' && /^[A-Za-z0-9_-]{20,80}$/.test(String(f.id))); })
-    .slice(0, 12).map(function (f) { var o = { k: f.k, id: String(f.id) }; if (f.k === 'yt' && f.sh) o.sh = 1; return o; });
+  // step 138: k 'rm' = a guest video from Root Moment (approved; played through /api/stream); off = switched off in Control Panel › Videos
+  return (Array.isArray(a) ? a : []).filter(function (f) { return f && (f.k === 'yt' && /^[A-Za-z0-9_-]{6,20}$/.test(String(f.id)) || (f.k === 'drive' || f.k === 'rm') && /^[A-Za-z0-9_-]{20,80}$/.test(String(f.id))); })
+    .slice(0, 12).map(function (f) { var o = { k: f.k, id: String(f.id) }; if (f.k === 'yt' && f.sh) o.sh = 1; if (f.off) o.off = 1; return o; });
 }
 var LOGO_MAX = 45000;   // a Sheet cell holds 50,000 characters
 /** The logo picture the app shows, or '' for initials / no logo. */

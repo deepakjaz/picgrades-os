@@ -629,8 +629,8 @@ ${c.heroFn?c.heroFn():` <section data-hero data-l="Hero" style="position:relativ
  </section>`}
  <section data-l="Page content" style="margin-top:${c.heroFn?c.filmTop-c.heroH:A.film-A.bot}px;position:relative;z-index:7;padding-bottom:96px">
   ${L('Wedding film card',`${img(c.film,'cover kb')}<div style="position:absolute;inset:0;background:linear-gradient(90deg,#000b,#0000 70%)"></div>
-   <div style="position:absolute;left:16px;top:18px;color:#fff"><span data-l="Playing tag" style="font:700 10px Jost;letter-spacing:1.5px;color:var(--tag,var(--acc));border-bottom:1.5px solid var(--tag,var(--acc))">PLAYING</span><div style="font:500 23px var(--fd);margin-top:6px">Our Wedding Film</div><div style="font-size:11px;opacity:.85">Watch the magic unfold</div></div>
-   <span style="position:absolute;right:14px;bottom:12px;width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;background:#0004">▶</span><i style="position:absolute;right:14px;top:12px;width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite"></i>`,'div',`onclick="toast('Wedding film · tap for sound')" style="margin:0 16px;height:104px;border-radius:${c.filmR||'12px'};overflow:hidden;position:relative;border:1.5px solid var(--tag,var(--acc));box-shadow:0 12px 26px #0005${c.filmGlow?',0 0 16px var(--tag)':''};cursor:pointer"`)}
+   <div style="position:absolute;left:16px;top:18px;color:#fff"><span data-l="Playing tag" class="pg-filmtag" style="font:700 10px Jost;letter-spacing:1.5px;color:var(--tag,var(--acc));border-bottom:1.5px solid var(--tag,var(--acc))">PLAYING</span><div style="font:500 23px var(--fd);margin-top:6px">Our Wedding Film</div><div style="font-size:11px;opacity:.85">Watch the magic unfold</div></div>
+   <span class="pg-filmfx" style="position:absolute;right:14px;bottom:12px;width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;color:#fff;font-size:12px;background:#0004">▶</span><i class="pg-filmfx pg-filmdot" style="position:absolute;right:14px;top:12px;width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite"></i>`,'div',`onclick="toast('Wedding film · tap for sound')" style="margin:0 16px;height:104px;border-radius:${c.filmR||'12px'};overflow:hidden;position:relative;border:1.5px solid var(--tag,var(--acc));box-shadow:0 12px 26px #0005${c.filmGlow?',0 0 16px var(--tag)':''};cursor:pointer"`)}
   ${c.fx.divider?c.fx.divider():''}
   ${c.fx.label?c.fx.label('CELEBRATION SCHEDULE'):L('Label · Celebration schedule',lbl('CELEBRATION SCHEDULE'),'div','data-events style="display:flex;align-items:center;gap:8px;margin:18px 30px 10px;font:600 9.5px Jost;letter-spacing:2px;color:var(--acc)"')}
   ${L('Event cards',E.map((e,i)=>c.fx.card(e,i,`vcard rise ${i===NEXT&&E.length>1?'isnext':''}`,`--d:${.35+i*.18}s;transition-delay:${i*.07}s`,i===NEXT&&E.length>1?'<span class="vnext">NEXT</span>':'')).join(''),'div','class="vrow" style="display:flex;gap:9px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none"')}
@@ -842,7 +842,7 @@ ${c.vec?vecHero(c):` <section data-hero data-l="Screen 1 · Image only" style="p
   ${L('Date · place',S.date.split('·').slice(0,3).join('·')+'  ·  '+c.place,'div','class="rise rv rv-up" style="font:500 11.5px Jost;letter-spacing:1px;opacity:.8;margin-top:6px;transition-delay:.22s"')}
  </section>
  <section data-l="Screen 2 · Wedding film" class="rsec" style="padding-top:34px">
-  ${L('Wedding film (clean frame)',`${img(c.film,'cover kb')}<span style="position:absolute;right:12px;top:12px;display:flex;gap:6px;align-items:center;background:#0007;color:#fff;font:600 9px Jost;letter-spacing:1px;padding:4px 9px;border-radius:12px"><i style="width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite"></i>PLAYING</span>`,'div',`class="rise rv ${c.filmFx}" onclick="toast('Wedding film · tap for sound')" style="position:relative;overflow:hidden;cursor:pointer;${c.filmShape}"`)}
+  ${L('Wedding film (clean frame)',`${img(c.film,'cover kb')}<span class="pg-filmtag" style="position:absolute;right:12px;top:12px;display:flex;gap:6px;align-items:center;background:#0007;color:#fff;font:600 9px Jost;letter-spacing:1px;padding:4px 9px;border-radius:12px"><i style="width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite"></i>PLAYING</span>`,'div',`class="rise rv ${c.filmFx}" onclick="toast('Wedding film · tap for sound')" style="position:relative;overflow:hidden;cursor:pointer;${c.filmShape}"`)}
   ${L('Film caption',`<b style="font:500 19px var(--fd)">Our wedding film</b><span style="font-size:11px;opacity:.65;margin-left:8px">tap for sound</span>`,'div','class="rise rv rv-up" style="text-align:center;margin-top:12px;transition-delay:.15s"')}
  </section>
  <section data-l="Screen 3 · Events" data-events style="padding-top:46px">
@@ -4482,7 +4482,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
  var Q=new URLSearchParams(location.search);
  if(Q.get('embed')!=='1')return;
  document.documentElement.classList.add('emb');
- var want=Q.get('t')||'v1r',ready=false,TX={},HIDE={},EDIT=Q.get('edit')==='1';
+ var want=Q.get('t')||'v1r',ready=false,TX={},HIDE={},EDIT=Q.get('edit')==='1',NF=0;   // NF (step 138): how many wedding films guests can play
  if(EDIT)document.documentElement.classList.add('emb-edit');   // step 134: inside the editor — a tap on a photo or on words opens it there
  function post(m){try{parent.postMessage(Object.assign({pg:'studio-act'},m),location.origin)}catch(e){}}
  // phone: the templates are drawn 390px wide — scale them to the real width so nothing spills off the screen
@@ -4530,7 +4530,17 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
    el.removeAttribute('data-pgk');if(d>1)return;var name=el.getAttribute('data-l'),b=slug(name);used[b]=(used[b]||0)+1;var k=used[b]>1?b+'-'+used[b]:b;
    el.setAttribute('data-pgk',k);out.push({k:k,name:name.replace(/^Screen \d+ · /,''),depth:d,parent:par&&par.getAttribute('data-pgk')||''})});return out}
  function hideParts(){document.querySelectorAll('#vp [data-pgk]').forEach(function(el){el.classList.toggle('pg-hid',!!HIDE[el.getAttribute('data-pgk')])})}
- function afterDraw(){frames();applyHeader();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});var LY=layers();hideParts();fit();post({a:'layers',x:LY});
+ // step 138: the film card. With the couple's videos: a real "▶ Play our film" (a tap opens them full screen in the app).
+ // Without: no fake "playing" sign — guests see only the photo; in the editor it says where the films come from.
+ function filmTags(){document.querySelectorAll('#vp .pill-play,#vp .pg-filmtag').forEach(function(t){
+  var box=t.closest('[data-l^="Wedding film"]')||t.parentElement,pill=t.classList.contains('pill-play');
+  if(box)box.classList.toggle('pg-filmon',NF>0);
+  if(NF>0){t.style.display='';t.innerHTML=pill?'▶&nbsp;Play our film':'▶ PLAY';t.setAttribute('role','button');t.setAttribute('aria-label','Play our wedding film');t.style.cursor='pointer';
+   if(!pill&&!t.hasAttribute('data-l')){t.style.top='auto';t.style.right='auto';t.style.bottom='14px';t.style.left='50%';t.style.transform='translateX(-50%)';t.style.padding='7px 14px';t.style.fontSize='10px'}}   // the clean frame's tag: bottom centre (an arch cuts its top corners)
+  else if(EDIT){t.style.display='';t.innerHTML=pill?'Your film plays here · More › Your videos':'YOUR FILM PLAYS HERE'}
+  else t.style.display='none'});
+  document.querySelectorAll('#vp .pg-filmfx').forEach(function(x){x.style.display=NF>0&&!x.classList.contains('pg-filmdot')?'':'none'})}
+ function afterDraw(){frames();applyHeader();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});filmTags();var LY=layers();hideParts();fit();post({a:'layers',x:LY});
   var seenP={},P=[],reserved={};reserved[HERO]=1;for(var ri=0;ri<12;ri++)reserved[200+ri]=1;document.querySelectorAll('#vp img[data-ph]').forEach(function(im){var n=im.getAttribute('data-ph');if(reserved[n]||seenP[n]||!/^\d+$/.test(n))return;seenP[n]=1;var l=im.closest('[data-l]');P.push({k:'p'+n,label:l?l.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Photo',url:PH[n]})});post({a:'photos',x:P});
   post({a:'texts',x:W.map(function(x){return{key:x.key,part:x.part,text:x.text,button:x.button}})})}
  var baseRender=window.render;window.render=function(k){baseRender(k);if(ready)afterDraw()};
@@ -4543,6 +4553,8 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
  function focusOn(k){document.querySelectorAll('.pg-focus').forEach(function(x){x.classList.remove('pg-focus')});if(!k)return;
   var el=document.querySelector('#vp [data-pgk="'+k+'"]')||document.querySelector('#vp [data-pgw="'+k+'"]');if(!el&&/^(hero|ev-\d+|p\d+)$/.test(k))el=document.querySelector('#vp img[data-ph="'+pgSpot(k)+'"]');
   if(!el)return;el.classList.add('pg-focus');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){el.scrollIntoView()}}
+ document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('#vp .pg-filmon');if(!f||NF<1)return;   // step 138: the film card plays the wedding's films
+  if(EDIT&&!e.target.closest('.pill-play,.pg-filmtag'))return;e.preventDefault();e.stopImmediatePropagation();post({a:'films'})},true);
  document.addEventListener('click',function(e){if(EDIT)return;var im=e.target.closest&&e.target.closest('#vp img');if(!im)return;
   if(im.closest('button,a,[onclick],[data-cta],.g7-brush-box,.w-hero-stage,#w1stage,#w2stage,#w3stage'))return;post({a:'nophoto'})},true);
  // buttons inside the templates call toast('...'): send the action to the app instead of showing a toast
@@ -4553,6 +4565,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
   if(/upload|add (a )?moment|add photo|share moment|submit frame/.test(l))return post({a:'upload'});
   if(/blessing|guestbook|write/.test(l))return post({a:'notes'});
   if(/root moment/.test(l))return post({a:'moments'});
+  if(/wedding film|our film/.test(l))return post({a:'films'});   // step 138
   if((m=/^open (.+?)(?: · .*)?$/i.exec(t)))return post({a:'event',x:m[1]});
   if((m=/^(.+?) · \d+ (photos|highlights)/i.exec(t)))return post({a:'event',x:m[1]});
  };
@@ -4567,6 +4580,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
   S.ev=EVN.length;
   if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
   if(typeof d.dark==='boolean')S.dark=d.dark;
+  NF=+d.films||0;
   TX=d.texts||{};
   FR=d.frame||{};HP=d.header||{};HIDE={};(d.hide||[]).forEach(function(k){HIDE[String(k)]=1});
   var SP=d.slotPhotos||{};Object.keys(SP).forEach(function(k){var m=/^p(\d{1,3})$/.exec(k);if(m&&SP[k])PH[+m[1]]=SP[k]});
