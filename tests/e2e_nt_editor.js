@@ -263,7 +263,7 @@ const srv = http.createServer((req, res) => {
       await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
       await pg.evaluate(() => PGControl.open()); await pg.waitForSelector('.pgcp-quick [data-quick="look"]', { timeout: 8000 });
       const qb = await pg.evaluate(() => [...document.querySelectorAll('.pgcp-quick [data-quick]')].map(b => [b.textContent, Math.round(b.getBoundingClientRect().height)]));
-      ok(qb.length === 4 && qb.every(x => x[1] >= 44), 'Settings: Quick settings — Colours, Photos, Words, Layers (' + JSON.stringify(qb) + ')');
+      ok(qb.length === 5 && qb[4][0] === 'Videos' && qb.every(x => x[1] >= 44), 'Settings: Quick settings — Colours, Photos, Words, Layers, Videos (' + JSON.stringify(qb) + ')');
       await pg.click('.pgcp-quick [data-quick="look"]'); await pg.waitForSelector('.pgne iframe.pg-nt-frame', { timeout: 10000 }); await pg.waitForTimeout(500);
       const st = await pg.evaluate(() => ({ id: PGTemplateEditor.state().id, tab: PGTemplateEditor.state().tab, open: document.querySelector('.pgne').classList.contains('pgne-open'), cols: document.querySelectorAll('.pgne-cols [data-pick]').length }));
       ok(st.id === 'tpl-nt-v1r' && st.tab === 'look' && st.open && st.cols >= 3, 'Colours opens the Hub template straight at Look — one tap (' + JSON.stringify(st) + ')');

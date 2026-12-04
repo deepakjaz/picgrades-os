@@ -34,9 +34,10 @@ const srv = http.createServer((req, res) => {
     // ---- the couple: Control Panel › Videos ----
     const cp = await page('?couple=' + ck);
     await cp.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
-    await cp.evaluate(() => PGControl.open()); await cp.waitForSelector('.pgcp-sheet [data-tab="videos"]');
-    ok(true, 'Control Panel has a Videos section');
-    await cp.evaluate(() => document.querySelector('.pgcp-sheet [data-tab="videos"]').click()); await cp.waitForSelector('.pgv-add input');
+    // step 141: the TV section is not shown yet (Quick settings › Videos has the links); its code still works
+    await cp.evaluate(() => PGControl.open()); await cp.waitForSelector('.pgcp-sheet [data-tab="functions"]');
+    ok(!(await cp.$('.pgcp-sheet [data-tab="videos"]')), 'Control Panel: the Videos (TV) section waits for the TV design');
+    await cp.evaluate(() => PGControl.go('videos')); await cp.waitForSelector('.pgv-add input');
     for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view', 'https://youtu.be/aBcDeFgHiJk']) {
       const n0 = await cp.evaluate(() => (GALLERY.films || []).length);
       await cp.fill('.pgv-add input', link); await cp.click('.pgv-addbtn');
@@ -88,6 +89,14 @@ const srv = http.createServer((req, res) => {
       await pg.close();
     }
     ok(withCard.length >= 6, 'templates with a film card: ' + withCard.join(', '));
+    // step 141: Quick settings › Videos opens the editor at the video links
+    { call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-v1r' });
+      const qp = await page('?couple=' + ck); await qp.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
+      await qp.evaluate(() => PGControl.open()); await qp.waitForSelector('.pgcp-quick [data-quick="videos"]', { timeout: 8000 });
+      await qp.click('.pgcp-quick [data-quick="videos"]'); await qp.waitForSelector('.pgne [data-film-add]', { timeout: 10000 }); await qp.waitForTimeout(600);
+      const v = await qp.evaluate(() => { const i = document.querySelector('.pgne [data-film-add]'), r = i.getBoundingClientRect(); return { inView: r.top >= 0 && r.bottom <= innerHeight, rows: document.querySelectorAll('.pgne [data-film-del]').length }; });
+      ok(v.inView && v.rows === 3, 'Quick settings › Videos: the editor opens at Your videos (paste a link / remove) ' + JSON.stringify(v));
+      await qp.close(); }
     // no videos → guests see only the photo
     call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-' + withCard[0], films: '[]' });
     const pg = await page(); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
