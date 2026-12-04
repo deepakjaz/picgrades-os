@@ -6,7 +6,7 @@
    "haldi"
   ],
   "region": "all",
-  "music": "dhol-festival",
+  "music": "happiness",
   "beats": [
    2,
    2,
@@ -47,7 +47,7 @@
    "mehendi"
   ],
   "region": "all",
-  "music": "dhol-festival",
+  "music": "sitar-instrumental",
   "beats": [
    2,
    4,
@@ -88,7 +88,7 @@
    "sangeet"
   ],
   "region": "all",
-  "music": "dhol-festival",
+  "music": "ocean-bollywood",
   "beats": [
    1,
    1,
@@ -132,7 +132,7 @@
    "baraat"
   ],
   "region": "north",
-  "music": "dhol-festival",
+  "music": "kulakovka-beat",
   "beats": [
    1,
    2,
@@ -177,7 +177,7 @@
    "wedding"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "ocean-indian",
   "beats": [
    4,
    4,
@@ -218,7 +218,7 @@
    "wedding"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "zara-zara",
   "beats": [
    4,
    6,
@@ -255,7 +255,7 @@
    "reception"
   ],
   "region": "all",
-  "music": "dhol-festival",
+  "music": "ocean-bollywood-2",
   "beats": [
    2,
    4,
@@ -295,7 +295,7 @@
    "cocktail"
   ],
   "region": "all",
-  "music": "cocktail-night",
+  "music": "renegade",
   "beats": [
    1,
    1,
@@ -340,7 +340,7 @@
    "muhurtham"
   ],
   "region": "south",
-  "music": "road-trip",
+  "music": "sub-clair-indian",
   "beats": [
    4,
    4
@@ -381,7 +381,7 @@
    "haldi"
   ],
   "region": "west",
-  "music": "dhol-festival",
+  "music": "morgan-groove",
   "beats": [
    2,
    2,
@@ -425,7 +425,7 @@
    "pheras"
   ],
   "region": "north",
-  "music": "road-trip",
+  "music": "bollywood-bg",
   "beats": [
    4,
    4,
@@ -466,7 +466,7 @@
    "wedding"
   ],
   "region": "east",
-  "music": "dhol-festival",
+  "music": "bollywood-song",
   "beats": [
    4,
    2,
@@ -509,7 +509,7 @@
    "baraat"
   ],
   "region": "west",
-  "music": "dhol-festival",
+  "music": "bright-pulse",
   "beats": [
    2,
    4,
@@ -552,7 +552,7 @@
    "reception"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "tere-sang",
   "beats": [
    4,
    4,
@@ -632,7 +632,7 @@
    "wedding"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "bollywood-bg",
   "beats": [
    2,
    4,
@@ -671,7 +671,7 @@
    "haldi"
   ],
   "region": "all",
-  "music": "dhol-festival",
+  "music": "bright-pulse",
   "beats": [
    2,
    2,
@@ -712,7 +712,7 @@
    "mehendi"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "ocean-indian",
   "beats": [
    2,
    4
@@ -749,7 +749,7 @@
    "sangeet"
   ],
   "region": "north",
-  "music": "dhol-festival",
+  "music": "morgan-groove",
   "beats": [
    1,
    2,
@@ -791,7 +791,7 @@
    "baraat"
   ],
   "region": "north",
-  "music": "dhol-festival",
+  "music": "sigma-energy",
   "beats": [
    1,
    2,
@@ -831,7 +831,7 @@
    "ceremony"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "indian-classical",
   "beats": [
    4,
    4,
@@ -867,7 +867,7 @@
    "vidaai"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "zara-zara",
   "beats": [
    4,
    6
@@ -901,7 +901,7 @@
    "reception"
   ],
   "region": "all",
-  "music": "cocktail-night",
+  "music": "renegade",
   "beats": [
    2,
    4
@@ -976,7 +976,7 @@
    "reception"
   ],
   "region": "south",
-  "music": "road-trip",
+  "music": "sitar-instrumental",
   "beats": [
    4,
    4,
@@ -1014,7 +1014,7 @@
    "haldi"
   ],
   "region": "west",
-  "music": "dhol-festival",
+  "music": "happiness",
   "beats": [
    1,
    2,
@@ -1053,7 +1053,7 @@
    "reception"
   ],
   "region": "north",
-  "music": "dhol-festival",
+  "music": "kulakovka-beat",
   "beats": [
    2,
    2,
@@ -1092,7 +1092,7 @@
    "reception"
   ],
   "region": "east",
-  "music": "dhol-festival",
+  "music": "sub-clair-indian",
   "beats": [
    4,
    2,
@@ -1129,7 +1129,7 @@
    "baraat"
   ],
   "region": "west",
-  "music": "dhol-festival",
+  "music": "ocean-bollywood",
   "beats": [
    2,
    4,
@@ -1168,7 +1168,7 @@
    "ceremony"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "bollywood-song",
   "beats": [
    4,
    6
@@ -1204,7 +1204,7 @@
    "reception"
   ],
   "region": "western",
-  "music": "road-trip",
+  "music": "ocean-bollywood-2",
   "beats": [
    4,
    2,
@@ -1241,7 +1241,7 @@
    "reception"
   ],
   "region": "all",
-  "music": "road-trip",
+  "music": "indian-trap",
   "beats": [
    2,
    4

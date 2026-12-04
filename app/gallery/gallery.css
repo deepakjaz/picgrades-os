@@ -4002,3 +4002,9 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgne .pgte-fontlist button{min-height:44px;text-align:left;padding:0 12px!important;border-radius:10px;font-size:17px!important}
 .pgne .pgte-fontlist button.on{background:rgba(229,184,120,.16)!important;color:var(--ng)!important}
 .pgne .pgte-fontreset{font-size:13px!important;color:var(--nm)!important}
+/* step 136: Quick settings in Settings — the Hub template's editor at Colours, Photos, Words or Layers */
+.pgcp-quick{margin:10px 0 4px;padding:10px 12px 12px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--bg-box)}
+.pgcp-quick-t{display:block;font:600 12px var(--font-sans);opacity:.75;margin-bottom:8px}
+.pgcp-quick-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pgcp-quick-row button{min-height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--border-hairline);background:var(--bg-cream);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
+.pgcp-quick-row button:focus-visible{outline:2px solid var(--cta-peach);outline-offset:2px}
