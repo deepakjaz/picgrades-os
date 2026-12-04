@@ -90,6 +90,25 @@ const srv = http.createServer((req, res) => {
         const t0 = Date.now(), chk = () => { try { const fr = box.querySelector('iframe'), d = fr.contentDocument, n = fr.contentWindow.pgSpot && d.querySelector('#vp img[data-ph="' + fr.contentWindow.pgSpot('hero') + '"]');
           if (n && n.style.transform) return res({ pos: n.style.objectPosition, tr: n.style.transform, box: !!live.boxOf('hero'), can: PGTune.canFrame('nt-v7r') }); } catch (e) {} if (Date.now() - t0 > 12000) return res({}); setTimeout(chk, 300); }; chk(); }));
       ok(fz.pos === '12% 88%' && fz.tr === 'scale(2)' && fz.box && fz.can, 'Move & zoom works on the new templates (' + JSON.stringify(fz) + ')');
+      const slotAudit = await pg.evaluate(async () => {
+        const ids = ['v1r','v7r','v8r','v9r','g1','g2','g3','g4','g5','g6','g7','w1','w2','w3'], out = [];
+        for (const id of ids) {
+          const box = document.createElement('div'); box.style.cssText = 'width:390px;height:600px;position:relative'; document.body.appendChild(box);
+          const data = { names:'Anika & Rohan', cover:['IS00'], pool:['IS00','IS01','IS02'], events:[{name:'Haldi',featured:['IS01'],photos:['IS01']},{name:'Wedding',featured:['IS02'],photos:['IS02']}] };
+          const live = PGTune.mount('nt-'+id, box, data, () => {}, { scroller:box });
+          const fr = box.querySelector('iframe');
+          await new Promise((resolve,reject) => { const start=Date.now(); const tick=()=>{try{if(fr.contentDocument.documentElement.classList.contains('emb-ready'))return resolve();}catch(e){} if(Date.now()-start>12000)return reject(new Error(id+' template did not become ready'));setTimeout(tick,100)};tick(); });
+          await new Promise(resolve=>setTimeout(resolve,150));
+          const slots = live.slots().map(s=>s.k);
+          const hero = fr.contentWindow.pgSpot('hero');
+          const reserved = [hero,...Array.from({length:12},(_,i)=>200+i)].map(n=>'p'+n);
+          out.push({id,slots,duplicates:slots.filter((k,i)=>slots.indexOf(k)!==i),reserved:slots.filter(k=>reserved.includes(k))});
+          live.destroy(); box.remove();
+        }
+        return out;
+      });
+      ok(slotAudit.length === 14 && slotAudit.every(x => !x.duplicates.length && !x.reserved.length),
+        'all 14 templates expose unique photo slots; opening/event positions are not repeated in Photos (' + JSON.stringify(slotAudit) + ')');
       const co = await pg.evaluate(() => new Promise(res => { const box = document.createElement('div'); document.body.appendChild(box); const sc = document.createElement('div'); sc.style.height = '600px';
         PGTune.mount('nt-g5', box, PGLayout.storyData(), () => {}, { scroller: sc, tune: { colors: { light: { bg: '#123456' } } } });
         const t0 = Date.now(), chk = () => { try { const d = box.querySelector('iframe').contentDocument, v = d.getElementById('screen').style.getPropertyValue('--bg').trim(); if (v) return res({ v, list: PGTune.colors('nt-g5', false).map(c => c.k).join(','), theme: (PGLayout.list().find(l => l.story === 'nt-g5') || {}).theme }); } catch (e) {} if (Date.now() - t0 > 12000) return res({}); setTimeout(chk, 300); }; chk(); }));
