@@ -35,6 +35,7 @@
     const tune = versionOf(id, l.story);
     E = { id, l, tune, saved: JSON.stringify(tune), undo: [], redo: [], inst: null, dark: isDarkApp(), tab: 'photos', drawerOpen: false, kind: l.story };
     const el = h('div', 'pgte' + (isNt(l.story) ? ' pgte-nt' : '')); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Design ' + l.name); E.el = el;
+    if (isNt(l.story)) return openNt(l, el);   // step 134: the 14 new templates use the new editor screen (Deepak's mockup)
     el.innerHTML = '<div class="pgte-top"><button type="button" class="pgte-x" aria-label="Close">‹</button>' +
       '<div class="pgte-title"><b>' + esc(l.name) + '</b>' + (advSwitch(l) ? '<div class="pgte-mode"><button type="button" class="pgte-modebtn" aria-haspopup="true" aria-expanded="false">Try your photos <span aria-hidden="true">▾</span></button><div class="pgte-modemenu" hidden role="menu"><button type="button" role="menuitemradio" aria-checked="true" class="on">Try your photos</button><button type="button" role="menuitemradio" aria-checked="false" class="pgte-adv">Advanced editor</button></div></div>' : '<small>Try your photos</small>') + '</div>' +
       '<button type="button" class="pgte-ic pgte-undo" aria-label="Undo">↶</button><button type="button" class="pgte-ic pgte-redo" aria-label="Redo">↷</button>' +
@@ -59,10 +60,224 @@
     draw();
     return true;
   }
+  // ===================== step 134: the new editor screen for the 14 new templates =====================
+  // Deepak's mockup (Haveli · Silk Thread): a dark top bar, the design first, five tools in a dock (Photos · Layers · Words · Look · More).
+  // Phone: Photos, Layers and Words slide in from the side (like the mockup's Layers); Look and More open under the design, which gets
+  // smaller (never covered). Laptop: the design on the left, the tools in a fixed panel on the right.
+  // It uses the same choices as before (tune.photos, frame, texts, names, date, colours, motion) — only the screen is new.
+  // New: tap a photo or words on the design to change them; Layers shows / hides parts (tune.hide); a full-screen photo picker and Move & zoom;
+  // a colour picker that changes nothing until "Use this colour".
+  const NT_TABS = [['photos', 'Photos', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'],
+    ['layers', 'Layers', '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'],
+    ['words', 'Words', '<path d="M5 6h14M12 6v13M8 19h8"/>'],
+    ['look', 'Look', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/>'],
+    ['more', 'More', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+  const NT_SIDE = { photos: 1, layers: 1, words: 1 };
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/></svg>';
+  const wide = () => window.matchMedia('(min-width:700px)').matches;
+  function openNt(l, el) {
+    E.nt = true; E.tab = 'photos'; E.drawerOpen = false; E.lopen = {};
+    const t = E.tune;   // the Find me side is kept where the app reads it (tune.findme); an older choice made in tune.header moves there
+    if (t.header && t.header.findme) { if (!t.findme && t.header.findme !== 'right') t.findme = t.header.findme; delete t.header.findme; if (!Object.keys(t.header).length) delete t.header; }
+    E.saved = JSON.stringify(t);
+    el.className = 'pgne';
+    el.innerHTML = '<header class="pgne-top"><button type="button" class="pgne-ib pgte-x" aria-label="Back">‹</button><button type="button" class="pgne-ib pgte-undo" aria-label="Undo">↶</button><button type="button" class="pgne-ib pgte-redo" aria-label="Redo">↷</button>' +
+      '<div class="pgne-ttl"><b>' + esc(l.name) + '</b><small>Try your photos</small></div><button type="button" class="pgne-save pgte-save">Save</button><button type="button" class="pgne-apply pgte-apply">Apply</button></header>' +
+      '<div class="pgne-body"><div class="pgne-stage"><div class="pgne-hdr" aria-hidden="true"><span class="pgne-mono"></span><span class="pgne-ics">☾ ☰</span></div>' +
+      '<div class="pgte-phone pgne-phone"><div class="pgte-scroll"></div><div class="pgne-fm" aria-hidden="true">Find me</div></div></div>' +
+      '<nav class="pgne-dock" role="tablist" aria-label="Editor tools">' + NT_TABS.map(([k, n, ic]) => '<button type="button" role="tab" class="pgne-tab" data-ntab="' + k + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg><span>' + n + '</span></button>').join('') + '</nav>' +
+      '<div class="pgne-scrim" hidden></div><section class="pgne-panel" aria-label="Tools"><div class="pgne-ph"><b class="pgne-ptitle"></b><button type="button" class="pgne-done">Done</button></div><div class="pgte-pane"></div></section></div>';
+    el.querySelector('.pgte-x').addEventListener('click', () => { close(); if (!E && window.pgBackToPanel) pgBackToPanel(); });
+    el.querySelector('.pgte-undo').addEventListener('click', () => { if (!E.undo.length) return; E.cp = null; E.redo.push(JSON.stringify(E.tune)); E.tune = JSON.parse(E.undo.pop()); draw(); });
+    el.querySelector('.pgte-redo').addEventListener('click', () => { if (!E.redo.length) return; E.cp = null; E.undo.push(JSON.stringify(E.tune)); E.tune = JSON.parse(E.redo.pop()); draw(); });
+    el.querySelector('.pgte-save').addEventListener('click', () => save(false));
+    el.querySelector('.pgte-apply').addEventListener('click', () => save(true));
+    el.querySelectorAll('[data-ntab]').forEach(b => b.addEventListener('click', () => ntTab(b.dataset.ntab)));
+    el.querySelector('.pgne-done').addEventListener('click', ntShut);
+    el.querySelector('.pgne-scrim').addEventListener('click', ntShut);
+    E.onResize = () => ntLayout(); window.addEventListener('resize', E.onResize);
+    document.body.appendChild(el); document.body.classList.add('pgte-on');
+    ntLayout(); draw();
+    return true;
+  }
+  function ntTab(k) {
+    if (!E) return;
+    if (!wide() && E.tab === k && E.drawerOpen) return ntShut();   // the same tool again closes it (phone)
+    if (E.tab !== k) E.cp = null;
+    E.tab = k; E.drawerOpen = true; ntLayout(); panel();
+  }
+  function ntShut() { if (!E) return; E.drawerOpen = false; E.cp = null; if (E.inst && E.inst.focus) E.inst.focus(''); ntLayout(); }
+  function ntLayout() {
+    if (!E || !E.nt) return;
+    const w = wide(), side = !!NT_SIDE[E.tab], open = w || E.drawerOpen, el = E.el;
+    el.classList.toggle('pgne-wide', w); el.classList.toggle('pgne-open', open);
+    el.classList.toggle('pgne-side', !w && side); el.classList.toggle('pgne-sheet', !w && !side);
+    el.querySelector('.pgne-scrim').hidden = w || !E.drawerOpen || !side;
+    el.querySelectorAll('[data-ntab]').forEach(b => { const on = open && b.dataset.ntab === E.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    el.querySelector('.pgne-ptitle').textContent = (NT_TABS.find(x => x[0] === E.tab) || [0, ''])[1];
+    requestAnimationFrame(() => { if (E && E.inst) E.inst.refresh(); });   // the design gets smaller or bigger with the tools: the page fits again
+  }
+  // the app's own header and Find me button, as guests will see them above / on the template (More › Logo and Find me)
+  function ntChrome() {
+    const t = E.tune, hd = E.el.querySelector('.pgne-hdr'), lg = (t.header || {}).logo || (GALLERY.pages || {}).header || 'right';
+    hd.className = 'pgne-hdr lg-' + lg;
+    const nm = String((t.names || PGLayout.storyData().names || '')).split(/\s*(?:&|and|\+)\s*/i).filter(Boolean).map(x => x.trim()[0]).join('&');
+    hd.querySelector('.pgne-mono').textContent = nm || 'PG';
+    E.el.querySelector('.pgne-fm').classList.toggle('left', t.findme === 'left');
+    E.el.querySelector('.pgne-fm').hidden = t.findme === 'off';
+  }
+  // a photo tapped on the design, or in Photos: the full-screen picker → Move & zoom → done
+  function ntPick(slot) {
+    if (!E) return;
+    const groups = photoGroups(), cur = E.inst.photo(slot), mine = !!(E.tune.photos || {})[slot], s = slotList().find(x => x.k === slot);
+    if (E.inst.focus) E.inst.focus(slot);
+    const fs = h('div', 'pgne-fs'); fs.setAttribute('role', 'dialog'); fs.setAttribute('aria-label', 'Choose a photo');
+    fs.innerHTML = '<div class="pgne-fstop"><button type="button" class="pgne-fsbtn" data-fsx>Cancel</button><div class="pgne-fsttl"><b>Choose a photo</b><small>' + esc(s ? s.label : 'Photo') + '</small></div>' +
+      (cur && PGTune.canFrame(E.kind) ? '<button type="button" class="pgne-fsbtn pri" data-fsfit>Move &amp; zoom</button>' : '<span class="pgne-fsgap"></span>') + '</div>' +
+      '<div class="pgne-fslist">' + (mine ? '<button type="button" class="pgne-fsbtn pgne-fsauto" data-fsauto>Use the automatic photo</button>' : '') +
+      groups.map(([name, ids], gi) => '<h6>' + esc(name) + '</h6><div class="pgne-fsgrid">' + ids.slice(0, 60).map(id => '<button type="button" data-id="' + esc(id) + '" class="' + (id === cur ? 'on' : '') + '" aria-label="Use this photo"><img loading="lazy" alt="" src="' + pgImg(id, 360) + '"></button>').join('') +
+        (ids.length > 60 ? '<button type="button" class="pgne-fsmore" data-more="' + gi + '">All ' + ids.length + '</button>' : '') + '</div>').join('') +
+      (groups.length ? '' : '<p class="pgne-note">No photos yet. Add photos to the wedding first.</p>') + '</div>';
+    const shut = () => fs.remove();
+    fs.querySelector('[data-fsx]').addEventListener('click', shut);
+    const fit = fs.querySelector('[data-fsfit]'); if (fit) fit.addEventListener('click', () => { shut(); ntFrame(slot, cur, false); });
+    const au = fs.querySelector('[data-fsauto]'); if (au) au.addEventListener('click', () => { shut(); change(t => { delete t.photos[slot]; if (!Object.keys(t.photos).length) delete t.photos; if (t.frame) { delete t.frame[slot]; if (!Object.keys(t.frame).length) delete t.frame; } }); });
+    fs.querySelector('.pgne-fslist').addEventListener('click', e => {
+      const m = e.target.closest('[data-more]'); if (m) { const ids = groups[+m.dataset.more][1]; m.insertAdjacentHTML('beforebegin', ids.slice(60).map(id => '<button type="button" data-id="' + esc(id) + '" aria-label="Use this photo"><img loading="lazy" alt="" src="' + pgImg(id, 360) + '"></button>').join('')); m.remove(); return; }
+      const b = e.target.closest('[data-id]'); if (!b) return; shut();
+      if (PGTune.canFrame(E.kind) && window.PGFrame) ntFrame(slot, b.dataset.id, true);
+      else change(t => { t.photos = Object.assign({}, t.photos, { [slot]: b.dataset.id }); });
+    });
+    E.el.appendChild(fs);
+  }
+  // Move & zoom on the whole screen (the same framing as before: tune.frame[slot] = { fx, fy, z })
+  function ntFrame(slot, id, isNew) {
+    if (!E || !id) return;
+    const bx = (E.inst.boxOf && E.inst.boxOf(slot)) || {}, same = id === E.inst.photo(slot);
+    const ratio = bx.ratio > 0 && isFinite(bx.ratio) ? bx.ratio : 0.8, dfy = bx.dfy != null && isFinite(bx.dfy) ? bx.dfy : 40;
+    PGFrame.open({ id, ratio, dfy, full: true, title: 'Move & zoom', backLabel: '‹ Photos', onBack: () => ntPick(slot), frame: isNew && !same ? null : (E.tune.frame || {})[slot],
+      onDone: f => change(t => { if (isNew) t.photos = Object.assign({}, t.photos, { [slot]: id }); t.frame = Object.assign({}, t.frame); if (f) t.frame[slot] = f; else delete t.frame[slot]; if (!Object.keys(t.frame).length) delete t.frame; }) });
+  }
+  // words tapped on the design: Words opens at that box, and the words are outlined on the design
+  function ntPickText(key) {
+    if (!E) return;
+    E.tab = 'words'; E.drawerOpen = true; E.cp = null; E.focusKey = key; ntLayout(); panel();
+    const i = E.el.querySelector('[data-tx="' + CSS.escape(key) + '"]'); if (i) { i.closest('.pgne-field').classList.add('on'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); }
+    if (E.inst.focus) E.inst.focus(key);
+  }
+  // a preview without keeping it (Words while typing, the colour picker): the design changes, Undo and Save do not
+  function ntPreview(fn) { const tmp = clone(E.tune); fn(tmp); if (E.inst && E.inst.update) E.inst.update(tmp); }
+  const segNt = (name, cur, opts) => '<div class="pgne-seg" data-set="' + name + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+  function panelNt() {
+    const pane = E.el.querySelector('.pgte-pane'), t = E.tune;
+    if (E.tab === 'look' && E.cp) return;   // the colour picker is open: keep it
+    const fo = document.activeElement; if (E.tab === 'words' && fo && pane.contains(fo) && /^(INPUT|TEXTAREA)$/.test(fo.tagName)) return;   // typing: the box keeps its place
+    let html = '';
+    if (E.tab === 'photos') {
+      const S = slotList(), mine = t.photos || {};
+      html = '<p class="pgne-note">Tap a photo here, or on the design, to change it or move it in its frame.' + (GALLERY.guestPhotos === 'findme' ? ' Guests will see the photos you choose here, even before Find me.' : '') + '</p><div class="pgne-slots">' +
+        S.map(s => '<button type="button" class="pgne-slot" data-slot="' + esc(s.k) + '"><span class="pgne-th" style="' + (s.id ? 'background-image:url(\'' + pgImg(s.id, 300) + '\')' : '') + '"></span><b>' + esc(s.label) + '</b><small>' + (mine[s.k] ? 'Your choice' : 'Automatic') + ((t.frame || {})[s.k] ? ' · moved' : '') + '</small></button>').join('') + '</div>';
+    } else if (E.tab === 'layers') {
+      const L = E.inst.layers ? E.inst.layers() : [], hid = new Set(t.hide || []), kids = {};
+      L.forEach(x => { if (x.depth) (kids[x.parent] = kids[x.parent] || []).push(x); });
+      const row = (x, kid, off) => '<div class="pgne-lay' + (kid ? ' kid' : '') + (off ? ' off' : '') + '"><button type="button" class="pgne-lname" data-lfocus="' + esc(x.k) + '">' +
+        (!kid && kids[x.k] ? '<i aria-hidden="true">' + (E.lopen[x.k] ? '▾' : '▸') + '</i>' : '') + '<span>' + esc(x.name) + '</span></button>' +
+        '<button type="button" class="pgne-eye" data-eye="' + esc(x.k) + '" aria-pressed="' + !hid.has(x.k) + '" aria-label="' + (hid.has(x.k) ? 'Show ' : 'Hide ') + esc(x.name) + '">' + (hid.has(x.k) ? EYE_OFF : EYE) + '</button></div>';
+      html = '<p class="pgne-note">Tap the eye to show or hide a part. Tap a name to find it on the design' + (L.some(x => x.depth) ? ', ▸ to see what is inside' : '') + '.</p>' +
+        (L.length ? '<div class="pgne-lays">' + L.filter(x => !x.depth).map(x => row(x, false, hid.has(x.k)) + (E.lopen[x.k] ? (kids[x.k] || []).map(c => row(c, true, hid.has(c.k) || hid.has(x.k))).join('') : '')).join('') + '</div>' : '<p class="pgne-note">The design is still opening…</p>');
+    } else if (E.tab === 'words') {
+      const D = PGLayout.storyData(), TX = E.inst.texts ? E.inst.texts() : [], tx = t.texts || {};
+      html = '<p class="pgne-note">Tap words on the design, or change them here. Leave a box empty to keep the template’s words.</p>' +
+        '<label class="pgne-field"><span>Names</span><input type="text" maxlength="60" data-text="names" placeholder="' + esc(D.names) + '" value="' + esc(t.names || '') + '"></label>' +
+        '<label class="pgne-field"><span>Date line</span><input type="text" maxlength="80" data-text="date" placeholder="' + esc([D.date, D.place].filter(Boolean).join(' · ')) + '" value="' + esc(t.date || '') + '"></label>';
+      let last = '';
+      html += TX.map(x => (x.part !== last ? '<div class="pgne-tpart">' + esc(last = x.part) + '</div>' : '') +
+        '<label class="pgne-field' + (x.key === E.focusKey ? ' on' : '') + '">' + (x.button ? '<span>Button</span>' : '') + (String(x.text).length > 40 ? '<textarea rows="2" maxlength="120" data-tx="' + esc(x.key) + '" placeholder="' + esc(x.text) + '">' + esc(tx[x.key] || '') + '</textarea>' : '<input type="text" maxlength="120" data-tx="' + esc(x.key) + '" placeholder="' + esc(x.text) + '" value="' + esc(tx[x.key] || '') + '">') + '</label>').join('');
+    } else if (E.tab === 'look') {
+      const mode = E.dark ? 'dark' : 'light', own = (t.colors || {})[mode] || {};
+      html = '<div class="pgne-group"><h4>Light or dark</h4><p class="pgne-note">Guests on dark mode see the dark colours.</p>' + segNt('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) + '</div>' +
+        '<div class="pgne-group"><h4>Colours (' + (E.dark ? 'dark' : 'light') + ')</h4><p class="pgne-note">Tap a colour to choose your own. Nothing changes until you tap “Use this colour”.</p><div class="pgne-cols">' +
+        PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<div class="pgne-col"><button type="button" class="pgne-sw" data-pick="' + c.k + '" style="background:' + esc(own[c.k] || c.value) + '" aria-label="Choose the ' + esc(c.name) + ' colour"></button><span>' + esc(c.name) + '<small>' + (own[c.k] ? 'Your colour' : 'Original') + '</small></span>' +
+          (own[c.k] ? '<button type="button" class="pgne-mini" data-uncol="' + c.k + '">Reset</button>' : '') + '</div>').join('') + '</div>' +
+        '<button type="button" class="pgne-mini pgte-fromphoto" style="margin-top:10px">Take colours from our photo</button><p class="pgne-note pgte-fromnote"></p></div>';
+    } else {
+      const lg = (t.header || {}).logo || (GALLERY.pages || {}).header || 'right';
+      html = '<div class="pgne-group"><h4>Motion</h4><p class="pgne-note">Off keeps every part still (the page still opens as guests scroll).</p>' + segNt('motion', t.motion === 'off' ? 'off' : 'on', [['on', 'On'], ['off', 'Off']]) + '</div>' +
+        '<div class="pgne-group"><h4>Logo</h4><p class="pgne-note">Where the logo sits in the top bar. Guests see it after you tap Apply.</p>' + segNt('logo', lg, [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) + '</div>' +
+        '<div class="pgne-group"><h4>Find me</h4><p class="pgne-note">Which side the Find me button sits on.</p>' + segNt('findme', t.findme === 'left' ? 'left' : 'right', [['left', 'Left'], ['right', 'Right']]) + '</div>' +
+        '<div class="pgne-group"><h4>Start again</h4><p class="pgne-note">Back to the template as it was made (Undo brings your version back).</p><button type="button" class="pgne-mini pgte-reset">Start again</button></div>';
+    }
+    pane.innerHTML = html;
+    pane.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => ntPick(b.dataset.slot)));
+    pane.querySelectorAll('[data-lfocus]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.lfocus; if (b.querySelector('i')) { E.lopen[k] = !E.lopen[k]; panelNt(); } if (E.inst.focus) E.inst.focus(k); }));
+    pane.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => change(t => { const s = new Set(t.hide || []), k = b.dataset.eye; if (s.has(k)) s.delete(k); else s.add(k); t.hide = [...s]; if (!t.hide.length) delete t.hide; })));
+    pane.querySelectorAll('[data-set] button').forEach(b => b.addEventListener('click', () => {
+      const k = b.closest('[data-set]').dataset.set, v = b.dataset.v;
+      if (k === 'dark') { E.dark = v === 'dark'; draw(); return; }
+      change(t => {
+        if (k === 'logo') { t.header = Object.assign({}, t.header, { logo: v }); }
+        else if (k === 'findme') { if (v === 'right') delete t.findme; else t.findme = v; }
+        else if (k === 'motion') { if (v === 'on') delete t.motion; else t.motion = v; }
+      });
+    }));
+    pane.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => ntColour(b.dataset.pick)));
+    pane.querySelectorAll('[data-uncol]').forEach(b => b.addEventListener('click', () => change(t => { const m = E.dark ? 'dark' : 'light'; delete ((t.colors || {})[m] || {})[b.dataset.uncol]; })));
+    const fp = pane.querySelector('.pgte-fromphoto'); if (fp) fp.addEventListener('click', fromPhoto);
+    const rs = pane.querySelector('.pgte-reset'); if (rs) rs.addEventListener('click', () => change(t => { Object.keys(t).forEach(k => { if (k !== 'kind') delete t[k]; }); }));
+    // words: the design changes while typing; the change is kept (and can be undone) when the box is left
+    const keepTx = (t, k, v) => { t.texts = Object.assign({}, t.texts); if (v) t.texts[k] = v; else delete t.texts[k]; if (!Object.keys(t.texts).length) delete t.texts; };
+    const clean = v => v.replace(/[<>]/g, '').trim();
+    pane.querySelectorAll('[data-tx]').forEach(inp => {
+      inp.addEventListener('focus', () => { E.focusKey = inp.dataset.tx; pane.querySelectorAll('.pgne-field.on').forEach(x => x.classList.remove('on')); inp.closest('.pgne-field').classList.add('on'); if (E.inst.focus) E.inst.focus(inp.dataset.tx); });
+      inp.addEventListener('input', () => ntPreview(t => keepTx(t, inp.dataset.tx, clean(inp.value))));
+      inp.addEventListener('change', () => change(t => keepTx(t, inp.dataset.tx, clean(inp.value))));
+    });
+    pane.querySelectorAll('[data-text]').forEach(inp => {
+      inp.addEventListener('input', () => ntPreview(t => { const v = clean(inp.value); if (v) t[inp.dataset.text] = v; else delete t[inp.dataset.text]; }));
+      inp.addEventListener('change', () => change(t => { const v = clean(inp.value); if (v) t[inp.dataset.text] = v; else delete t[inp.dataset.text]; }));
+    });
+  }
+  // ---- the colour picker: swatches, colour / strength / light, a colour code; the design shows it at once, but nothing is kept until "Use this colour" ----
+  const hex2rgb = x => { x = String(x || '').replace('#', ''); if (x.length === 3) x = x.split('').map(c => c + c).join(''); const n = parseInt(x.slice(0, 6), 16); return isNaN(n) ? [0, 0, 0] : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  function rgb2hsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, Math.round(l * 100)];
+    const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); let hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [Math.round(hh * 60), Math.round(s * 100), Math.round(l * 100)]; }
+  function hsl2hex(hh, s, l) { s /= 100; l /= 100; const k = n => (n + hh / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return rgb2hex([f(0) * 255, f(8) * 255, f(4) * 255]); }
+  function ntColour(k) {
+    const pane = E.el.querySelector('.pgte-pane'), mode = E.dark ? 'dark' : 'light', list = PGTune.colors(E.kind, E.dark, E.l.canvas), c = list.find(x => x.k === k); if (!c) return;
+    const own = ((E.tune.colors || {})[mode] || {})[k], start = String(own || c.value).slice(0, 7);
+    let cur = start, hsl = rgb2hsl(hex2rgb(start));
+    const sw = [...new Set([c.value].concat(list.map(x => x.value), ['#ffffff', '#f6ecdf', '#efe3cf', '#1c1a19', '#2a1510', '#5e1515', '#8a2b3b', '#b8862f', '#d6a049', '#2f5d50', '#3a4a6b', '#6b4e8a'].map(x => x.toLowerCase())).map(x => String(x).slice(0, 7).toLowerCase()))].slice(0, 16);
+    E.cp = k;
+    pane.innerHTML = '<div class="pgne-cp"><div class="pgne-cphead"><span class="pgne-cpnow"></span><b>' + esc(c.name) + '</b><small class="pgne-cphex"></small></div>' +
+      '<div class="pgne-cpsw">' + sw.map(x => '<button type="button" data-sw="' + x + '" style="background:' + x + '" aria-label="Colour ' + x + '"></button>').join('') + '</div>' +
+      '<label class="pgne-cpr"><span>Colour</span><input type="range" min="0" max="359" data-hh></label><label class="pgne-cpr"><span>Strength</span><input type="range" min="0" max="100" data-ss></label><label class="pgne-cpr"><span>Light</span><input type="range" min="0" max="100" data-ll></label>' +
+      '<label class="pgne-field"><span>Colour code</span><input type="text" maxlength="7" spellcheck="false" autocomplete="off" data-hex></label>' +
+      '<div class="pgne-cpacts"><button type="button" class="pgne-mini" data-cpx>Cancel</button><button type="button" class="pgne-mini pgne-pri" data-cpok>Use this colour</button></div></div>';
+    const $ = q => pane.querySelector(q), H = $('[data-hh]'), S = $('[data-ss]'), L = $('[data-ll]'), X = $('[data-hex]');
+    const paint = (fromHsl) => {
+      if (fromHsl) cur = hsl2hex(hsl[0], hsl[1], hsl[2]);
+      H.value = hsl[0]; S.value = hsl[1]; L.value = hsl[2]; if (document.activeElement !== X) X.value = cur;
+      H.style.background = 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 359].map(a => hsl2hex(a, Math.max(hsl[1], 40), 50)).join(',') + ')';
+      S.style.background = 'linear-gradient(90deg,' + hsl2hex(hsl[0], 0, hsl[2]) + ',' + hsl2hex(hsl[0], 100, hsl[2]) + ')';
+      L.style.background = 'linear-gradient(90deg,#000,' + hsl2hex(hsl[0], hsl[1], 50) + ',#fff)';
+      $('.pgne-cpnow').style.background = cur; $('.pgne-cphex').textContent = cur;
+      pane.querySelectorAll('[data-sw]').forEach(b => b.classList.toggle('on', b.dataset.sw === cur));
+      ntPreview(t => { t.colors = t.colors || {}; t.colors[mode] = Object.assign({}, t.colors[mode], { [k]: cur }); });
+    };
+    [H, S, L].forEach(r => r.addEventListener('input', () => { hsl = [+H.value, +S.value, +L.value]; paint(true); }));
+    X.addEventListener('input', () => { const v = X.value.trim().toLowerCase(); if (/^#?[0-9a-f]{6}$/.test(v)) { cur = v[0] === '#' ? v : '#' + v; hsl = rgb2hsl(hex2rgb(cur)); paint(false); } });
+    pane.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.sw; hsl = rgb2hsl(hex2rgb(cur)); paint(false); }));
+    $('[data-cpx]').addEventListener('click', () => { E.cp = null; if (E.inst.update) E.inst.update(E.tune); panelNt(); });
+    $('[data-cpok]').addEventListener('click', () => { E.cp = null; if (cur === start) { panelNt(); return; } change(t => { t.colors = t.colors || {}; t.colors[mode] = Object.assign({}, t.colors[mode], { [k]: cur }); }); });
+    paint(false);
+  }
   function setDrawer(open) { if (!E) return; E.drawerOpen = !!open; E.el.classList.toggle('pgte-drawer-open', E.drawerOpen); const b = E.el.querySelector('.pgte-drawer-toggle'); b.textContent = E.drawerOpen ? '⌄' : '⌃'; b.setAttribute('aria-expanded', String(E.drawerOpen)); b.setAttribute('aria-label', E.drawerOpen ? 'Close tools' : 'Open tools'); }
   function close(force) {
     if (!E) return;
     if (!force && JSON.stringify(E.tune) !== E.saved && !window.confirm('Leave without saving your changes to ' + E.l.name + '?')) return;
+    if (E.onResize) window.removeEventListener('resize', E.onResize);
     if (E.inst) E.inst.destroy(); E.el.remove(); E = null; document.body.classList.remove('pgte-on');
     if (window.PGLayout) PGLayout.refresh();
   }
@@ -71,22 +286,33 @@
   // ---- the live template ----
   function draw() {
     const sc = E.el.querySelector('.pgte-scroll'), y = sc.scrollTop;
-    if (E.inst && E.inst.update && E.inst.kind === E.kind) { E.inst.update(E.tune); E.inst.refresh(); syncBar(); panel(); return; }   // the new templates: change in place, no reload
+    if (E.inst && E.inst.update && E.inst.kind === E.kind) { E.inst.update(E.tune); E.inst.refresh(); syncBar(); if (E.nt) ntChrome(); panel(); return; }   // the new templates: change in place, no reload
     if (E.inst) E.inst.destroy();
     sc.innerHTML = '';
     E.inst = PGTune.mount(E.kind, sc, PGLayout.storyData(), a => showToast('Guests can use this once the Hub is applied'),
-      { tune: E.tune, scroller: sc, ovHost: E.el.querySelector('.pgte-phone'), dark: E.dark, pick: slot => pickPhoto(slot), pickText: k => pickText(k), doc: E.l.canvas, onWords: () => { if (E && (E.tab === 'words' || E.tab === 'photos')) panel(); } });
+      { tune: E.tune, scroller: sc, ovHost: E.el.querySelector('.pgte-phone'), dark: E.dark, edit: !!E.nt, pick: slot => (E.nt ? ntPick(slot) : pickPhoto(slot)), pickText: k => (E.nt ? ntPickText(k) : pickText(k)), doc: E.l.canvas,
+        onWords: () => { if (E && (E.tab === 'words' || E.tab === 'photos' || (E.nt && E.tab === 'layers'))) panel(); } });
     sc.scrollTop = y; E.inst.refresh();
-    syncBar(); panel();
+    syncBar(); if (E.nt) ntChrome(); panel();
   }
   function syncBar() {
     E.el.querySelector('.pgte-undo').disabled = !E.undo.length; E.el.querySelector('.pgte-redo').disabled = !E.redo.length;
     const dirty = JSON.stringify(E.tune) !== E.saved; E.el.querySelector('.pgte-save').textContent = dirty ? 'Save' : 'Saved'; E.el.querySelector('.pgte-save').disabled = !dirty;
   }
 
+  // every photo of the template, with names people understand ("Film strip 1, 2, 3…")
+  function slotList() {
+    const S = E.inst.slots(), seen = {}, total = {};
+    S.forEach(s => { s.label = s.label.replace(/^(Event|Chapter|Stop|Fold|Sticker|Story page) · /, '').replace(/\s*\(.*\)$/, '').replace(/^Create · /, ''); total[s.label] = (total[s.label] || 0) + 1; });
+    S.forEach(s => { const m = /^e(\d+)h(\d+)$/.exec(s.k); if (m) { s.label = (((GALLERY.events || [])[+m[1]] || {}).name || 'Event ' + (+m[1] + 1)) + ' · photo ' + (+m[2] + 1); total[s.label] = 1; } });   // clean-up #4: an event's own strip photos are named after the event
+    S.forEach(s => { if (total[s.label] > 1) { seen[s.label] = (seen[s.label] || 0) + 1; s.label += ' ' + seen[s.label]; } });
+    return S;
+  }
+
   // ---- the panel ----
   const seg = (name, cur, opts) => '<div class="pgte-seg" data-set="' + name + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
   function panel() {
+    if (E.nt) return panelNt();
     const pane = E.el.querySelector('.pgte-pane'), t = E.tune;
     if (E.tab === 'colours' && !PGTune.colors(E.kind, E.dark, E.l.canvas).length) E.tab = 'photos';
     E.el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === E.tab); b.setAttribute('aria-selected', b.dataset.tab === E.tab); if (b.dataset.tab === 'colours') b.hidden = !PGTune.colors(E.kind, E.dark, E.l.canvas).length; });
@@ -98,10 +324,7 @@
           (own[c.k] ? '<button type="button" class="pgte-mini" data-uncol="' + c.k + '">Reset</button>' : '<em>original</em>') + '</label>').join('') + fontRows(t) +
         (isNt(E.kind) ? '<button type="button" class="pgte-mini pgte-fromphoto">Take colours from our photo</button><p class="pgte-note pgte-fromnote"></p>' : '');
     } else if (E.tab === 'photos') {
-      const S = E.inst.slots(), mine = t.photos || {}, seen = {}, total = {};
-      S.forEach(s => { s.label = s.label.replace(/^(Event|Chapter|Stop|Fold|Sticker|Story page) · /, '').replace(/\s*\(.*\)$/, '').replace(/^Create · /, ''); total[s.label] = (total[s.label] || 0) + 1; });
-      S.forEach(s => { const m = /^e(\d+)h(\d+)$/.exec(s.k); if (m) { s.label = (((GALLERY.events || [])[+m[1]] || {}).name || 'Event ' + (+m[1] + 1)) + ' · photo ' + (+m[2] + 1); total[s.label] = 1; } });   // clean-up #4: an event's own strip photos are named after the event
-      S.forEach(s => { if (total[s.label] > 1) { seen[s.label] = (seen[s.label] || 0) + 1; s.label += ' ' + seen[s.label]; } });   // "Film strip 1, 2, 3…"
+      const S = slotList(), mine = t.photos || {};
       html = '<p class="pgte-note">Every photo on this page. Tap one to choose another of your wedding photos. ' + (GALLERY.guestPhotos === 'findme' ? 'Guests will see the photos you choose here, even before Find me.' : '') + '</p>' +
         '<div class="pgte-slots">' + S.map(s => '<div class="pgte-slotw"><button type="button" class="pgte-slot" data-slot="' + s.k + '"><span style="' + (s.id ? 'background-image:url(\'' + pgImg(s.id, 240) + '\')' : '') + '"></span><b>' + esc(s.label.replace(/^(Event|Chapter|Stop|Fold|Sticker|Story page) · /, '')) + '</b><small>' + (mine[s.k] ? 'Your choice' : 'Automatic') + ((t.frame || {})[s.k] ? ' · framed' : '') + '</small></button>' + (s.id && PGTune.canFrame(E.kind) ? '<button type="button" class="pgte-mini pgte-frame" data-frame="' + s.k + '" aria-label="Frame this photo">Frame</button>' : '') + '</div>').join('') + '</div>';
     } else if (E.tab === 'parts') {
@@ -273,12 +496,16 @@
   }
 
   // ---- choose a photo: the cover photos, the highlights, then each event ----
-  function pickPhoto(slot) {
-    if (!E) return;
+  function photoGroups() {
     const st = GALLERY.story || {}, groups = [];
     if ((st.cover || []).length) groups.push(['Cover photos', st.cover]);
     if ((st.wh || []).length) groups.push(['Wedding highlights', st.wh]);
     (GALLERY.events || []).forEach(e => { const ids = (e.photos || []).map(p => p.id); if (ids.length) groups.push([e.name, ids]); });
+    return groups;
+  }
+  function pickPhoto(slot) {
+    if (!E) return;
+    const groups = photoGroups();
     const cur = E.inst.photo(slot), mine = !!(E.tune.photos || {})[slot];
     const back = h('div', 'pgte-back'), sh = h('div', 'pgte-pick'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Choose a photo');
     sh.innerHTML = '<div class="pgte-pick-top"><b>Choose a photo</b>' + (cur && PGTune.canFrame(E.kind) ? '<button type="button" class="pgte-mini pgte-frameit">Move &amp; zoom</button>' : '') + (mine ? '<button type="button" class="pgte-mini pgte-auto">Use automatic</button>' : '') + '<button type="button" class="pgte-x" aria-label="Close">✕</button></div>' +
@@ -309,15 +536,17 @@
   function save(apply) {
     const custom = { base: E.id, story: clone(E.tune), blocks: [] }, body = { version: JSON.stringify({ id: E.id, custom }) };
     if (apply) { body.layout = 'custom'; body.custom = JSON.stringify(custom); if (E.l.theme) body.theme = E.l.theme; }   // 1 Dec: a template brings its own theme to the whole app
+    const lg = E.nt && (E.tune.header || {}).logo; if (apply && lg && lg !== (GALLERY.pages || {}).header) body.pages = JSON.stringify(Object.assign({}, GALLERY.pages, { header: lg }));   // step 134: More › Logo moves the logo guests see
     const btn = E.el.querySelector(apply ? '.pgte-apply' : '.pgte-save'), was = btn.textContent; btn.disabled = true; btn.textContent = apply ? 'Applying…' : 'Saving…';
     return PGControl.save(body).then(r => {
       if (r.versions) GALLERY.versions = r.versions; else { GALLERY.versions = Object.assign({}, GALLERY.versions); GALLERY.versions[E.id] = custom; }
       const demo = PGControl.role() === 'demo';
+      if (r.pages) { GALLERY.pages = r.pages; if (window.PGHeader) PGHeader.apply(); }
       if (apply) { GALLERY.layout = r.layout; GALLERY.custom = r.custom; if (r.theme != null) GALLERY.theme = r.theme; E.saved = JSON.stringify(E.tune); window.pgEditorBack = null; close(true); if (window.switchViewFromNav) switchViewFromNav('hub'); window.scrollTo(0, 0);
         showToast(demo ? 'Applied on this phone (demo)' : 'Applied — every guest sees this Hub now'); return; }
       E.saved = JSON.stringify(E.tune); btn.disabled = false; draw(); showToast('Saved — your version of ' + E.l.name + ' is kept. Guests see it once you apply it.');
     }).catch(err => { showToast(err.message || 'Could not save'); btn.disabled = false; btn.textContent = was; });
   }
 
-  window.PGTemplateEditor = { open, close, handles, state: () => (E ? { id: E.id, tab: E.tab, tune: clone(E.tune), dirty: JSON.stringify(E.tune) !== E.saved } : null), tab: k => { if (E) { E.tab = k; setDrawer(true); panel(); } } };
+  window.PGTemplateEditor = { open, close, handles, state: () => (E ? { id: E.id, tab: E.tab, tune: clone(E.tune), dirty: JSON.stringify(E.tune) !== E.saved } : null), tab: k => { if (!E) return; if (E.nt) { E.tab = ''; E.drawerOpen = false; return ntTab(k); } E.tab = k; setDrawer(true); panel(); } };
 })();
