@@ -592,5 +592,6 @@
     }).catch(err => { showToast(err.message || 'Could not save'); btn.disabled = false; btn.textContent = was; });
   }
 
-  window.PGTemplateEditor = { open, close, handles, state: () => (E ? { id: E.id, tab: E.tab, tune: clone(E.tune), dirty: JSON.stringify(E.tune) !== E.saved } : null), tab: k => { if (!E) return; if (E.nt) { E.tab = ''; E.drawerOpen = false; return ntTab(k); } E.tab = k; setDrawer(true); panel(); } };
+  window.PGTemplateEditor = { videos: () => setTimeout(() => { const i = E && E.el.querySelector('[data-film-add]'); if (!i) return; const g = i.closest('.pgne-group') || i; g.scrollIntoView({ block: 'start' }); g.classList.add('pgne-flash'); setTimeout(() => g.classList.remove('pgne-flash'), 1400); }, 120),   // step 141: Quick settings › Videos
+    open, close, handles, state: () => (E ? { id: E.id, tab: E.tab, tune: clone(E.tune), dirty: JSON.stringify(E.tune) !== E.saved } : null), tab: k => { if (!E) return; if (E.nt) { E.tab = ''; E.drawerOpen = false; return ntTab(k); } E.tab = k; setDrawer(true); panel(); } };
 })();
