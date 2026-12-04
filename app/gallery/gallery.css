@@ -4023,8 +4023,8 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 /* step 136: Quick settings in Settings — the Hub template's editor at Colours, Photos, Words or Layers */
 .pgcp-quick{margin:10px 0 4px;padding:10px 12px 12px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--bg-box)}
 .pgcp-quick-t{display:block;font:600 12px var(--font-sans);opacity:.75;margin-bottom:8px}
-.pgcp-quick-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.pgcp-quick-row button{min-height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--border-hairline);background:var(--bg-cream);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
+.pgcp-quick-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pgcp-quick-row button{min-height:44px;padding:0 2px;border-radius:10px;border:1px solid var(--border-hairline);background:var(--bg-cream);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
 .pgcp-quick-row button:focus-visible{outline:2px solid var(--cta-peach);outline-offset:2px}
 
 /* step 139: an invite link is full — on the link card, and a note for the couple when the app opens */
@@ -4034,3 +4034,4 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgac-alert p{flex:1;margin:0}.pgac-alert b{display:block;font-weight:600}
 .pgac-alert button{min-height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 13px var(--font-sans);cursor:pointer}
 .pgac-alert [data-see]{background:#fff;color:#1c1916}
+.pgne-flash{animation:pgneFlash 1.4s ease}@keyframes pgneFlash{0%,60%{box-shadow:0 0 0 2px #e5b878}100%{box-shadow:0 0 0 0 transparent}}

@@ -132,7 +132,7 @@
   function freeUrls() { URLS.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); URLS = []; }
   function imgFromSrc(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
   function loadPhotos(ids, onProgress) {
-    var out = {}, done = 0, viaServer = false;
+    var out = {}, done = 0, viaServer = !!(S && S.viaServer);   // step 141: once Google refuses a direct read, go straight to the server
     function direct(id) {
       return fetch('https://lh3.googleusercontent.com/d/' + id + '=w1080').then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(bitmapFromBlob);
     }
@@ -146,8 +146,8 @@
       if (!queue.length) return Promise.resolve();
       var batch = queue.splice(0, 4);
       var p = viaServer ? server(batch) : Promise.all(batch.map(function (id) { return direct(id).then(function (b) { out[id] = b; }, function () { return 'fail'; }); }))
-        .then(function (r) { var failed = batch.filter(function (id) { return !out[id]; }); if (failed.length && r.indexOf('fail') > -1) { viaServer = true; return server(failed); } });
-      return p.then(function () { done += batch.length; onProgress(done, ids.length); return next(); });
+        .then(function (r) { var failed = batch.filter(function (id) { return !out[id]; }); if (failed.length && r.indexOf('fail') > -1) { viaServer = true; if (S) S.viaServer = true; return server(failed); } });
+      return p.then(function () { done += batch.length; if (onProgress) onProgress(done, ids.length); return next(); });   // step 141: no progress callback when a style loads its photos (this threw, so styles never got their own photos)
     }
     return next().then(function () { return out; });
   }
@@ -1141,15 +1141,33 @@
     while (out.length < 14 && pools.some(function (p) { return p.length; })) pools.forEach(function (p) { var x = p.shift(); if (x && !seen[x.id] && out.length < 14) { seen[x.id] = 1; out.push(x.id); } });
     return (S.kMix[k] = out);
   }
-  function stylePhotos(k) { return eventPhotos(TEMPLATES[k]) || mixFor(k) || S.firstIds; }
+  // step 141 (Deepak's phone test): a preview needs only a few photos. Load 6 per style, show the style as soon as 3 are in,
+  // and get the next styles' photos ready while this one plays — so a swipe never shows the photos of the style before.
+  var PREV_N = 6;
+  function stylePhotos(k) { var a = eventPhotos(TEMPLATES[k]) || mixFor(k) || S.firstIds; return a ? a.slice(0, PREV_N) : a; }
+  function fetchIds(ids) {   // loads what is missing into S.bitmaps; one request at a time for the same photo
+    S.loading = S.loading || {};
+    var need = ids.filter(function (id) { return !S.bitmaps[id] && !S.loading[id]; }), wait = ids.filter(function (id) { return S.loading[id]; }).map(function (id) { return S.loading[id]; });
+    var p = need.length ? loadPhotos(need).then(function (bm) { if (!S) return; Object.keys(bm || {}).forEach(function (id) { S.bitmaps[id] = bm[id]; }); }) : Promise.resolve();
+    need.forEach(function (id) { S.loading[id] = p.then(function () { if (S) delete S.loading[id]; }, function () { if (S) delete S.loading[id]; }); });
+    return Promise.all([p].concat(wait)).catch(function () {});
+  }
   function usePhotosOf(k, then) {
     if (!S.opt.choose || S.ownPick) { if (then) then(); return; }
     var ids = stylePhotos(k); if (!ids || !ids.length) { if (then) then(); return; }
     var want = ids.join(','); if (S.photosFor === want) { if (then) then(); return; }
-    var missing = ids.filter(function (id) { return !S.bitmaps[id]; });
-    var swap = function () { if (!S) return; var ok = ids.filter(function (id) { return S.bitmaps[id]; }); if (!ok.length) return; S.photos = ok.map(function (id) { return { id: id, on: true }; }); S.photosFor = want; };
-    if (!missing.length) { swap(); if (then) then(); return; }
-    loadPhotos(missing).then(function (bm) { if (!S) return; Object.keys(bm || {}).forEach(function (id) { S.bitmaps[id] = bm[id]; }); swap(); if (then) then(); }).catch(function () { if (then) then(); });
+    var swap = function () { if (!S) return false; var ok = ids.filter(function (id) { return S.bitmaps[id]; }); if (ok.length < Math.min(3, ids.length)) return false;
+      S.photos = ok.map(function (id) { return { id: id, on: true }; }); S.photosFor = ok.length === ids.length ? want : ''; return true; };
+    if (swap() && S.photosFor === want) { if (then) then(); return; }
+    var first = ids.filter(function (id) { return !S.bitmaps[id]; }).slice(0, 3), gone = function () { if (!S) return true; if (S.inspoK === k) return false; if (S.loadingFor === k) S.loadingFor = ''; return true; };
+    S.loadingFor = k;
+    fetchIds(first).then(function () { if (gone()) return; if (swap() && then) then();
+      return fetchIds(ids).then(function () { if (gone()) return; S.loadingFor = ''; if (!swap() || S.photosFor !== want) S.tried[want] = 1; if (then) then(); }); });   // tried: a failed load never loops
+  }
+  function prefetchNext(card) {   // the next two styles, one after another, while this one plays
+    var n = card, ks = [];
+    for (var i = 0; i < 2; i++) { n = n && n.nextElementSibling; while (n && !(n.dataset && n.dataset.style)) n = n.nextElementSibling; if (n) ks.push(n.dataset.style); }
+    ks.reduce(function (p, k) { return p.then(function () { return S && S.view === 'inspo' ? fetchIds(stylePhotos(k) || []) : null; }); }, Promise.resolve());
   }
   function pickStyle(k) { S.tid = k; S.T = TEMPLATES[k]; var rec = S.tracks.filter(function (t) { return t.id === S.T.music; })[0]; if (rec && !(S.track && S.track.own)) S.track = rec; }
   // the visible style plays in its card (one canvas and one sound button, moved from card to card).
@@ -1158,8 +1176,8 @@
   function previewStyle(k, card) {
     if (S.view !== 'inspo') return;
     var wantIds = (stylePhotos(k) || []).join(','); S.tried = S.tried || {};
-    var have = wantIds && wantIds.split(',').every(function (id) { return S.bitmaps[id]; });   // step 140: back to a style already seen → its own photos again (no loading)
-    if (S.opt.choose && !S.ownPick && S.photosFor !== wantIds && (have || !S.tried[wantIds])) { S.tried[wantIds] = 1; usePhotosOf(k, function () { if (S && S.view === 'inspo' && S.inspoK === k) previewStyle(k, card); }); }   // tried once: a failed load never loops
+    if (S.opt.choose && !S.ownPick && S.photosFor !== wantIds && S.loadingFor !== k && !S.tried[wantIds]) usePhotosOf(k, function () { if (S && S.view === 'inspo' && S.inspoK === k) previewStyle(k, card); });   // step 141: its own photos (a redraw when more arrive)
+    if (S.opt.choose && !S.ownPick) prefetchNext(card);   // tried once: a failed load never loops
     stopLoop(); pickStyle(k); S.inspoK = k; S.inspoCard = card;
     card.querySelector('.re-ins-slot').appendChild(S.canvas); card.appendChild(muteBtn()); paintMute();
     var P = plan(), L = Math.max(1, Math.min(P.dur, 12)), t0 = performance.now(), ctx = S.canvas.getContext('2d'), my = S.inspoRun = {};

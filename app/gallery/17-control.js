@@ -585,6 +585,7 @@
   const icon = (k, c) => '<i class="pgcp-ic" style="background:' + c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg></i>';
   // step 138: Videos — the wedding's films for the Hub's film card: paste a link (YouTube, Shorts, Google Drive) or add a guest's video
   // from Root Moment; each one on or off, in order or shuffled; one master switch. Same list as Try your photos › More › Your videos.
+  const TV_PANEL = false;   // step 141 (Deepak): for now only the video links (Quick settings › Videos); this section comes back with the TV design
   function videosPane() {
     const p = h('div', 'pgcp-pane'), MAX = 12;
     const feat = k => ((GALLERY.features || {})[k] || 'on');
@@ -644,7 +645,7 @@
       ['Look', [['theme', 'Theme', th ? th.name : 'Original', '#c2410c'], ['layout', 'Hub layout', GALLERY.layout === 'custom' ? 'Our own Hub' : la ? la.name : 'Original', '#7c3aed'], ['pages', 'Page styles', 'Events, photos, notes', '#0e7490']]],
       ['Photos', [['story', 'Story & highlights', (st.wh || []).length ? (st.wh || []).length + ' Wedding Highlights' : 'Choose what guests see first', '#d97706']].concat(
         (['couple', 'photographer', 'picgrades'].indexOf(ROLE) > -1 && !GALLERY.isStudio ? [['prep', 'Prepare photos', 'Make fast web copies for every guest', '#0f766e']] : []),
-        (ROLE !== 'guest' && !GALLERY.isStudio ? [['videos', 'Videos', (GALLERY.films || []).length ? (GALLERY.films || []).filter(f => !f.off).length + ' on' + (((GALLERY.features || {}).films || 'on') === 'on' ? '' : ' · switched off') : 'Your wedding films for the Hub', '#be123c']] : []),   // step 138
+        (TV_PANEL && ROLE !== 'guest' && !GALLERY.isStudio ? [['videos', 'Videos', (GALLERY.films || []).length ? (GALLERY.films || []).filter(f => !f.off).length + ' on' + (((GALLERY.features || {}).films || 'on') === 'on' ? '' : ' · switched off') : 'Your wedding films for the Hub', '#be123c']] : []),   // step 138
         (ROLE !== 'guest' && ROLE !== 'demo' && (GALLERY.timeGroups || []).length ? [['timeGroups', 'Events from photo time', (GALLERY.timeGroups || []).length + ' groups to name', '#b45309']] : []),
         window.PGGate && ROLE !== 'demo' && !GALLERY.isStudio ? [['guests', 'Guest photos', GALLERY.guestPhotos === 'findme' ? 'Only after Find me' : 'Open to everyone', '#15803d']] : [])],
       ['App', [['functions', 'Functions', feats.length ? onN + ' of ' + feats.length + ' on' : '', '#2563eb']]]
@@ -767,9 +768,9 @@
       // (before: Settings › Hub layout › the template › Try your photos › Look)
       const qid = quickId(); if (qid && ROLE !== 'guest') {
         const qs = h('div', 'pgcp-quick', '<span class="pgcp-quick-t">Quick settings</span><div class="pgcp-quick-row">' +
-          [['look', 'Colours'], ['photos', 'Photos'], ['words', 'Words'], ['layers', 'Layers']].map(([k, n]) => '<button type="button" data-quick="' + k + '">' + n + '</button>').join('') + '</div>');
+          [['look', 'Colours'], ['photos', 'Photos'], ['words', 'Words'], ['layers', 'Layers'], ['videos', 'Videos']].map(([k, n]) => '<button type="button" data-quick="' + k + '">' + n + '</button>').join('') + '</div>');
         qs.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.quick; window.pgEditorBack = () => open(); close();
-          setTimeout(() => { if (PGTemplateEditor.open(qid) !== false) PGTemplateEditor.tab(k); }, 230); }));
+          setTimeout(() => { if (PGTemplateEditor.open(qid) === false) return; PGTemplateEditor.tab(k === 'videos' ? 'more' : k); if (k === 'videos') PGTemplateEditor.videos(); }, 230); }));   // step 141: Videos = the video links (More › Your videos)
         wrap.appendChild(qs);
       }
       if (ROLE !== 'demo' && !GALLERY.isStudio) wrap.appendChild(publishStrip());
