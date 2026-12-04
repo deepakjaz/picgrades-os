@@ -341,6 +341,7 @@
     }
     try { mod.render(box, D, storyAct, { first: !asked && !/pgpreview=1/.test(location.search), galleryId: GALLERY_ID, tune: T, still: !!(T && T.motion === 'off' && kind === 'canvas'), calm: !!(T && T.motion === 'calm' && kind === 'canvas') }); storyOn = { kind, mod, tune: JSON.stringify(cur.tune || null), picks: JSON.stringify(GALLERY.story || null) }; storyTune(box, T); }
     catch (e) { console.warn('Story Hub', e); storyStop(); return false; }
+    if (STORY[kind] && window.PGTune && PGTune.paintStory) PGTune.paintStory(box, cur.tune || {});   // step 135: the couple's colours on Living Story / Editorial Album (Light and Dark)
     return true;
   }
   pgAfter('switchView', v => { if (v !== 'hub') storyStop(); else if (cur && cur.story && !storyOn) render(); });

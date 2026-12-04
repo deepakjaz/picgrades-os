@@ -35,7 +35,7 @@
     const tune = versionOf(id, l.story);
     E = { id, l, tune, saved: JSON.stringify(tune), undo: [], redo: [], inst: null, dark: isDarkApp(), tab: 'photos', drawerOpen: false, kind: l.story };
     const el = h('div', 'pgte' + (isNt(l.story) ? ' pgte-nt' : '')); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Design ' + l.name); E.el = el;
-    if (isNt(l.story)) return openNt(l, el);   // step 134: the 14 new templates use the new editor screen (Deepak's mockup)
+    return openNt(l, el);   // step 134: the new editor screen (Deepak's mockup); step 135: every template uses it (Free Canvas, Living Story, Editorial Album too)
     el.innerHTML = '<div class="pgte-top"><button type="button" class="pgte-x" aria-label="Close">‹</button>' +
       '<div class="pgte-title"><b>' + esc(l.name) + '</b>' + (advSwitch(l) ? '<div class="pgte-mode"><button type="button" class="pgte-modebtn" aria-haspopup="true" aria-expanded="false">Try your photos <span aria-hidden="true">▾</span></button><div class="pgte-modemenu" hidden role="menu"><button type="button" role="menuitemradio" aria-checked="true" class="on">Try your photos</button><button type="button" role="menuitemradio" aria-checked="false" class="pgte-adv">Advanced editor</button></div></div>' : '<small>Try your photos</small>') + '</div>' +
       '<button type="button" class="pgte-ic pgte-undo" aria-label="Undo">↶</button><button type="button" class="pgte-ic pgte-redo" aria-label="Redo">↷</button>' +
@@ -130,14 +130,17 @@
   // a photo tapped on the design, or in Photos: the full-screen picker → Move & zoom → done
   function ntPick(slot) {
     if (!E) return;
-    const groups = photoGroups(), cur = E.inst.photo(slot), mine = !!(E.tune.photos || {})[slot], s = slotList().find(x => x.k === slot);
+    // step 135: a collection's photo (Haldi, Sangeet…) opens only that collection; the picker opens at the photo chosen now
+    const evi = (/^(?:ev-|e)(\d+)(?:h\d+|-\d+)?$/.exec(slot) || [])[1], ev = evi != null ? (GALLERY.events || [])[+evi] : null;
+    const all = photoGroups(), groups = ev ? all.filter(g => g[0] === ev.name) : all;
+    const cur = E.inst.photo(slot), mine = !!(E.tune.photos || {})[slot], s = slotList().find(x => x.k === slot);
     if (E.inst.focus) E.inst.focus(slot);
     const fs = h('div', 'pgne-fs'); fs.setAttribute('role', 'dialog'); fs.setAttribute('aria-label', 'Choose a photo');
     fs.innerHTML = '<div class="pgne-fstop"><button type="button" class="pgne-fsbtn" data-fsx>Cancel</button><div class="pgne-fsttl"><b>Choose a photo</b><small>' + esc(s ? s.label : 'Photo') + '</small></div>' +
       (cur && PGTune.canFrame(E.kind) ? '<button type="button" class="pgne-fsbtn pri" data-fsfit>Move &amp; zoom</button>' : '<span class="pgne-fsgap"></span>') + '</div>' +
       '<div class="pgne-fslist">' + (mine ? '<button type="button" class="pgne-fsbtn pgne-fsauto" data-fsauto>Use the automatic photo</button>' : '') +
-      groups.map(([name, ids], gi) => '<h6>' + esc(name) + '</h6><div class="pgne-fsgrid">' + ids.slice(0, 60).map(id => '<button type="button" data-id="' + esc(id) + '" class="' + (id === cur ? 'on' : '') + '" aria-label="Use this photo"><img loading="lazy" alt="" src="' + pgImg(id, 360) + '"></button>').join('') +
-        (ids.length > 60 ? '<button type="button" class="pgne-fsmore" data-more="' + gi + '">All ' + ids.length + '</button>' : '') + '</div>').join('') +
+      groups.map(([name, ids], gi) => '<h6>' + esc(name) + '</h6><div class="pgne-fsgrid">' + ids.slice(0, ids.indexOf(cur) >= 60 ? ids.length : 60).map(id => '<button type="button" data-id="' + esc(id) + '" class="' + (id === cur ? 'on' : '') + '" aria-label="Use this photo"><img loading="lazy" alt="" src="' + pgImg(id, 360) + '"></button>').join('') +
+        (ids.length > 60 && ids.indexOf(cur) < 60 ? '<button type="button" class="pgne-fsmore" data-more="' + gi + '">All ' + ids.length + '</button>' : '') + '</div>').join('') +
       (groups.length ? '' : '<p class="pgne-note">No photos yet. Add photos to the wedding first.</p>') + '</div>';
     const shut = () => fs.remove();
     fs.querySelector('[data-fsx]').addEventListener('click', shut);
@@ -150,6 +153,7 @@
       else change(t => { t.photos = Object.assign({}, t.photos, { [slot]: b.dataset.id }); });
     });
     E.el.appendChild(fs);
+    const on = fs.querySelector('.pgne-fsgrid .on'); if (on) on.scrollIntoView({ block: 'center' });   // back where the chosen photo is
   }
   // Move & zoom on the whole screen (the same framing as before: tune.frame[slot] = { fx, fy, z })
   function ntFrame(slot, id, isNew) {
@@ -167,7 +171,11 @@
     if (E.inst.focus) E.inst.focus(key);
   }
   // a preview without keeping it (Words while typing, the colour picker): the design changes, Undo and Save do not
-  function ntPreview(fn) { const tmp = clone(E.tune); fn(tmp); if (E.inst && E.inst.update) E.inst.update(tmp); }
+  function ntPreview(fn) {
+    const tmp = clone(E.tune); fn(tmp);
+    if (E.inst && E.inst.update) { E.inst.update(tmp); return; }
+    clearTimeout(E.pvT); E.pvT = setTimeout(() => { if (!E) return; const keep = E.tune; E.tune = tmp; draw(); E.tune = keep; }, 220);   // step 135: canvas / story templates draw again
+  }
   const segNt = (name, cur, opts) => '<div class="pgne-seg" data-set="' + name + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
   function panelNt() {
     const pane = E.el.querySelector('.pgte-pane'), t = E.tune;
@@ -178,6 +186,19 @@
       const S = slotList(), mine = t.photos || {};
       html = '<p class="pgne-note">Tap a photo here, or on the design, to change it or move it in its frame.' + (GALLERY.guestPhotos === 'findme' ? ' Guests will see the photos you choose here, even before Find me.' : '') + '</p><div class="pgne-slots">' +
         S.map(s => '<button type="button" class="pgne-slot" data-slot="' + esc(s.k) + '"><span class="pgne-th" style="' + (s.id ? 'background-image:url(\'' + pgImg(s.id, 300) + '\')' : '') + '"></span><b>' + esc(s.label) + '</b><small>' + (mine[s.k] ? 'Your choice' : 'Automatic') + ((t.frame || {})[s.k] ? ' · moved' : '') + '</small></button>').join('') + '</div>';
+    } else if (E.tab === 'layers' && !isNt(E.kind)) {
+      // step 135: Free Canvas, Living Story, Editorial Album — the parts as before: drag ⠿ up or down, the eye hides, canvas can add a part
+      const hid = new Set(t.hide || []); (t.sections || []).forEach(q => { if (q.on === false) hid.add(q.k); });
+      const eyeRow = (key, name, off, cls) => '<div class="pgne-lay' + (cls || '') + (off ? ' off' : '') + '" data-okey="' + esc(key) + '">' + (/pgte-orow/.test(cls || '') ? '<button type="button" class="pgte-grip pgne-grip" aria-label="Drag to move ' + esc(name) + '">⠿</button>' : '') +
+        '<button type="button" class="pgne-lname" tabindex="-1"><span>' + esc(name) + '</span></button><button type="button" class="pgne-eye" data-layer="' + esc(key) + '" aria-pressed="' + !off + '" aria-label="' + (off ? 'Show ' : 'Hide ') + esc(name) + '">' + (off ? EYE_OFF : EYE) + '</button></div>';
+      if (E.inst.canOrder) {
+        const ord = orderedParts(t);
+        html = '<p class="pgne-note">Drag ⠿ to move a part up or down. The eye hides a part — it stays saved here.</p>' +
+          (E.inst.canKit ? '<button type="button" class="pgne-mini pgte-addkit pgne-wide-btn">+ Add a part from another template</button>' : '') + '<div class="pgne-lays pgte-order">' +
+          ord.map(x => x.kit ? '<div class="pgne-lay pgte-orow kit" data-okey="' + esc(x.key) + '"><button type="button" class="pgte-grip pgne-grip" aria-label="Drag to move ' + esc(x.name) + '">⠿</button><button type="button" class="pgne-lname" tabindex="-1"><span>' + esc(x.name) + '</span></button><button type="button" class="pgne-mini" data-unkit="' + esc(x.key) + '">Remove</button></div>'
+            : eyeRow(x.key, x.name, hid.has(x.key), ' pgte-orow')).join('') + '</div>' +
+          (E.kind === 'canvas' ? '<details class="pgne-small"><summary>Hide smaller things (a button, a photo…)</summary><div class="pgne-lays">' + E.inst.layers().filter(x => x.depth > 0).map(x => eyeRow(x.key, x.name, hid.has(x.key), ' kid')).join('') + '</div></details>' : '');
+      } else html = '<p class="pgne-note">The eye hides a part. Hidden parts stay saved here, so you can bring them back.</p><div class="pgne-lays">' + E.inst.layers().map(x => eyeRow(x.key, x.name, hid.has(x.key), x.depth ? ' kid' : '')).join('') + '</div>';
     } else if (E.tab === 'layers') {
       const L = E.inst.layers ? E.inst.layers() : [], hid = new Set(t.hide || []), kids = {};
       L.forEach(x => { if (x.depth) (kids[x.parent] = kids[x.parent] || []).push(x); });
@@ -200,12 +221,16 @@
         '<div class="pgne-group"><h4>Colours (' + (E.dark ? 'dark' : 'light') + ')</h4><p class="pgne-note">Tap a colour to choose your own. Nothing changes until you tap “Use this colour”.</p><div class="pgne-cols">' +
         PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<div class="pgne-col"><button type="button" class="pgne-sw" data-pick="' + c.k + '" style="background:' + esc(own[c.k] || c.value) + '" aria-label="Choose the ' + esc(c.name) + ' colour"></button><span>' + esc(c.name) + '<small>' + (own[c.k] ? 'Your colour' : 'Original') + '</small></span>' +
           (own[c.k] ? '<button type="button" class="pgne-mini" data-uncol="' + c.k + '">Reset</button>' : '') + '</div>').join('') + '</div>' +
-        '<button type="button" class="pgne-mini pgte-fromphoto" style="margin-top:10px">Take colours from our photo</button><p class="pgne-note pgte-fromnote"></p></div>';
+        (isNt(E.kind) ? '<button type="button" class="pgne-mini pgte-fromphoto" style="margin-top:10px">Take colours from our photo</button><p class="pgne-note pgte-fromnote"></p>' : '') + '</div>' +
+        (E.kind === 'canvas' ? '<div class="pgne-group pgne-fonts">' + fontRows(t) + '</div>' : '');   // step 135: Free Canvas keeps its fonts
     } else {
-      const lg = (t.header || {}).logo || (GALLERY.pages || {}).header || 'right';
-      html = '<div class="pgne-group"><h4>Motion</h4><p class="pgne-note">Off keeps every part still (the page still opens as guests scroll).</p>' + segNt('motion', t.motion === 'off' ? 'off' : 'on', [['on', 'On'], ['off', 'Off']]) + '</div>' +
-        '<div class="pgne-group"><h4>Logo</h4><p class="pgne-note">Where the logo sits in the top bar. Guests see it after you tap Apply.</p>' + segNt('logo', lg, [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) + '</div>' +
-        '<div class="pgne-group"><h4>Find me</h4><p class="pgne-note">Which side the Find me button sits on.</p>' + segNt('findme', t.findme === 'left' ? 'left' : 'right', [['left', 'Left'], ['right', 'Right']]) + '</div>' +
+      const lg = (t.header || {}).logo || (GALLERY.pages || {}).header || 'right', cv = E.kind === 'canvas';
+      html = '<div class="pgne-group"><h4>Motion</h4><p class="pgne-note">' + (cv ? 'Calm: parts only fade in — nothing keeps moving. ' : '') + 'Off keeps every part still (the page still opens as guests scroll).</p>' +
+          segNt('motion', t.motion === 'off' ? 'off' : t.motion === 'calm' && cv ? 'calm' : 'on', cv ? [['on', 'On'], ['calm', 'Calm'], ['off', 'Off']] : [['on', 'On'], ['off', 'Off']]) + '</div>' +
+        (cv ? filmsNt() : '') +
+        (isNt(E.kind) ? '<div class="pgne-group"><h4>Logo</h4><p class="pgne-note">Where the logo sits in the top bar. Guests see it after you tap Apply.</p>' + segNt('logo', lg, [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) + '</div>' : '') +
+        '<div class="pgne-group"><h4>Find me</h4><p class="pgne-note">Which side the Find me button sits on' + (isNt(E.kind) ? '' : ', or Off') + '.</p>' + segNt('findme', t.findme === 'left' ? 'left' : t.findme === 'off' && !isNt(E.kind) ? 'off' : 'right', isNt(E.kind) ? [['left', 'Left'], ['right', 'Right']] : [['left', 'Left'], ['right', 'Right'], ['off', 'Off']]) + '</div>' +
+        (advSwitch(E.l) ? '<div class="pgne-group"><h4>Advanced editor</h4><p class="pgne-note">Move and change every part by hand.</p><button type="button" class="pgne-mini pgne-adv">Open the Advanced editor</button></div>' : '') +
         '<div class="pgne-group"><h4>Start again</h4><p class="pgne-note">Back to the template as it was made (Undo brings your version back).</p><button type="button" class="pgne-mini pgte-reset">Start again</button></div>';
     }
     pane.innerHTML = html;
@@ -217,11 +242,24 @@
       if (k === 'dark') { E.dark = v === 'dark'; draw(); return; }
       change(t => {
         if (k === 'logo') { t.header = Object.assign({}, t.header, { logo: v }); }
-        else if (k === 'findme') { if (v === 'right') delete t.findme; else t.findme = v; }
+        else if (k === 'findme') { if (v === 'right') delete t.findme; else t.findme = v; }   // left / off
         else if (k === 'motion') { if (v === 'on') delete t.motion; else t.motion = v; }
       });
     }));
     pane.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => ntColour(b.dataset.pick)));
+    // step 135: the parts of Free Canvas / Living Story / Editorial Album (same choices as before: tune.hide, tune.sections, tune.add)
+    pane.querySelectorAll('[data-layer]').forEach(b => b.addEventListener('click', () => change(t => { const s = new Set(t.hide || []), k = b.dataset.layer; (t.sections || []).forEach(q => { if (q.k === k && q.on === false) { q.on = true; s.add(k); } });
+      if (s.has(k)) s.delete(k); else s.add(k); t.hide = [...s]; if (!t.hide.length) delete t.hide; })));
+    pane.querySelectorAll('.pgte-grip').forEach(g => g.addEventListener('pointerdown', ev => dragPart(ev, g.closest('.pgte-orow'))));
+    const ak = pane.querySelector('.pgte-addkit'); if (ak) ak.addEventListener('click', () => pickKit());
+    pane.querySelectorAll('[data-unkit]').forEach(b => b.addEventListener('click', () => change(t => { const k = b.dataset.unkit, id = k.split('-')[0];
+      t.add = (t.add || []).filter(a => a.id !== id); if (!t.add.length) delete t.add; if (t.sections) { t.sections = t.sections.filter(q => q.k !== k); if (!t.sections.length) delete t.sections; } })));
+    pane.querySelectorAll('.pgte-fontrow').forEach(d => d.addEventListener('toggle', () => { if (d.open) pane.querySelectorAll('.pgte-fontrow').forEach(o => { if (o !== d) o.open = false; }); }));
+    pane.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => { const k = b.closest('[data-fk]').dataset.fk, f = b.dataset.font;
+      change(t => { t.fonts = Object.assign({}, t.fonts); if (f) t.fonts[k] = f; else delete t.fonts[k]; if (!Object.keys(t.fonts).length) delete t.fonts; }); }));
+    pane.querySelectorAll('[data-film-del]').forEach(b => b.addEventListener('click', () => { const F = (GALLERY.films || []).slice(); F.splice(+b.dataset.filmDel, 1); saveFilms(F); }));
+    const fa = pane.querySelector('[data-film-add]'); if (fa) fa.addEventListener('change', () => { const v = PGCanvas.videoFromLink(fa.value); if (!v) { showToast('That link is not a YouTube, Shorts or Google Drive video'); return; } if ((GALLERY.films || []).some(f => f.id === v.id)) { fa.value = ''; showToast('That video is already there'); return; } fa.value = ''; saveFilms((GALLERY.films || []).concat([v])); });
+    const adv = pane.querySelector('.pgne-adv'); if (adv) adv.addEventListener('click', () => { const id = E.id; close(); if (!E) PGCanvasEditor.open(id, { from: 'try' }); });
     pane.querySelectorAll('[data-uncol]').forEach(b => b.addEventListener('click', () => change(t => { const m = E.dark ? 'dark' : 'light'; delete ((t.colors || {})[m] || {})[b.dataset.uncol]; })));
     const fp = pane.querySelector('.pgte-fromphoto'); if (fp) fp.addEventListener('click', fromPhoto);
     const rs = pane.querySelector('.pgte-reset'); if (rs) rs.addEventListener('click', () => change(t => { Object.keys(t).forEach(k => { if (k !== 'kind') delete t[k]; }); }));
@@ -269,8 +307,8 @@
     [H, S, L].forEach(r => r.addEventListener('input', () => { hsl = [+H.value, +S.value, +L.value]; paint(true); }));
     X.addEventListener('input', () => { const v = X.value.trim().toLowerCase(); if (/^#?[0-9a-f]{6}$/.test(v)) { cur = v[0] === '#' ? v : '#' + v; hsl = rgb2hsl(hex2rgb(cur)); paint(false); } });
     pane.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.sw; hsl = rgb2hsl(hex2rgb(cur)); paint(false); }));
-    $('[data-cpx]').addEventListener('click', () => { E.cp = null; if (E.inst.update) E.inst.update(E.tune); panelNt(); });
-    $('[data-cpok]').addEventListener('click', () => { E.cp = null; if (cur === start) { panelNt(); return; } change(t => { t.colors = t.colors || {}; t.colors[mode] = Object.assign({}, t.colors[mode], { [k]: cur }); }); });
+    $('[data-cpx]').addEventListener('click', () => { E.cp = null; clearTimeout(E.pvT); if (E.inst.update) { E.inst.update(E.tune); panelNt(); } else draw(); });
+    $('[data-cpok]').addEventListener('click', () => { E.cp = null; clearTimeout(E.pvT); if (cur === start) { if (E.inst.update) panelNt(); else draw(); return; } change(t => { t.colors = t.colors || {}; t.colors[mode] = Object.assign({}, t.colors[mode], { [k]: cur }); }); });
     paint(false);
   }
   function setDrawer(open) { if (!E) return; E.drawerOpen = !!open; E.el.classList.toggle('pgte-drawer-open', E.drawerOpen); const b = E.el.querySelector('.pgte-drawer-toggle'); b.textContent = E.drawerOpen ? '⌄' : '⌃'; b.setAttribute('aria-expanded', String(E.drawerOpen)); b.setAttribute('aria-label', E.drawerOpen ? 'Close tools' : 'Open tools'); }
@@ -286,7 +324,7 @@
   // ---- the live template ----
   function draw() {
     const sc = E.el.querySelector('.pgte-scroll'), y = sc.scrollTop;
-    if (E.inst && E.inst.update && E.inst.kind === E.kind) { E.inst.update(E.tune); E.inst.refresh(); syncBar(); if (E.nt) ntChrome(); panel(); return; }   // the new templates: change in place, no reload
+    if (E.inst && E.inst.update && E.inst.kind === E.kind) { E.inst.update(E.tune, { dark: E.dark }); E.inst.refresh(); syncBar(); if (E.nt) ntChrome(); panel(); return; }   // the new templates: change in place, no reload
     if (E.inst) E.inst.destroy();
     sc.innerHTML = '';
     E.inst = PGTune.mount(E.kind, sc, PGLayout.storyData(), a => showToast('Guests can use this once the Hub is applied'),
@@ -399,6 +437,12 @@
     return '<div class="pgte-group"><b>Your videos</b><p class="pgte-note">They play one after another in the films card (Parts › Add a part › Extras).</p>' +
       F.map((f, i) => '<div class="pgte-layer"><span>' + name(f) + ' · ' + esc(f.id.slice(0, 8)) + '…</span><button type="button" data-film-del="' + i + '">Remove</button></div>').join('') +
       (F.length < 12 ? '<label class="pgte-text"><small>Add a link</small><input type="url" inputmode="url" data-film-add placeholder="YouTube, Shorts or Google Drive link"></label>' : '') + '</div>';
+  }
+  function filmsNt() {   // step 135: Your videos (Free Canvas), in the new editor's style
+    const F = GALLERY.films || [], name = f => f.k === 'drive' ? 'Drive video' : f.sh ? 'YouTube Short' : 'YouTube video';
+    return '<div class="pgne-group"><h4>Your videos</h4><p class="pgne-note">They play one after another in the films card (Layers › Add a part › Extras).</p><div class="pgne-lays">' +
+      F.map((f, i) => '<div class="pgne-lay"><span class="pgne-lname"><span>' + name(f) + ' · ' + esc(f.id.slice(0, 8)) + '…</span></span><button type="button" class="pgne-mini" data-film-del="' + i + '">Remove</button></div>').join('') + '</div>' +
+      (F.length < 12 ? '<label class="pgne-field" style="margin-top:10px"><span>Add a link</span><input type="url" inputmode="url" data-film-add placeholder="YouTube, Shorts or Google Drive link"></label>' : '') + '</div>';
   }
   function saveFilms(list) {
     return PGControl.save({ films: JSON.stringify(list) }).then(r => { GALLERY.films = r.films || list; draw(); panel(); showToast('Videos saved'); }).catch(e => showToast(e.message || 'Could not save'));
