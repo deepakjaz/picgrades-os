@@ -139,6 +139,99 @@ const srv = http.createServer((req, res) => {
       ok(Math.abs(st2.w - st.w) < 2, 'laptop: opening a tool does not cover or shrink the design');
       await shot(pg, 'laptop-1-layers');
       await pg.close(); }
+    // ---------------- step 135: Light / Dark on the new templates (editor and guest Hub) ----------------
+    { const { pg, fr } = await openEditor(390, 844, 'v1r');
+      const bg = () => fr.evaluate(() => getComputedStyle(document.getElementById('screen')).getPropertyValue('--bg').trim().toLowerCase());
+      const light = await bg();
+      await pg.click('[data-ntab="look"]'); await pg.waitForTimeout(300); await pg.click('[data-set="dark"] [data-v="dark"]'); await pg.waitForTimeout(800);
+      const dark = await bg();
+      ok(light && dark && light !== dark, 'editor: Look › Dark really turns the design dark (' + light + ' → ' + dark + ')');
+      // a collection's photo opens only that collection, at the photo chosen now
+      await pg.click('[data-ntab="photos"]'); await pg.waitForTimeout(300);
+      await pg.click('.pgne-slots [data-slot="ev-1"]'); await pg.waitForSelector('.pgne-fs');
+      const heads = await pg.evaluate(() => [...document.querySelectorAll('.pgne-fslist h6')].map(h => h.textContent));
+      ok(heads.length === 1 && heads[0] === 'Wedding', 'a collection photo (Wedding) opens only that collection (' + JSON.stringify(heads) + ')');
+      const last = await pg.evaluate(() => { const b = [...document.querySelectorAll('.pgne-fsgrid [data-id]')].pop(); const id = b.dataset.id; b.click(); return id; });
+      await pg.waitForSelector('.pgfr.pgfr-full'); await pg.click('.pgfr-done'); await pg.waitForTimeout(500);
+      await pg.click('.pgne-slots [data-slot="ev-1"]'); await pg.waitForSelector('.pgne-fs'); await pg.waitForTimeout(200);
+      const at = await pg.evaluate(id => { const b = document.querySelector('.pgne-fsgrid [data-id="' + id + '"]'), l = document.querySelector('.pgne-fslist').getBoundingClientRect(), r = b.getBoundingClientRect(); return { on: b.classList.contains('on'), seen: r.top >= l.top - 1 && r.bottom <= l.bottom + 1 }; }, last);
+      ok(at.on && at.seen, 'opening it again shows the chosen photo, marked and in view (' + JSON.stringify(at) + ')');
+      await pg.click('[data-fsx]');
+      await pg.close();
+      // guest Hub: the app's Light / Dark button turns the template dark too
+      call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-v1r' });
+      const gp = await b.newPage({ viewport: { width: 390, height: 844 } }); gp.on('pageerror', e => errors.push('hub: ' + e.message));
+      await gp.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await gp.route('**fonts.g**', r => r.abort());
+      await gp.addInitScript(() => { try { localStorage.setItem('pg_theme', 'light'); } catch (e) {} });
+      await gp.goto('http://127.0.0.1:8971/g/' + G); await gp.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
+      const hf = await (await gp.$('iframe.pg-nt-frame')).contentFrame(); await hf.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 });
+      const hb = () => hf.evaluate(() => getComputedStyle(document.getElementById('screen')).getPropertyValue('--bg').trim().toLowerCase());
+      const h1 = await hb(); await gp.evaluate(() => document.documentElement.setAttribute('data-tkg-theme', 'dark')); await gp.waitForTimeout(800); const h2 = await hb();
+      ok(h1 && h2 && h1 !== h2 && h2 === dark, 'guest Hub: switching the app to Dark turns the template dark too (' + h1 + ' → ' + h2 + ')');
+      await gp.close(); }
+    // ---------------- step 135: Free Canvas in the new editor (parts move, add a part, fonts, videos, Calm, colour picker) ----------------
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true }); pg.on('pageerror', e => errors.push('canvas: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(2) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && window.PGTemplateEditor, null, { timeout: 15000 });
+      await pg.evaluate(() => PGTemplateEditor.open('canvas-quiet')); await pg.waitForSelector('.pgne .pgte-scroll'); await pg.waitForTimeout(1500);
+      ok(await pg.evaluate(() => document.querySelectorAll('.pgne-dock [data-ntab]').length === 5 && !document.querySelector('.pgte-tabs')), 'Free Canvas opens in the new editor (same five tools)');
+      await pg.click('[data-ntab="layers"]'); await pg.waitForTimeout(400);
+      const rows = await pg.evaluate(() => [...document.querySelectorAll('.pgte-order .pgte-orow')].map(r => r.dataset.okey));
+      ok(rows.length >= 3 && await pg.evaluate(() => document.querySelectorAll('.pgte-order .pgne-grip').length >= 3 && !!document.querySelector('.pgte-addkit')), 'Free Canvas › Layers: parts can still be dragged up and down (⠿) and "Add a part" is there (' + rows.length + ')');
+      // drag the second part above the first
+      const g2 = await pg.evaluate(() => { const r = document.querySelectorAll('.pgte-order .pgne-grip')[1].getBoundingClientRect(); const t = document.querySelectorAll('.pgte-order .pgte-orow')[0].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, ty: t.y + 4 }; });
+      await pg.mouse.move(g2.x, g2.y); await pg.mouse.down(); await pg.mouse.move(g2.x, g2.ty, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(600);
+      const sec = ((await tune(pg)).sections || []).map(q => q.k);
+      await shot(pg, 'canvas-1-layers');
+      ok(sec[0] === rows[1] && sec[1] === rows[0], 'dragging a part moves it (' + JSON.stringify(sec.slice(0, 2)) + ')');
+      await pg.click('[data-ntab="look"]'); await pg.waitForTimeout(400);
+      ok(await pg.evaluate(() => document.querySelectorAll('.pgne-cols [data-pick]').length >= 2 && !document.querySelector('.pgne-panel input[type=color]') && !!document.querySelector('.pgne-fonts .pgte-fontrow')), 'Free Canvas › Look: colours open the new colour picker, fonts are still there');
+      const k = await pg.evaluate(() => document.querySelector('.pgne-cols [data-pick]').dataset.pick);
+      await pg.click('.pgne-cols [data-pick="' + k + '"]'); await pg.waitForSelector('.pgne-cp');
+      await pg.evaluate(() => { const r = document.querySelector('[data-ll]'); r.value = '30'; r.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(500);
+      await shot(pg, 'canvas-2-colour');
+      ok(!((await tune(pg)).colors), 'Free Canvas: moving the colour slider keeps nothing yet');
+      await pg.click('[data-cpok]'); await pg.waitForTimeout(800);
+      ok(!!(((await tune(pg)).colors || {}).light || {})[k], '"Use this colour" keeps it (' + k + ')');
+      await pg.click('[data-ntab="more"]'); await pg.waitForTimeout(300);
+      ok(await pg.evaluate(() => !!document.querySelector('[data-set="motion"] [data-v="calm"]') && !!document.querySelector('[data-film-add]') && !!document.querySelector('[data-set="findme"] [data-v="off"]')), 'Free Canvas › More: Motion (with Calm), Your videos and Find me (with Off)');
+      await pg.close(); }
+    // ---------------- step 135: Living Story and Editorial Album: the new editor, Look with colours, Light / Dark ----------------
+    for (const id of ['story-living', 'story-editorial']) {
+      const pg = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true }); pg.on('pageerror', e => errors.push(id + ': ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(3) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.addInitScript(() => { try { localStorage.setItem('pg_theme', 'light'); } catch (e) {} });
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && window.PGTemplateEditor, null, { timeout: 15000 });
+      await pg.evaluate(i => PGTemplateEditor.open(i), id); await pg.waitForSelector('.pgne .pgte-scroll'); await pg.waitForTimeout(1500);
+      const nm = id === 'story-living' ? 'Living Story' : 'Editorial Album';
+      ok(await pg.evaluate(() => document.querySelectorAll('.pgne-dock [data-ntab]').length === 5), nm + ' opens in the new editor');
+      await pg.click('[data-ntab="layers"]'); await pg.waitForTimeout(300);
+      ok(await pg.evaluate(() => document.querySelectorAll('.pgte-order .pgne-grip').length >= 2), nm + ' › Layers: parts can be dragged and hidden as before');
+      await pg.click('[data-ntab="look"]'); await pg.waitForTimeout(300);
+      const cols = await pg.evaluate(() => [...document.querySelectorAll('.pgne-cols [data-pick]')].map(b => b.dataset.pick).join(','));
+      ok(cols === 'bg,card,ink,acc' && await pg.evaluate(() => !!document.querySelector('[data-set="dark"] [data-v="dark"]')), nm + ' › Look: Light / Dark and four colours (' + cols + ')');
+      const pbg = () => pg.evaluate(() => getComputedStyle(document.querySelector('.pgte-scroll.pg-paint-story, .pgte-scroll .pg-paint-story')).getPropertyValue('--bg-cream').trim().toLowerCase());
+      await pg.click('.pgne-cols [data-pick="bg"]'); await pg.waitForSelector('.pgne-cp'); await pg.click('.pgne-cpsw [data-sw="#2f5d50"]'); await pg.waitForTimeout(600);
+      ok(await pbg() === '#2f5d50' && !((await tune(pg)).colors), nm + ': the picker previews the colour on the design, nothing kept yet');
+      await pg.click('[data-cpok]'); await pg.waitForTimeout(900);
+      await shot(pg, id + '-colour');
+      ok(((((await tune(pg)).colors || {}).light) || {}).bg === '#2f5d50' && await pbg() === '#2f5d50', nm + ': "Use this colour" keeps it and the design shows it');
+      await pg.click('[data-set="dark"] [data-v="dark"]'); await pg.waitForTimeout(1200);
+      await shot(pg, id + '-dark');
+      const dk = await pbg();
+      ok(dk && dk !== '#2f5d50' && dk !== '#f6efea', nm + ': Look › Dark turns the design dark (' + dk + ')');
+      await pg.click('.pgte-apply'); await pg.waitForTimeout(1500);
+      await pg.close();
+      // guest Hub: the couple's colour, and the app's Dark button
+      const gp = await b.newPage({ viewport: { width: 390, height: 844 } }); gp.on('pageerror', e => errors.push(id + ' hub: ' + e.message));
+      await gp.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(3) })); await gp.route('**fonts.g**', r => r.abort());
+      await gp.addInitScript(() => { try { localStorage.setItem('pg_theme', 'light'); localStorage.setItem('pg_storyq_' + location.pathname.split('/')[2], '1'); } catch (e) {} });
+      await gp.goto('http://127.0.0.1:8971/g/' + G); await gp.waitForSelector('#pgStory.pg-paint-story', { timeout: 15000 }); await gp.waitForTimeout(600);
+      const hv = () => gp.evaluate(() => getComputedStyle(document.querySelector('#pgStory')).getPropertyValue('--bg-cream').trim().toLowerCase());
+      const l1 = await hv(); await gp.evaluate(() => document.documentElement.setAttribute('data-tkg-theme', 'dark')); await gp.waitForTimeout(600); const d1 = await hv();
+      ok(l1 === '#2f5d50' && d1 && d1 !== '#2f5d50', nm + ' guest Hub: the couple\'s colour shows, and Dark changes it (' + l1 + ' → ' + d1 + ')');
+      await gp.close();
+    }
     // ---------------- other phones: 375 × 667 and 430 × 932 ----------------
     for (const [w, h] of [[375, 667], [430, 932]]) {
       const { pg } = await openEditor(w, h, 'w1');

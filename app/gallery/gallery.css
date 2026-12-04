@@ -3884,7 +3884,7 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgne-ttl{flex:1;min-width:0;text-align:center;padding:0 4px}
 .pgne-ttl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgne-ttl small{display:block;font-size:11px;color:var(--nm);white-space:nowrap}
-.pgne-save{min-height:44px;padding:0 8px!important;border-radius:12px;font-size:13px!important;font-weight:600;color:var(--nm)!important;flex:none}
+.pgne-save{min-height:44px;min-width:54px;padding:0 8px!important;border-radius:12px;font-size:13px!important;font-weight:600;color:var(--nm)!important;flex:none}
 .pgne-save:disabled{opacity:.5;cursor:default}
 .pgne-apply{min-height:44px;padding:0 16px!important;border-radius:12px;background:var(--ng)!important;color:var(--ngi)!important;font-size:14px!important;font-weight:700;flex:none}
 .pgne-apply:disabled{opacity:.6}
@@ -3987,3 +3987,18 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgfr.pgfr-full .pgfr-stage{flex:1;min-height:0;align-items:center}
 .pgfr-backbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#211d1a;color:inherit;font:600 13px/1 inherit;cursor:pointer}
 @media (min-width:700px){.pgfr.pgfr-full{top:0;translate:none}}
+/* step 135: every template uses the new editor — the parts (drag ⠿), fonts, videos and add-a-part of Free Canvas, Living Story and Editorial Album */
+.pgne .pgne-grip{width:36px;min-height:44px;flex:none;display:grid!important;place-items:center;font-size:18px!important;color:var(--nm)!important;cursor:grab;touch-action:none}
+.pgne .pgte-orow.drag{opacity:.85;border-color:var(--ng);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.pgne .pgne-lay.kit{border-style:dashed}
+.pgne-wide-btn{width:100%;margin-bottom:10px}
+.pgne-small{margin-top:14px}.pgne-small summary{min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--nm);cursor:pointer}
+.pgne-small .pgne-lays{margin-top:6px}
+.pgne-fonts .pgte-tpart{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ni);letter-spacing:0}
+.pgne .pgte-fontrow{margin-bottom:8px;border-radius:12px;background:var(--nb);border:1px solid var(--nl)}
+.pgne .pgte-fontrow summary{min-height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;cursor:pointer;list-style:none}
+.pgne .pgte-fontrow summary span{flex:1;font-size:13px;color:var(--nm)}.pgne .pgte-fontrow summary b{font-size:16px;font-weight:600}.pgne .pgte-fontrow summary em{font-size:11px;color:var(--nm);font-style:normal}
+.pgne .pgte-fontlist{display:flex;flex-direction:column;gap:4px;padding:6px}
+.pgne .pgte-fontlist button{min-height:44px;text-align:left;padding:0 12px!important;border-radius:10px;font-size:17px!important}
+.pgne .pgte-fontlist button.on{background:rgba(229,184,120,.16)!important;color:var(--ng)!important}
+.pgne .pgte-fontreset{font-size:13px!important;color:var(--nm)!important}

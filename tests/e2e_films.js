@@ -34,8 +34,8 @@ const srv = http.createServer((req, res) => {
       await p.route(/youtube-nocookie\.com|i\.ytimg\.com|drive\.google\.com/, r => r.fulfill({ contentType: 'text/html', body: '<html><body style="background:#111"></body></html>' })); };
     await route(mp); await require('./fonts_local').install(mp);
     await mp.goto(URL + '?couple=' + ck); await mp.waitForSelector('#pgBoot.hide', { state: 'attached' }); await mp.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && window.PGTemplateEditor && window.PGFilms, null, { timeout: 10000 });
-    await mp.evaluate(() => PGControl.designLayout('canvas-quiet')); await mp.waitForSelector('.pgte .pgte-scroll .pgc-sec', { timeout: 8000 });
-    await mp.evaluate(() => { PGTemplateEditor.tab('more'); const e = document.querySelector('.pgte'); if (!e.classList.contains('pgte-drawer-open')) document.querySelector('.pgte-drawer-toggle').click(); });
+    await mp.evaluate(() => PGControl.designLayout('canvas-quiet')); await mp.waitForSelector('.pgne .pgte-scroll .pgc-sec', { timeout: 8000 });
+    await mp.evaluate(() => { PGTemplateEditor.tab('more'); });
     await mp.waitForSelector('[data-film-add]');
     for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/shorts/aBcDeFgHiJk', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view']) {
       const n0 = await mp.evaluate(() => (GALLERY.films || []).length);
@@ -47,12 +47,12 @@ const srv = http.createServer((req, res) => {
     await mp.fill('[data-film-add]', 'https://youtu.be/dQw4w9WgXcQ'); await mp.dispatchEvent('[data-film-add]', 'change'); await mp.waitForTimeout(500);
     ok(gal().films.length === 3, 'the same video is not added twice');
     // add the films card from the design kit (Extras comes first)
-    await mp.evaluate(() => PGTemplateEditor.tab('parts')); await mp.waitForSelector('.pgte-addkit'); await mp.evaluate(() => document.querySelector('.pgte-addkit').click());
+    await mp.evaluate(() => PGTemplateEditor.tab('layers')); await mp.waitForSelector('.pgte-addkit'); await mp.evaluate(() => document.querySelector('.pgte-addkit').click());
     await mp.waitForSelector('.pgte-kitsheet [data-kit]');
     ok(await mp.evaluate(() => document.querySelector('.pgte-kitsheet [data-kit]').dataset.kit === 'kit-extras'), 'the design kits start with Extras (the films card)');
     await mp.waitForSelector('.pgte-kitsheet .pgte-kitpart'); await mp.evaluate(() => document.querySelector('.pgte-kitsheet .pgte-kitpart').click()); await mp.evaluate(() => document.querySelector('.pgte-kitadd').click()); await mp.waitForTimeout(600);
     ok(await mp.evaluate(() => !!document.querySelector('.pgte-scroll [data-films] .pgf')), 'the films card is on the template');
-    await mp.tap('.pgte-apply'); await mp.waitForFunction(() => !document.querySelector('.pgte'), null, { timeout: 10000 }); await mp.waitForTimeout(400);
+    await mp.tap('.pgte-apply'); await mp.waitForFunction(() => !document.querySelector('.pgne'), null, { timeout: 10000 }); await mp.waitForTimeout(400);
     ok(gal().custom.story.add[0].from === 'kit-extras', 'Apply keeps the films card as a choice');
     // a guest: plays quietly when it comes into view, then the next one by itself, round and round
     const gp = await ctx.newPage(); gp.on('pageerror', e => errors.push(e.message)); await route(gp);

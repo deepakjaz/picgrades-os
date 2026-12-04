@@ -127,6 +127,7 @@
     const mod = STORY[kind](), t = o.tune || {}, D2 = overlayStory(D, t);
     box.classList.add('pgs-inbox');
     mod.render(box, D2, act || (() => {}), { first: false, scroller: o.scroller, galleryId: typeof GALLERY_ID !== 'undefined' ? GALLERY_ID : '' });
+    paintStory(box, t, o.dark);   // step 135: the couple's colours (and the editor's Light / Dark)
     const hid = new Set(t.hide || []), secs = (t.sections || []).filter(q => !hid.has(q.k)).concat([...hid].map(k => ({ k, on: false })));
     if (window.PGLayout && PGLayout.storyTune) PGLayout.storyTune(box, Object.assign({}, t, { sections: secs }));
     const slotsOf = () => {
@@ -161,7 +162,32 @@
     if (kind === 'canvas') return mountCanvas(box, D, act, o);
     return mountStory(kind, box, D, act, o);
   }
-  function colors(kind, dark, doc) { return isStudio(kind) ? PGStoryStudio.colors(kind, dark) : kind === 'canvas' ? canvasColors(doc, dark) : []; }
+  function colors(kind, dark, doc) { return isStudio(kind) ? PGStoryStudio.colors(kind, dark) : kind === 'canvas' ? canvasColors(doc, dark) : STORY[kind] ? storyColors(dark) : []; }
+  // step 135: Living Story and Editorial Album paint with the app's theme colours — background, boxes, text, accent. Their Look lists those
+  // (light and dark, from the wedding's theme or the app's own), and the couple's choices are painted on the template only, not the whole app.
+  const STORY_VARS = { bg: '--bg-cream', card: '--bg-box', ink: '--ink', acc: '--cta-peach' }, STORY_NAMES = { bg: 'Background', card: 'Boxes', ink: 'Text', acc: 'Accent' };
+  const STORY_BASE = { light: { bg: '#F6EFEA', card: '#EFE5DC', ink: '#1E1916', ink2: '#4A423B', line: '#D5C7BC', acc: '#F7B186' }, dark: { bg: '#12100E', card: '#1C1916', ink: '#F4EFEA', ink2: '#C4B9AF', line: '#332D28', acc: '#D98A5C' } };
+  function storyBase(dark) {
+    const th = window.PGTheme && PGTheme.list().find(x => x.id === PGTheme.current()), c = th && th[dark ? 'dark' : 'light'];
+    const b = Object.assign({}, STORY_BASE[dark ? 'dark' : 'light']);
+    if (c) Object.assign(b, { bg: c.bg || b.bg, card: c.surface || b.card, ink: c.ink || b.ink, ink2: c.ink2 || b.ink2, line: c.line || b.line, acc: c.accent || b.acc });
+    return b;
+  }
+  // one watcher: the app's Light / Dark or theme changes → every story template on screen paints again
+  new MutationObserver(() => document.querySelectorAll('.pg-paint-story').forEach(b => { if (b.isConnected && b._pgPaint) paintStory(b, b._pgPaint.tune, b._pgPaint.forced); }))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tkg-theme', 'data-pg-theme'] });
+  function storyColors(dark) { const b = storyBase(dark); return Object.keys(STORY_VARS).map(k => ({ k, name: STORY_NAMES[k], value: b[k] })); }
+  function paintStory(box, tune, forced) {   // forced = the editor's Light / Dark; otherwise the app's
+    box._pgPaint = { tune, forced }; box.classList.add('pg-paint-story');
+    const appD = darkApp(), dark = forced != null ? !!forced : appD, own = ((tune || {}).colors || {})[dark ? 'dark' : 'light'] || {}, st = box.style;
+    const all = forced != null && !!forced !== appD;   // the editor shows the other mode: every colour of that mode, not only the couple's
+    const b = storyBase(dark), hexOk = v => /^#[0-9a-f]{6}$/i.test(v || '');
+    const set = (v, x) => { if (x) st.setProperty(v, x); else st.removeProperty(v); };
+    Object.keys(STORY_VARS).forEach(k => set(STORY_VARS[k], hexOk(own[k]) ? own[k] : all ? b[k] : ''));
+    const bg = hexOk(own.bg) ? own.bg : all ? b.bg : ''; set('--bg-cream-rgb', bg ? [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16)).join(', ') : '');
+    set('--ink-soft', all ? b.ink2 : ''); set('--border-hairline', all ? b.line : ''); set('--cta-peach-ink', all ? (dark ? '#12100E' : '#1E1916') : '');
+    set('background-color', bg || (all ? b.bg : '')); set('color', all ? (hexOk(own.ink) ? own.ink : b.ink) : '');
+  }
   const canFrame = kind => isStudio(kind);   // 1 Dec: the new templates have Move & zoom too   // Move & zoom on the page itself: the studio templates (canvas has it in the Advanced editor)
 
   // step 107: the design kits — every canvas template's parts, ready to add to another canvas template
@@ -174,5 +200,5 @@
     const l = PGLayout.find(kitId), s = l && l.canvas && (l.canvas.sections || []).find(x => x.id === secId); if (!s) return null;
     return PGCanvas.render(box, { name: 'kit', colors: Object.assign({}, (l.canvas || {}).colors, (hostDoc || {}).colors), fonts: (hostDoc || {}).fonts || (l.canvas || {}).fonts, sections: [clone(s)] }, D, () => {}, { still: true, mode: 'p' });
   }
-  window.PGTune = { handles, mount, colors, canFrame, overlayCanvas, overlayStory, overlayWords, kits, drawPart };
+  window.PGTune = { handles, mount, colors, canFrame, overlayCanvas, overlayStory, overlayWords, kits, drawPart, paintStory };
 })();

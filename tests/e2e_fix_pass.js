@@ -57,29 +57,30 @@ const srv = http.createServer((req, res) => {
     ok(await st.evaluate(old => PGTune.kits().every(k => old.indexOf(k.id) < 0), OLD), 'the old templates are not in the design kit');
     // Try your photos on a canvas template: no switch while the Advanced editor is off
     await st.evaluate(() => { document.querySelector('.pgcp-sheet') && document.querySelector('.pgcp-sheet').remove(); document.documentElement.classList.remove('pgcp-open'); document.querySelectorAll('.overlay-backdrop.show').forEach(x => x.remove()); PGTemplateEditor.open('canvas-quiet'); });
-    await st.waitForSelector('.pgte'); await st.waitForTimeout(600);
-    ok(await st.evaluate(() => !document.querySelector('.pgte-mode') && !/Open the Advanced editor/.test(document.querySelector('.pgte').textContent)), 'Advanced off: Try your photos has no switch to it');
+    // step 135: every template uses the new editor screen (.pgne); the way to the Advanced editor moved to More (it was a menu under the name)
+    await st.waitForSelector('.pgne'); await st.waitForTimeout(600);
+    await st.evaluate(() => PGTemplateEditor.tab('more')); await st.waitForTimeout(200);
+    ok(await st.evaluate(() => !document.querySelector('.pgne-adv') && !/Open the Advanced editor/.test(document.querySelector('.pgne').textContent)), 'Advanced off: Try your photos has no way to it');
     await st.evaluate(() => PGTemplateEditor.close(true));
     // turn it on (PicGrades' switch for this wedding)
-    call('setAdvanced', { token: admin, g: G, on: true }); await st.evaluate(() => { GALLERY.advanced = true; PGTemplateEditor.open('canvas-quiet'); }); await st.waitForSelector('.pgte-mode'); await st.waitForTimeout(400);
-    const sw = await st.evaluate(() => { const mb = document.querySelector('.pgte-modebtn'), r = mb.getBoundingClientRect(), p = mb.closest('.pgte-title').getBoundingClientRect(); return { t: mb.textContent, fits: r.right <= p.right + 1 && r.left >= p.left - 1, hit: r.height + 22 >= 44 }; });
-    ok(/Try your photos/.test(sw.t) && sw.fits && sw.hit, 'Advanced on: a "Try your photos ▾" switch under the name (like PicGrades ↔ Guest), fits the top bar');
-    await st.tap('.pgte-modebtn'); await st.waitForTimeout(200);
-    const mm = await st.evaluate(() => { const m = document.querySelector('.pgte-modemenu'), a = m.querySelector('.pgte-adv'), r = a.getBoundingClientRect(); return { open: !m.hidden && document.elementFromPoint(r.left + 20, r.top + r.height / 2) === a, items: [...m.querySelectorAll('button')].map(b => [b.textContent, b.getBoundingClientRect().height, b.classList.contains('on')]) }; });
-    ok(mm.open && mm.items.length === 2 && mm.items[0][2] && /Advanced/.test(mm.items[1][0]) && mm.items.every(i => i[1] >= 44), '… it opens: Try your photos ✓ / Advanced editor');
+    call('setAdvanced', { token: admin, g: G, on: true }); await st.evaluate(() => { GALLERY.advanced = true; PGTemplateEditor.open('canvas-quiet'); }); await st.waitForSelector('.pgne'); await st.waitForTimeout(400);
+    await st.evaluate(() => PGTemplateEditor.tab('more')); await st.waitForSelector('.pgne-adv');
+    const sw = await st.evaluate(() => { const a = document.querySelector('.pgne-adv'); a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect(); return { t: a.textContent, hit: r.height >= 44 && document.elementFromPoint(r.left + 20, r.top + r.height / 2) === a }; });
+    ok(/Advanced editor/.test(sw.t) && sw.hit, 'Advanced on: More › "Open the Advanced editor" (44 px, can be tapped)');
     await st.screenshot({ path: '/tmp/s113_switch.png' });
-    await st.tap('.pgte-mode .pgte-adv'); await st.waitForSelector('.pce'); await st.waitForFunction(() => PGCanvasEditor.state() && PGCanvasEditor.state().doc, null, { timeout: 10000 });
-    ok(await st.evaluate(() => !document.querySelector('.pgte') && !!document.querySelector('.pce')), 'Advanced opens the Advanced editor');
+    await st.tap('.pgne-adv'); await st.waitForSelector('.pce'); await st.waitForFunction(() => PGCanvasEditor.state() && PGCanvasEditor.state().doc, null, { timeout: 10000 });
+    ok(await st.evaluate(() => !document.querySelector('.pgne') && !!document.querySelector('.pce')), 'Advanced opens the Advanced editor');
     await st.tap('.pce-more-btn'); await st.waitForTimeout(200);
     ok(await st.evaluate(() => { const r = document.querySelector('.pce-editor-row'); return r && !r.hidden && /Try your photos/.test(r.textContent); }), 'the Advanced editor switches back to Try your photos (⋯ menu)');
     ok(await st.evaluate(() => { const t = getComputedStyle(document.querySelector('.pce-top')), hs = [...document.querySelectorAll('.pce-hdr')].map(h => +getComputedStyle(h).zIndex || 0); return t.position !== 'static' && +t.zIndex > Math.max(0, ...hs); }), 'the ⋯ menu sits above the drawn app header (its logo and buttons showed through it)');
     await st.screenshot({ path: '/tmp/s113_back.png' });
-    await st.tap('.pce-edmode [data-ed="try"]'); await st.waitForSelector('.pgte'); await st.waitForTimeout(300);
-    ok(await st.evaluate(() => !document.querySelector('.pce') && /Quiet Portrait/.test(document.querySelector('.pgte-title b').textContent)), '… and is back in Try your photos on the same template');
+    await st.tap('.pce-edmode [data-ed="try"]'); await st.waitForSelector('.pgne'); await st.waitForTimeout(300);
+    ok(await st.evaluate(() => !document.querySelector('.pce') && /Quiet Portrait/.test(document.querySelector('.pgne-ttl b').textContent)), '… and is back in Try your photos on the same template');
     await st.evaluate(() => PGTemplateEditor.close(true));
-    // a story template: no switch even when the Advanced editor is on
-    await st.evaluate(() => PGTemplateEditor.open('tpl-c2')); await st.waitForSelector('.pgte'); await st.waitForTimeout(500);
-    ok(await st.evaluate(() => !document.querySelector('.pgte-mode')), 'a story template keeps only Try your photos');
+    // a story template: no way to the Advanced editor even when it is on
+    await st.evaluate(() => PGTemplateEditor.open('tpl-c2')); await st.waitForSelector('.pgne'); await st.waitForTimeout(500);
+    await st.evaluate(() => PGTemplateEditor.tab('more')); await st.waitForTimeout(200);
+    ok(await st.evaluate(() => !document.querySelector('.pgne-adv')), 'a story template keeps only Try your photos');
     await st.evaluate(() => PGTemplateEditor.close(true));
     // a layout made in the Advanced editor shows in Yours (with ✕) once the Advanced editor is on
     const made = call('canvasSave', { token: admin, g: G, item: { kind: 'layout', name: 'Test layout', scope: 'me', doc: { name: 'Test layout', sections: [] } } });

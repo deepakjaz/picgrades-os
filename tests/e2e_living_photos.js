@@ -29,17 +29,17 @@ const srv = http.createServer((req, res) => {
     await require('./fonts_local').install(mp);
     await mp.goto(URL + '?couple=' + ck); await mp.waitForSelector('#pgBoot.hide', { state: 'attached' });
     await mp.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && window.PGTemplateEditor && window.PGTune, null, { timeout: 15000 });
-    const open = async () => { await mp.evaluate(() => PGControl.designLayout('story-living')); await mp.waitForSelector('.pgte .pgte-scroll section', { timeout: 8000 }); await mp.waitForTimeout(600); await mp.evaluate(() => PGTemplateEditor.tab('photos')); await mp.waitForSelector('.pgte-slot'); };
+    const open = async () => { await mp.evaluate(() => PGControl.designLayout('story-living')); await mp.waitForSelector('.pgne .pgte-scroll section', { timeout: 8000 }); await mp.waitForTimeout(600); await mp.evaluate(() => PGTemplateEditor.tab('photos')); await mp.waitForSelector('.pgne-slots .pgne-slot'); };   // step 135: the new editor's Photos
     const close = async () => { await mp.evaluate(() => PGTemplateEditor.close(true)); await mp.waitForTimeout(300); };
 
     // tiles stay inside their box, at the three iPhone sizes
     for (const [w, h] of [[375, 667], [390, 844], [430, 932]]) {
       await mp.setViewportSize({ width: w, height: h }); await open();
       const r = await mp.evaluate(() => {
-        const ws = [...document.querySelectorAll('.pgte-slotw')], out = { n: ws.length, wide: [], overlap: [], labels: [] };
-        ws.forEach((el, i) => { const a = el.getBoundingClientRect(), t = el.querySelector('.pgte-slot').getBoundingClientRect(), lb = el.querySelector('.pgte-slot b');
+        const ws = [...document.querySelectorAll('.pgne-slots .pgne-slot')], out = { n: ws.length, wide: [], overlap: [], labels: [] };   // step 135: tile = the slot button, its photo = .pgne-th
+        ws.forEach((el, i) => { const a = el.getBoundingClientRect(), t = el.querySelector('.pgne-th').getBoundingClientRect(), lb = el.querySelector('b');
           if (t.width > a.width + 1) out.wide.push(lb.textContent + ' tile ' + Math.round(t.width) + 'px in a ' + Math.round(a.width) + 'px box');
-          const nx = ws[i + 1]; if (nx && t.right > nx.getBoundingClientRect().left + 1) out.overlap.push(lb.textContent + ' runs over the next tile');
+          const nx = ws[i + 1], nb = nx && nx.getBoundingClientRect(); if (nx && Math.abs(nb.top - a.top) < 2 && t.right > nb.left + 1) out.overlap.push(lb.textContent + ' runs over the next tile');
           if (lb.getBoundingClientRect().width > a.width + 1) out.labels.push(lb.textContent); });
         return out; });
       ok(r.n >= 4 && r.wide.length === 0, w + 'px: every photo tile fits its own box (' + JSON.stringify(r.wide) + ')');

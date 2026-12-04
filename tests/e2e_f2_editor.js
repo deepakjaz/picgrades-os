@@ -199,7 +199,7 @@ async function run() {
       await page.evaluate(() => PGTemplateEditor.open('tpl-c1'));
       await page.waitForSelector('.pgte-scroll .pss', { timeout: 20000 });
       await page.waitForTimeout(200);
-      const tpl = await measure(page, '.pgte-scroll .pss', '.pgte-stage');
+      const tpl = await measure(page, '.pgte-scroll .pss', '.pgne-stage');   // step 135: the new editor screen
       console.log('DESIGN VISIBLE — Template editor — ' + name + ' (' + width + 'x' + height + '): ' + JSON.stringify(tpl));
       check(tpl.visible >= 85, name + ': template editor design visible ≥85%');
       const tplWidth = await page.evaluate(() => ({
@@ -208,19 +208,19 @@ async function run() {
       }));
       check(tplWidth.preview <= tplWidth.screen + 1,
         name + ': template design fits screen width (' + tplWidth.preview + ' / ' + tplWidth.screen + ')');
-      await page.click('.pgte-tabs [data-tab="photos"]');
-      await page.waitForTimeout(100);
-      const tplOpen = await measure(page, '.pgte-scroll .pss', '.pgte-stage');
+      await page.click('.pgne-dock [data-ntab="look"]');   // step 135: Look / More open under the design (Photos / Layers / Words slide in from the side, as in the mockup)
+      await page.waitForTimeout(300);
+      const tplOpen = await measure(page, '.pgte-scroll .pss', '.pgne-stage');
       console.log('DESIGN VISIBLE — Template editor drawer open — ' + name + ': ' + JSON.stringify(tplOpen));
       check(tplOpen.visible >= 85, name + ': template editor remains ≥85% visible with drawer open');
       if (width < 700) check(await page.evaluate(() =>
-        document.querySelector('.pgte-panel').getBoundingClientRect().height <= innerHeight * .4 + 2
+        document.querySelector('.pgne-panel').getBoundingClientRect().height <= innerHeight * .4 + 2
       ), name + ': template editor drawer stays within 40%');
-      await page.click('.pgte-slot');
-      await page.waitForSelector('.pgte-pick');
-      if (width < 700) check(await page.evaluate(() =>
-        document.querySelector('.pgte-pick').getBoundingClientRect().height <= innerHeight * .4 + 2
-      ), name + ': photo picker stays within 40% drawer');
+      await page.click('.pgne-dock [data-ntab="photos"]'); await page.waitForTimeout(200);
+      await page.click('.pgne-slots [data-slot]');
+      await page.waitForSelector('.pgne-fs');
+      check(await page.evaluate(() => { const r = document.querySelector('.pgne-fs').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; }),
+        name + ': the photo picker fills the screen (step 135: Deepak asked to see the photos properly, not in a half screen)');
       await context.close();
     }
   } finally {

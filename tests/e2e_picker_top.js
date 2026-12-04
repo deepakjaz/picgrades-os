@@ -37,17 +37,18 @@ const srv = http.createServer((req, res) => {
       await pg.route('**fonts.g**', r => r.abort());
       await pg.goto('http://127.0.0.1:8946/g/' + G + '?couple=' + ck);
       await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
-      await pg.evaluate(() => PGControl.designLayout('tpl-c5')); await pg.waitForSelector('.pgte .pgte-slot', { state: 'attached', timeout: 10000 });
-      await pg.evaluate(() => document.querySelector('.pgte-slot').click()); await pg.waitForSelector('.pgte-pick [data-id]');
+      // step 135: every template uses the new editor; its photo picker covers the whole screen (top bar included)
+      await pg.evaluate(() => PGControl.designLayout('tpl-c5')); await pg.waitForSelector('.pgne', { timeout: 10000 });
+      await pg.evaluate(() => PGTemplateEditor.tab('photos')); await pg.waitForSelector('.pgne-slots [data-slot]', { timeout: 10000 });
+      await pg.evaluate(() => document.querySelector('.pgne-slots [data-slot]').click()); await pg.waitForSelector('.pgne-fs [data-id]');
       const r = await pg.evaluate(() => {
-        const inPick = el => !!(el && el.closest('.pgte-pick'));
-        const btns = [...document.querySelectorAll('.pgte-pick-top button')].map(x => { const b = x.getBoundingClientRect(); return inPick(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); });
-        const P = document.querySelector('.pgte-pick').getBoundingClientRect(), over = b => b.right > P.left && b.left < P.right && b.bottom > P.top && b.top < P.bottom;
-        const top = [...document.querySelectorAll('.pgte-top button, .pgte-top [class*=save]')].filter(x => x.getClientRects().length && over(x.getBoundingClientRect())).map(x => { const b = x.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !e || !x.contains(e) || inPick(e) || !!(e && e.closest('.pgte-back')); });
-        return { btns, top, label: (document.querySelector('.pgte-frameit') || {}).textContent || '' };
+        const inPick = el => !!(el && el.closest('.pgne-fs'));
+        const btns = [...document.querySelectorAll('.pgne-fstop button')].map(x => { const b = x.getBoundingClientRect(); return inPick(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); });
+        const top = [...document.querySelectorAll('.pgne-top button')].filter(x => x.getClientRects().length).map(x => { const b = x.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !e || !x.contains(e) || inPick(e); });
+        return { btns, top, label: (document.querySelector('[data-fsfit]') || {}).textContent || '' };
       });
-      ok(r.btns.length >= 2 && r.btns.every(Boolean), w + ' px: every picker button is on top and can be tapped');
-      ok(r.top.every(Boolean), w + ' px: no top-bar button (Saved, Apply, menu) shows through the picker on its side');
+      ok(r.btns.length >= 1 && r.btns.every(Boolean), w + ' px: every picker button is on top and can be tapped');
+      ok(r.top.every(Boolean), w + ' px: no top-bar button (Saved, Apply, menu) shows through the picker');
       if (w === 1280) { ok(r.label === 'Move & zoom' || r.label === '', w + ' px: the framing button reads "Move & zoom" (' + r.label + ')'); await pg.screenshot({ path: '/tmp/picker121.jpg', quality: 70 }); }
       await pg.close();
     }

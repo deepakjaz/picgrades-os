@@ -20,7 +20,7 @@
     (PHOTOS[kind] || []).forEach(x => out.push({ k: x.k, label: x.label, id: ph[x.k] || idFromUrl(x.url) }));   // every other photo on the page
     return out;
   }
-  function dataFor(data, tune) {
+  function dataFor(data, tune, dark) {
     tune = tune || {}; const ph = tune.photos || {};
     const seen = {}, pool = [], add = x => { const id = idOf(x); if (id && !seen[id]) { seen[id] = 1; pool.push(id); } };
     if (ph.hero) add(ph.hero);
@@ -38,7 +38,7 @@
       frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {}, hide: tune.hide || [],
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
-      dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark'
+      dark: dark != null ? !!dark : document.documentElement.getAttribute('data-tkg-theme') === 'dark'   // step 135: the editor's Light / Dark choice wins; otherwise the app's
     };
   }
   function mount(id, box, data, act, opts) {
@@ -54,7 +54,10 @@
     const coverId = ((opts.tune || {}).photos || {}).hero || idOf((data.cover || [])[0] || (data.pool || [])[0]);
     let cover = coverId ? document.createElement('div') : null;
     if (cover) { cover.className = 'pg-nt-cover'; cover.style.cssText = 'position:absolute;left:0;right:0;top:0;height:' + fr.style.height + ';z-index:2;pointer-events:none;transition:opacity .3s;background:#000 url("' + url(coverId) + '") center/cover no-repeat'; box.style.position = 'relative'; box.appendChild(cover); }
-    const send = () => { try { fr.contentWindow.postMessage(dataFor(data || {}, opts.tune), location.origin); } catch (e) {} };
+    const send = () => { try { fr.contentWindow.postMessage(dataFor(data || {}, opts.tune, opts.dark), location.origin); } catch (e) {} };
+    const edit = () => { try { fr.contentWindow.postMessage(Object.assign(dataFor(data || {}, opts.tune, opts.dark), { pg: 'studio-edit' }), location.origin); } catch (e) {} };
+    // step 135: a guest flips Light / Dark in the app → the template page changes too (it was told only once, when it opened)
+    const mo = new MutationObserver(() => { if (opts.dark == null) edit(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tkg-theme'] });
     const onMsg = e => {
       if (e.origin !== location.origin || e.source !== fr.contentWindow) return;
       const m = e.data || {}; if (m.pg !== 'studio-act') return;
@@ -76,8 +79,8 @@
       boxOf: k => { try { const d = fr.contentDocument, n = d && d.querySelector('#vp img[data-ph="' + (fr.contentWindow.pgSpot ? fr.contentWindow.pgSpot(k) : '') + '"]'); if (!n) return null; const r = n.getBoundingClientRect(), op = fr.contentWindow.getComputedStyle(n).objectPosition.split(' '); return { ratio: r.width / r.height, dfy: /%$/.test(op[1] || '') ? parseFloat(op[1]) : 50 }; } catch (e) { return null; } },
       texts: () => WORDS[id] || [], layers: () => LAYERS[id] || [], order: () => [], refresh: size,
       focus(k) { try { fr.contentWindow.postMessage({ pg: 'studio-focus', k: k || '' }, location.origin); } catch (e) {} },   // step 134: outline a part / words / photo and bring it into view
-      update(tune) { opts.tune = tune; try { fr.contentWindow.postMessage(Object.assign(dataFor(data || {}, tune), { pg: 'studio-edit' }), location.origin); } catch (e) {} },   // a change in the editor: no reload
-      destroy() { window.removeEventListener('message', onMsg); window.removeEventListener('resize', size); fr.remove(); if (cover) cover.remove(); box.classList.remove('pg-nt-box'); }
+      update(tune, o) { opts.tune = tune; if (o && 'dark' in o) opts.dark = o.dark; edit(); },   // a change in the editor: no reload (step 135: with its Light / Dark)
+      destroy() { mo.disconnect(); window.removeEventListener('message', onMsg); window.removeEventListener('resize', size); fr.remove(); if (cover) cover.remove(); box.classList.remove('pg-nt-box'); }
     };
   }
   // a photo that does nothing when tapped: the Galleries button glows once, to show where the photos are
