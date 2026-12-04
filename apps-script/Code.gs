@@ -90,6 +90,7 @@ var PUBLIC_ROUTES = {
   dlRequests: dlRequests_,
   dlDecide: dlDecide_,
   dlGrant: dlGrant_,
+  inviteSeen: inviteSeen_,     // step 139: clear "could not join" on a full link
   inviteList: inviteList_,     // step 89: invite links (couple link or photographer only)
   inviteSave: inviteSave_,
   inviteState: inviteState_,
@@ -2224,7 +2225,7 @@ function guestJoin_(p) {
 // A guest who joins with a link sees every photo without Find me while the link is on. The server checks this on
 // every request from the guest's own record (guestId + guestKey) — the phone never says "I am invited".
 // One person = one mobile number: the same number on a second phone shares the same place on the link.
-var INVITE_COLUMNS = ['at', 'galleryId', 'linkId', 'code', 'name', 'size', 'download', 'status', 'updatedAt'];
+var INVITE_COLUMNS = ['at', 'galleryId', 'linkId', 'code', 'name', 'size', 'download', 'status', 'updatedAt', 'turned', 'turnedAt'];   // step 139: turned = people who could not join a full link (short number keys, no phone numbers)
 var INVITE_SIZES = [10, 25, 50, 100], INVITE_MAX = 20;
 function inviteGallery_(p) {
   var g = findGallery_(p.g);
@@ -2255,8 +2256,18 @@ function inviteForJoin_(g, code, phone) {
   if (!link) return {};
   var d = digits_(phone), people = invitePeople_(g, link.linkId);
   if (people.some(function (x) { return x.d === d; })) return { link: link };   // already on this link: no new place used
-  return people.length >= Number(link.size) ? { full: true } : { link: link };
+  if (people.length >= Number(link.size)) { inviteTurned_(link, d); return { full: true }; }
+  return { link: link };
 }
+/** Step 139: someone could not join a full link — the couple sees "N people could not join" on the link (each mobile number once). */
+function inviteTurned_(link, d) {
+  if (!d) return;
+  var k = hash_(d).slice(0, 10), list = String(link.turned || '').split(',').filter(String);
+  if (list.indexOf(k) > -1) return;
+  list.push(k); if (list.length > 200) list = list.slice(-200);
+  try { updateRowByNumber_('InviteLinks', link._row, { turned: list.join(','), turnedAt: fmt_(new Date()) }); } catch (e) {}
+}
+function turnedOf_(link) { return String(link.turned || '').split(',').filter(String).length; }
 /** The guest's invite link, only while it is on (null for everyone else). */
 function inviteOf_(g, guest) {
   if (!guest || !guest.inviteId || /^x:/.test(String(guest.inviteId))) return null;
@@ -2266,6 +2277,7 @@ function inviteOf_(g, guest) {
 function inviteOut_(g, link) {
   var people = invitePeople_(g, link.linkId);
   return { linkId: link.linkId, code: link.code, name: link.name, size: Number(link.size), download: link.download === 'on' ? 'on' : 'off', status: link.status === 'on' ? 'on' : 'off', used: people.length, at: link.at,
+    turned: turnedOf_(link), turnedAt: link.turnedAt || '',   // step 139
     people: people.map(function (x) { return { guestId: x.guestId, name: x.name }; }) };   // never phone numbers
 }
 /** Guest who already gave their name on this phone opens an invite link: put them on it (same checks as joining). */
@@ -2295,13 +2307,20 @@ function inviteSave_(p) {
   if (link) {
     var used = invitePeople_(g, link.linkId).length;
     if (size < used) return { ok: false, error: used + ' people already joined. Pick ' + (INVITE_SIZES.filter(function (n) { return n >= used; })[0] || 100) + ' or more.' };
-    updateRowByNumber_('InviteLinks', link._row, { name: name, size: size, download: download, updatedAt: now });
+    updateRowByNumber_('InviteLinks', link._row, { name: name, size: size, download: download, updatedAt: now, turned: size > Number(link.size) ? '' : (link.turned || '') });   // step 139: a bigger link clears "could not join"
     return { link: inviteOut_(g, inviteLink_(g, link.linkId)) };
   }
   if (inviteRows_(g).length >= INVITE_MAX) return { ok: false, error: 'A wedding can have up to ' + INVITE_MAX + ' links.' };
   var linkId = 'inv_' + randomId_(10);
   appendRow_('InviteLinks', { at: now, galleryId: g.galleryId, linkId: linkId, code: randomId_(12), name: name, size: size, download: download, status: 'on', updatedAt: now });
   return { link: inviteOut_(g, inviteLink_(g, linkId)) };
+}
+/** Step 139: couple/photographer: "OK" on the "N people could not join" note (they made a new link instead). */
+function inviteSeen_(p) {
+  var g = inviteGallery_(p), link = inviteLink_(g, p.linkId);
+  if (!link) return { ok: false, error: 'This link was not found.' };
+  updateRowByNumber_('InviteLinks', link._row, { turned: '' });
+  return { linkId: link.linkId, turned: 0 };
 }
 /** Couple/photographer: turn a link on or off. Off = its people go back to normal guest rules. */
 function inviteState_(p) {

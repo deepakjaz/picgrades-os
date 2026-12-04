@@ -31,7 +31,7 @@ function pgNeedGuest(next, why) {
     pgApi('guestJoin', Object.assign({ name: $('idName').value, phone: $('idPhone').value }, pgStore('welcome') || {}, inv ? { inv: inv } : {})).then(r => {   // step 63c: side + attended from the welcome
       pgStore('guest', { guestId: r.guestId, guestKey: r.guestKey, name: r.name }); close();
       if (r.invited) { showToast('Welcome, ' + r.name.split(' ')[0] + ' · opening all the photos'); setTimeout(() => location.reload(), 900); return; }
-      const n = pgIdNext; pgIdNext = null; showToast(r.inviteFull ? 'This link is full. Ask the couple for a new link.' : 'Welcome, ' + r.name.split(' ')[0]); if (n) setTimeout(n, 280);
+      const n = pgIdNext; pgIdNext = null; showToast(r.inviteFull ? 'This invite link is full, so you see the highlights. The couple has been told — ask them for a new link.' : 'Welcome, ' + r.name.split(' ')[0]); if (n) setTimeout(n, 280);
     }).catch(e => { $('idStatus').textContent = e.message; }).finally(() => { b.disabled = false; });
   });
 })();

@@ -56,6 +56,15 @@ const full = join(11, fam.code);
 assert(full.inviteFull === true && seen(full) < 12, 'the 11th person on a limit-10 link gets "full" and normal rules');
 assert(join(5, fam.code).inviteFull !== true, 'someone already on a full link can still sign in on a new phone');
 assert(call('inviteSave', { g, coupleKey: ck, linkId: fam.linkId, name: 'Family', size: 10, download: 'on' }).ok !== false, 'editing keeps working when full');
+// step 139: the couple sees who could not join (each number once), OK clears it, a bigger link clears it
+join(11, fam.code); join(12, fam.code);
+const famNow = () => call('inviteList', { g, coupleKey: ck }).links.find(x => x.linkId === fam.linkId);
+assert(famNow().turned === 2, 'the couple sees 2 people could not join (the same number twice counts once): ' + famNow().turned);
+assert(!JSON.stringify(call('inviteList', { g, coupleKey: ck })).includes('9876543211'), 'no phone numbers in the list');
+assert(call('inviteSeen', { g, linkId: fam.linkId }).ok === false || call('inviteSeen', { g, linkId: fam.linkId }).error, 'a guest cannot clear the note');
+call('inviteSeen', { g, coupleKey: ck, linkId: fam.linkId });
+assert(famNow().turned === 0, 'OK clears "could not join"');
+join(13, fam.code); assert(famNow().turned === 1, 'a new person is counted again');
 for (let n = 20; n <= 30; n++) join(n, call('inviteList', { g, coupleKey: ck }).links.find(x => x.name === 'Friends').code);
 const fr = call('inviteList', { g, coupleKey: ck }).links.find(x => x.name === 'Friends');
 const shrink = call('inviteSave', { g, coupleKey: ck, linkId: fr.linkId, name: 'Friends', size: 10, download: 'off' });
