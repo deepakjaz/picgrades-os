@@ -7,12 +7,12 @@
 // Part of the wedding gallery (app/gallery.html). Files load in number order.
 (function pgStoryPicks() {
   const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const MAX = 15;
+  const MAX = 15, RMMAX = 10;   // RMMAX (step 145): moments chosen for Moments
   const HLMAX = () => (typeof GALLERY !== 'undefined' && GALLERY && GALLERY.demo ? 40 : MAX);   // step 72: a demo wedding shows up to 40 per event
   const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
   const role = () => (window.PGControl ? PGControl.role() : 'guest');
   const canPick = () => ['couple', 'photographer', 'picgrades', 'demo'].indexOf(role()) > -1;
-  const picks = () => { const s = (typeof GALLERY !== 'undefined' && GALLERY && GALLERY.story) || {}; return { cover: (s.cover || []).slice(), bride: s.bride || '', groom: s.groom || '', hl: Object.assign({}, s.hl || {}), wh: (s.wh || []).slice(), welcome: s.welcome || '' }; };
+  const picks = () => { const s = (typeof GALLERY !== 'undefined' && GALLERY && GALLERY.story) || {}; return { cover: (s.cover || []).slice(), bride: s.bride || '', groom: s.groom || '', hl: Object.assign({}, s.hl || {}), wh: (s.wh || []).slice(), welcome: s.welcome || '', rm: (s.rm || []).slice() }; };
   const eventOf = id => { const ev = ((typeof GALLERY !== 'undefined' && GALLERY && GALLERY.events) || []).find(e => e.photos.some(p => p.id === id)); return ev ? ev.name : ''; };
   const token = () => pgToken();   // only on a staff link (step 61)
 
@@ -24,7 +24,9 @@
   const bar = () => { let b = document.getElementById('pgSaveBar'); if (!b) { b = h('div', 'pg-savebar', '<i></i><span>Saving…</span>'); b.id = 'pgSaveBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); } return b; };
   const showBar = on => { const b = bar(); b.classList.toggle('on', on); };
   let redraw = 0;
-  const refreshHub = () => { clearTimeout(redraw); redraw = setTimeout(() => { if (window.PGLayout) PGLayout.refresh(); }, 400); };   // a story Hub shows the new choice
+  let lastRm = null;
+  const refreshHub = () => { clearTimeout(redraw); redraw = setTimeout(() => { if (window.PGLayout) PGLayout.refresh();
+    const rm = JSON.stringify(((GALLERY && GALLERY.story) || {}).rm || []); if (rm !== lastRm) { lastRm = rm; if (window.pgMomentsRefresh) pgMomentsRefresh(); } }, 400); };   // step 145: Moments shows the new choice   // a story Hub shows the new choice
   function send() {
     const next = waiting, done = settle; waiting = null; settle = [];
     const r = role();
@@ -67,6 +69,7 @@
       const row = (k, title, sub, on, full) => '<button type="button" class="pgsp-row' + (on ? ' on' : '') + '" data-k="' + k + '"' + (full && !on ? ' data-full="1"' : '') + '><i>' + (on ? '✓' : '') + '</i><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
       box.innerHTML = '<div class="reg-overlay-handle"></div><div class="pgsp-head"><img alt="" src="' + pgImg(id, 240) + '"><div><h3 class="fm-title">Use in the story</h3><p>Choose where this photo appears in the story Hub. Only you see this.</p></div></div>' +
         row('wh', 'Wedding Highlight', P.wh.length + ' of ' + MAX + ' chosen · the public photos every guest can see', P.wh.indexOf(id) > -1, P.wh.length >= MAX) +
+        row('rm', 'Moment', P.rm.length + ' of ' + RMMAX + ' chosen · shown in Moments, like posts', P.rm.indexOf(id) > -1, P.rm.length >= RMMAX) +   // step 145
         row('welcome', 'Welcome photo', P.welcome === id ? 'This photo · guests see it first' : P.welcome ? 'Another photo is chosen · tap to use this one' : 'Not chosen yet · a full-length photo of you two, the first thing guests see', P.welcome === id) +
         row('cover', 'Cover photo', P.cover.length + ' of ' + MAX + ' chosen · opens the story', P.cover.indexOf(id) > -1, P.cover.length >= MAX) +
         row('bride', 'Bride’s portrait', P.bride === id ? 'This photo' : P.bride ? 'Another photo is chosen · tap to use this one' : 'Not chosen yet · for the varmala moment', P.bride === id) +
@@ -75,10 +78,11 @@
         '<button type="button" class="mk-btn-peach ios-wide pgsp-done">Done</button>';
       box.querySelector('.pgsp-done').addEventListener('click', close);
       box.querySelectorAll('.pgsp-row').forEach(b => b.addEventListener('click', () => {
-        if (b.dataset.full) { showToast('Up to ' + (b.dataset.k === 'hl' ? HLMAX() : MAX) + ' — remove one in Control Panel › Story first'); return; }
+        if (b.dataset.full) { showToast('Up to ' + (b.dataset.k === 'hl' ? HLMAX() : b.dataset.k === 'rm' ? RMMAX : MAX) + ' — remove one in Control Panel › Story first'); return; }
         const P2 = picks(), k = b.dataset.k, tog = (list) => { const i = list.indexOf(id); if (i > -1) list.splice(i, 1); else list.push(id); return list; };
         if (k === 'cover') tog(P2.cover);
         if (k === 'wh') tog(P2.wh);
+        if (k === 'rm') tog(P2.rm);
         if (k === 'welcome') P2.welcome = P2.welcome === id ? '' : id;
         if (k === 'bride') { P2.bride = P2.bride === id ? '' : id; if (P2.bride && P2.groom === id) P2.groom = ''; }
         if (k === 'groom') { P2.groom = P2.groom === id ? '' : id; if (P2.groom && P2.bride === id) P2.bride = ''; }
@@ -134,6 +138,7 @@
       const P = picks(), evs = (GALLERY.events || []).filter(e => e.photos && e.photos.length);
       p.innerHTML = '<h4>Story photos</h4><p class="pgcp-note">The story Hub layouts show only what you choose here. To add a photo, open it and tap <b>★ Story</b>. Until you choose, that part of the story is left out.</p>' +
         '<h4>Wedding Highlights <small>' + P.wh.length + ' / ' + MAX + '</small></h4><p class="pgcp-note">10–15 photos of the whole wedding. These are public: every guest can see them, also before Find me. To pick many at once, press and hold a photo in an event.</p>' + thumbs(P.wh, 'wh') +
+        '<h4 id="pgspMoments">Moments <small>' + P.rm.length + ' / ' + RMMAX + '</small></h4><p class="pgcp-note">About 10 photos that open Moments, the wedding’s feed, like posts. Everyone sees them. Until you choose, Moments shows a fresh mix from every event (or your 00_Root_Moment folder). To pick many at once, press and hold a photo in an event, then “Add to Moments”.</p>' + thumbs(P.rm, 'rm') +   // step 145
         '<h4>Couple portraits</h4><p class="pgcp-note">For the varmala moment, when the two come together.</p><div class="pgsp-slots">' + slot('bride', 'Bride') + slot('groom', 'Groom') + '</div>' +
         '<h4>Welcome photo</h4><p class="pgcp-note">A full-length photo of you two. Guests see it first, when they open the guest link.</p><div class="pgsp-slots">' + slot('welcome', 'Welcome') + '</div>' +
         '<h4>Cover photos <small>' + P.cover.length + ' / ' + MAX + '</small></h4><p class="pgcp-note">The first thing guests see. “Next moment” moves through them.</p>' + thumbs(P.cover, 'cover') +
@@ -144,10 +149,10 @@
       const P = picks(), holder = b.closest('[data-key]'), key = holder.dataset.key, i = +holder.dataset.i;
       if (key === 'bride' || key === 'groom' || key === 'welcome') P[key] = '';
       else {
-        const list = key === 'cover' ? P.cover : key === 'wh' ? P.wh : (P.hl[key.slice(3)] || []).slice();
+        const list = key === 'cover' ? P.cover : key === 'wh' ? P.wh : key === 'rm' ? P.rm : (P.hl[key.slice(3)] || []).slice();
         if (b.dataset.do === 'del') list.splice(i, 1);
         else { const j = b.dataset.do === 'left' ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; }
-        if (key !== 'cover' && key !== 'wh') { if (list.length) P.hl[key.slice(3)] = list; else delete P.hl[key.slice(3)]; }
+        if (key !== 'cover' && key !== 'wh' && key !== 'rm') { if (list.length) P.hl[key.slice(3)] = list; else delete P.hl[key.slice(3)]; }
       }
       save(P).catch(() => { if (p.isConnected) paint(); });
       paint();

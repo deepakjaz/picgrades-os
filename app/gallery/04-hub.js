@@ -31,6 +31,11 @@ setInterval(pgRotStep, 2600);
 
 // Root Moment: keep the photographer's own 00_Root_Moment order; with no folder, a fresh mix from every event each visit
 buildRootSet = function () {
+  // step 145: the moments the couple chose (Control Panel › Story & highlights › Moments) open Moments, in their order
+  const rm = ((GALLERY.story || {}).rm || []), all = {};
+  if (rm.length) { (GALLERY.root || []).concat(...(GALLERY.events || []).map(e => e.photos || []), GALLERY.pool || [], GALLERY.highlights || []).forEach(p => { if (p && p.id && !all[p.id]) all[p.id] = p; }); }
+  const chosen = rm.map(id => all[id]).filter(Boolean);
+  if (chosen.length) return chosen.map((p, i) => pgMoment(p, 'Root Moment', i + 1, chosen.length));
   let list = GALLERY.root || [];
   if (!list.length) {
     const pools = (GALLERY.events || []).map(e => pgShuffle(e.photos));

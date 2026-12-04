@@ -4039,3 +4039,9 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgpop-img{position:fixed;z-index:100002;pointer-events:none;will-change:transform;max-width:none}
 html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
 .pgne-flash{animation:pgneFlash 1.4s ease}@keyframes pgneFlash{0%,60%{box-shadow:0 0 0 2px #e5b878}100%{box-shadow:0 0 0 0 transparent}}
+/* step 145: Moments — Choose (couple) and the one-time grid tip */
+.pgx-mchoose{padding:0 14px;font:600 13px var(--font-sans);margin-right:6px}
+.pgx-mtip{position:fixed;z-index:9000;padding:9px 12px;border-radius:12px;background:#fff;color:#1c1916;font:600 13px var(--font-sans);box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;animation:pgxTip .3s ease}
+.pgx-mtip::before{content:'';position:absolute;top:-6px;right:16px;border:6px solid transparent;border-top:0;border-bottom-color:#fff}
+@keyframes pgxTip{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.pgx-glow{box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.6)!important}

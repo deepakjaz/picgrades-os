@@ -1832,7 +1832,7 @@ function photoMap_(m) { var o = {}; (m.root || []).forEach(function (x) { o[x.id
 /** What this guest may see: { found, ids (set), events (event name → true for events opened in full) }. */
 function guestSees_(g, m, p) {
   var st = picksOf_(g.storyPicks), ids = {}, add = function (l) { (l || []).forEach(function (id) { if (id) ids[id] = true; }); };
-  add(st.wh); add(st.cover); add([st.bride, st.groom, st.welcome]); add(hubPhotos_(g));   // step 76: the photos chosen for the Hub's template
+  add(st.wh); add(st.cover); add([st.bride, st.groom, st.welcome]); add(st.rm); add(hubPhotos_(g));   // st.rm (step 145): the chosen moments are open, like Root Moment   // step 76: the photos chosen for the Hub's template
   var guest = null, row = null, full = {};
   try { guest = guestFor_(g, p); row = foundRow_(g, guest.guestId); } catch (e) {}
   if (row) {
@@ -2776,7 +2776,7 @@ function logoUrlOf_(pages, logo) { var pg = pagesOf_(pages); return pg.logo === 
 // Story photos (step 56): the couple or the photographer chooses which photos the story shows: cover photos (up to 15),
 // the bride's and the groom's portraits (the varmala moment) and 10–15 highlights for each event. Nothing is guessed:
 // until something is chosen, the story leaves that part out. Couple link or staff login (the wedding's photographer / PicGrades).
-var STORY_MAX = 15, HL_MAX = 40;   // HL_MAX (step 72): event highlights, up to 40 on a demo wedding (others choose 10–15 in the app)
+var STORY_MAX = 15, HL_MAX = 40, RM_MAX = 10;   // HL_MAX (step 72): event highlights, up to 40 on a demo wedding (others choose 10–15 in the app)
 function picksOf_(v) {
   var o = v; if (typeof o === 'string') { try { o = JSON.parse(o || '{}'); } catch (e) { o = {}; } }
   o = o || {};
@@ -2784,7 +2784,7 @@ function picksOf_(v) {
   var list = function (a, max) { var out = []; (Array.isArray(a) ? a : []).forEach(function (x) { x = id(x); if (x && out.indexOf(x) < 0 && out.length < (max || STORY_MAX)) out.push(x); }); return out; };
   var hl = {}, n = 0;
   Object.keys(o.hl || {}).forEach(function (k) { var ids = list(o.hl[k], HL_MAX), name = String(k).slice(0, 80); if (ids.length && n < 40) { hl[name] = ids; n++; } });
-  return { cover: list(o.cover), bride: id(o.bride), groom: id(o.groom), hl: hl, wh: list(o.wh), welcome: id(o.welcome) };   // welcome (step 63c): the full-length couple photo of the guest welcome   // wh: Wedding Highlights (step 63a) — 10–15 photos of the whole wedding, the public ones
+  return { cover: list(o.cover), bride: id(o.bride), groom: id(o.groom), hl: hl, wh: list(o.wh), welcome: id(o.welcome), rm: list(o.rm, RM_MAX) };   // rm (step 145): the moments the couple chose for Moments (Root Moment)   // welcome (step 63c): the full-length couple photo of the guest welcome   // wh: Wedding Highlights (step 63a) — 10–15 photos of the whole wedding, the public ones
 }
 /** Couple link or staff login: save the story photos (the whole choice at once; only photos of this wedding are kept). */
 function storyPicks_(p) {
@@ -2795,7 +2795,7 @@ function storyPicks_(p) {
   (m.events || []).forEach(function (e) { evs[e.name] = {}; e.photos.forEach(function (ph) { evs[e.name][ph.id] = true; }); });
   var want = picksOf_(p.picks), hl = {};
   Object.keys(want.hl).forEach(function (k) { if (evs[k]) { var ids = want.hl[k].filter(function (x) { return evs[k][x]; }); if (ids.length) hl[k] = ids; } });
-  var out = { cover: want.cover.filter(function (x) { return all[x]; }), bride: all[want.bride] ? want.bride : '', groom: all[want.groom] ? want.groom : '', hl: hl, wh: want.wh.filter(function (x) { return all[x]; }), welcome: all[want.welcome] ? want.welcome : '' };
+  var out = { cover: want.cover.filter(function (x) { return all[x]; }), bride: all[want.bride] ? want.bride : '', groom: all[want.groom] ? want.groom : '', hl: hl, wh: want.wh.filter(function (x) { return all[x]; }), rm: want.rm.filter(function (x) { return all[x]; }), welcome: all[want.welcome] ? want.welcome : '' };
   ensureTab_('Galleries', GALLERY_COLUMNS);
   updateRowByNumber_('Galleries', g._row, { storyPicks: JSON.stringify(out), updatedAt: fmt_(new Date()) });
   return { story: out };

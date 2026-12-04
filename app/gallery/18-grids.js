@@ -9,34 +9,37 @@
 (function pgGrids() {
   const MIN = 2, MAX = 5;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-  let cols = Math.min(MAX, Math.max(MIN, parseInt(store('pg_cols'), 10) || MIN));
-  const colsNow = () => { const w = window.innerWidth; return cols + (w >= 1100 ? 4 : w >= 600 ? 2 : 0); };
-  const thumbW = () => { const c = colsNow(), px = Math.min(window.innerWidth, 1600) / c; return px > 260 ? 800 : px > 160 ? 500 : 360; };
+  // step 145: Moments keeps its own choice, 3 in a row by default (like Instagram); event pages stay 2
+  const ST = { ev: { key: 'pg_cols', n: 2 }, m: { key: 'pg_mcols', n: 3 } };
+  Object.keys(ST).forEach(k => { ST[k].n = Math.min(MAX, Math.max(MIN, parseInt(store(ST[k].key), 10) || ST[k].n)); });
+  const colsOf = sc => ST[sc || 'ev'].n;
+  const colsNow = sc => { const w = window.innerWidth; return colsOf(sc) + (w >= 1100 ? 4 : w >= 600 ? 2 : 0); };
+  const thumbW = sc => { const c = colsNow(sc), px = Math.min(window.innerWidth, 1600) / c; return px > 260 ? 800 : px > 160 ? 500 : 360; };
   const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   // ---- columns: buttons + pinch ----
   const grids = new Set();
   function paintCols() {
-    document.querySelectorAll('.pgx-grid').forEach(g => { g.style.setProperty('--c', colsNow()); g.dataset.cols = cols; });
-    document.querySelectorAll('.pgx-cols button').forEach(b => { const on = +b.dataset.n === cols; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.pgx-grid').forEach(g => { const sc = g.dataset.scope || 'ev'; g.style.setProperty('--c', colsNow(sc)); g.dataset.cols = colsOf(sc); });
+    document.querySelectorAll('.pgx-cols').forEach(box => { const n = colsOf(box.dataset.scope || 'ev'); box.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); });
   }
-  function setCols(n) { n = Math.min(MAX, Math.max(MIN, n)); if (n === cols) return; cols = n; store('pg_cols', String(n)); paintCols(); grids.forEach(fn => fn()); }
-  function colsControl(dark) {
-    const box = h('div', 'pgx-cols' + (dark ? ' dark' : '')); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Photos in a row');
+  function setCols(n, sc) { sc = sc || 'ev'; n = Math.min(MAX, Math.max(MIN, n)); if (n === ST[sc].n) return; ST[sc].n = n; store(ST[sc].key, String(n)); paintCols(); grids.forEach(fn => fn()); }
+  function colsControl(dark, sc) {
+    const box = h('div', 'pgx-cols' + (dark ? ' dark' : '')); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Photos in a row'); box.dataset.scope = sc || 'ev';
     for (let n = MIN; n <= MAX; n++) {
       const b = h('button', '', '<span>' + '<i></i>'.repeat(n) + '</span>'); b.type = 'button'; b.dataset.n = n;
-      b.setAttribute('aria-label', n + ' in a row'); b.title = n + ' in a row'; b.addEventListener('click', () => setCols(n)); box.appendChild(b);
+      b.setAttribute('aria-label', n + ' in a row'); b.title = n + ' in a row'; b.addEventListener('click', () => setCols(n, sc)); box.appendChild(b);
     }
     return box;
   }
-  function pinch(el) {
+  function pinch(el, sc) {
     let d0 = 0, done = false;
     const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     el.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); done = false; } }, { passive: true });
     el.addEventListener('touchmove', e => {
       if (e.touches.length !== 2 || !d0 || done) return;
       const k = dist(e.touches) / d0;
-      if (k < 0.75) { setCols(cols + 1); done = true; } else if (k > 1.33) { setCols(cols - 1); done = true; }
+      if (k < 0.75) { setCols(colsOf(sc) + 1, sc); done = true; } else if (k > 1.33) { setCols(colsOf(sc) - 1, sc); done = true; }
     }, { passive: true });
     el.addEventListener('touchend', () => { d0 = 0; }, { passive: true });
     // the pinch changes the grid, not the page zoom (iPhone Safari zooms the page otherwise)
@@ -50,23 +53,23 @@
 
   // one grid: items = [{ src(w), video, alt }], open(i); style = grid | collage | mosaic
   const MOSAIC = [[2, 2], [1, 1], [1, 1], [1, 2], [1, 1], [2, 1], [1, 1], [1, 1], [1, 2], [2, 2], [1, 1], [1, 1]];
-  function grid(items, open, style) {
-    style = style || 'grid';
-    const g = h('div', 'pgx-grid pgx-' + style); g.style.setProperty('--c', colsNow());
+  function grid(items, open, style, sc) {
+    style = style || 'grid'; sc = sc || 'ev';
+    const g = h('div', 'pgx-grid pgx-' + style); g.dataset.scope = sc; g.style.setProperty('--c', colsNow(sc));
     // collage: photos keep their own shape, dealt into columns left to right so the order still reads row by row
-    const colsEl = style === 'collage' ? Array.from({ length: colsNow() }, () => g.appendChild(h('div', 'pgx-col'))) : null;
+    const colsEl = style === 'collage' ? Array.from({ length: colsNow(sc) }, () => g.appendChild(h('div', 'pgx-col'))) : null;
     items.forEach((it, i) => {
       const b = h('button', 'pgx-cell' + (it.video ? ' is-video' : '')); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-label', it.alt || 'Photo ' + (i + 1));
-      const img = h('img'); img.alt = ''; img.loading = i < 12 ? 'eager' : 'lazy'; img.decoding = 'async'; img.src = it.src(thumbW());
-      if (it.fallback) img.onerror = function () { this.onerror = null; this.src = it.fallback(thumbW()); };
+      const img = h('img'); img.alt = ''; img.loading = i < 12 ? 'eager' : 'lazy'; img.decoding = 'async'; img.src = it.src(thumbW(sc));
+      if (it.fallback) img.onerror = function () { this.onerror = null; this.src = it.fallback(thumbW(sc)); };
       if (style === 'collage') img.addEventListener('load', () => b.classList.add('ready'), { once: true });
-      if (style === 'mosaic') { const c = Math.min(MOSAIC[i % MOSAIC.length][0], colsNow()), r = MOSAIC[i % MOSAIC.length][1]; b.style.gridColumn = 'span ' + c; b.style.gridRow = 'span ' + r; }
+      if (style === 'mosaic') { const c = Math.min(MOSAIC[i % MOSAIC.length][0], colsNow(sc)), r = MOSAIC[i % MOSAIC.length][1]; b.style.gridColumn = 'span ' + c; b.style.gridRow = 'span ' + r; }
       b.appendChild(img);
       if (it.video) b.appendChild(h('span', 'pgx-play', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'));
       b.addEventListener('click', () => open(i));
       (colsEl ? colsEl[i % colsEl.length] : g).appendChild(b);
     });
-    pinch(g);
+    pinch(g, sc);
     return g;
   }
   const photoItems = photos => photos.map((p, i) => ({ src: w => pgImg(p.id, w), fallback: w => pgImgFallback(p.id, w), alt: 'Photo ' + (i + 1) }));
@@ -116,11 +119,22 @@
   // ---- Moments: grid first, tap = the Root Moment feed at that photo ----
   const mv = document.getElementById('view-moments'), feed = document.getElementById('pgmFeed');
   const mwrap = h('div', 'pgx-mgrid'); mv.insertBefore(mwrap, feed);
-  const mbar = h('div', 'pgx-mbar'); mbar.appendChild(colsControl(true)); mwrap.appendChild(mbar);
+  const mbar = h('div', 'pgx-mbar'); mbar.appendChild(colsControl(true, 'm')); mwrap.appendChild(mbar);
   const mbody = h('div', 'pgx-mbody'); mwrap.appendChild(mbody);
   const toGrid = h('button', 'pgm-chip pgx-togrid', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>');
   toGrid.type = 'button'; toGrid.setAttribute('aria-label', 'Show as a grid'); toGrid.title = 'Grid';
   const headR = mv.querySelector('.pgm-head-r'); if (headR) headR.insertBefore(toGrid, headR.firstChild);
+  // step 145: the couple chooses which moments open Moments (Control Panel › Story & highlights › Moments)
+  const choose = h('button', 'pgm-chip pgsp-btn pgx-mchoose', '<span>Choose</span>'); choose.type = 'button'; choose.setAttribute('aria-label', 'Choose the moments');
+  choose.addEventListener('click', () => { if (!window.PGControl) return; PGControl.go('story'); setTimeout(() => { const t = document.getElementById('pgspMoments'); if (t) t.scrollIntoView({ block: 'start' }); }, 350); });
+  if (headR) headR.insertBefore(choose, toGrid);
+  // step 145: Moments opens like a reel, so show once (on each phone) that it is also a grid
+  pgAfter('switchView', v => {
+    if (v !== 'moments' || store('pg_mgrid_hint')) return; store('pg_mgrid_hint', '1');
+    setTimeout(() => { const r = toGrid.getBoundingClientRect(); if (!r.width) return; const tip = h('div', 'pgx-mtip', 'See all the moments as a grid'); tip.setAttribute('role', 'status');
+      tip.style.top = Math.round(r.bottom + 10) + 'px'; tip.style.right = Math.round(Math.max(8, innerWidth - r.right - 4)) + 'px'; document.body.appendChild(tip);
+      toGrid.classList.add('pgx-glow'); const off = () => { tip.remove(); toGrid.classList.remove('pgx-glow'); }; setTimeout(off, 4500); toGrid.addEventListener('click', off, { once: true }); }, 700);
+  });
   // the feed is the default; the grid button opens the grid, and tapping a photo (or back) returns to the feed at it
   let gridCloser = null;
   function showGrid() {
@@ -142,7 +156,7 @@
       const img = x.querySelector('img.pgm-img') || x.querySelector('img'), vid = x.querySelector('video'), pid = x.dataset.pid;
       const raw = (img && img.getAttribute('src')) || (vid && vid.getAttribute('poster')) || '';
       return { src: w => (pid && !vid ? pgImg(pid, w) : raw.replace(/=w\d+/, '=w' + w)), fallback: pid ? w => pgImgFallback(pid, w) : null, video: !!vid, alt: 'Moment ' + (i + 1) };
-    }), i => showFeed(Array.from(feed.children).indexOf(items[i]))));
+    }), i => showFeed(Array.from(feed.children).indexOf(items[i])), 'grid', 'm'));
   }
   grids.add(paintMoments);
   let t = null; new MutationObserver(() => { clearTimeout(t); t = setTimeout(paintMoments, 60); }).observe(feed, { childList: true });
@@ -150,5 +164,5 @@
   pgAfter('switchView', () => { if (document.body.classList.contains('pgm-grid') || gridCloser) showFeed(); });
   paintCols();
   pgAfter('pgRenderHub', () => { if (EV) paintEvent(); });   // a new page style from the Control Panel shows straight away
-  window.PGGrids = { cols: () => cols, setCols, colsNow, eventStyle, STYLES, refresh: () => grids.forEach(fn => fn()) };
+  window.PGGrids = { cols: sc => colsOf(sc), setCols, colsNow, eventStyle, STYLES, refresh: () => grids.forEach(fn => fn()) };
 })();

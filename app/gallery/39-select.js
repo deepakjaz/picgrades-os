@@ -23,6 +23,7 @@
     const e = ev(), P = PGStoryPicks.picks(), wh = P.wh.length, hl = e ? (P.hl[e.name] || []).length : 0;
     bar.innerHTML = '<div class="pgsel-top"><b>' + (sel.length ? sel.length + ' selected' : 'Tap photos to select') + '</b><button type="button" data-a="x">Cancel</button></div>' +
       '<div class="pgsel-acts"><button type="button" data-a="wh"' + (sel.length ? '' : ' disabled') + '>Add to Wedding Highlights <small>' + wh + ' / ' + MAX + '</small></button>' +
+      '<button type="button" data-a="rm"' + (sel.length ? '' : ' disabled') + '>Add to Moments <small>' + P.rm.length + ' / 10</small></button>' +   // step 145
       (isWedding() ? '<button type="button" data-a="hl"' + (sel.length ? '' : ' disabled') + '>Add to ' + pgEsc(e.name) + ' highlights <small>' + hl + ' / ' + MAX + '</small></button>' : '') + '</div>';
   }
   function paintCells() { view.querySelectorAll('.pgx-cell').forEach(c => c.classList.toggle('pgsel-on', sel.indexOf(idOf(c)) > -1)); }
@@ -38,14 +39,14 @@
     const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
     if (b.dataset.a === 'x') return stop();
     const P = PGStoryPicks.picks(), name = (ev() || {}).name;
-    const list = b.dataset.a === 'wh' ? P.wh : (P.hl[name] || []).slice();
-    const fresh = sel.filter(id => list.indexOf(id) < 0), room = MAX - list.length;
+    const list = b.dataset.a === 'wh' ? P.wh : b.dataset.a === 'rm' ? P.rm : (P.hl[name] || []).slice(), lim = b.dataset.a === 'rm' ? 10 : MAX;
+    const fresh = sel.filter(id => list.indexOf(id) < 0), room = lim - list.length;
     if (!fresh.length) { showToast('These photos are already in'); return stop(); }
-    if (room <= 0) { showToast('Already ' + MAX + ' — remove some in Control Panel › Story first'); return; }
+    if (room <= 0) { showToast('Already ' + lim + ' — remove some in Control Panel › Story first'); return; }
     const add = fresh.slice(0, room); add.forEach(id => list.push(id));
     if (b.dataset.a === 'hl') P.hl[name] = list;
-    const where = b.dataset.a === 'wh' ? 'Wedding Highlights' : name + ' highlights';
-    PGStoryPicks.save(P).then(() => showToast(add.length + ' added to ' + where + (add.length < fresh.length ? ' (the limit is ' + MAX + ')' : ''))).catch(() => {});
+    const where = b.dataset.a === 'wh' ? 'Wedding Highlights' : b.dataset.a === 'rm' ? 'Moments' : name + ' highlights';
+    PGStoryPicks.save(P).then(() => { showToast(add.length + ' added to ' + where + (add.length < fresh.length ? ' (the limit is ' + lim + ')' : '')); }).catch(() => {});
     stop();
   });
 
