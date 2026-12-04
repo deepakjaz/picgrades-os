@@ -7,7 +7,7 @@
   const IDS = ['v1r', 'v7r', 'v8r', 'v9r', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'w1', 'w2', 'w3'];
   const PAL = {"v1r": {"pal": {"bg": "#F6ECDF", "ink": "#5E1515", "acc": "#B8862F", "card": "#FFFBF4"}, "dpal": {"bg": "#1C0E0B", "ink": "#F3DDB0", "acc": "#D6A049", "card": "#2A1510"}, "fd": "Cormorant Garamond"}, "v7r": {"pal": {"bg": "#F4EFE4", "ink": "#3E3A26", "acc": "#9A7B3E", "card": "#FBF8F0"}, "dpal": {"bg": "#1B1C14", "ink": "#EDE6D2", "acc": "#C8A867", "card": "#25271B"}, "fd": "Cormorant Garamond"}, "v8r": {"pal": {"bg": "#0C1430", "ink": "#F3E3BE", "acc": "#D4A24C", "card": "#101A3A"}, "dpal": {"bg": "#05080F", "ink": "#F3E3BE", "acc": "#C9963F", "card": "#0A1024"}, "fd": "Cormorant Garamond"}, "v9r": {"pal": {"bg": "#F6F0E6", "ink": "#3A3028", "acc": "#B8954F", "card": "#FFFDF8"}, "dpal": {"bg": "#1C1915", "ink": "#F1E8DA", "acc": "#C9A35E", "card": "#27231E"}, "fd": "Cormorant Garamond"}, "g1": {"pal": {"bg": "#F6F2EC", "ink": "#1E1B18", "acc": "#B8925A", "acc2": "#7A5A32", "card": "#EFE8DC"}, "dpal": {"bg": "#12151C", "ink": "#F9F7F3", "acc": "#CFA86E", "acc2": "#E5C38E", "card": "#1B202B"}, "fd": "Cormorant Garamond"}, "g2": {"pal": {"bg": "#F4F6F2", "ink": "#18261E", "acc": "#4B6B56", "acc2": "#8C9E90", "card": "#E8EDE6"}, "dpal": {"bg": "#0F1713", "ink": "#ECF1EC", "acc": "#7FA38B", "acc2": "#567360", "card": "#18241E"}, "fd": "Instrument Serif"}, "g3": {"pal": {"bg": "#FAF9F6", "ink": "#141413", "acc": "#8E795E", "acc2": "#C5B8A5", "card": "#F1EFEA"}, "dpal": {"bg": "#0E0E0D", "ink": "#F5F4F0", "acc": "#BFA98A", "acc2": "#5C554B", "card": "#191917"}, "fd": "Bodoni Moda"}, "g4": {"pal": {"bg": "#FAF6F0", "ink": "#231F1D", "acc": "#8E3538", "acc2": "#6B2427", "card": "#F2ECE1"}, "dpal": {"bg": "#171413", "ink": "#F5EFE6", "acc": "#C86D70", "acc2": "#E09496", "card": "#211D1B"}, "fd": "Cormorant Garamond"}, "g5": {"pal": {"bg": "#F9F6EE", "ink": "#1F1E1B", "acc": "#B58E52", "acc2": "#7E6031", "card": "#F1ECE0"}, "dpal": {"bg": "#141412", "ink": "#F5F1E8", "acc": "#CFA96B", "acc2": "#E2C28B", "card": "#1E1D1A"}, "fd": "Cormorant Garamond"}, "g6": {"pal": {"bg": "#F5F1EA", "ink": "#241E1A", "acc": "#B89454", "acc2": "#5C4332", "card": "#EAE3D7"}, "dpal": {"bg": "#151210", "ink": "#F3EDE4", "acc": "#CFA966", "acc2": "#DFC18A", "card": "#201B18"}, "fd": "Cormorant Garamond"}, "g7": {"pal": {"bg": "#121110", "ink": "#F8F5F0", "acc": "#D69E58", "acc2": "#ECC28B", "card": "#1C1A18"}, "dpal": {"bg": "#0C0B0A", "ink": "#F8F5F0", "acc": "#E2AC66", "acc2": "#F3CE9A", "card": "#161412"}, "fd": "Cormorant Garamond"}, "w1": {"pal": {"bg": "#0E0C0A", "ink": "#F8F4EE", "acc": "#D4A857", "acc2": "#E7C582", "card": "#191613"}, "dpal": {"bg": "#090807", "ink": "#F8F4EE", "acc": "#E2B968", "acc2": "#F2D394", "card": "#141210"}, "fd": "Cormorant Garamond"}, "w2": {"pal": {"bg": "#091114", "ink": "#F4F8F8", "acc": "#7EC4CF", "acc2": "#A8DCE4", "card": "#111E23"}, "dpal": {"bg": "#070D10", "ink": "#F4F8F8", "acc": "#8AD0DA", "acc2": "#B4E2E8", "card": "#0F1A1F"}, "fd": "Cormorant Garamond"}, "w3": {"pal": {"bg": "#100E0C", "ink": "#F8F5F0", "acc": "#D9AE61", "acc2": "#EBC888", "card": "#1B1714"}, "dpal": {"bg": "#0B0A08", "ink": "#F8F5F0", "acc": "#E5BC6E", "acc2": "#F2D496", "card": "#161310"}, "fd": "Cormorant Garamond"}};   // each template's own colours (from app/templates/nt.html)
   const COLOR_NAMES = { bg: 'Background', ink: 'Text', acc: 'Accent', acc2: 'Second accent', card: 'Cards' };
-  const WORDS = {}, PHOTOS = {}, BYURL = {};   // the words / photos each template showed last time; photo id by its address
+  const WORDS = {}, PHOTOS = {}, BYURL = {}, LAYERS = {};   // step 134: LAYERS = the parts of each template's page (for Layers: show / hide)   // the words / photos each template showed last time; photo id by its address
   const idFromUrl = u => BYURL[u] || '';   // the words each template showed last time (for the Words tab while the page reloads)
   const url = id => { const u = id ? (window.pgImg ? pgImg(id, 1400) : 'https://lh3.googleusercontent.com/d/' + id + '=w1400') : ''; if (u) BYURL[u] = id; return u; };
   const idOf = x => (x && typeof x === 'object' ? x.id : x);
@@ -35,7 +35,7 @@
     return {
       pg: 'studio-data',
       names: tune.names || data.names || '', date: tune.date || [data.date, data.place].filter(Boolean).join(' · '), texts: tune.texts || {},
-      frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {},
+      frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {}, hide: tune.hide || [],
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
       dark: document.documentElement.getAttribute('data-tkg-theme') === 'dark'
@@ -46,7 +46,7 @@
     box.classList.add('pg-nt-box');
     const fr = document.createElement('iframe');
     fr.className = 'pg-nt-frame'; fr.title = 'Wedding page';
-    fr.src = '/app/templates/nt.html?embed=1&t=' + encodeURIComponent(id);
+    fr.src = '/app/templates/nt.html?embed=1&t=' + encodeURIComponent(id) + (opts.edit ? '&edit=1' : '');   // step 134: edit=1 inside the editor
     const size = () => { const h = scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight); fr.style.height = h + 'px'; };
     fr.style.cssText = 'display:block;width:100%;border:0;background:transparent';
     size(); box.appendChild(fr);
@@ -62,6 +62,9 @@
       if (m.a === 'ready') { if (cover) { cover.style.opacity = '0'; setTimeout(() => cover && cover.remove(), 300); } return; }
       if (m.a === 'photos') { const had = JSON.stringify(PHOTOS['nt-' + id] || []); PHOTOS['nt-' + id] = m.x || []; if (had !== JSON.stringify(m.x || []) && opts.onWords) opts.onWords(); return; }
       if (m.a === 'texts') { const had = JSON.stringify(WORDS[id] || []); WORDS[id] = m.x || []; if (had !== JSON.stringify(WORDS[id]) && opts.onWords) opts.onWords(); return; }
+      if (m.a === 'layers') { const had = JSON.stringify(LAYERS[id] || []); LAYERS[id] = m.x || []; if (had !== JSON.stringify(LAYERS[id]) && opts.onWords) opts.onWords(); return; }
+      if (m.a === 'tapword') { if (opts.pickText) opts.pickText(String(m.x || '')); return; }   // step 134: words tapped on the page (editor only)
+      if (m.a === 'tapphoto') { if (opts.pick) opts.pick(String(m.x || '')); return; }   // step 134: a photo tapped on the page (editor only)
       if (m.a === 'nophoto') return pulseGalleries();
       if (act) act(m.a, m.x);
     };
@@ -71,7 +74,8 @@
       kind: 'nt-' + id, root: fr, ov: null, events: [],
       slots: () => slotsFor(data || {}, opts.tune, 'nt-' + id), photo: k => (slotsFor(data || {}, opts.tune, 'nt-' + id).find(x => x.k === k) || {}).id || '',
       boxOf: k => { try { const d = fr.contentDocument, n = d && d.querySelector('#vp img[data-ph="' + (fr.contentWindow.pgSpot ? fr.contentWindow.pgSpot(k) : '') + '"]'); if (!n) return null; const r = n.getBoundingClientRect(), op = fr.contentWindow.getComputedStyle(n).objectPosition.split(' '); return { ratio: r.width / r.height, dfy: /%$/.test(op[1] || '') ? parseFloat(op[1]) : 50 }; } catch (e) { return null; } },
-      texts: () => WORDS[id] || [], layers: () => [], order: () => [], refresh: size,
+      texts: () => WORDS[id] || [], layers: () => LAYERS[id] || [], order: () => [], refresh: size,
+      focus(k) { try { fr.contentWindow.postMessage({ pg: 'studio-focus', k: k || '' }, location.origin); } catch (e) {} },   // step 134: outline a part / words / photo and bring it into view
       update(tune) { opts.tune = tune; try { fr.contentWindow.postMessage(Object.assign(dataFor(data || {}, tune), { pg: 'studio-edit' }), location.origin); } catch (e) {} },   // a change in the editor: no reload
       destroy() { window.removeEventListener('message', onMsg); window.removeEventListener('resize', size); fr.remove(); if (cover) cover.remove(); box.classList.remove('pg-nt-box'); }
     };

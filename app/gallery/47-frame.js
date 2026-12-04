@@ -39,8 +39,8 @@
     const ratio = clamp(num(o.ratio, 0.8), 0.3, 3.5);
     let f = norm(o.frame) || { fx: 50, fy: num(o.dfy, 40), z: 1 };
     const back = document.createElement('div'); back.className = 'pgfr-back';
-    const sh = document.createElement('div'); sh.className = 'pgfr'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Frame the photo');
-    sh.innerHTML = '<div class="pgfr-top"><b>' + pgEsc(o.title || 'Frame the photo') + '</b><button type="button" class="pgfr-x" aria-label="Close">✕</button></div>' +
+    const sh = document.createElement('div'); sh.className = 'pgfr' + (o.full ? ' pgfr-full' : ''); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Frame the photo');   // step 134: full = the whole screen (the template editor)
+    sh.innerHTML = '<div class="pgfr-top">' + (o.onBack ? '<button type="button" class="pgfr-backbtn">' + pgEsc(o.backLabel || '‹ Back') + '</button>' : '') + '<b>' + pgEsc(o.title || 'Frame the photo') + '</b><button type="button" class="pgfr-x" aria-label="Close">✕</button></div>' +
       '<p class="pgfr-note">Drag the photo to move it inside the frame. Zoom to go closer.</p>' +
       '<div class="pgfr-stage"><div class="pgfr-hold"><img alt="" draggable="false"></div></div>' +
       '<label class="pgfr-zoom"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" aria-label="Zoom"><output></output></label>' +
@@ -50,7 +50,7 @@
     open_ = { back, sh };
     const hold = sh.querySelector('.pgfr-hold'), img = hold.querySelector('img'), zr = sh.querySelector('input'), out = sh.querySelector('output');
     // the holder keeps the shape of the place on the page, as big as fits
-    const fit = () => { const st = sh.querySelector('.pgfr-stage'), W = st.clientWidth, H = Math.min(window.innerHeight * 0.52, 520); let w = W, hgt = W / ratio; if (hgt > H) { hgt = H; w = H * ratio; } hold.style.width = Math.round(w) + 'px'; hold.style.height = Math.round(hgt) + 'px'; };
+    const fit = () => { const st = sh.querySelector('.pgfr-stage'), W = st.clientWidth, H = o.full ? Math.max(200, window.innerHeight - 300) : Math.min(window.innerHeight * 0.52, 520); let w = W, hgt = W / ratio; if (hgt > H) { hgt = H; w = H * ratio; } hold.style.width = Math.round(w) + 'px'; hold.style.height = Math.round(hgt) + 'px'; };
     const paint = () => { img.style.cssText = style(f); zr.value = String(f.z); out.textContent = Math.round(f.z * 100) + '%'; };
     img.src = pgImg(o.id, 1200); fit(); paint();
     // drag: the photo follows the finger, so dragging right shows more of the left side
@@ -69,6 +69,7 @@
     const shut = () => { close(); window.removeEventListener('resize', fit); };
     window.addEventListener('resize', fit);
     back.addEventListener('click', shut); sh.querySelector('.pgfr-x').addEventListener('click', shut);
+    const bb = sh.querySelector('.pgfr-backbtn'); if (bb) bb.addEventListener('click', () => { shut(); o.onBack(); });
     sh.querySelector('.pgfr-reset').addEventListener('click', () => { f = { fx: 50, fy: num(o.dfy, 40), z: 1 }; paint(); sh.querySelector('.pgfr-reset').dataset.reset = '1'; });
     sh.querySelector('.pgfr-done').addEventListener('click', () => { const was = sh.querySelector('.pgfr-reset').dataset.reset && f.z === 1 && f.fx === 50 && f.fy === num(o.dfy, 40); shut(); if (o.onDone) o.onDone(was ? null : Object.assign({}, f)); });
   }
