@@ -310,7 +310,7 @@
   function storyData() {
     // step 56: the photos come from the couple's / photographer's choice (Control Panel › Story); nothing is guessed
     const P = GALLERY.story || {}, hl = P.hl || {};
-    const D0 = data(), evs = (GALLERY.events || []).map(e => ({ name: e.name, photos: (e.photos || []).map(p => ({ id: p.id })), teaser: (e.teaser || []).map(p => ({ id: p.id || p })), featured: hl[e.name] && hl[e.name].length ? hl[e.name].slice() : undefined }));
+    const D0 = data(), evs = (GALLERY.events || []).map(e => ({ name: e.name, photos: (e.photos || []).map(p => (p.t ? { id: p.id, t: p.t } : { id: p.id })) /* step 148: capture time → the event's day */, teaser: (e.teaser || []).map(p => ({ id: p.id || p })), featured: hl[e.name] && hl[e.name].length ? hl[e.name].slice() : undefined }));
     // step 110: when the couple has not picked, the photographer's tagged bride / groom photos fill the couple's spots
     const CP = GALLERY.couplePhotos || {}, bride = P.bride || (CP.bride || [])[0], groom = P.groom || (CP.groom || []).find(x => x !== bride);
     const couple = bride && groom ? { bride, groom } : undefined;   // both known, or the varmala part is left out

@@ -624,7 +624,7 @@ ${c.heroFn?c.heroFn():` <section data-hero data-l="Hero" style="position:relativ
   ${c.fx.over?c.fx.over(A):''}
   ${L('Monogram ring',`<svg class="mring" width="64" height="64" viewBox="0 0 64 64" style="position:absolute;inset:0"><circle class="r1" cx="32" cy="32" r="29" fill="none" style="stroke:var(--acc)" stroke-width="1.5" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="25" fill="none" style="stroke:var(--acc)" stroke-width=".6"/><line x1="32" y1="18" x2="32" y2="46" style="stroke:var(--acc)" stroke-width=".8"/></svg><b style="position:absolute;left:13px;top:19px;font:500 20px var(--fd)">${nm()[0][0]||''}</b><b style="position:absolute;right:13px;top:19px;font:500 20px var(--fd)">${(nm()[1]||' ')[0]}</b>`,'div',`onclick="${c.monoTap||''}" style="position:absolute;left:163px;top:${A.mono}px;width:64px;height:64px;color:var(--ink);z-index:6;cursor:pointer"`)}
   ${L('Couple names',S.names,'div',`style="position:absolute;left:0;right:0;top:${A.mono+72}px;text-align:center;font:500 31px var(--fd);color:var(--ink);z-index:6"`)}
-  ${L('Date · place',S.date.split('·').slice(0,3).join('·')+'  ·  '+c.place,'div',`style="position:absolute;left:0;right:0;top:${A.mono+112}px;text-align:center;font:500 11px Jost;letter-spacing:.8px;color:var(--ink);opacity:.85;z-index:6"`)}
+  ${L('Date · place',S.date.split('·').slice(0,3).join('·')+(S.venue!=null?'':'  ·  '+c.place),'div',`style="position:absolute;left:0;right:0;top:${A.mono+112}px;text-align:center;font:500 11px Jost;letter-spacing:.8px;color:var(--ink);opacity:.85;z-index:6"`)}
   ${c.fx.open?c.fx.open(A):''}
  </section>`}
  <section data-l="Page content" style="margin-top:${c.heroFn?c.filmTop-c.heroH:A.film-A.bot}px;position:relative;z-index:7;padding-bottom:96px">
@@ -839,7 +839,7 @@ ${c.vec?vecHero(c):` <section data-hero data-l="Screen 1 · Image only" style="p
  <section data-l="Screen 2 · Names" style="padding:46px 20px 10px;text-align:center">
   <div class="rise rv rv-up" style="display:flex;justify-content:center">${mono}</div>
   ${L('Couple names',S.names,'div','class="rise rv rv-up" style="font:500 34px var(--fd);margin-top:10px;transition-delay:.12s"')}
-  ${L('Date · place',S.date.split('·').slice(0,3).join('·')+'  ·  '+c.place,'div','class="rise rv rv-up" style="font:500 11.5px Jost;letter-spacing:1px;opacity:.8;margin-top:6px;transition-delay:.22s"')}
+  ${L('Date · place',S.date.split('·').slice(0,3).join('·')+(S.venue!=null?'':'  ·  '+c.place),'div','class="rise rv rv-up" style="font:500 11.5px Jost;letter-spacing:1px;opacity:.8;margin-top:6px;transition-delay:.22s"')}
  </section>
  <section data-l="Screen 2 · Wedding film" class="rsec" style="padding-top:34px">
   ${L('Wedding film (clean frame)',`${img(c.film,'cover kb')}<span class="pg-filmtag" style="position:absolute;right:12px;top:12px;display:flex;gap:6px;align-items:center;background:#0007;color:#fff;font:600 9px Jost;letter-spacing:1px;padding:4px 9px;border-radius:12px"><i style="width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite"></i>PLAYING</span>`,'div',`class="rise rv ${c.filmFx}" onclick="toast('Wedding film · tap for sound')" style="position:relative;overflow:hidden;cursor:pointer;${c.filmShape}"`)}
@@ -894,7 +894,7 @@ const V1R_old=realT({id:'v1r',name:'Haveli · Silk Thread',venue:'Temple / mandi
  events:E=>{
   const mob=thread(E,{id:'t',c1:'#F3D98B',c2:'#B8862F',rad:'85px 85px 12px 12px',node:`<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#B8862F"/><circle cx="20" cy="20" r="7" fill="none" stroke="#F3D98B" stroke-width="1.5"/><circle cx="20" cy="20" r="2.5" fill="#F3D98B"/></svg>`});
   const desk=`<div class="v1-desk" style="display:none">${E.map((e,i)=>{
-   const ven=e.v||S.venue||'Mandir Courtyard',cnt=e.cnt||248;
+   const ven=e.v||(S.venue!=null?S.venue:'Mandir Courtyard'),cnt=e.cnt||248;
    return `<article class="v1-page" data-l="Event Page · ${e.n}" onclick="toast('Open ${e.n}')" style="position:relative;width:100%;height:100cqh;overflow:hidden;cursor:pointer">
     ${img(e.ph,'cover','object-position:50% 35%')}
     <div style="position:absolute;inset:0;background:linear-gradient(90deg,#140805cc 0%,#14080555 42%,transparent 75%),linear-gradient(180deg,transparent 48%,#120704eb 100%);pointer-events:none"></div>
@@ -1205,7 +1205,7 @@ const V9R_old=realT({id:'v9r',vec:1,hole:'ballroom',name:'Grand Ballroom · Silk
  events:E=>`<div class="v9-chand" style="text-align:center;margin-bottom:14px"><img src="${AST.chandelier}" style="width:128px;opacity:.95" alt=""></div>
  <div class="v9-windows" style="display:flex;flex-direction:column;gap:24px;padding:0 12px">
   ${E.map((e,i)=>{
-   const ven=e.v||S.venue||'The Grand Ballroom',cnt=e.cnt||310;
+   const ven=e.v||(S.venue!=null?S.venue:'The Grand Ballroom'),cnt=e.cnt||310;
    return `<div class="v9-win" data-l="Curtain Window · ${e.n}" onclick="toast('Open ${e.n}')" style="cursor:pointer">
     <div class="v9-frame" style="position:relative;height:70vh;min-height:480px;border-radius:16px;overflow:hidden;border:1px solid var(--acc);background:var(--card)">
      ${img(e.ph,'cover','object-position:50% 35%')}
@@ -2055,7 +2055,7 @@ const W1_old={id:'w1',col:'gemini',src:'Gemini',name:'The Wedding Wheel · 360°
  <section id="w1stage" data-l="Full-Screen Wedding Wheel" style="position:relative;height:780px;overflow:hidden;background:var(--bg);color:var(--ink);perspective:390px;touch-action:pan-y">
   <div id="w1ring" class="w1-spin" style="position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:translateZ(-${rad}px) rotateY(0deg)">
    ${items.map((e,i)=>{
-    const ang=i*step,cnt=e.cnt||248,ven=e.v||S.venue||'Main Pavilion';
+    const ang=i*step,cnt=e.cnt||248,ven=e.v||(S.venue!=null?S.venue:'Main Pavilion');
     return `<div class="w1-face" data-idx="${i}" data-l="Wheel Face · ${e.n}" style="position:absolute;inset:0;transform:rotateY(${ang}deg) translateZ(${rad}px);backface-visibility:hidden;cursor:pointer;overflow:hidden">
      ${img(e.ph,'cover')}
      <div style="position:absolute;inset:0;background:linear-gradient(180deg,#00000028 0%,transparent 35%,#090807e6 100%);pointer-events:none"></div>
@@ -2165,7 +2165,7 @@ const W2_old={id:'w2',col:'gemini',src:'Gemini',name:'Touch the Water · Still L
   {n:'Mehendi',t:'Day 1 · Afternoon',v:'Garden Pergola',cnt:186,ph:59},
   {n:'Sangeet',t:'Day 1 · Night',v:'Lakeside Deck',cnt:290,ph:60}
  ];
- const cur=items[0],cnt=cur.cnt||214,ven=cur.v||S.venue||'Waterside Courtyard';
+ const cur=items[0],cnt=cur.cnt||214,ven=cur.v||(S.venue!=null?S.venue:'Waterside Courtyard');
  return `${header()}
  <section id="w2stage" data-l="Full-Screen Water Canvas" style="position:relative;height:780px;overflow:hidden;background:var(--bg);color:var(--ink);touch-action:pan-y">
   <canvas id="w2cvs" style="display:block;width:100%;height:100%"></canvas>
@@ -2189,7 +2189,7 @@ const W2_old={id:'w2',col:'gemini',src:'Gemini',name:'Touch the Water · Still L
   const dpr=Math.min(2,window.devicePixelRatio||1);
   const cssW=st.clientWidth||390,cssH=st.clientHeight||780;
   cvs.width=Math.round(cssW*dpr);cvs.height=Math.round(cssH*dpr);
-  const E=evs(),items=E.length?E:[{n:'Haldi',t:'Day 1',v:S.venue||'Courtyard',cnt:214,ph:58}];
+  const E=evs(),items=E.length?E:[{n:'Haldi',t:'Day 1',v:(S.venue!=null?S.venue:'Courtyard'),cnt:214,ph:58}];
   const imgs=[...st.querySelectorAll('img')];
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let idx=-1,rise=0,rings=reduced?[]:[{x:cvs.width*0.5,y:cvs.height*0.48,r:8,a:0.5}];
@@ -2290,7 +2290,7 @@ const W2_old={id:'w2',col:'gemini',src:'Gemini',name:'Touch the Water · Still L
     rise=84;
     const ev=items[idx],tEl=vp.querySelector('#w2title'),sEl=vp.querySelector('#w2sub'),cEl=vp.querySelector('#w2cnt');
     if(tEl)tEl.textContent=ev.n;
-    if(sEl)sEl.textContent=`${ev.t} · ${ev.v||S.venue||'Pavilion'}`;
+    if(sEl)sEl.textContent=`${ev.t} · ${ev.v||(S.venue!=null?S.venue:'Pavilion')}`;
     if(cEl)cEl.textContent=`${ev.cnt||214} photos`;
     wake();
    }
@@ -2326,7 +2326,7 @@ const W3_old={id:'w3',col:'gemini',src:'Gemini',name:'Deck of Moments · Shuffle
  <section id="w3stage" class="w3-stage is-shuffled" data-l="Full-Screen Card Deck" style="position:relative;height:780px;overflow:hidden;background:var(--bg);color:var(--ink);touch-action:pan-y">
   <div id="w3stack" style="position:relative;width:100%;height:100%">
    ${cards.map((e,i)=>{
-    const depth=cards.length-i+1,ven=e.v||S.venue||'Main Venue',cnt=e.cnt||248;
+    const depth=cards.length-i+1,ven=e.v||(S.venue!=null?S.venue:'Main Venue'),cnt=e.cnt||248;
     const fanX=(i%2===0?-1:1)*(18+i*6),fanR=(i%2===0?-1:1)*(3+i*1.5);
     return `<div class="w3-card" data-l="Deck Card · ${e.n}" style="--fan-x:${fanX}px;--fan-r:${fanR}deg;position:absolute;inset:0;z-index:${depth};overflow:hidden;cursor:grab;background:var(--card)">
      ${img(e.ph,'cover')}
@@ -2407,7 +2407,7 @@ const W4_old={id:'w4',col:'gemini',src:'Gemini',name:'Torchlight · Night Diya',
   {n:'Cocktail',t:'Night 1 · Late',v:'Terrace Lounge',cnt:210,ph:60},
   {n:'Reception',t:'Night 2 · Night',v:'Grand Hall',cnt:340,ph:61}
  ];
- const ev=items[0],ven=ev.v||S.venue||'Courtyard',cnt=ev.cnt||296;
+ const ev=items[0],ven=ev.v||(S.venue!=null?S.venue:'Courtyard'),cnt=ev.cnt||296;
  return `${header()}
  <style>
   @keyframes w4Pulse{0%{opacity:.95}100%{opacity:.78}}
@@ -2433,7 +2433,7 @@ const W4_old={id:'w4',col:'gemini',src:'Gemini',name:'Torchlight · Night Diya',
   const st=vp.querySelector('#w4stage'),veil=vp.querySelector('#w4veil'),photo=vp.querySelector('#w4photo');
   if(!st||!veil||!photo||st._w4Bound)return;
   st._w4Bound=true;
-  const E=evs(),items=E.length?E:[{n:'Sangeet',t:'Night 1',v:S.venue||'Courtyard',cnt:296,ph:59}];
+  const E=evs(),items=E.length?E:[{n:'Sangeet',t:'Night 1',v:(S.venue!=null?S.venue:'Courtyard'),cnt:296,ph:59}];
   let sx=0,sy=0,moved=0,idx=0,lit=false;
   const moveBeam=e=>{
    const r=st.getBoundingClientRect();
@@ -2460,7 +2460,7 @@ const W4_old={id:'w4',col:'gemini',src:'Gemini',name:'Torchlight · Night Diya',
      photo.innerHTML=img(cur.ph,'cover');
      const tEl=vp.querySelector('#w4title'),sEl=vp.querySelector('#w4sub'),cEl=vp.querySelector('#w4cnt');
      if(tEl)tEl.textContent=cur.n;
-     if(sEl)sEl.textContent=`${cur.t} · ${cur.v||S.venue||'Courtyard'}`;
+     if(sEl)sEl.textContent=`${cur.t} · ${cur.v||(S.venue!=null?S.venue:'Courtyard')}`;
      if(cEl)cEl.textContent=`${cur.cnt||296} photos · LIT`;
     }else{
      veil.style.opacity='.78';
@@ -2488,7 +2488,7 @@ const V1R=realT({id:'v1r',desk:true,name:'Haveli · Silk Thread',venue:'Temple /
    <svg class="v1-snake" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1"><defs><linearGradient id="v1gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D98B"/><stop offset=".5" stop-color="#B8862F"/><stop offset="1" stop-color="#F3D98B"/></linearGradient></defs><path class="v1-snake-bg" fill="none" stroke="#B8862F22" stroke-width="5" stroke-linecap="round"/><path class="v1-snake-fill" fill="none" stroke="url(#v1gold)" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(0 2px 3px #5a2a1040)"/></svg>
    <div style="display:flex;flex-direction:column;gap:70px;position:relative;z-index:2">
     ${E.map((e,i)=>{
-     const L=i%2===0,ven=e.v||S.venue||'Mandir Temple',cnt=e.cnt||240;
+     const L=i%2===0,ven=e.v||(S.venue!=null?S.venue:'Mandir Temple'),cnt=e.cnt||240;
      return `<div class="v1-drow" style="position:relative;height:calc(36cqw * 1.5)">
       <div class="v1-dcard" data-step="${i}" onclick="toast('Open ${e.n}')" style="position:absolute;top:0;${L?'left:5cqw':'right:5cqw'};width:36cqw;aspect-ratio:2/3;overflow:hidden;border-radius:18cqw 18cqw 18px 18px;border:1.5px solid var(--acc);box-shadow:0 18px 36px #00000024;cursor:pointer;opacity:0;transform:translateX(${L?'-28px':'28px'});transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)">${img(e.ph,'cover','object-position:50% 35%')}</div>
       <div class="v1-dknot" data-step="${i}" style="position:absolute;top:50%;${L?'left:66cqw':'left:34cqw'};width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;opacity:0;transform:scale(.45);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1)"><svg width="44" height="44" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="#B8862F"/><circle cx="20" cy="20" r="7.5" fill="none" stroke="#F3D98B" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#F3D98B"/></svg></div>
@@ -2565,7 +2565,7 @@ const V9R=realT({id:'v9r',desk:true,vec:1,hole:'ballroom',name:'Grand Ballroom �
    <div style="text-align:center;margin-bottom:28px"><img src="${AST.chandelier}" style="width:184px;opacity:.96" alt=""></div>
    <div style="display:flex;flex-direction:column;gap:56px;align-items:center">
     ${E.map(e=>{
-     const ven=e.v||S.venue||'The Grand Ballroom';
+     const ven=e.v||(S.venue!=null?S.venue:'The Grand Ballroom');
      const cnt=e.cnt||260;
      return `<div class="v9-ditem" data-l="Event · ${e.n} (drapes part)" onclick="toast('Open ${e.n}')" style="width:100%;max-width:560px;text-align:center;cursor:pointer">
       <div class="v9-dwin" style="position:relative;width:100%;aspect-ratio:2/3;border-radius:280px 280px 22px 22px;overflow:hidden;border:1.5px solid var(--acc);background:var(--card);box-shadow:0 20px 44px #00000024">
@@ -2638,7 +2638,7 @@ const V7R=realT({id:'v7r',desk:true,vec:1,hole:'vineyard',name:'Vineyard Estate 
   const desk=`<div class="v7-desk-wrap" style="display:none;position:relative;max-width:1180px;margin:0 auto;padding:24px 32px 84px">
    <div style="display:flex;flex-direction:column;gap:64px">
     ${E.map((e,i)=>{
-     const L=i%2===0,ven=e.v||S.venue||'Nashik Estate',cnt=e.cnt||220;
+     const L=i%2===0,ven=e.v||(S.venue!=null?S.venue:'Nashik Estate'),cnt=e.cnt||220;
      return `<div class="v7-drow" style="position:relative;padding-top:78px">
       <svg viewBox="0 0 1120 74" preserveAspectRatio="none" style="position:absolute;left:0;right:0;top:0;width:100%;height:74px;overflow:visible;pointer-events:none">
        <path class="v7-vine-bg" d="M0,26 C220,6 460,44 720,18 S980,12 1120,28" fill="none" stroke="#6B5A3433" stroke-width="4" stroke-linecap="round"/>
@@ -2726,7 +2726,7 @@ const V8R=realT({id:'v8r',desk:true,vec:1,hole:'fort',name:'Royal Fort · Royal 
  events:E=>`<div class="v8-list" style="display:flex;flex-direction:column;gap:22px;padding:0 16px">
   ${E.map((e,i)=>{
    const picks=[e.ph,...MOM.slice(i,i+5),...MOM.slice(0,5)].slice(0,6);
-   const ven=e.v||S.venue||'Mandu Fort',cnt=e.cnt||264;
+   const ven=e.v||(S.venue!=null?S.venue:'Mandu Fort'),cnt=e.cnt||264;
    return `<article class="v8-scroll" data-rv data-l="Royal Scroll · ${e.n}" style="position:relative;max-width:1040px;width:100%;margin:0 auto">
     <div onclick="this.parentElement.classList.toggle('is-unrolled')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.parentElement.classList.toggle('is-unrolled')}" style="position:relative;min-height:112px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;cursor:pointer;overflow:hidden;border-radius:14px;border:1px solid #D4A24C66;background:linear-gradient(90deg,#162147,#1E2B57 50%,#162147);box-shadow:0 12px 28px #00000044">
      <img src="${AST.rolled}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;pointer-events:none">
@@ -2834,7 +2834,7 @@ const G1={id:'g1',desk:true,col:'gemini',src:'Gemini',name:'Heritage Courtyard �
    `:`
     <div class="g1-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
      ${E.map((e,i)=>{
-      const ven=e.v||S.venue||'Courtyard',cnt=e.cnt||240;
+      const ven=e.v||(S.venue!=null?S.venue:'Courtyard'),cnt=e.cnt||240;
       return `<div class="g1-card" data-l="Chapter · ${e.n}" onclick="toast('Open ${e.n}')" style="cursor:pointer;margin-top:${i%2?24:0}px;background:#1F2533;border:0.5px solid #CFA86E44;border-radius:16px;overflow:hidden;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease">
        <div class="g1-ph" style="aspect-ratio:3/4;overflow:hidden;background:#141821">${img(e.ph,'cover','object-position:50% 22%')}</div>
        <div style="padding:12px 14px 14px">
@@ -2963,7 +2963,7 @@ const G2={id:'g2',desk:true,col:'gemini',src:'Gemini',name:'Misty Tea Estate · 
   </div>
   <div id="g2rail" data-l="Horizontal event rail" style="display:flex;gap:16px;overflow-x:auto;padding:4px 22px 16px;scroll-snap-type:x mandatory;scrollbar-width:none">
    ${E.map((e,i)=>{
-    const ven=e.v||S.venue||'Hill Estate',cnt=e.cnt||210;
+    const ven=e.v||(S.venue!=null?S.venue:'Hill Estate'),cnt=e.cnt||210;
     return `<div class="g2-card" data-l="Event · ${e.n}" onclick="toast('Open ${e.n}')" style="flex:0 0 ${E.length===1?'346px':'244px'};scroll-snap-align:center;cursor:pointer;background:var(--card);border:0.5px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:20px;overflow:hidden;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease">
      <div class="g2-ph" style="aspect-ratio:3/4;overflow:hidden">${img(e.ph,'cover','object-position:50% 25%')}</div>
      <div style="padding:14px 16px">
@@ -3060,7 +3060,7 @@ const G3={id:'g3',desk:true,col:'gemini',src:'Gemini',name:'Alabaster Gallery ·
   </div>
   <div data-l="Event plates" class="g3-plates" style="display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px">
    ${E.map((e,i)=>{
-    const ven=e.v||S.venue||'Architectural Hall',cnt=e.cnt||275;
+    const ven=e.v||(S.venue!=null?S.venue:'Architectural Hall'),cnt=e.cnt||275;
     return `<div class="g3-plate" data-l="Plate · ${e.n}" onclick="toast('Open ${e.n}')" style="display:flex;align-items:center;gap:14px;padding:12px;background:var(--card);border:0.5px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:14px;cursor:pointer;opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease">
      <div class="g3-num" style="font:400 15px 'Bodoni Moda';color:var(--acc);width:26px;flex:none">${String(i+1).padStart(2,'0')}</div>
      <div class="g3-ph" style="width:68px;height:86px;border-radius:8px;overflow:hidden;flex:none">${img(e.ph,'cover','object-position:50% 25%')}</div>
@@ -3197,7 +3197,7 @@ const G4={id:'g4',desk:true,col:'gemini',src:'Gemini',name:'The Letter · Ivory 
   <div style="font:400 9.5px Jost;letter-spacing:3px;color:var(--acc);margin-bottom:20px">THE DAYS WRITTEN DOWN</div>
   <div class="g4-list" style="display:flex;flex-direction:column;gap:20px">
    ${(E.length?E:[f1]).map((e,i)=>{
-    const ven=e.v||S.venue||'Courtyard',cnt=e.cnt||230;
+    const ven=e.v||(S.venue!=null?S.venue:'Courtyard'),cnt=e.cnt||230;
     return `<div class="g4-row" data-l="Event · ${e.n}" onclick="toast('Open ${e.n}')" style="cursor:pointer;padding:18px 0;border-bottom:0.5px solid var(--acc);opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease">
      <div style="flex:1;min-width:0">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
@@ -3334,7 +3334,7 @@ const G5={id:'g5',desk:true,col:'gemini',src:'Gemini',name:'Window Light · Morn
   <div style="font:400 9.5px Jost;letter-spacing:3px;color:var(--acc);margin-bottom:24px;text-align:center">THROUGH EACH WINDOW</div>
   <div class="g5-list" style="display:flex;flex-direction:column;gap:32px">
    ${(E.length?E:[f1]).map(e=>{
-    const ven=e.v||S.venue||'East Verandah',cnt=e.cnt||215;
+    const ven=e.v||(S.venue!=null?S.venue:'East Verandah'),cnt=e.cnt||215;
     return `<div class="g5-win" data-l="Window · ${e.n}" onclick="toast('Open ${e.n}')" style="cursor:pointer">
      <div style="border:0.5px solid var(--acc);padding:5px;background:var(--bg)">
       <div class="g5-win-ph" style="position:relative;height:236px;border:0.5px solid var(--acc);overflow:hidden;background:var(--card)">
@@ -3485,7 +3485,7 @@ const G6={id:'g6',desk:true,col:'gemini',src:'Gemini',name:'The Album · Linen &
   </div>
   <div id="g6rail" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:0 24px 10px;scrollbar-width:none">
    ${(E.length?E:[f1]).map((e,i)=>{
-    const ven=e.v||S.venue||'Heirloom Estate',cnt=e.cnt||260;
+    const ven=e.v||(S.venue!=null?S.venue:'Heirloom Estate'),cnt=e.cnt||260;
     return `<div class="g6-spread" data-l="Page ${i+1} · ${e.n}" onclick="toast('Open ${e.n}')" style="flex:0 0 86%;scroll-snap-align:center;border:0.5px solid var(--acc);background:var(--card);padding:14px;position:relative;cursor:pointer">
      <div style="position:absolute;top:0;bottom:0;left:8px;width:0.5px;background:var(--acc);opacity:.45"></div>
      <div style="padding-left:10px">
@@ -3648,7 +3648,7 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
  </section>
  <section data-events class="g7-ev-list" data-l="Colour Splash Events" style="display:flex;flex-direction:column;gap:24px;background:var(--bg);color:var(--ink)">
   ${items.map(e=>{
-   const ven=e.v||S.venue||'Courtyard',cnt=e.cnt||248;
+   const ven=e.v||(S.venue!=null?S.venue:'Courtyard'),cnt=e.cnt||248;
    return `<article class="g7-ev-page" data-l="Event · ${e.n}">
     <div class="g7-wrap g7-brush-box" data-ph="${e.ph}">
      ${img(e.ph,'cover','object-position:50% 25%')}
@@ -3843,7 +3843,7 @@ const W1={id:'w1',desk:true,col:'gemini',src:'Gemini',name:'The Wedding Wheel ·
  <section id="w1stage" class="w-hero-stage" tabindex="0" data-l="Full-Screen Wedding Wheel" style="position:relative;height:780px;overflow:hidden;background:var(--bg);color:var(--ink);perspective:390px;touch-action:pan-y;outline:none">
   <div id="w1ring" class="w1-spin" style="position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:translateZ(-${rad}px) rotateY(0deg)">
    ${items.map((e,i)=>{
-    const ang=i*step,cnt=e.cnt||248,ven=e.v||S.venue||'Main Pavilion';
+    const ang=i*step,cnt=e.cnt||248,ven=e.v||(S.venue!=null?S.venue:'Main Pavilion');
     return `<div class="w1-face" data-idx="${i}" data-l="Wheel Face · ${e.n}" style="position:absolute;inset:0;transform:rotateY(${ang}deg) translateZ(${rad}px);backface-visibility:hidden;cursor:pointer;overflow:hidden">
      ${img(e.ph,'cover')}
      <div style="position:absolute;inset:0;background:linear-gradient(180deg,#00000028 0%,transparent 35%,#090807e6 100%);pointer-events:none"></div>
@@ -3997,7 +3997,7 @@ const W2={id:'w2',desk:true,col:'gemini',src:'Gemini',name:'Touch the Water · S
   {n:'Mehendi',t:'Day 1 · Afternoon',v:'Garden Pergola',cnt:186,ph:59},
   {n:'Sangeet',t:'Day 1 · Night',v:'Lakeside Deck',cnt:290,ph:60}
  ];
- const cur=items[0],cnt=cur.cnt||214,ven=cur.v||S.venue||'Waterside Courtyard';
+ const cur=items[0],cnt=cur.cnt||214,ven=cur.v||(S.venue!=null?S.venue:'Waterside Courtyard');
  return `<div class="w-wrap">${header()}
  <style>
   #vp button,#vp [role="button"]{min-height:44px}
@@ -4059,7 +4059,7 @@ const W2={id:'w2',desk:true,col:'gemini',src:'Gemini',name:'Touch the Water · S
   };
   syncSize();
   window.addEventListener('resize',syncSize,{passive:true});
-  const E=evs(),items=E.length?E:[{n:'Haldi',t:'Day 1',v:S.venue||'Courtyard',cnt:214,ph:58}];
+  const E=evs(),items=E.length?E:[{n:'Haldi',t:'Day 1',v:(S.venue!=null?S.venue:'Courtyard'),cnt:214,ph:58}];
   const imgs=[...st.querySelectorAll('img')];
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let idx=-1,rise=0,rings=reduced?[]:[{x:cvs.width*0.5,y:cvs.height*0.48,r:8,a:0.5}];
@@ -4078,7 +4078,7 @@ const W2={id:'w2',desk:true,col:'gemini',src:'Gemini',name:'Touch the Water · S
    rise=84;
    const ev=items[idx],tEl=vp.querySelector('#w2title'),sEl=vp.querySelector('#w2sub'),cEl=vp.querySelector('#w2cnt');
    if(tEl)tEl.textContent=ev.n;
-   if(sEl)sEl.textContent=`${ev.t} · ${ev.v||S.venue||'Pavilion'}`;
+   if(sEl)sEl.textContent=`${ev.t} · ${ev.v||(S.venue!=null?S.venue:'Pavilion')}`;
    if(cEl)cEl.textContent=`${ev.cnt||214} photos`;
    wake();
   };
@@ -4224,7 +4224,7 @@ const W3={id:'w3',desk:true,col:'gemini',src:'Gemini',name:'Deck of Moments · S
  <section id="w3stage" class="w3-stage is-shuffled w-hero-stage" tabindex="0" data-l="Full-Screen Card Deck" style="position:relative;height:780px;overflow:hidden;background:var(--bg);color:var(--ink);touch-action:pan-y;outline:none">
   <div id="w3stack" style="position:relative;width:100%;height:100%">
    ${cards.map((e,i)=>{
-    const depth=cards.length-i+1,ven=e.v||S.venue||'Main Venue',cnt=e.cnt||248;
+    const depth=cards.length-i+1,ven=e.v||(S.venue!=null?S.venue:'Main Venue'),cnt=e.cnt||248;
     const fanX=(i%2===0?-1:1)*(18+i*6),fanR=(i%2===0?-1:1)*(3+i*1.5);
     return `<div class="w3-card" data-l="Deck Card · ${e.n}" style="--fan-x:${fanX}px;--fan-r:${fanR}deg;position:absolute;inset:0;z-index:${depth};overflow:hidden;cursor:grab;background:var(--card)">
      ${img(e.ph,'cover')}
@@ -4482,7 +4482,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
  var Q=new URLSearchParams(location.search);
  if(Q.get('embed')!=='1')return;
  document.documentElement.classList.add('emb');
- var want=Q.get('t')||'v1r',ready=false,TX={},HIDE={},EDIT=Q.get('edit')==='1',NF=0;   // NF (step 138): how many wedding films guests can play
+ var want=Q.get('t')||'v1r',ready=false,TX={},HIDE={},EDIT=Q.get('edit')==='1',NF=0,NOTES=[];   // NOTES (step 148): the wedding's real blessings   // NF (step 138): how many wedding films guests can play
  if(EDIT)document.documentElement.classList.add('emb-edit');   // step 134: inside the editor — a tap on a photo or on words opens it there
  function post(m){try{parent.postMessage(Object.assign({pg:'studio-act'},m),location.origin)}catch(e){}}
  // phone: the templates are drawn 390px wide — scale them to the real width so nothing spills off the screen
@@ -4540,7 +4540,20 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
   else if(EDIT){t.style.display='';t.innerHTML=pill?'Your film plays here · More › Your videos':'YOUR FILM PLAYS HERE'}
   else t.style.display='none'});
   document.querySelectorAll('#vp .pg-filmfx').forEach(function(x){x.style.display=NF>0&&!x.classList.contains('pg-filmdot')?'':'none'})}
- function afterDraw(){frames();applyHeader();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});filmTags();var LY=layers();hideParts();fit();post({a:'layers',x:LY});
+  // step 148 (way-in audit): a real wedding page shows only what is real — no made-up photo counts (guests never see counts),
+ // no sample blessings with made-up names (the newest real blessings instead, or an invitation to write the first),
+ // and no empty "·" left where a time or a place is not known. Words the couple changed themselves are left alone.
+ function honest(W){var vp=document.getElementById('vp');if(!vp)return;
+  var tw=document.createTreeWalker(vp,NodeFilter.SHOW_TEXT),n,list=[];while((n=tw.nextNode()))list.push(n);
+  list.forEach(function(t){var v=t.nodeValue,o=v;if(!v||!/\d|·/.test(v))return;var el=t.parentElement;if(el&&el.closest('[data-pgw]')&&TX[el.closest('[data-pgw]').getAttribute('data-pgw')])return;
+   v=v.replace(/(\s*·\s*)?\b\d{1,5}(\s+of\s+\d{1,5})?\s+photos\b/gi,'').replace(/^\s*·\s*/,'').replace(/\s*·\s*$/,'').replace(/(\s*·\s*){2,}/g,' · ');
+   if(v!==o){t.nodeValue=v;if(!v.trim()&&el&&!el.children.length)el.style.display='none'}});
+  var used=0;
+  W.forEach(function(x,i){if(TX[x.key]||!/bless|note|guest|toast|wish|correspond|sanctuary|postscript/i.test(x.part))return;
+   if(!/^[“"].{4,}[”"]$/.test(x.text))return;var nt=NOTES[used++],by=W[i+1]&&W[i+1].part===x.part&&/^[—–-]\s/.test(W[i+1].text)?W[i+1]:null;
+   if(nt){x.el.textContent='“'+String(nt.x||'').slice(0,140)+'”';if(by&&!TX[by.key])by.el.textContent='— '+String(nt.by||'A guest').slice(0,40)}
+   else{x.el.textContent='Be the first to leave a blessing.';if(by&&!TX[by.key])by.el.style.display='none'}})}
+ function afterDraw(){frames();applyHeader();var W=words();W.forEach(function(x){if(TX[x.key])x.el.textContent=TX[x.key]});honest(W);filmTags();var LY=layers();hideParts();fit();post({a:'layers',x:LY});
   var seenP={},P=[],reserved={};reserved[HERO]=1;for(var ri=0;ri<12;ri++)reserved[200+ri]=1;document.querySelectorAll('#vp img[data-ph]').forEach(function(im){var n=im.getAttribute('data-ph');if(reserved[n]||seenP[n]||!/^\d+$/.test(n))return;seenP[n]=1;var l=im.closest('[data-l]');P.push({k:'p'+n,label:l?l.getAttribute('data-l').replace(/^Screen \d+ · /,''):'Photo',url:PH[n]})});post({a:'photos',x:P});
   post({a:'texts',x:W.map(function(x){return{key:x.key,part:x.part,text:x.text,button:x.button}})})}
  var baseRender=window.render;window.render=function(k){baseRender(k);if(ready)afterDraw()};
@@ -4581,6 +4594,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
   if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
   if(typeof d.dark==='boolean')S.dark=d.dark;
   NF=+d.films||0;
+  S.venue=d.venue||'';NOTES=(d.notes||[]).filter(function(n){return n&&n.x});   // step 148: the real place (or nothing), the real blessings
   TX=d.texts||{};
   FR=d.frame||{};HP=d.header||{};HIDE={};(d.hide||[]).forEach(function(k){HIDE[String(k)]=1});
   var SP=d.slotPhotos||{};Object.keys(SP).forEach(function(k){var m=/^p(\d{1,3})$/.exec(k);if(m&&SP[k])PH[+m[1]]=SP[k]});

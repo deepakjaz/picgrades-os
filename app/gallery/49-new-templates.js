@@ -20,6 +20,12 @@
     (PHOTOS[kind] || []).forEach(x => out.push({ k: x.k, label: x.label, id: ph[x.k] || idFromUrl(x.url) }));   // every other photo on the page
     return out;
   }
+  // step 148: an event's day and time from its photos' capture time ("Sat 14 Dec · Evening"); nothing when unknown
+  function whenOf(photos) {
+    const ts = (photos || []).map(p => p && p.t).filter(t => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(t || ''))).sort(); if (!ts.length) return '';
+    const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})/.exec(ts[0]), d = new Date(+m[1], +m[2] - 1, +m[3], +m[4]), h = +m[4];
+    return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + (h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 21 ? 'Evening' : 'Night');
+  }
   function dataFor(data, tune, dark) {
     tune = tune || {}; const ph = tune.photos || {};
     const seen = {}, pool = [], add = x => { const id = idOf(x); if (id && !seen[id]) { seen[id] = 1; pool.push(id); } };
@@ -30,7 +36,7 @@
     const evs = (data.events || []).map((e, i) => {
       const first = ph['ev-' + i] || (e.featured || [])[0] || (e.photos || [])[0] || (e.teaser || [])[0];
       (e.featured || []).slice(0, 6).forEach(add); (e.photos || e.teaser || []).slice(0, 4).forEach(add);
-      return { n: e.name || 'Event', t: e.when || e.day || e.date || '', photo: url(idOf(first)) };
+      return { n: e.name || 'Event', t: e.when || e.day || e.date || whenOf(e.photos), photo: url(idOf(first)) };
     });
     return {
       pg: 'studio-data',
@@ -38,7 +44,8 @@
       frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {}, hide: tune.hide || [],
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
-      films: window.PGFilms ? PGFilms.list().length : 0,   // step 138: how many videos guests can play (the film card shows ▶ Play our film)
+      films: window.PGFilms ? PGFilms.list().length : 0,
+      venue: data.place || '', notes: ((typeof GALLERY !== 'undefined' && GALLERY.recentNotes) || []).slice(-12).reverse().map(n => ({ x: n.text, by: n.name })),   // step 148   // step 138: how many videos guests can play (the film card shows ▶ Play our film)
       dark: dark != null ? !!dark : document.documentElement.getAttribute('data-tkg-theme') === 'dark'   // step 135: the editor's Light / Dark choice wins; otherwise the app's
     };
   }
