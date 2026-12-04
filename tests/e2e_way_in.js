@@ -66,8 +66,8 @@ const srv = http.createServer((req, res) => {
       await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
       await pg.goto('http://127.0.0.1:8980/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 });
       const fr = await (await pg.$('iframe.pg-nt-frame')).contentFrame(); await fr.waitForFunction(() => document.documentElement.classList.contains('emb-ready'), null, { timeout: 15000 }); await pg.waitForTimeout(1500);
-      const r = await fr.evaluate(() => { const d = document.querySelector('#vp .rt-desk'), m = document.querySelector('#vp [data-hero] .rzoom'), im = d && d.querySelector('img[src*="fbb8cf511c1d"]'); return { desk: !!d && getComputedStyle(d).display !== 'none', mob: !!m && getComputedStyle(m).display !== 'none', loaded: !!(im && im.complete && im.naturalWidth) }; });
-      ok(desk ? r.desk && !r.mob && r.loaded : !r.desk && r.mob, 'Haveli ' + (desk ? 'laptop: the wide carved wall with the photo in its opening' : 'phone: the phone arch as before') + ' ' + JSON.stringify(r));
+      const r = await fr.evaluate(() => { const d = document.querySelector('#vp .rt-desk'), m = document.querySelector('#vp [data-hero] .rzoom'), im = d && d.querySelector('img[src*="fbb8cf511c1d"]'); const ph = d && d.querySelector('.vph'), hw = document.querySelector('#vp [data-hero]').clientWidth; return { desk: !!d && getComputedStyle(d).display !== 'none', mob: !!m && getComputedStyle(m).display !== 'none', loaded: !!(im && im.complete && im.naturalWidth), inOpening: !!ph && ph.parentElement.getBoundingClientRect().width < hw * 0.4 }; });
+      ok(desk ? r.desk && !r.mob && r.loaded && r.inOpening : !r.desk && r.mob, 'Haveli ' + (desk ? 'laptop: the wide carved wall with the photo in its opening' : 'phone: the phone arch as before') + ' ' + JSON.stringify(r));
       await pg.close();
     }
   } catch (e) { ok(false, 'test crashed: ' + e.message); }
