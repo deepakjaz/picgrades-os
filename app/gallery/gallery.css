@@ -4063,3 +4063,7 @@ body.pgv-playing .mk-header,body.pgv-playing .tkg-global-nav,body.pgv-playing .m
 body.pgv-playing .pgv-nav,body.pgv-playing .pg-viewdir,body.pgv-playing .pgv-info-panel,body.pgv-playing .pgs-findme{opacity:0!important;pointer-events:none!important;transition:opacity .4s ease!important}
 body.pgv-playing #view-root{cursor:none}
 .mk-filmstrip-rail,#pgvTop,#pgvBar,.mk-counter-pill{transition:opacity .3s ease}
+/* step 150: on an Only Dark Hub (Colour Splash) the bottom bar is dark with white icons, in light mode too */
+body.pg-only-dark[data-view="hub"] .tkg-global-nav{background:rgba(18,18,18,.72)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+body.pg-only-dark[data-view="hub"] .tkg-nav-item{color:rgba(255,255,255,.9)!important}
+body.pg-only-dark[data-view="hub"] .tkg-nav-item.active{color:#F3CE9A!important;background:rgba(243,206,154,.18)!important}
