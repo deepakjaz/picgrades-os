@@ -47,7 +47,7 @@
     const fr = document.createElement('iframe');
     fr.className = 'pg-nt-frame'; fr.title = 'Wedding page';
     fr.src = '/app/templates/nt.html?embed=1&t=' + encodeURIComponent(id) + (opts.edit ? '&edit=1' : '');   // step 134: edit=1 inside the editor
-    const size = () => { const h = scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight); fr.style.height = h + 'px'; };
+    const size = () => { const h = opts.height ? opts.height() : scroller ? scroller.clientHeight : (window.pgVH ? pgVH() : window.innerHeight); fr.style.height = h + 'px'; };   // step 136: a zoomed preview gives its own height
     fr.style.cssText = 'display:block;width:100%;border:0;background:transparent';
     size(); box.appendChild(fr);
     // while the page loads: the wedding's opening photo, never an empty or demo screen

@@ -232,6 +232,31 @@ const srv = http.createServer((req, res) => {
       ok(l1 === '#2f5d50' && d1 && d1 !== '#2f5d50', nm + ' guest Hub: the couple\'s colour shows, and Dark changes it (' + l1 + ' → ' + d1 + ')');
       await gp.close();
     }
+    // ---------------- step 136: a reel style made for an event plays that event's photos ----------------
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('reel: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); }); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && typeof GALLERY !== 'undefined' && GALLERY.events, null, { timeout: 15000 });
+      await pg.evaluate(() => pgOpenReel(GALLERY.events.flatMap(e => e.photos), true)); await pg.waitForFunction(() => window.PGReel && PGReel.state() && PGReel.state().view === 'inspo', null, { timeout: 20000 });
+      const first = await pg.evaluate(() => PGReel.photoIds());
+      const k = await pg.evaluate(() => PGReel.styles.find(x => PGReel.forOf(x).indexOf('wedding') > -1 && PGReel.forOf(x).indexOf('haldi') < 0));
+      await pg.evaluate(x => document.querySelector('.re-ins[data-style="' + x + '"]').scrollIntoView(), k); await pg.waitForTimeout(2500);
+      const now = await pg.evaluate(() => PGReel.photoIds()), wed = await pg.evaluate(() => GALLERY.events.find(e => /wedding/i.test(e.name)).photos.map(p => p.id));
+      ok(first.some(id => wed.indexOf(id) < 0) && now.length && now.every(id => wed.indexOf(id) > -1), 'Reel Edits: a Wedding style plays the Wedding photos, not the first (Haldi) photos (' + k + ': ' + now.slice(0, 3) + ')');
+      await pg.close(); }
+    // ---------------- step 136: Quick settings — Settings › Colours opens the Hub template's editor at Look ----------------
+    { call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-v1r' });
+      const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('quick: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple', null, { timeout: 15000 });
+      await pg.evaluate(() => PGControl.open()); await pg.waitForSelector('.pgcp-quick [data-quick="look"]', { timeout: 8000 });
+      const qb = await pg.evaluate(() => [...document.querySelectorAll('.pgcp-quick [data-quick]')].map(b => [b.textContent, Math.round(b.getBoundingClientRect().height)]));
+      ok(qb.length === 4 && qb.every(x => x[1] >= 44), 'Settings: Quick settings — Colours, Photos, Words, Layers (' + JSON.stringify(qb) + ')');
+      await pg.click('.pgcp-quick [data-quick="look"]'); await pg.waitForSelector('.pgne iframe.pg-nt-frame', { timeout: 10000 }); await pg.waitForTimeout(500);
+      const st = await pg.evaluate(() => ({ id: PGTemplateEditor.state().id, tab: PGTemplateEditor.state().tab, open: document.querySelector('.pgne').classList.contains('pgne-open'), cols: document.querySelectorAll('.pgne-cols [data-pick]').length }));
+      ok(st.id === 'tpl-nt-v1r' && st.tab === 'look' && st.open && st.cols >= 3, 'Colours opens the Hub template straight at Look — one tap (' + JSON.stringify(st) + ')');
+      await pg.click('.pgte-x'); await pg.waitForTimeout(600);
+      ok(await pg.evaluate(() => !!document.querySelector('.pgcp-sheet')), 'Back returns to Settings');
+      await pg.close(); }
     // ---------------- other phones: 375 × 667 and 430 × 932 ----------------
     for (const [w, h] of [[375, 667], [430, 932]]) {
       const { pg } = await openEditor(w, h, 'w1');

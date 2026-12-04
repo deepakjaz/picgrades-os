@@ -217,7 +217,7 @@
       fx: { pulse: 0.03, shake: 10, flashEvery: 4, flash: '255,255,255', flashA: 0.35 }, paper: '#0E0E0E', ink: '#FFFFFF', gold: '#FFD23F', deep: '#FFD23F' },
     travel: { name: 'Travel', music: 'road-trip', beats: [4, 2], layouts: ['strip', 'polaroid', 'single', 'tv', 'polaroid'], trans: ['whip', 'slide', 'cut'], card: 'film',
       fx: { pulse: 0.01, leak: true }, paper: '#EFE6D6', ink: '#1E1A16', gold: '#D9822B', deep: '#1E1A16' },
-    festival: { name: 'Festival', music: 'dhol-festival', beats: [2, 4, 2], layouts: ['grid4', 'polaroid', 'punch', 'grid3', 'single'], trans: ['flash', 'cut', 'zoom'], card: 'festive',
+    festival: { name: 'Festival', music: 'sigma-energy', beats: [2, 4, 2], layouts: ['grid4', 'polaroid', 'punch', 'grid3', 'single'], trans: ['flash', 'cut', 'zoom'], card: 'festive',
       fx: { pulse: 0.025, confetti: true, flashEvery: 8, flash: '255,170,40', flashA: 0.3 }, paper: '#FFF4E0', ink: '#3A0D2E', gold: '#FF9F1C', deep: '#C2185B' },
     party: { name: 'Party · Cocktail', music: 'cocktail-night', beats: [1, 1, 2], layouts: ['punch', 'grid4', 'split2', 'strobe', 'rgb', 'punch'], trans: ['cut', 'glitch', 'flash', 'cut'], card: 'neon',
       fx: { pulse: 0.045, shake: 14, flashEvery: 2, flash: '255,255,255', flashA: 0.22, rgb: true }, paper: '#07060B', ink: '#FFFFFF', gold: '#FF2E88', deep: '#21D4FD' }
@@ -1124,12 +1124,30 @@
     feed.querySelectorAll('.re-ins').forEach(function (c) { S.io.observe(c); });
     feed.scrollTop = 0;
   }
+  // step 136 (Deepak, 4 Dec): a style made for an event (Haldi, Sangeet, Wedding…) shows that event's photos, not the first photos of the wedding.
+  // Only when the guest opened Reel Edits without choosing photos; the first 20 of that collection, loaded the first time they are needed.
+  function eventPhotos(T) {
+    var tags = (T && T.forWhat) || [], cols = (S.opt.collections || []).filter(function (c) { return (c.photos || []).length; });
+    for (var i = 0; i < tags.length; i++) { var t = String(tags[i]).toLowerCase(), c = cols.filter(function (c) { return String(c.name || '').toLowerCase().indexOf(t) > -1; })[0]; if (c) { if (!S.evMix) S.evMix = {}; if (!S.evMix[c.name]) S.evMix[c.name] = shuffle(c.photos.slice()).slice(0, 20).map(function (p) { return p.id; }); return S.evMix[c.name]; } }   // that event's photos, mixed (the same mix while Reel Edits is open)
+    return null;
+  }
+  function usePhotosOf(k, then) {
+    if (!S.opt.choose || S.ownPick) { if (then) then(); return; }
+    var ids = eventPhotos(TEMPLATES[k]) || S.firstIds; if (!ids || !ids.length) { if (then) then(); return; }
+    var want = ids.join(','); if (S.photosFor === want) { if (then) then(); return; }
+    var missing = ids.filter(function (id) { return !S.bitmaps[id]; });
+    var swap = function () { if (!S) return; var ok = ids.filter(function (id) { return S.bitmaps[id]; }); if (!ok.length) return; S.photos = ok.map(function (id) { return { id: id, on: true }; }); S.photosFor = want; };
+    if (!missing.length) { swap(); if (then) then(); return; }
+    loadPhotos(missing).then(function (bm) { if (!S) return; Object.keys(bm || {}).forEach(function (id) { S.bitmaps[id] = bm[id]; }); swap(); if (then) then(); }).catch(function () { if (then) then(); });
+  }
   function pickStyle(k) { S.tid = k; S.T = TEMPLATES[k]; var rec = S.tracks.filter(function (t) { return t.id === S.T.music; })[0]; if (rec && !(S.track && S.track.own)) S.track = rec; }
   // the visible style plays in its card (one canvas and one sound button, moved from card to card).
   // Sound starts muted; the button glows until it is tapped. Once unmuted, every style plays with its music —
   // and only the one on screen: scrolling on, leaving the feed or switching apps stops it.
   function previewStyle(k, card) {
     if (S.view !== 'inspo') return;
+    var wantIds = (eventPhotos(TEMPLATES[k]) || S.firstIds || []).join(','); S.tried = S.tried || {};
+    if (S.opt.choose && !S.ownPick && S.photosFor !== wantIds && !S.tried[wantIds]) { S.tried[wantIds] = 1; usePhotosOf(k, function () { if (S && S.view === 'inspo' && S.inspoK === k) previewStyle(k, card); }); }   // tried once: a failed load never loops
     stopLoop(); pickStyle(k); S.inspoK = k; S.inspoCard = card;
     card.querySelector('.re-ins-slot').appendChild(S.canvas); card.appendChild(muteBtn()); paintMute();
     var P = plan(), L = Math.max(1, Math.min(P.dur, 12)), t0 = performance.now(), ctx = S.canvas.getContext('2d'), my = S.inspoRun = {};
@@ -1250,7 +1268,7 @@
           ok.forEach(function (id, k) { S.P.segs.splice(at + k, 0, { type: 'shot', layout: 'single', ids: [id], beats: isVideo(id) ? videoBeats(id, S.P.beat) : Math.max(2, S.T.beats[0] || 2), trans: S.T.trans[k % S.T.trans.length], r: Math.random() }); if (!S.photos.some(function (p) { return p.id === id; })) S.photos.push({ id: id, on: true }); });
           changed(); seek(S.P.segs[at].start + 0.1); return;
         }
-        var have = {}; S.photos = ok.map(function (id) { have[id] = 1; return { id: id, on: true }; });
+        var have = {}; S.photos = ok.map(function (id) { have[id] = 1; return { id: id, on: true }; }); S.ownPick = true;   // step 136: the guest chose: styles keep these photos
         openEditor();
       });
     });
@@ -1368,7 +1386,7 @@
   function openNow(opt) {
     if (S && S.wrap) close();
     if (!document.getElementById('rl-css')) document.head.appendChild(el('style', { id: 'rl-css', text: CSS }));
-    S = { frame: {}, fdim: {}, opt: opt, tid: opt.style && TEMPLATES[opt.style] ? opt.style : 'south', seed: Math.floor(Math.random() * 1e9), T: null, photos: opt.photos.slice(0, 80).map(function (p) { return { id: p.id, on: true }; }), bitmaps: {}, blurs: {}, buffers: {}, vids: {}, thumbs: {},
+    S = { frame: {}, fdim: {}, opt: opt, tid: opt.style && TEMPLATES[opt.style] ? opt.style : 'south', seed: Math.floor(Math.random() * 1e9), T: null, photos: (opt.choose ? shuffle(opt.photos.slice()) : opt.photos).slice(0, 80).map(function (p) { return { id: p.id, on: true }; }),   /* step 136: nothing chosen yet → a mix from every collection, not the first collection */ bitmaps: {}, blurs: {}, buffers: {}, vids: {}, thumbs: {},
       names: opt.title || 'Our Wedding', date: opt.date || '', studio: opt.studio || '', length: 30, endCard: true, tracks: [], track: null,
       texts: [], stks: [], filter: 'none', adj: {}, fcss: 'none', t: 0, undo: [], redo: [], group: 'all' };
     S.T = TEMPLATES[S.tid];
@@ -1452,6 +1470,7 @@
       S.tracks = r[0].tracks || []; S.bitmaps = r[1];
       S.track = S.tracks.filter(function (t) { return t.id === S.T.music; })[0] || S.tracks[0] || null;
       S.photos = S.photos.filter(function (p) { return S.bitmaps[p.id]; });
+      S.firstIds = S.photos.map(function (p) { return p.id; }); S.photosFor = S.firstIds.join(',');   // step 136
       if (!S.photos.length) { loadMsg.textContent = 'The photos could not be loaded. Check the internet and try again.'; return; }
       if (opt.style && TEMPLATES[opt.style]) { pickStyle(opt.style); openEditor(); } else showInspo();
     }).catch(function (e) { loadMsg.textContent = 'Something went wrong: ' + (e && e.message || e); });
@@ -1474,6 +1493,7 @@
   }
   window.PGReel = { setFaces: function (f) { if (S) { S.opt.faces = f; seek(S.t || 0); } }, back: back, open: open, close: close, styles: ORDER, addStyle: addStyle,
     frame: function (t) { if (S) draw(S.canvas.getContext('2d'), curPlan(), t); return S ? curPlan().dur : 0; },  // used by tests
+    forOf: function (k) { return (TEMPLATES[k] || {}).forWhat || []; }, photoIds: function () { return S ? S.photos.map(function (p) { return p.id; }) : []; },   // used by tests (step 136)
     setStyle: function (k) { if (S && TEMPLATES[k]) { if (S.view === 'edit' && S.P) applyStyle(k); else pickStyle(k); } },
     state: function () { return S ? { frame: JSON.parse(JSON.stringify(S.frame || {})), frameSel: S.frameSel || null, tx: S.tx || {}, names: S.names, date: S.date, textHits: (S.textHits || []).slice(), t: S.t, fxOff: S.fxOff || {}, sound: !!S.inspoSound, soundPlaying: !!S.inspoAud, segs: S.P ? S.P.segs.map(function (g) { return { type: g.type, layout: g.layout, ids: (g.ids || []).slice(), start: g.start, dur: g.dur }; }) : [], view: S.view, style: S.tid, track: S.track, own: !!(S.buffers && S.buffers.own), dur: S.P ? S.P.dur : 0, shots: S.P ? S.P.shots : 0, texts: (S.texts || []).length, stks: (S.stks || []).length, textItems: JSON.parse(JSON.stringify(S.texts || [])), stickerItems: JSON.parse(JSON.stringify(S.stks || [])), filter: S.filter, undo: (S.undo || []).length } : null; } };
 })();

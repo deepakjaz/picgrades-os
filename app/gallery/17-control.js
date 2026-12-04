@@ -272,6 +272,12 @@
     if (window.PGHubEditor) return () => PGHubEditor.open({ from: id });
     return null;
   }
+  // step 136: the template the Hub uses now, when the template editor can open it (Quick settings)
+  function quickId() {
+    if (!window.PGTemplateEditor || !window.PGLayout) return '';
+    const cb = GALLERY.layout === 'custom' && GALLERY.custom && GALLERY.custom.base, id = cb || GALLERY.layout, l = id && PGLayout.find(id);
+    return l && l.story && PGTemplateEditor.handles(l.story) ? id : '';
+  }
   function designLayout(id, pvId) {
     const go = designer(id); if (!go) return false;
     fromPanel(pvId); closeSheet(); go(); return true;
@@ -437,7 +443,7 @@
       vid.innerHTML = '<div class="pgcp-pv-livein"></div>'; const inner = vid.firstChild; wait.hidden = true;
       if (dev === 'phone') { inner.style.width = '100%'; inner.style.zoom = ''; } else { inner.style.width = W + 'px'; inner.style.zoom = String((phone.clientWidth || W) / W); }
       const l = liveDoc(state.layout);
-      try { live = PGTune.mount(l.story, inner, ownData() || DEMO, () => {}, { mode: dev === 'phone' ? 'p' : 'l', width: () => (dev === 'phone' ? (vid.clientWidth || W) : W), scroller: vid, doc: l.canvas, tune: {} }); }
+      try { live = PGTune.mount(l.story, inner, ownData() || DEMO, () => {}, { mode: dev === 'phone' ? 'p' : 'l', width: () => (dev === 'phone' ? (vid.clientWidth || W) : W), height: () => (dev === 'phone' ? vid.clientHeight : 760), scroller: vid,   /* step 136: laptop preview is 1200 × 760, zoomed — the template fills it (a black band was left under it) */ doc: l.canvas, tune: {} }); }
       catch (e) { console.warn('preview', e); }
     }
     const CLIPDEV = { phone: [390, 844], laptop: [1200, 760] };
@@ -703,6 +709,15 @@
         const gl = h('button', 'pgcp-glance', '<span>Dashboard</span><b>' + allN.toLocaleString('en-IN') + ' photos · ' + evN.toLocaleString('en-IN') + ' events</b><em>Open ›</em>'); gl.type = 'button';
         gl.addEventListener('click', () => { close(); setTimeout(() => PGDashboard.open({ fromSettings: true }), 230); });
         wrap.appendChild(gl);
+      }
+      // step 136 (Deepak, 4 Dec): Quick settings — the current Hub template's editor, straight at Colours, Photos, Words or Layers
+      // (before: Settings › Hub layout › the template › Try your photos › Look)
+      const qid = quickId(); if (qid && ROLE !== 'guest') {
+        const qs = h('div', 'pgcp-quick', '<span class="pgcp-quick-t">Quick settings</span><div class="pgcp-quick-row">' +
+          [['look', 'Colours'], ['photos', 'Photos'], ['words', 'Words'], ['layers', 'Layers']].map(([k, n]) => '<button type="button" data-quick="' + k + '">' + n + '</button>').join('') + '</div>');
+        qs.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.quick; window.pgEditorBack = () => open(); close();
+          setTimeout(() => { if (PGTemplateEditor.open(qid) !== false) PGTemplateEditor.tab(k); }, 230); }));
+        wrap.appendChild(qs);
       }
       if (ROLE !== 'demo' && !GALLERY.isStudio) wrap.appendChild(publishStrip());
       if (window.PGPlan && PGPlan.line()) wrap.appendChild(PGPlan.line());   // step 65d: free trial / free basic gallery
