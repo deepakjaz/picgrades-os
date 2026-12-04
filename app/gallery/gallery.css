@@ -4054,3 +4054,5 @@ html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
 .pgpub-warn b{display:block;font-weight:600;margin-bottom:4px}.pgpub-warn p{margin:0 0 10px}.pgpub-warn div{display:flex;flex-wrap:wrap;gap:6px}
 .pgpub-warn button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--bg-box);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
 .pgpub-warn .pgpub-wgo{background:var(--ink);color:var(--bg-cream,#fff);border-color:transparent}
+/* step 149: Colour Splash is only dark — no light/dark button in the top bar */
+body.pg-only-dark #pgModeBtn{display:none!important}
