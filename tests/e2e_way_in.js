@@ -54,7 +54,8 @@ const srv = http.createServer((req, res) => {
       await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
       await pg.goto('http://127.0.0.1:8980/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 }); await pg.waitForTimeout(400);
       ok(await pg.isVisible('#pgModeBtn') === want, id + (want ? ': the light/dark button is there' : ' (Colour Splash, Only Dark): no light/dark button'));
-      if (!want) { const c = await pg.evaluate(() => getComputedStyle(document.querySelector('.tkg-nav-item:not(.active)')).color); ok(/255, 255, 255/.test(c), 'Colour Splash: the bottom bar icons are white (' + c + ')'); if (process.env.SHOT) await pg.screenshot({ path: '/tmp/g7_nav.jpg', type: 'jpeg', quality: 55 }); }
+      if (!want) { const c = await pg.evaluate(() => getComputedStyle(document.querySelector('.tkg-nav-item:not(.active)')).color); ok(/255, 255, 255/.test(c), 'Colour Splash: the bottom bar icons are white (' + c + ')'); if (process.env.SHOT) await pg.screenshot({ path: '/tmp/g7_nav.jpg', type: 'jpeg', quality: 55 });
+        await pg.evaluate(() => PGMenu.open()); await pg.waitForTimeout(300); ok(!/Light mode|Dark mode/.test(await pg.evaluate(() => (document.querySelector('.pgmenu') || {}).innerText || '')), 'Colour Splash: the menu has no Light / Dark mode either'); }
       await pg.close();
     }
   } catch (e) { ok(false, 'test crashed: ' + e.message); }

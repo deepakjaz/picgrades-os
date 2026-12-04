@@ -39,7 +39,7 @@
     const inst = document.getElementById('pghInstall');
     if (on('install') && inst && !inst.classList.contains('hidden')) L.push([IC.install, 'Install the app', () => document.getElementById('pghInstallBtn').click()]);
     const dark = document.documentElement.getAttribute('data-tkg-theme') === 'dark';
-    L.push([IC.mode, dark ? 'Light mode' : 'Dark mode', () => document.getElementById('pgModeBtn').click()]);
+    if (!document.body.classList.contains('pg-only-dark')) L.push([IC.mode, dark ? 'Light mode' : 'Dark mode', () => document.getElementById('pgModeBtn').click()]);   // step 150: not on an Only Dark Hub
     const gear = document.querySelector('.tkg-nav-item[data-nav="studio"]');
     if (gear && getComputedStyle(gear).display !== 'none' && !document.body.classList.contains('pg-nav4')) { L.push(['h', 'Manage']); L.push([navIcon('studio'), 'Control Panel', () => gear.click()]); }
     // step 65d: the couple / photographer: the plan, and the way to upgrade (never shown to guests)
