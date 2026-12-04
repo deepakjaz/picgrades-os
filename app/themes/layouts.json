@@ -13029,7 +13029,8 @@
     },
     {
       "id": "tpl-nt-g7",
-      "name": "Colour Splash",
+      "name": "Colour Splash (Only Dark)",
+      "onlyDark": true,
       "story": "nt-g7",
       "group": "story",
       "blocks": [],

@@ -217,7 +217,8 @@
         '<label class="pgne-field' + (x.key === E.focusKey ? ' on' : '') + '">' + (x.button ? '<span>Button</span>' : '') + (String(x.text).length > 40 ? '<textarea rows="2" maxlength="120" data-tx="' + esc(x.key) + '" placeholder="' + esc(x.text) + '">' + esc(tx[x.key] || '') + '</textarea>' : '<input type="text" maxlength="120" data-tx="' + esc(x.key) + '" placeholder="' + esc(x.text) + '" value="' + esc(tx[x.key] || '') + '">') + '</label>').join('');
     } else if (E.tab === 'look') {
       const mode = E.dark ? 'dark' : 'light', own = (t.colors || {})[mode] || {};
-      html = '<div class="pgne-group"><h4>Light or dark</h4><p class="pgne-note">Guests on dark mode see the dark colours.</p>' + segNt('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) + '</div>' +
+      html = (E.l && E.l.onlyDark ? '<div class="pgne-group"><h4>Only dark</h4><p class="pgne-note">This template is made only in dark, so guests don’t get a light / dark button.</p></div>'   // step 149
+        : '<div class="pgne-group"><h4>Light or dark</h4><p class="pgne-note">Guests on dark mode see the dark colours.</p>' + segNt('dark', mode, [['light', 'Light'], ['dark', 'Dark']]) + '</div>') +
         '<div class="pgne-group"><h4>Colours (' + (E.dark ? 'dark' : 'light') + ')</h4><p class="pgne-note">Tap a colour to choose your own. Nothing changes until you tap “Use this colour”.</p><div class="pgne-cols">' +
         PGTune.colors(E.kind, E.dark, E.l.canvas).map(c => '<div class="pgne-col"><button type="button" class="pgne-sw" data-pick="' + c.k + '" style="background:' + esc(own[c.k] || c.value) + '" aria-label="Choose the ' + esc(c.name) + ' colour"></button><span>' + esc(c.name) + '<small>' + (own[c.k] ? 'Your colour' : 'Original') + '</small></span>' +
           (own[c.k] ? '<button type="button" class="pgne-mini" data-uncol="' + c.k + '">Reset</button>' : '') + '</div>').join('') + '</div>' +

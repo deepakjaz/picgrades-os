@@ -47,6 +47,15 @@ const srv = http.createServer((req, res) => {
     const ids = call('getGallery', { g: G, coupleKey: ck }).gallery.events[0].photos.map(p => p.id);
     call('addNote', { g: G, photoId: ids[0], device: 'devwayin00001', name: 'Meera', text: 'So happy for you two!' });
     for (const id of ['v1r', 'g1']) { const r = await scan(id); ok(/So happy for you two!/.test(r.txt) && !FAKE.test(r.txt), id + ': shows the real blessing'); }
+    // step 149: Colour Splash is made only in dark — no light/dark button in the top bar; other templates keep it
+    for (const [id, want] of [['g7', false], ['v1r', true]]) {
+      call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-' + id });
+      const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(id + ': ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/jpeg', body: bytesOf(1) })); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8980/g/' + G); await pg.waitForSelector('iframe.pg-nt-frame', { timeout: 15000 }); await pg.waitForTimeout(400);
+      ok(await pg.isVisible('#pgModeBtn') === want, id + (want ? ': the light/dark button is there' : ' (Colour Splash, Only Dark): no light/dark button'));
+      await pg.close();
+    }
   } catch (e) { ok(false, 'test crashed: ' + e.message); }
   ok(!errors.length, 'page errors: ' + JSON.stringify(errors.slice(0, 3)));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);

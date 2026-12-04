@@ -354,6 +354,7 @@
   pgAfter('switchView', v => { if (v !== 'hub') storyStop(); else if (cur && cur.story && !storyOn) render(); });
 
   function render() {
+    document.body.classList.toggle('pg-only-dark', onlyDarkNow());   // step 149
     const view = $('view-hub'); if (!view || typeof GALLERY === 'undefined' || !GALLERY) return;
     if (cur && cur.story && !GALLERY.isStudio) { if (document.body.dataset.view && document.body.dataset.view !== 'hub') return; if (storyRender(view, cur.story)) return; }
     storyStop();
@@ -399,6 +400,8 @@
       host.appendChild(el); return true;
     } finally { SCR_FOR = null; }
   }
+  // step 149: a template made only in dark (Colour Splash) — the light/dark button leaves the top bar while it is the Hub
+  const onlyDarkNow = () => { const id = cur ? cur.id : ''; const l = id && LAYOUTS.find(x => x.id === id); return !!(l && l.onlyDark); };
   window.PGLayout = { ready, card, list: () => LAYOUTS.slice(), current: () => (cur ? cur.id : ''), render, build, plan: (l, scr) => { SCR_FOR = scr; try { return plan(l, scr, data()); } finally { SCR_FOR = null; } },
     SCREEN, sizeOf, act: (a, x) => storyAct(a, x), data: () => data(), find: id => LAYOUTS.find(l => l.id === id) || null, refresh: () => { cur = choose(); render(); },
     apply: id => { const G = typeof GALLERY !== 'undefined' && GALLERY ? GALLERY : {}; const l = id === 'custom' ? (G.custom && (G.custom.story || (G.custom.blocks && G.custom.blocks.length)) ? customOf(G.custom) : null) : LAYOUTS.find(x => x.id === id) || null; if (id && !l) return false; cur = l; render(); return true; },
