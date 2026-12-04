@@ -96,7 +96,7 @@ const srv = http.createServer((req, res) => {
 
   // 2b. the server is slow / fails twice → Try again shows and works
   pg = await browser.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push(e.message));
-  await pg.goto(COUPLE); await boot(pg);
+  await pg.goto(COUPLE); await boot(pg); await pg.waitForFunction(() => window.PGAccess && PGAccess.alertDone, null, { timeout: 10000 });   // step 139's "link is full" check has run
   let fail = 2;
   await pg.route('**/api', r => { const b = r.request().postData() || ''; if (fail > 0 && /inviteList/.test(b)) { fail--; return r.abort(); } return r.continue(); });
   await pg.evaluate(() => PGAccess.open()); await pg.waitForSelector('[data-retry]', { timeout: 10000 });

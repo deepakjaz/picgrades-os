@@ -174,10 +174,11 @@
   // Once per visit: if someone could not join a link, a note at the bottom says so; "See" opens Who can see.
   let warned = false;
   function fullAlert() {
-    if (warned || typeof GALLERY === 'undefined' || !GALLERY || GALLERY.isStudio || GALLERY.demo || !window.PGControl) return;
-    const role = PGControl.role(); if (['couple', 'photographer', 'picgrades'].indexOf(role) < 0) return;
+    const done = () => { window.PGAccess.alertDone = true; };   // tests wait for this one check before they touch the server
+    if (warned || typeof GALLERY === 'undefined' || !GALLERY || GALLERY.isStudio || GALLERY.demo || !window.PGControl) return done();
+    const role = PGControl.role(); if (['couple', 'photographer', 'picgrades'].indexOf(role) < 0) return done();
     warned = true;
-    pgApi('inviteList').then(r => {
+    pgApi('inviteList').finally(done).then(r => {
       const full = (r.links || []).filter(l => l.status === 'on' && l.turned > 0); if (!full.length || document.querySelector('.pgac-alert')) return;
       const n = full.reduce((t, l) => t + l.turned, 0), a = document.createElement('div'); a.className = 'pgac-alert'; a.setAttribute('role', 'status');
       a.innerHTML = '<p><b>' + (full.length === 1 ? 'Your “' + esc(full[0].name) + '” link is full' : full.length + ' invite links are full') + '</b>' + n + (n === 1 ? ' person' : ' people') + ' could not join. Make the link bigger or make a new one.</p><button type="button" data-see>See</button><button type="button" data-x aria-label="Close">✕</button>';
