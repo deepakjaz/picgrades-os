@@ -1512,7 +1512,7 @@ var GALLERY_COLUMNS = ['galleryId', 'orderId', 'companyName', 'title', 'eventDat
   'photoCount', 'rootCount', 'status', 'createdAt', 'updatedAt', 'createdBy',
   'facesFileId', 'facesStatus', 'faceCount', 'facesPhotos', 'facesAt', 'sentAt', 'sentTo', 'publishedAt', 'publishedBy',
   'coupleKey', 'thanksNote', 'guestFolderId', 'portfolio',
-  'features', 'allowed', 'theme', 'layout', 'pages', 'demo', 'photographer', 'credit', 'custom', 'storyPicks', 'guestPhotos', 'plan', 'trialEnds', 'trialMail', 'slug', 'hubVersions', 'timeGroups', 'logo', 'couplePhotos', 'films', 'advanced'];   // logo (step 99d): the couple's own logo picture, a small data URL (PNG / WebP / JPEG, made at most 256 px on the phone)   // hubVersions (step 76): the couple's own version of each Hub layout they designed, JSON { layoutId: custom }   // slug (step 67): the wedding's own address, couple's names first — anika-rohan.picgrades.in   // trialMail (step 65d): 'warned' / 'ended' — the trial emails already sent   // plan / trialEnds (step 65b): a self-made wedding starts a 30-day trial   // guestPhotos (step 63b): 'findme' = guests see photos only after Find me · '' / 'open' = open gallery   // storyPicks: photos the couple / photographer chose for the story (JSON, step 56)   // custom: the wedding's own Hub from the Hub editor (JSON, step 44)
+  'features', 'allowed', 'theme', 'layout', 'pages', 'demo', 'photographer', 'credit', 'custom', 'storyPicks', 'guestPhotos', 'plan', 'trialEnds', 'trialMail', 'slug', 'hubVersions', 'timeGroups', 'logo', 'couplePhotos', 'films', 'advanced', 'bigPhotos'];   // bigPhotos (step 144): photos over 2048 px or 2 MB found when the folder was read   // logo (step 99d): the couple's own logo picture, a small data URL (PNG / WebP / JPEG, made at most 256 px on the phone)   // hubVersions (step 76): the couple's own version of each Hub layout they designed, JSON { layoutId: custom }   // slug (step 67): the wedding's own address, couple's names first — anika-rohan.picgrades.in   // trialMail (step 65d): 'warned' / 'ended' — the trial emails already sent   // plan / trialEnds (step 65b): a self-made wedding starts a 30-day trial   // guestPhotos (step 63b): 'findme' = guests see photos only after Find me · '' / 'open' = open gallery   // storyPicks: photos the couple / photographer chose for the story (JSON, step 56)   // custom: the wedding's own Hub from the Hub editor (JSON, step 44)
    // photographer: who photographed this wedding (JSON, step 42); credit: 'off' hides PicGrades' name
    // demo: 'yes' = a demo wedding where anyone can try the Control Panel (changes stay on their phone, step 39)
    // theme / layout: the wedding's look ('' = the original look); pages: style of each page, e.g. {"event":"collage"} (step 36) — all chosen in the app's Control Panel
@@ -1548,18 +1548,23 @@ function isImage_(f) { return /^image\/(jpeg|png|webp|gif)$/i.test(f.getMimeType
 
 // Drive's imageMediaMetadata.time is the camera capture time. createdTime is requested for
 // diagnostics only: an upload time is not a trustworthy substitute for when a photo was taken.
-function driveCaptureTimes_(folderId) {
+// Step 144: a photo is "big" when it is over 2048 px on its long side or over 2 MB: then the wedding's web copies are made by
+// themselves (Prepare on server) and Publish warns while they are not ready. Smaller photos already load fast.
+var BIG_PX = 2048, BIG_BYTES = 2 * 1024 * 1024;
+function driveCaptureTimes_(folderId, big) {
   var out = {}, page = '', url, response, data;
   try {
     var headers = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
     do {
       url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("'" + folderId + "' in parents and trashed=false") +
-        '&fields=' + encodeURIComponent('nextPageToken,files(id,imageMediaMetadata/time,createdTime)') +
+        '&fields=' + encodeURIComponent('nextPageToken,files(id,imageMediaMetadata/time,imageMediaMetadata/width,imageMediaMetadata/height,size,createdTime)') +
         '&pageSize=1000' + (page ? '&pageToken=' + encodeURIComponent(page) : '');
       response = UrlFetchApp.fetch(url, { method: 'get', headers: headers, muteHttpExceptions: true });
       if (!response || response.getResponseCode() < 200 || response.getResponseCode() >= 300) break;
       data = JSON.parse(response.getContentText() || '{}');
+      out.__api = 1;   // step 144: sizes came with this list (no getSize() per photo)
       (data.files || []).forEach(function (f) {
+        var md = f.imageMediaMetadata || {}; if (big && (Math.max(Number(md.width) || 0, Number(md.height) || 0) > BIG_PX || Number(f.size) > BIG_BYTES)) big[f.id] = 1;   // step 144
         var t = f.imageMediaMetadata && f.imageMediaMetadata.time;
         var m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(String(t || ''));
         if (m) out[f.id] = m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5];
@@ -1570,13 +1575,14 @@ function driveCaptureTimes_(folderId) {
   return out;
 }
 
-function listImages_(folder, withTimes) {   // withTimes (step 80): read each photo's capture time (one Drive call per folder) — used by T1 groups and T2 'at this time'
-  var out = [], it = folder.getFiles(), times = withTimes ? driveCaptureTimes_(folder.getId()) : {};
+function listImages_(folder, withTimes, big) {   // withTimes (step 80): read each photo's capture time (one Drive call per folder) — used by T1 groups and T2 'at this time'
+  var out = [], it = folder.getFiles(), times = withTimes ? driveCaptureTimes_(folder.getId(), big) : {};   // big (step 144): ids of photos over 2048 px / 2 MB
   while (it.hasNext()) {
     var f = it.next();
     if (isImage_(f) && !f.isTrashed()) {
       var photo = { id: f.getId(), name: f.getName() };
       if (times[photo.id]) photo.t = times[photo.id];
+      if (big && withTimes && !times.__api && !big[photo.id]) { try { if (f.getSize() > BIG_BYTES) big[photo.id] = 1; } catch (e) {} }   // the list call failed: ask each photo
       out.push(photo);
     }
   }
@@ -1645,18 +1651,18 @@ function scanWeddingFolder_(folderId, savedNames) {
   if (access !== 'ANYONE_WITH_LINK' && access !== 'ANYONE') {
     throw new Error('The folder is not shared publicly yet. In Drive: Share → General access → "Anyone with the link" → Viewer.');
   }
-  var events = [], root = [], portfolio = [], subs = folder.getFolders();
+  var events = [], root = [], portfolio = [], subs = folder.getFolders(), big = {};
   while (subs.hasNext()) {
     var sf = subs.next();
     if (sf.isTrashed() || sf.getName() === GUEST_FOLDER_NAME || sf.getName() === POSTS_FOLDER_NAME) continue; // guest uploads are shown only after approval
-    var photos = listImages_(sf, !PORTFOLIO_FOLDER_RE.test(sf.getName().replace(/\s+/g, '_')));   // step 81: every event photo carries its time (not the portfolio)
+    var photos = listImages_(sf, !PORTFOLIO_FOLDER_RE.test(sf.getName().replace(/\s+/g, '_')), big);   // step 81: every event photo carries its time (not the portfolio)
     if (ROOT_FOLDER_RE.test(sf.getName().replace(/\s+/g, '_'))) { root = photos; continue; }
     if (PORTFOLIO_FOLDER_RE.test(sf.getName().replace(/\s+/g, '_'))) { portfolio = photos; continue; }   // the photographer's picks for their portfolio
     if (photos.length) events.push({ name: cleanEventName_(sf.getName()), folder: sf.getName(), photos: photos });
   }
   // step 80: loose photos are grouped by photo time only when the photographer made no event folders;
   // otherwise the loose photos stay one 'Highlights' event, exactly as before
-  var noFolders = !events.length, loose = listImages_(folder, true), timeGroups = noFolders ? makeTimeGroups_(loose, savedNames || {}) : [];
+  var noFolders = !events.length, loose = listImages_(folder, true, big), timeGroups = noFolders ? makeTimeGroups_(loose, savedNames || {}) : [];
   var timed = {};
   timeGroups.forEach(function (g) {
     g.photos.forEach(function (ph) { timed[ph.id] = true; });
@@ -1671,7 +1677,7 @@ function scanWeddingFolder_(folderId, savedNames) {
   });
   var count = events.reduce(function (t, e) { return t + e.photos.length; }, 0) + root.length;
   if (!count) throw new Error('No photos found. Put JPG/PNG photos in event folders (Haldi, Wedding…) inside the shared folder.');
-  return { folderName: folder.getName(), events: events, timeGroups: timeGroups, root: root, portfolio: portfolio, photoCount: count };
+  return { folderName: folder.getName(), events: events, timeGroups: timeGroups, root: root, portfolio: portfolio, photoCount: count, bigCount: Object.keys(big).length };
 }
 
 function manifestFolder_() {
@@ -1729,7 +1735,7 @@ function makeGallery_(p, user, opts) {
     var row = {
       orderId: o.orderId, companyName: o.companyName, title: title, eventDate: eventDate, folderId: folderId,
       folderUrl: 'https://drive.google.com/drive/folders/' + folderId, manifestFileId: fileId,
-      photoCount: scan.photoCount, rootCount: scan.root.length, status: existing ? (existing.status || 'Published') : 'Draft', updatedAt: fmt_(new Date())   // step 62b: new = Draft
+      photoCount: scan.photoCount, rootCount: scan.root.length, bigPhotos: scan.bigCount || 0, status: existing ? (existing.status || 'Published') : 'Draft', updatedAt: fmt_(new Date())   // step 62b: new = Draft
     };
     var gid;
     if (existing) { gid = existing.galleryId; updateRowByNumber_('Galleries', existing._row, row); }
@@ -1743,6 +1749,7 @@ function makeGallery_(p, user, opts) {
       if (missing) updateRowByNumber_('Galleries', existing._row, { facesStatus: 'Needs update' });
     }
     cacheRemoveBig_('gal:' + gid); dropSummary_(gid);
+    if (scan.bigCount) { try { prepAutoStart_(gid); } catch (e) {} }   // step 144: big photos → the web copies start being made by themselves
     if (o._row) updateRowByNumber_('Orders', o._row, { galleryLink: gid });
     return { galleryId: gid, status: row.status, photoCount: scan.photoCount, rootCount: scan.root.length,
       events: scan.events.map(function (e) { return { name: e.name, count: e.photos.length }; }) };
@@ -1814,6 +1821,7 @@ function getGallery_(p) {
   var visibleWebMap = {}, allWebMap = webMapLoad_(g), visiblePrepPhotos = prepCollectPhotos_(m);
   visiblePrepPhotos.forEach(function (ph) { if (allWebMap[ph.id]) visibleWebMap[ph.id] = allWebMap[ph.id]; });
   m.webMap = visibleWebMap;
+  if (privileged_(g, p)) { var allPrep = prepCollectPhotos_(loadManifest_(g, true)); m.prep = { big: Number(g.bigPhotos || 0), total: allPrep.length, done: allPrep.filter(function (ph) { return allWebMap[ph.id]; }).length, running: !!((prepLoadServerStates_()[g.galleryId] || {}).running) }; }   // step 144: Publish warns while big photos are not ready
   return { gallery: m };
 }
 
@@ -4316,6 +4324,19 @@ function prepServerStart_(p) {
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : 'Could not start server mode' };
   }
+}
+
+/** Step 144: start Prepare on server for a wedding by itself (its folder has big photos). Nothing to do → nothing starts. */
+function prepAutoStart_(galleryId) {
+  var g = findGallery_(galleryId); if (!g) return false;
+  var photos = prepCollectPhotos_(loadManifest_(g, true)), webMap = webMapLoad_(g);
+  var skippedIds = Array.isArray(webMap.__skippedIds) ? webMap.__skippedIds : [];
+  if (!photos.some(function (ph) { return !webMap[ph.id] && skippedIds.indexOf(ph.id) === -1; })) return false;
+  var states = prepLoadServerStates_(), was = states[g.galleryId] || {};
+  if (was.running) return true;
+  states[g.galleryId] = { running: true, startedAt: new Date().toISOString(), skipped: was.skipped || [], skippedCount: Number(was.skippedCount || 0), emailedDone: false, auto: true };
+  prepSaveServerStates_(states); prepEnsureTrigger_();
+  return true;
 }
 
 function prepSendCompletionEmailOnce_(g, stateEntry, totalCount, doneCount) {

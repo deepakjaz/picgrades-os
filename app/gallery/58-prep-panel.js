@@ -59,7 +59,8 @@
       '.pg-prep-err{margin:8px 0 0;font-size:14px;color:#b91c1c;}',
       '.pg-prep-skipped{margin-top:12px;padding:10px 12px;background:var(--bg-box,#fef2f2);border:1px solid var(--border-hairline,#fecaca);border-radius:8px;font-size:13px;color:var(--ink,#7f1d1d);}',
       '.pg-prep-skipped ul{margin:6px 0 0;padding-left:18px;}',
-      '@media (max-width:480px){.pg-prep-actions{flex-direction:column;}.pg-prep-btn{width:100%;}}'
+      '@media (max-width:480px){.pg-prep-actions{flex-direction:column;}.pg-prep-btn{width:100%;}}',
+      '.pg-prep-why{margin:4px 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#0f766e 10%,transparent);font-size:13.5px;line-height:1.5;}.pg-prep-why b{display:block;font-size:15px;margin-bottom:4px;}.pg-prep-why p{margin:0 0 6px;}.pg-prep-auto{font-weight:600;}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -87,6 +88,13 @@
     heading.className = 'pg-prep-title';
     heading.textContent = 'Prepare photos for the gallery';
 
+    // step 144: why preparing matters (shown to the couple and the photographer)
+    var why = document.createElement('div');
+    why.className = 'pg-prep-why';
+    var big = (global.GALLERY && global.GALLERY.prep && global.GALLERY.prep.big) || 0;
+    why.innerHTML = '<b>Make your gallery fast for every guest</b><p>' + (big ? big + ' of your photos are big (over 2048 px or 2 MB). ' : '') +
+      'PicGrades makes a light 2048 px web copy of each photo: guests see your photos instantly on any phone, even when hundreds open the link at once, and their downloads are the web copy. Your originals stay untouched — you can always download Full size.</p>' +
+      (big ? '<p class="pg-prep-auto">We started this for you when we read your folder. You can close the app; it keeps going.</p>' : '');
     var statusText = document.createElement('p');
     statusText.className = 'pg-prep-status';
     statusText.textContent = 'Checking photos...';
@@ -142,6 +150,8 @@
     skippedBox.style.display = 'none';
 
     card.appendChild(heading);
+
+    card.appendChild(why);
     card.appendChild(statusText);
     card.appendChild(progressWrap);
     card.appendChild(actionsRow);
