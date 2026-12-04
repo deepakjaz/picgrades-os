@@ -40,19 +40,23 @@ const srv = http.createServer((req, res) => {
       const ph = (id, x, s) => ({ id: 'p' + x, t: 'photo', p: { x: 0, y: x * 260, w: 390, h: 240 }, src: { k: 'id', id }, s: s || {} });
       PGCanvas.render(box, { name: 't', sections: [{ id: 'a', h: { p: 800 }, els: [ph(ids[0], 0), ph(ids[1], 1), ph(ids[0], 2, { fx: 20, fy: 20 })] }] }, PGLayout.storyData(), () => {}, { scroller: host });
       await new Promise(r => setTimeout(r, 1500));
-      const pos = k => box.querySelector('[data-el="p' + k + '"] img').style.objectPosition;
-      const out = [pos(0), pos(1), pos(2)];
-      // a card changes its photo: the new one is centred too
-      const im = box.querySelector('[data-el="p0"] img'); im.src = im.src.replace(ids[0], ids[1]); im.dataset.photo = ids[1]; await new Promise(r => setTimeout(r, 900)); out.push(im.style.objectPosition);
+      // step 147: checked by where the face really is in the frame (top and bottom of the face inside it), not by fixed numbers
+      const inView = (im, f) => { const bw = im.clientWidth, bh = im.clientHeight, sc = Math.max(bw / im.naturalWidth, bh / im.naturalHeight), W = im.naturalWidth * sc, H = im.naturalHeight * sc;
+        const [px, py] = (im.style.objectPosition || '50% 50%').split(' ').map(v => parseFloat(v) / 100), ox = (W - bw) * px, oy = (H - bh) * py;
+        return f[0] * W - ox >= -1 && (f[0] + f[2]) * W - ox <= bw + 1 && f[1] * H - oy >= -1 && (f[1] + f[3]) * H - oy <= bh + 1 ? 'in' : 'out ' + im.style.objectPosition; };
+      const im0 = () => box.querySelector('[data-el="p0"] img'), im1 = box.querySelector('[data-el="p1"] img');
+      const out = [inView(im0(), window.pgFaceBoxes[ids[0]][0]), inView(im1, window.pgFaceBoxes[ids[1]][0]), box.querySelector('[data-el="p2"] img').style.objectPosition];
+      // a card changes its photo: the new one is framed for its own face too
+      const im = im0(); im.src = im.src.replace(ids[0], ids[1]); im.dataset.photo = ids[1]; await new Promise(r => setTimeout(r, 900)); out.push(inView(im, window.pgFaceBoxes[ids[1]][0]));
       host.remove(); return out;
     }, ids);
-    ok(res[0] === '80% 16%', 'a photo nobody framed is centred on the biggest face (' + res[0] + ')');
-    ok(res[1] === '20% 76%', 'another photo follows its own face (' + res[1] + ')');
+    ok(res[0] === 'in', 'a photo nobody framed keeps the biggest face in the frame (' + res[0] + ')');
+    ok(res[1] === 'in', 'another photo follows its own face (' + res[1] + ')');
     ok(res[2] === '20% 20%', 'a photo framed by hand keeps its framing (' + res[2] + ')');
     const cp = await pg.evaluate(ids => { const keep = [GALLERY.story, GALLERY.couplePhotos]; GALLERY.story = Object.assign({}, GALLERY.story, { cover: [], bride: '', groom: '' }); GALLERY.couplePhotos = { bride: [ids[0]], groom: [ids[1]], both: [] };
       const D = PGLayout.storyData(); GALLERY.story = keep[0]; GALLERY.couplePhotos = keep[1]; return { b: D.couple && D.couple.bride, g: D.couple && D.couple.groom, c: D.cover }; }, ids);
     ok(cp.b === ids[0] && cp.g === ids[1] && cp.c[0] === ids[0], 'no couple picks: the tagged bride / groom photos fill the couple\'s spots and the cover');
-    ok(res[3] === '20% 76%', 'when a card changes its photo, the new one is centred on its face too (' + res[3] + ')');
+    ok(res[3] === 'in', 'when a card changes its photo, the new one is framed on its face too (' + res[3] + ')');
   } catch (e) { console.error(e); fails++; }
   console.log('page errors: ' + JSON.stringify(errors));
   ok(!errors.length, 'no page errors');

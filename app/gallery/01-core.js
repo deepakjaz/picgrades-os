@@ -122,6 +122,7 @@ function buildRootSet() {
   if (!list.length) list = (GALLERY.events || []).map(e => e.photos[0]).filter(Boolean).slice(0, 12);
   return list.map((p, i) => pgMoment(p, 'Root Moment', i + 1, list.length));
 }
+window.pgMomentsRefresh = () => { ROOT_SET = buildRootSet(); renderMoments(); };   // step 145
 function useSet(name) {
   CURRENT_SET = name;
   const ev = (GALLERY.personal || []).concat(GALLERY.events).find(e => e.name === name) || GALLERY.events[0];
