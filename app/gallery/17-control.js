@@ -583,6 +583,58 @@
     photographer: '<path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.3" r="3.3"/>'
   };
   const icon = (k, c) => '<i class="pgcp-ic" style="background:' + c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg></i>';
+  // step 138: Videos — the wedding's films for the Hub's film card: paste a link (YouTube, Shorts, Google Drive) or add a guest's video
+  // from Root Moment; each one on or off, in order or shuffled; one master switch. Same list as Try your photos › More › Your videos.
+  function videosPane() {
+    const p = h('div', 'pgcp-pane'), MAX = 12;
+    const feat = k => ((GALLERY.features || {})[k] || 'on');
+    const name = f => f.k === 'drive' ? 'Google Drive video' : f.k === 'rm' ? 'Root Moment video' : f.sh ? 'YouTube Short' : 'YouTube video';
+    const setFeat = (k, on, label) => {
+      const before = (GALLERY.features || {})[k]; GALLERY.features = Object.assign({}, GALLERY.features, { [k]: on ? 'on' : 'off' }); if (window.PGFeatures) PGFeatures.paint(); if (window.pgRenderHub) pgRenderHub();
+      return call('coupleFeatures', 'setFeatures', { features: JSON.stringify({ [k]: on ? 'on' : 'off' }) })
+        .then(r => { GALLERY.features = r.features; if (window.PGFeatures) PGFeatures.paint(); showToast(label); paint(); })
+        .catch(err => { GALLERY.features[k] = before; if (window.PGFeatures) PGFeatures.paint(); if (window.pgRenderHub) pgRenderHub(); showToast(err.message); paint(); });
+    };
+    const save = (list, msg) => PGControl.save({ films: JSON.stringify(list) })
+      .then(r => { GALLERY.films = r.films || list; if (window.pgRenderHub) pgRenderHub(); showToast(msg || 'Videos saved'); paint(); })
+      .catch(err => { showToast(err.message || 'Could not save'); paint(); });
+    function paint() {
+      const F = (GALLERY.films || []).slice(), master = feat('films'), locked = master === 'locked';
+      const rmVids = ((GALLERY.guestPosts || []).filter(x => x && x.type === 'video' && x.fileId && !F.some(f => f.id === x.fileId)));
+      p.innerHTML = '<p class="pgcp-note">Your wedding films play in the Hub’s film card. Guests tap it and the videos play full screen, one after another.</p>' +
+        '<div class="pgf-list"><div class="pgf-row' + (locked ? ' locked' : '') + '"><div><b>Play videos in the Hub</b><small>' + (locked ? 'Not included in this wedding’s plan' : 'Off: the film card shows only its photo') + '</small></div><div class="pgf-end"><input type="checkbox" class="pgf-sw" data-vk="films" aria-label="Play videos in the Hub"' + (master === 'on' ? ' checked' : '') + (locked ? ' disabled' : '') + '></div></div>' +
+        '<div class="pgf-row"><div><b>Shuffle</b><small>Play the videos in a new order each time (off: your order)</small></div><div class="pgf-end"><input type="checkbox" class="pgf-sw" data-vk="filmOrder" aria-label="Shuffle the videos"' + (feat('filmOrder') === 'off' ? ' checked' : '') + '></div></div></div>' +
+        '<div class="pgv-h">Your videos (' + F.length + ' of ' + MAX + ')</div>' +
+        (F.length ? '<div class="pgv-list">' + F.map((f, i) => { const th = window.PGFilms ? PGFilms.thumb(f) : '';
+          return '<div class="pgv-row' + (f.off ? ' off' : '') + '"><span class="pgv-th"' + (th ? ' style="background-image:url(\'' + esc(th) + '\')"' : '') + '>' + (th ? '' : '▶') + '</span>' +
+            '<span class="pgv-name"><b>' + name(f) + '</b><small>' + (f.off ? 'Off · guests don’t see it' : 'On') + '</small></span>' +
+            '<span class="pgv-btns"><button type="button" data-vup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-vdown="' + i + '" aria-label="Move down"' + (i < F.length - 1 ? '' : ' disabled') + '>↓</button>' +
+            '<button type="button" data-vdel="' + i + '" aria-label="Remove">✕</button><input type="checkbox" class="pgf-sw" data-von="' + i + '" aria-label="Show ' + name(f) + '"' + (f.off ? '' : ' checked') + '></span></div>'; }).join('') + '</div>'
+          : '<p class="pgcp-note">No videos yet. Paste a link below.</p>') +
+        (F.length < MAX ? '<div class="pgv-h">Add a video</div><div class="pgv-add"><input type="url" inputmode="url" placeholder="YouTube, Shorts or Google Drive link" aria-label="Video link"><button type="button" class="pgv-addbtn">Add</button></div>' +
+          '<p class="pgcp-note">A Google Drive video must be shared as “Anyone with the link can view” (the wedding’s Drive works too).</p>' +
+          (rmVids.length ? '<div class="pgv-h">Guest videos from Root Moment</div><div class="pgv-list">' + rmVids.slice(0, 12).map(x => '<div class="pgv-row"><span class="pgv-th">▶</span><span class="pgv-name"><b>' + esc(x.name || 'A guest') + '</b><small>' + esc(x.caption || 'Video') + '</small></span><span class="pgv-btns"><button type="button" class="pgv-mini" data-vrm="' + esc(x.fileId) + '">Add</button></span></div>').join('') + '</div>' : '') : '') +
+        (F.some(f => !f.off) && master === 'on' ? '<button type="button" class="pgv-mini pgv-try" style="margin-top:12px">Play them, as guests will</button>' : '');
+      p.querySelectorAll('[data-vk]').forEach(sw => sw.addEventListener('change', () => { const k = sw.dataset.vk;
+        if (k === 'films') setFeat('films', sw.checked, sw.checked ? 'Videos are on' : 'Videos are off'); else setFeat('filmOrder', !sw.checked, sw.checked ? 'Shuffle is on' : 'Videos play in your order'); }));
+      const move = (i, d) => { const L = F.slice(), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; save(L, 'Order saved'); };
+      p.querySelectorAll('[data-vup]').forEach(b => b.addEventListener('click', () => move(+b.dataset.vup, -1)));
+      p.querySelectorAll('[data-vdown]').forEach(b => b.addEventListener('click', () => move(+b.dataset.vdown, 1)));
+      p.querySelectorAll('[data-vdel]').forEach(b => b.addEventListener('click', () => { const L = F.slice(); L.splice(+b.dataset.vdel, 1); save(L, 'Video removed'); }));
+      p.querySelectorAll('[data-von]').forEach(sw => sw.addEventListener('change', () => { const L = F.map(f => Object.assign({}, f)), f = L[+sw.dataset.von]; if (sw.checked) delete f.off; else f.off = 1; save(L, sw.checked ? 'Video is on' : 'Video is off'); }));
+      const inp = p.querySelector('.pgv-add input'), add = () => {
+        const v = window.PGCanvas && PGCanvas.videoFromLink(inp.value);
+        if (!v) { showToast('That link is not a YouTube, Shorts or Google Drive video'); return; }
+        if (F.some(f => f.id === v.id)) { inp.value = ''; showToast('That video is already there'); return; }
+        save(F.concat([v]), 'Video added');
+      };
+      if (inp) { p.querySelector('.pgv-addbtn').addEventListener('click', add); inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); }
+      p.querySelectorAll('[data-vrm]').forEach(b => b.addEventListener('click', () => save(F.concat([{ k: 'rm', id: b.dataset.vrm }]), 'Video added')));
+      const tr = p.querySelector('.pgv-try'); if (tr) tr.addEventListener('click', () => PGFilms.open(null, { owner: true }));
+    }
+    paint();
+    return p;
+  }
   function sections() {
     const themes = window.PGTheme ? PGTheme.list() : [], layouts = window.PGLayout ? PGLayout.list() : [];
     const th = themes.find(t => t.id === GALLERY.theme), la = layouts.find(l => l.id === GALLERY.layout);
@@ -592,6 +644,7 @@
       ['Look', [['theme', 'Theme', th ? th.name : 'Original', '#c2410c'], ['layout', 'Hub layout', GALLERY.layout === 'custom' ? 'Our own Hub' : la ? la.name : 'Original', '#7c3aed'], ['pages', 'Page styles', 'Events, photos, notes', '#0e7490']]],
       ['Photos', [['story', 'Story & highlights', (st.wh || []).length ? (st.wh || []).length + ' Wedding Highlights' : 'Choose what guests see first', '#d97706']].concat(
         (['couple', 'photographer', 'picgrades'].indexOf(ROLE) > -1 && !GALLERY.isStudio ? [['prep', 'Prepare photos', 'Make fast web copies for every guest', '#0f766e']] : []),
+        (ROLE !== 'guest' && !GALLERY.isStudio ? [['videos', 'Videos', (GALLERY.films || []).length ? (GALLERY.films || []).filter(f => !f.off).length + ' on' + (((GALLERY.features || {}).films || 'on') === 'on' ? '' : ' · switched off') : 'Your wedding films for the Hub', '#be123c']] : []),   // step 138
         (ROLE !== 'guest' && ROLE !== 'demo' && (GALLERY.timeGroups || []).length ? [['timeGroups', 'Events from photo time', (GALLERY.timeGroups || []).length + ' groups to name', '#b45309']] : []),
         window.PGGate && ROLE !== 'demo' && !GALLERY.isStudio ? [['guests', 'Guest photos', GALLERY.guestPhotos === 'findme' ? 'Only after Find me' : 'Open to everyone', '#15803d']] : [])],
       ['App', [['functions', 'Functions', feats.length ? onN + ' of ' + feats.length + ' on' : '', '#2563eb']]]
@@ -604,7 +657,7 @@
     if (STAFF) groups.push(['Studio', [['photographer', 'Photographer', GALLERY.photographer && GALLERY.photographer.name ? GALLERY.photographer.name : 'Name, Instagram, website', '#57534e']]]);
     return groups;
   }
-  const TITLE = { theme: 'Theme', layout: 'Hub layout', pages: 'Page styles', look: 'Look', story: 'Story & highlights', guests: 'Guest photos', functions: 'Functions', requests: 'Requests', photographer: 'Photographer', found: 'Found with Find me', timeGroups: 'Events from photo time' };
+  const TITLE = { theme: 'Theme', layout: 'Hub layout', pages: 'Page styles', look: 'Look', story: 'Story & highlights', guests: 'Guest photos', functions: 'Functions', requests: 'Requests', photographer: 'Photographer', found: 'Found with Find me', timeGroups: 'Events from photo time', videos: 'Videos' };
   function guestsPane() {
     const p = h('div', 'pgcp-pane');
     p.appendChild(PGGate.choice());
@@ -749,6 +802,7 @@
       if (k === 'requests' && window.PGRules) return PGRules.pane();
       if (k === 'guests' && window.PGGate) return guestsPane();
       if (k === 'found' && window.PGFound) return PGFound.pane();
+      if (k === 'videos') return videosPane();   // step 138
       return funcPane();
     }
     repaint = () => {

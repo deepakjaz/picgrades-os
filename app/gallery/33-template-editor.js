@@ -227,7 +227,7 @@
       const lg = (t.header || {}).logo || (GALLERY.pages || {}).header || 'right', cv = E.kind === 'canvas';
       html = '<div class="pgne-group"><h4>Motion</h4><p class="pgne-note">' + (cv ? 'Calm: parts only fade in — nothing keeps moving. ' : '') + 'Off keeps every part still (the page still opens as guests scroll).</p>' +
           segNt('motion', t.motion === 'off' ? 'off' : t.motion === 'calm' && cv ? 'calm' : 'on', cv ? [['on', 'On'], ['calm', 'Calm'], ['off', 'Off']] : [['on', 'On'], ['off', 'Off']]) + '</div>' +
-        (cv ? filmsNt() : '') +
+        filmsNt() +   // step 138: every template has the film card
         (isNt(E.kind) ? '<div class="pgne-group"><h4>Logo</h4><p class="pgne-note">Where the logo sits in the top bar. Guests see it after you tap Apply.</p>' + segNt('logo', lg, [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) + '</div>' : '') +
         '<div class="pgne-group"><h4>Find me</h4><p class="pgne-note">Which side the Find me button sits on' + (isNt(E.kind) ? '' : ', or Off') + '.</p>' + segNt('findme', t.findme === 'left' ? 'left' : t.findme === 'off' && !isNt(E.kind) ? 'off' : 'right', isNt(E.kind) ? [['left', 'Left'], ['right', 'Right']] : [['left', 'Left'], ['right', 'Right'], ['off', 'Off']]) + '</div>' +
         (advSwitch(E.l) ? '<div class="pgne-group"><h4>Advanced editor</h4><p class="pgne-note">Move and change every part by hand.</p><button type="button" class="pgne-mini pgne-adv">Open the Advanced editor</button></div>' : '') +
@@ -439,9 +439,9 @@
       (F.length < 12 ? '<label class="pgte-text"><small>Add a link</small><input type="url" inputmode="url" data-film-add placeholder="YouTube, Shorts or Google Drive link"></label>' : '') + '</div>';
   }
   function filmsNt() {   // step 135: Your videos (Free Canvas), in the new editor's style
-    const F = GALLERY.films || [], name = f => f.k === 'drive' ? 'Drive video' : f.sh ? 'YouTube Short' : 'YouTube video';
-    return '<div class="pgne-group"><h4>Your videos</h4><p class="pgne-note">They play one after another in the films card (Layers › Add a part › Extras).</p><div class="pgne-lays">' +
-      F.map((f, i) => '<div class="pgne-lay"><span class="pgne-lname"><span>' + name(f) + ' · ' + esc(f.id.slice(0, 8)) + '…</span></span><button type="button" class="pgne-mini" data-film-del="' + i + '">Remove</button></div>').join('') + '</div>' +
+    const F = GALLERY.films || [], name = f => f.k === 'drive' ? 'Drive video' : f.k === 'rm' ? 'Root Moment video' : f.sh ? 'YouTube Short' : 'YouTube video';
+    return '<div class="pgne-group"><h4>Your videos</h4><p class="pgne-note">' + (E.kind === 'canvas' ? 'They play one after another in the films card (Layers › Add a part › Extras).' : 'Guests tap “Play our film” on the page and they play full screen, one after another.') + ' On/off, order and shuffle: Control Panel › Videos.</p><div class="pgne-lays">' +
+      F.map((f, i) => '<div class="pgne-lay"><span class="pgne-lname"><span>' + name(f) + (f.off ? ' (off)' : '') + ' · ' + esc(f.id.slice(0, 8)) + '…</span></span><button type="button" class="pgne-mini" data-film-del="' + i + '">Remove</button></div>').join('') + '</div>' +
       (F.length < 12 ? '<label class="pgne-field" style="margin-top:10px"><span>Add a link</span><input type="url" inputmode="url" data-film-add placeholder="YouTube, Shorts or Google Drive link"></label>' : '') + '</div>';
   }
   function saveFilms(list) {

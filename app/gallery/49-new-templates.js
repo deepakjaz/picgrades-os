@@ -38,6 +38,7 @@
       frame: tune.frame || {}, colors: tune.colors || {}, header: tune.header || {}, hide: tune.hide || [],
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
+      films: window.PGFilms ? PGFilms.list().length : 0,   // step 138: how many videos guests can play (the film card shows ▶ Play our film)
       dark: dark != null ? !!dark : document.documentElement.getAttribute('data-tkg-theme') === 'dark'   // step 135: the editor's Light / Dark choice wins; otherwise the app's
     };
   }
@@ -62,6 +63,7 @@
       if (e.origin !== location.origin || e.source !== fr.contentWindow) return;
       const m = e.data || {}; if (m.pg !== 'studio-act') return;
       if (m.a === 'hello') return send();
+      if (m.a === 'films') { if (window.PGFilms) PGFilms.open(null, { owner: !!(window.PGControl && ['couple', 'photographer', 'picgrades', 'demo'].indexOf(PGControl.role()) > -1) }); return; }   // step 138: the film card → the films full screen
       if (m.a === 'ready') { if (cover) { cover.style.opacity = '0'; setTimeout(() => cover && cover.remove(), 300); } return; }
       if (m.a === 'photos') { const had = JSON.stringify(PHOTOS['nt-' + id] || []); PHOTOS['nt-' + id] = m.x || []; if (had !== JSON.stringify(m.x || []) && opts.onWords) opts.onWords(); return; }
       if (m.a === 'texts') { const had = JSON.stringify(WORDS[id] || []); WORDS[id] = m.x || []; if (had !== JSON.stringify(WORDS[id]) && opts.onWords) opts.onWords(); return; }
