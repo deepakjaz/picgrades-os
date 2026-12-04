@@ -67,12 +67,12 @@ const srv = http.createServer((req, res) => {
   ok(!/Magazine Cover|Royal Journey|Widget Home/.test(inGroup.join()), 'Minimal and the old card layouts are hidden from the couple');
   await pg.evaluate(() => document.querySelector('.pgcp-lgroup').scrollIntoView()); await pg.screenshot({ path: '/tmp/tpl_panel.png' });
   // step 103 (changed from step 97, Deepak's decision): story templates open "Try your photos" only — the real template, no canvas copy
-  await pg.evaluate(() => PGControl.designLayout('tpl-c1')); await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
+  await pg.evaluate(() => PGControl.designLayout('tpl-c1')); await pg.waitForSelector('.pgne .pss-c1', { timeout: 8000 });
   ok(await pg.evaluate(() => !document.querySelector('.pce') && PGTemplateEditor.state().id === 'tpl-c1'), 'Darbar Invitation opens "Try your photos" (the real template)');
   await pg.evaluate(() => { PGTemplateEditor.close(true); window.pgEditorBack = null; });   // opened from the Control Panel: forget its way back
   // the template editor still serves story layouts without an editor version yet — its own checks, opened directly
   await pg.evaluate(() => PGTemplateEditor.open('tpl-c1'));
-  await pg.waitForSelector('.pgte .pss-c1', { timeout: 8000 });
+  await pg.waitForSelector('.pgne .pss-c1', { timeout: 8000 });
   const topTargets = await pg.evaluate(() => ['.pgte-x', '.pgte-undo', '.pgte-redo', '.pgte-save', '.pgte-apply'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { q, h: r.height, w: r.width, text: e.textContent.trim() }; }));
   ok(topTargets.every(x => x.h >= 44) && /^Saved?$/.test(topTargets.find(x => x.q === '.pgte-save').text) && topTargets.find(x => x.q === '.pgte-apply').text === 'Apply', 'phone editor keeps readable Save and Apply buttons with 44 px tap areas: ' + JSON.stringify(topTargets));
   await pg.setViewportSize({ width: 375, height: 667 }); await pg.waitForTimeout(150);
@@ -81,20 +81,20 @@ const srv = http.createServer((req, res) => {
   await pg.setViewportSize({ width: 390, height: 844 });
   ok(!(await pg.$('.pgcp-pv')) && !(await pg.$('.pgcp-sheet')), 'tapping a template opens its editor straight away (no preview page)');
   await pg.waitForTimeout(600); await pg.screenshot({ path: '/tmp/tpl_ed_photos.png' });
-  const slots = await pg.$$eval('.pgte-slot', x => x.length);
+  const slots = await pg.$$eval('.pgne-slots [data-slot]', x => x.length);   // step 135: the new editor's Photos
   ok(slots >= 5, 'Photos lists every photo of the page: ' + slots);
   // change a photo by tapping it in the preview
-  const want = await pg.evaluate(() => GALLERY.events[1].photos[2].id);
+  const want = await pg.evaluate(() => GALLERY.events[0].photos[2].id);   // step 135: the Haldi fold's photo picker lists only Haldi (Deepak, 4 Dec), so the new photo comes from Haldi
   await pg.evaluate(() => { const s = document.querySelector('.pgte-scroll'); s.scrollTop = 1500; }); await pg.waitForTimeout(500);
   await pg.evaluate(() => document.querySelector('.pgte-scroll .fold [data-slot]').click());
-  await pg.waitForSelector('.pgte-pick'); await pg.screenshot({ path: '/tmp/tpl_ed_pick.png' });
-  await pg.click('.pgte-pick [data-id="' + want + '"]'); await pg.waitForTimeout(400);
+  await pg.waitForSelector('.pgne-fs'); await pg.screenshot({ path: '/tmp/tpl_ed_pick.png' });   // step 135: the full-screen picker, then Move & zoom, then Done
+  await pg.click('.pgne-fs [data-id="' + want + '"]'); await pg.waitForSelector('.pgfr.pgfr-full'); await pg.click('.pgfr-done'); await pg.waitForTimeout(400);
   const slotK = await pg.evaluate(() => Object.keys(PGTemplateEditor.state().tune.photos || {})[0]);
   ok(slotK && (await pg.evaluate(k => PGTemplateEditor.state().tune.photos[k], slotK)) === want, 'tap a photo → choose another: ' + slotK);
   ok(await pg.evaluate((w) => [...document.querySelectorAll('.pgte-scroll img[data-slot]')].some(i => i.src.includes(w)), want), '…the preview shows it at once');
   // step 79: frame that photo — drag it inside its holder, zoom in
   await pg.evaluate(() => PGTemplateEditor.tab && PGTemplateEditor.tab('photos')); await pg.waitForTimeout(200);
-  await pg.click('.pgte-frame[data-frame="' + slotK + '"]'); await pg.waitForSelector('.pgfr .pgfr-hold img');
+  await pg.evaluate(k => document.querySelector('.pgne-slots [data-slot="' + k + '"]').click(), slotK); await pg.waitForSelector('.pgne-fs [data-fsfit]'); await pg.click('.pgne-fs [data-fsfit]'); await pg.waitForSelector('.pgfr .pgfr-hold img');   // step 135: Move & zoom from the picker
   await pg.waitForFunction(() => document.querySelector('.pgfr-hold img').naturalWidth > 0);
   await pg.$eval('.pgfr input[type=range]', r => { r.value = '1.6'; r.dispatchEvent(new Event('input', { bubbles: true })); });
   const hb = await pg.locator('.pgfr-hold').boundingBox();
@@ -105,18 +105,18 @@ const srv = http.createServer((req, res) => {
   ok(fr && fr.z === 1.6 && fr.fx < 50, 'Frame: the photo moved inside its holder and zoomed ' + JSON.stringify(fr));
   ok(await pg.evaluate(k => { const i = document.querySelector('.pgte-scroll img[data-slot="' + k + '"]'); return i && i.style.scale === '1.6' && /%/.test(i.style.objectPosition); }, slotK), '…the preview shows it framed');
   // colours, parts, words, motion
-  await pg.click('[data-tab=colours]'); await pg.waitForTimeout(200);
-  await pg.evaluate(() => { const i = document.querySelector('[data-col=bg]'); i.value = '#203040'; i.dispatchEvent(new Event('change')); }); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte .pss')).getPropertyValue('--bg').trim() === '#203040'), 'a colour changes the page');
+  await pg.click('[data-ntab=look]'); await pg.waitForTimeout(200);   // step 135: Look › tap the colour → the colour picker → Use this colour
+  await pg.click('.pgne-cols [data-pick=bg]'); await pg.waitForSelector('.pgne-cp'); await pg.fill('[data-hex]', '#203040'); await pg.click('[data-cpok]'); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgne .pss')).getPropertyValue('--bg').trim() === '#203040'), 'a colour changes the page');
   await pg.screenshot({ path: '/tmp/tpl_ed_colours.png' });
-  await pg.click('[data-tab=parts]'); await pg.waitForTimeout(200);
-  const layerTarget = await pg.locator('.pgte-layer button[data-layer]').first().evaluate(e => ({ h: e.getBoundingClientRect().height, visual: e.querySelector('span') && e.querySelector('span').getBoundingClientRect().height }));
-  ok(layerTarget.h >= 44 && layerTarget.visual <= 30, 'layer control has a 44 px tap area while its pill stays small: ' + JSON.stringify(layerTarget));
+  await pg.click('[data-ntab=layers]'); await pg.waitForTimeout(200);   // step 135: Layers — the eye (it was a Shown / Hidden pill)
+  const layerTarget = await pg.locator('.pgne-lay button[data-layer]').first().evaluate(e => ({ h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width }));
+  ok(layerTarget.h >= 44 && layerTarget.w >= 44, 'the eye that hides a part has a 44 px tap area: ' + JSON.stringify(layerTarget));
   await pg.click('[data-layer="wax-seal"]'); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgte [data-l="Wax seal"]')).display === 'none'), 'a part can be hidden');
+  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.pgne [data-l="Wax seal"]')).display === 'none'), 'a part can be hidden');
   await pg.screenshot({ path: '/tmp/tpl_ed_parts.png' });
-  await pg.click('[data-tab=words]'); await pg.fill('[data-text=names]', 'Ani & Ro'); await pg.press('[data-text=names]', 'Tab'); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => document.querySelector('.pgte .pss').textContent.includes('Ani')), 'the names can be reworded');
+  await pg.click('[data-ntab=words]'); await pg.fill('[data-text=names]', 'Ani & Ro'); await pg.press('[data-text=names]', 'Tab'); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => document.querySelector('.pgne .pss').textContent.includes('Ani')), 'the names can be reworded');
   await pg.click('.pgte-undo'); await pg.waitForTimeout(300); ok(!(await pg.evaluate(() => PGTemplateEditor.state().tune.names)), 'undo works');
   await pg.click('.pgte-redo'); await pg.waitForTimeout(300);
   // save (not applied), close, open again: the version is still there
@@ -124,11 +124,11 @@ const srv = http.createServer((req, res) => {
   ok(call('getGallery', { g: pub.galleryId, coupleKey: ck }).gallery.versions['tpl-c1'].story.names === 'Ani & Ro', 'Save keeps the version on the server');
   ok(call('getGallery', { g: pub.galleryId, coupleKey: ck }).gallery.layout === '', '…without changing the Hub for guests');
   await pg.click('.pgte-x'); await pg.waitForTimeout(400);
-  await pg.evaluate(() => PGTemplateEditor.open('tpl-c1')); await pg.waitForSelector('.pgte .pss-c1');
+  await pg.evaluate(() => PGTemplateEditor.open('tpl-c1')); await pg.waitForSelector('.pgne .pss-c1');
   const back = await pg.evaluate(() => PGTemplateEditor.state().tune);
   ok(back.names === 'Ani & Ro' && (back.hide || []).includes('wax-seal') && back.colors.light.bg === '#203040' && back.photos[slotK] === want && back.frame && back.frame[slotK] && back.frame[slotK].z === 1.6, 'opening it again brings back everything that was kept, hidden or changed');
   // apply
-  await pg.click('.pgte-apply'); await pg.waitForSelector('.pgte', { state: 'detached' }); await pg.waitForTimeout(800);
+  await pg.click('.pgte-apply'); await pg.waitForSelector('.pgne', { state: 'detached' }); await pg.waitForTimeout(800);
   ok(await pg.evaluate(() => !!document.querySelector('#pgStory .pss-c1') && document.querySelector('#pgStory .pss').textContent.includes('Ani & Ro')), 'Apply: the Hub is the couple\'s version now');
   ok(await pg.evaluate(() => GALLERY.layout === 'custom' && GALLERY.custom.base === 'tpl-c1'), '…saved as the wedding\'s Hub');
   await pg.screenshot({ path: '/tmp/tpl_applied.png' });

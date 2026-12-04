@@ -3884,7 +3884,7 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgne-ttl{flex:1;min-width:0;text-align:center;padding:0 4px}
 .pgne-ttl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgne-ttl small{display:block;font-size:11px;color:var(--nm);white-space:nowrap}
-.pgne-save{min-height:44px;padding:0 8px!important;border-radius:12px;font-size:13px!important;font-weight:600;color:var(--nm)!important;flex:none}
+.pgne-save{min-height:44px;min-width:54px;padding:0 8px!important;border-radius:12px;font-size:13px!important;font-weight:600;color:var(--nm)!important;flex:none}
 .pgne-save:disabled{opacity:.5;cursor:default}
 .pgne-apply{min-height:44px;padding:0 16px!important;border-radius:12px;background:var(--ng)!important;color:var(--ngi)!important;font-size:14px!important;font-weight:700;flex:none}
 .pgne-apply:disabled{opacity:.6}

@@ -115,9 +115,9 @@ const srv=http.createServer((req,res)=>{
     await pg.evaluate(()=>PGHubEditor.close());
 
     await pg.evaluate(()=>PGTemplateEditor.open('tpl-c1'));   // step 97: opened directly (the Control Panel now sends Darbar to the one editor)
-    await pg.waitForSelector('.pgte');
+    await pg.waitForSelector('.pgne');
     ok(await hidden(pg),size.n+' template editor hides navigation and badge');
-    await bar(pg,'.pgte-top',size.n+' template editor top bar');
+    await bar(pg,'.pgne-top',size.n+' template editor top bar');
     await pg.evaluate(()=>PGTemplateEditor.close(true));
     await ctx.close();
   }

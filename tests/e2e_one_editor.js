@@ -35,7 +35,7 @@ const srv = http.createServer((req, res) => {
     await pg.evaluate(() => PGCanvasEditor.open('story-living')); await pg.waitForSelector('.pce .pce-page .pgc-sec');
     ok((await S()).doc.name === 'Living Story (editor)' && (await S()).src.builtin === 'canvas-living', 'the story layout opens in the one editor');
     // step 103 (changed, Deepak's decision): from the Control Panel a story template opens "Try your photos" only; its editor version stays reachable directly (above)
-    await pg.evaluate(() => { PGCanvasEditor.close(true); PGControl.designLayout('tpl-g3'); }); await pg.waitForSelector('.pgte', { timeout: 8000 });
+    await pg.evaluate(() => { PGCanvasEditor.close(true); PGControl.designLayout('tpl-g3'); }); await pg.waitForSelector('.pgne', { timeout: 8000 });
     ok(await pg.evaluate(() => !document.querySelector('.pce') && PGTemplateEditor.state().id === 'tpl-g3'), 'a story template (Alabaster Gallery) opens "Try your photos" from the Control Panel');
     await pg.evaluate(() => { PGTemplateEditor.close(true); window.pgEditorBack = null; });
     await pg.evaluate(() => { PGCanvasEditor.close(true); window.pgEditorBack = null; PGCanvasEditor.open('story-living'); }); await pg.waitForSelector('.pce .pce-page .pgc-sec');

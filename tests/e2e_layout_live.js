@@ -59,8 +59,8 @@ const srv = http.createServer((req, res) => {
     ok(await mp.evaluate(() => document.querySelector('.pgcp-pv-livein').style.width === '1200px' && document.querySelector('.pgcp-pv-livein').getBoundingClientRect().width <= document.querySelector('.pgcp-pv-phone').getBoundingClientRect().width + 2), 'Laptop draws the laptop design, fitted into the preview');
     await mp.screenshot({ path: '/tmp/s102_live_laptop.png' });
     // a story template previews too (through its one-editor version)
-    await mp.tap('.pgcp-pv-edit'); await mp.waitForSelector('.pgte .pgte-scroll .pgc-t-photo img', { timeout: 10000 }); await mp.waitForTimeout(600);
-    const own = await mp.evaluate(() => [...document.querySelectorAll('.pgte .pgte-scroll .pgc-t-photo img')].map(i => i.dataset.photo).filter(Boolean));
+    await mp.tap('.pgcp-pv-edit'); await mp.waitForSelector('.pgne .pgte-scroll .pgc-t-photo img', { timeout: 10000 }); await mp.waitForTimeout(600);
+    const own = await mp.evaluate(() => [...document.querySelectorAll('.pgne .pgte-scroll .pgc-t-photo img')].map(i => i.dataset.photo).filter(Boolean));
     const ids = new Set(Object.keys(DRIVE.files));
     ok(own.length > 0 && own.every(id => ids.has(id)), 'Try your photos: the real template opens with the wedding\'s own photos (step 103)');
     ok(!frames.length, 'still no app-in-a-frame');
