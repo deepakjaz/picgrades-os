@@ -27,8 +27,11 @@ document.getElementById('fmPost').addEventListener('click', () => {
   document.getElementById('fmClose').click();
   pgOpenPost((set ? set.photos : []).slice(0, 10));
 });
-document.getElementById('pghReel').addEventListener('click', () => {
+// step 140: Make a reel (Hub button and the burger menu): a mix from every event shows the styles; the couple/guest picks the reel's photos
+function pgOpenReelStyles() {
   const pools = (GALLERY.events || []).map(e => pgShuffle(e.photos)), pick = [];
   while (pick.length < 12 && pools.some(p => p.length)) pools.forEach(p => { if (p.length && pick.length < 12) pick.push(p.shift()); });
-  pgOpenReel(pick.length ? pick : (GALLERY.root || []), true);   // these only show the styles; the couple/guest picks the reel's photos
-});
+  pgOpenReel(pick.length ? pick : (GALLERY.root || []), true);
+}
+window.pgOpenReelStyles = pgOpenReelStyles;
+document.getElementById('pghReel').addEventListener('click', pgOpenReelStyles);

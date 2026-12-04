@@ -243,6 +243,19 @@ const srv = http.createServer((req, res) => {
       const now = await pg.evaluate(() => PGReel.photoIds()), wed = await pg.evaluate(() => GALLERY.events.find(e => /wedding/i.test(e.name)).photos.map(p => p.id));
       ok(first.some(id => wed.indexOf(id) < 0) && now.length && now.every(id => wed.indexOf(id) > -1), 'Reel Edits: a Wedding style plays the Wedding photos, not the first (Haldi) photos (' + k + ': ' + now.slice(0, 3) + ')');
       await pg.close(); }
+    // ---------------- step 140 (Deepak's video, 4 Dec): Make a reel from the burger menu — the styles don't all show the same photos ----------------
+    { const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('reel menu: ' + e.message));
+      await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); }); await pg.route('**fonts.g**', r => r.abort());
+      await pg.goto('http://127.0.0.1:8971/g/' + G + '?couple=' + ck); await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'couple' && typeof GALLERY !== 'undefined' && GALLERY.events && window.pgOpenReelStyles, null, { timeout: 15000 });
+      await pg.evaluate(() => pgOpenReelStyles()); await pg.waitForFunction(() => window.PGReel && PGReel.state() && PGReel.state().view === 'inspo', null, { timeout: 20000 });
+      ok(await pg.evaluate(() => PGReel.state().choose === true), 'Make a reel: the couple/guest picks the reel\'s photos (not the first 7)');
+      const sets = [];
+      for (const k of await pg.evaluate(() => PGReel.styles.filter(x => !PGReel.forOf(x).some(f => /haldi|mehendi|sangeet|wedding|baraat|reception/.test(f))).slice(0, 3).concat(['BACK']))) {
+        if (k === 'BACK') { const k0 = sets[0].split(':')[0]; await pg.evaluate(x => document.querySelector('.re-ins[data-style="' + x + '"]').scrollIntoView(), k0); await pg.waitForTimeout(1500); ok((await pg.evaluate(() => PGReel.photoIds())).join(',') === sets[0].split(':')[1], 'Reel Edits: scrolling back to a style shows its own photos again'); continue; }
+        await pg.evaluate(x => document.querySelector('.re-ins[data-style="' + x + '"]').scrollIntoView(), k); await pg.waitForTimeout(2200); sets.push(k + ':' + (await pg.evaluate(() => PGReel.photoIds())).join(','));
+      }
+      ok(sets.length >= 3 && new Set(sets.map(x => x.split(':')[1])).size === sets.length, 'Reel Edits: each style shows its own photos (' + sets.map(x => x.split(',').slice(0, 2).join('+')).join(' | ') + ')');
+      await pg.close(); }
     // ---------------- step 136: Quick settings — Settings › Colours opens the Hub template's editor at Look ----------------
     { call('coupleLook', { g: G, coupleKey: ck, layout: 'tpl-nt-v1r' });
       const pg = await b.newPage({ viewport: { width: 390, height: 844 } }); pg.on('pageerror', e => errors.push('quick: ' + e.message));

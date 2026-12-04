@@ -31,7 +31,7 @@
     // Keep the creation shortcuts in the burger menu; the shared entry points
     // enforce the Find me gate for guests and allow the couple/staff through.
     const samplePhotos = () => (GALLERY.events || []).reduce((all, ev) => all.concat(ev.photos || []), []).slice(0, 7).map(p => ({ id: p.id }));
-    if (typeof window.pgOpenReel === 'function') L.push([IC.heart, 'Make a reel', () => window.pgOpenReel(samplePhotos())]);
+    if (typeof window.pgOpenReel === 'function') L.push([IC.heart, 'Make a reel', () => (window.pgOpenReelStyles ? window.pgOpenReelStyles() : window.pgOpenReel(samplePhotos(), true))]);   // step 140: same as the Hub's Make a reel (was the first 7 photos for every style)
     if (typeof window.pgOpenPost === 'function') L.push([IC.heart, 'Make a post', () => window.pgOpenPost(samplePhotos().slice(0, 3))]);
     if (on('hearts')) L.push([IC.heart, 'Loved photos', () => pgStatTap('hearts')]);
     L.push(['h', 'This gallery']);
