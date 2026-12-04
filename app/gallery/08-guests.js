@@ -269,10 +269,12 @@ function pgReloadPosts() { return pgApi('getGallery').then(r => { GALLERY.guestP
       share.addEventListener('click', e => { e.stopPropagation(); pgShare(); });
       acts.appendChild(like); acts.appendChild(note); acts.appendChild(share);
       if (p.type !== 'video' && p.type !== 'album' && p.type !== 'post') {   // guest photos: pinch to zoom and download, like the photographer's photos
-        pgZoomable(item, media, feed);
+        pgZoomable(item, media, feed, { noTouch: true }); pgPinchPop(item, () => media);   // step 142
         const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'pgm-btn'; dl.setAttribute('aria-label', 'Download photo');
         dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
         dl.addEventListener('click', e => { e.stopPropagation(); pgDownload(m); }); acts.appendChild(dl);
+      } else if (p.type === 'album' || p.type === 'post') {   // step 142: albums too — the photo on screen
+        pgPinchPop(item, () => { const ims = media.querySelectorAll('img'); return ims[Math.round(media.scrollLeft / Math.max(1, media.clientWidth))] || ims[0]; });
       }
       let lastTap = 0;
       item.addEventListener('click', () => { const now = Date.now(); if (now - lastTap < 400) { const pop = document.createElement('div'); pop.className = 'pgm-pop'; pgDoubleTapLike(m, pop); item.appendChild(pop); setTimeout(() => pop.remove(), 850); lastTap = 0; } else lastTap = now; });

@@ -1,8 +1,8 @@
 // Zoom, download, the viewer feed (one photo per screen, synced with the filmstrip), Root Moment zoom/download, install as an app.
 // Part of the wedding gallery (app/gallery.html). Files load in number order; features hook into the core with pgAfter / pgBefore.
 // ---------- zoom: pinch on phones, button / ctrl+wheel / drag on computers. Photos are always shown whole until zoomed. ----------
-function pgZoomable(box, img, scroller) {
-  let s = 1, x = 0, y = 0, st = null, drag = null;
+function pgZoomable(box, img, scroller, opts) {
+  let s = 1, x = 0, y = 0, st = null, drag = null; const noTouch = !!(opts && opts.noTouch);   // step 142: Moments pinch with pgPinchPop (springs back)
   function apply() {
     img.style.transform = s > 1.001 ? 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')' : '';
     box.classList.toggle('is-zoomed', s > 1.001);
@@ -12,11 +12,11 @@ function pgZoomable(box, img, scroller) {
   function rel(cx, cy) { const r = box.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; }
   function zoomAt(ns, px, py) { ns = Math.max(1, Math.min(5, ns)); const k = ns / s; x = px - k * (px - x); y = py - k * (py - y); s = ns; if (s <= 1.001) { s = 1; x = y = 0; } clamp(); apply(); }
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  box.addEventListener('touchstart', (e) => {
+  if (!noTouch) box.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) { e.preventDefault(); const m = rel((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); st = { d: dist(e.touches), s, x, y, m }; scroller.style.overflowY = scroller.style.overflowX = 'hidden'; }
     else if (e.touches.length === 1 && s > 1) st = { px: e.touches[0].clientX, py: e.touches[0].clientY, x, y };
   }, { passive: false });
-  box.addEventListener('touchmove', (e) => {
+  if (!noTouch) box.addEventListener('touchmove', (e) => {
     if (!st) return;
     if (e.touches.length === 2 && st.d) {
       e.preventDefault();
@@ -27,7 +27,7 @@ function pgZoomable(box, img, scroller) {
       e.preventDefault(); x = st.x + e.touches[0].clientX - st.px; y = st.y + e.touches[0].clientY - st.py; clamp(); apply();
     }
   }, { passive: false });
-  box.addEventListener('touchend', (e) => {
+  if (!noTouch) box.addEventListener('touchend', (e) => {
     if (e.touches.length === 1 && s > 1) { st = { px: e.touches[0].clientX, py: e.touches[0].clientY, x, y }; return; }
     if (!e.touches.length) { if (s < 1.08) reset(); else apply(); st = null; }
   });
@@ -42,6 +42,37 @@ function pgZoomable(box, img, scroller) {
   return { reset, zoomed: () => s > 1.001, toggle: (cx, cy) => { if (s > 1) reset(); else { const p = cx === undefined ? [0, 0] : rel(cx, cy); zoomAt(2.5, p[0], p[1]); } } };
 }
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // iPhone: no page zoom, our pinch zoom instead
+
+// ---------- step 142: Instagram-style pinch on Moments ----------
+// Two fingers lift the photo out of the feed: it grows and moves with the fingers over everything (the screen dims behind it);
+// let go and it springs back into its place. Nothing stays zoomed, so the feed never gets stuck. pick(x, y) gives the photo under the fingers.
+function pgPinchPop(box, pick) {
+  let g = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  function start(e) {
+    const m = mid(e.touches), img = pick(m[0], m[1]); if (!img || !img.complete || !img.naturalWidth) return;
+    const r = img.getBoundingClientRect(), cs = getComputedStyle(img), back = document.createElement('div'), c = document.createElement('img');
+    back.className = 'pgpop-back'; c.className = 'pgpop-img'; c.alt = ''; c.src = img.currentSrc || img.src;
+    c.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;object-fit:' + cs.objectFit + ';object-position:' + cs.objectPosition + ';transform-origin:' + (m[0] - r.left) + 'px ' + (m[1] - r.top) + 'px';
+    document.body.append(back, c); img.style.visibility = 'hidden'; document.documentElement.classList.add('pgpop-on');
+    g = { img, c, back, d: dist(e.touches), m, s: 1 };
+  }
+  function end() {
+    if (!g) return; const k = g; g = null;
+    k.c.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)'; k.back.style.transition = 'opacity .28s'; k.c.style.transform = ''; k.back.style.opacity = '0';
+    setTimeout(() => { k.c.remove(); k.back.remove(); k.img.style.visibility = ''; if (!document.querySelector('.pgpop-img')) document.documentElement.classList.remove('pgpop-on'); }, 290);
+  }
+  box.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); if (!g) start(e); } }, { passive: false });
+  box.addEventListener('touchmove', e => {
+    if (!g) return; e.preventDefault(); if (e.touches.length < 2) return;
+    const s = Math.max(1, Math.min(4, dist(e.touches) / g.d)), m = mid(e.touches); g.s = s;
+    g.c.style.transform = 'translate(' + (m[0] - g.m[0]).toFixed(1) + 'px,' + (m[1] - g.m[1]).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+    g.back.style.opacity = String(Math.min(0.75, (s - 1) * 0.6));
+  }, { passive: false });
+  box.addEventListener('touchend', e => { if (e.touches.length < 2) end(); });
+  box.addEventListener('touchcancel', end);
+  return { busy: () => !!g, end };
+}
 
 // ---------- download (no name or number asked) ----------
 const pgBlobCache = {};
@@ -217,7 +248,7 @@ async function pgDownload(m, original) {
     const feed = document.getElementById('pgmFeed'), zs = [];
     document.querySelectorAll('#pgmFeed .pgm-item').forEach((item, i) => {
       const m = ROOT_SET[i], img = item.querySelector('.pgm-img'); if (!m || !img) return;
-      const z = pgZoomable(item, img, feed); zs.push(z);
+      const z = pgZoomable(item, img, feed, { noTouch: true }); zs.push(z); pgPinchPop(item, () => img);   // step 142: pinch springs back (Instagram)
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pgm-btn'; b.setAttribute('aria-label', 'Download photo'); b.innerHTML = ICON_SAVE;
       b.addEventListener('click', (e) => { e.stopPropagation(); pgDownload(m); });
       const acts = item.querySelector('.pgm-actions'); if (acts) acts.appendChild(b);

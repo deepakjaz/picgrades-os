@@ -4034,3 +4034,7 @@ body[data-view="dashboard"] .mk-header{display:none!important}
 .pgac-alert p{flex:1;margin:0}.pgac-alert b{display:block;font-weight:600}
 .pgac-alert button{min-height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 13px var(--font-sans);cursor:pointer}
 .pgac-alert [data-see]{background:#fff;color:#1c1916}
+/* step 142: Instagram-style pinch on Moments — the photo lifts over everything and springs back */
+.pgpop-back{position:fixed;inset:0;z-index:100001;background:#000;opacity:0;pointer-events:none}
+.pgpop-img{position:fixed;z-index:100002;pointer-events:none;will-change:transform;max-width:none}
+html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
