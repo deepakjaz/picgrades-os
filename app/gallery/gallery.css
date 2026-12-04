@@ -4056,3 +4056,7 @@ html.pgpop-on,html.pgpop-on body{overscroll-behavior:none}
 .pgpub-warn .pgpub-wgo{background:var(--ink);color:var(--bg-cream,#fff);border-color:transparent}
 /* step 149: Colour Splash is only dark — no light/dark button in the top bar */
 body.pg-only-dark #pgModeBtn{display:none!important}
+/* step 150: on an Only Dark Hub (Colour Splash) the bottom bar is dark with white icons, in light mode too */
+body.pg-only-dark[data-view="hub"] .tkg-global-nav{background:rgba(18,18,18,.72)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+body.pg-only-dark[data-view="hub"] .tkg-nav-item{color:rgba(255,255,255,.9)!important}
+body.pg-only-dark[data-view="hub"] .tkg-nav-item.active{color:#F3CE9A!important;background:rgba(243,206,154,.18)!important}
