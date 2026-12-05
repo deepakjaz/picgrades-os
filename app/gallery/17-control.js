@@ -508,6 +508,30 @@
   // ---- Photographer (step 42): who photographed this wedding; PicGrades also decides whether its own name shows ----
   const PF = [['name', 'Name shown as “Photographed by”', 'e.g. WFA'], ['instagram', 'Instagram', '@handle or link'], ['website', 'Website', 'www…'],
     ['phone', 'Phone / WhatsApp', '+91 …'], ['email', 'Email', ''], ['city', 'City', ''], ['about', 'About', 'A line or two about the photographer']];
+  // step 156: read the Drive folder again (new or replaced photos, a moved folder, a lost photo list), or delete the gallery.
+  // Deleting removes only PicGrades' copy; the Drive folder and its photos are never touched.
+  function weddingPane() {
+    const p = h('div', 'pgcp-pane', '<p class="pgcp-note">Added, removed or replaced photos in the Drive folder, or moved the folder? Refresh reads it again. Paste a new link if the folder moved.</p>');
+    const f = h('form', 'pgcp-form'), lab = h('label', '', 'Google Drive folder link'), inp = h('input');
+    inp.name = 'folder'; inp.placeholder = 'https://drive.google.com/drive/folders/…'; inp.value = GALLERY.folderUrl || ''; lab.appendChild(inp); f.appendChild(lab);
+    const go = h('button', 'mk-btn-peach ios-wide pgw-refresh', 'Refresh photos'); go.type = 'submit'; f.appendChild(go);
+    f.addEventListener('submit', e => {
+      e.preventDefault(); go.disabled = true; go.textContent = 'Reading the Drive folder…';
+      pgApi('refreshGallery', { token: token(), folderUrl: inp.value }, 330000).then(r => { showToast('Refreshed: ' + r.photoCount + ' photos'); setTimeout(() => location.reload(), 900); })
+        .catch(err => { showToast(err.message); go.disabled = false; go.textContent = 'Refresh photos'; });
+    });
+    p.appendChild(f);
+    const d = h('form', 'pgcp-form pgw-del', '<p class="pgcp-note"><b>Delete this gallery.</b> Guests, the couple and the studio lose it and every link to it. Your Drive folder and its photos stay. Type the wedding name to confirm.</p>');
+    const name = h('input'); name.name = 'confirm'; name.placeholder = GALLERY.title || 'Wedding name'; name.autocomplete = 'off'; d.appendChild(name);
+    const del = h('button', 'ios-wide pgw-delete', 'Delete gallery'); del.type = 'submit'; del.disabled = true; d.appendChild(del);
+    name.addEventListener('input', () => { del.disabled = name.value.trim().toLowerCase() !== String(GALLERY.title || '').trim().toLowerCase(); });
+    d.addEventListener('submit', e => {
+      e.preventDefault(); if (del.disabled) return; del.disabled = true; del.textContent = 'Deleting…';
+      pgApi('deleteGallery', { token: token(), confirm: name.value }).then(() => { document.body.innerHTML = '<div class="pgw-gone"><h1>Gallery deleted</h1><p>Your Drive folder and its photos are untouched.</p></div>'; })
+        .catch(err => { showToast(err.message); del.disabled = false; del.textContent = 'Delete gallery'; });
+    });
+    p.appendChild(d); return p;
+  }
   function photogPane() {
     const cur = Object.assign({}, GALLERY.photographer || (STAFF && STAFF.photographer) || {});
     const p = h('div', 'pgcp-pane', '<p class="pgcp-note">Who photographed this wedding. It shows as “Photographed by” in the Hub, on the photographer page and on every photo. Leave the name empty to show the studio of the order' + (STAFF && STAFF.studio ? ' (' + esc(STAFF.studio) + ')' : '') + '.</p>');
@@ -668,10 +692,10 @@
       .concat(window.PGRules ? [['requests', 'Requests', 'Downloads and Find me', '#db2777']] : [])
       .concat(window.PGAccess && ROLE !== 'guest' && ROLE !== 'demo' && !GALLERY.isStudio ? [['access', 'Who can see', 'Invite links for family and friends', '#0f766e']] : []);   // step 89
     if (guestRows.length) groups.splice(2, 0, ['Guests', guestRows]);
-    if (STAFF) groups.push(['Studio', [['photographer', 'Photographer', GALLERY.photographer && GALLERY.photographer.name ? GALLERY.photographer.name : 'Name, Instagram, website', '#57534e']]]);
+    if (STAFF) groups.push(['Studio', [['photographer', 'Photographer', GALLERY.photographer && GALLERY.photographer.name ? GALLERY.photographer.name : 'Name, Instagram, website', '#57534e']].concat(GALLERY.isStudio || GALLERY.demo ? [] : [['wedding', 'Drive folder', 'Refresh photos or delete this gallery', '#b91c1c']])]);   // step 156
     return groups;
   }
-  const TITLE = { theme: 'Theme', layout: 'Hub layout', pages: 'Page styles', look: 'Look', story: 'Story & highlights', guests: 'Guest photos', functions: 'Functions', requests: 'Requests', photographer: 'Photographer', found: 'Found with Find me', timeGroups: 'Events from photo time', videos: 'Videos' };
+  const TITLE = { theme: 'Theme', layout: 'Hub layout', pages: 'Page styles', look: 'Look', story: 'Story & highlights', guests: 'Guest photos', functions: 'Functions', requests: 'Requests', photographer: 'Photographer', wedding: 'Drive folder', found: 'Found with Find me', timeGroups: 'Events from photo time', videos: 'Videos' };
   function guestsPane() {
     const p = h('div', 'pgcp-pane');
     p.appendChild(PGGate.choice());
@@ -812,6 +836,7 @@
       if (k === 'theme' || k === 'layout' || k === 'pages' || k === 'look') return lookPane(k === 'look' ? 'all' : k);
       if (k === 'timeGroups') return timeGroupsPane();
       if (k === 'photographer') return photogPane();
+      if (k === 'wedding') return weddingPane();
       if (k === 'story' && window.PGStoryPicks) return PGStoryPicks.pane();
       if (k === 'requests' && window.PGRules) return PGRules.pane();
       if (k === 'guests' && window.PGGate) return guestsPane();

@@ -25,6 +25,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px}
 .btn:disabled,.mini:disabled{opacity:.6;cursor:wait}
 .ghost{background:transparent;color:var(--text);border:1px solid #3A3A40;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
+.mini.pgdel{color:#b91c1c;border-color:#fca5a5}
 .mini{background:var(--chip);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 /* step 99: make a gallery for a client */
@@ -304,6 +305,16 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
   submitter('coForm', 'updateCompany', function () { return { patch: { perImageRate: $('eRate').value, cullingRate: $('eCull').value, packageType: $('ePkg').value.trim(), currency: $('eCur').value, creditsEnabled: $('eCredits').checked } }; }, function () { return 'Studio settings saved.'; });
 
   // ---- queue / editor ----
+  // step 156: delete a wedding (PicGrades' copy only; the Drive folder and its photos stay). The name must be typed.
+  function deleteBtn(gid, name) {
+    var b = el('button', { type: 'button', class: 'mini pgdel', text: 'Delete gallery' });
+    b.addEventListener('click', function () {
+      var typed = window.prompt('Delete “' + name + '”?\n\nGuests, the couple and the studio lose this gallery and its links. Your Google Drive folder and its photos are NOT touched.\n\nType the wedding name to delete:');
+      if (typed == null) return;
+      busy(b, api('deleteGallery', { g: gid, confirm: typed })).then(function () { toast('Deleted: ' + name); loadQueue(); }).catch(function (x) { toast(x.message, true); });
+    });
+    return b;
+  }
   function loadQueue() { api('queue').then(function (res) { renderQueue(res); }).catch(function (x) { toast(x.message, true); }); }
   function act(label, fn, cls) { var b = el('button', { type: 'button', class: cls || 'mini', text: label }); b.addEventListener('click', function () { busy(b, fn(b)).then(function (m) { if (m) toast(m); loadQueue(); }).catch(function (x) { toast(x.message, true); }); }); return b; }
   function galleryUrl(id) { return location.origin + '/g/' + id; }
@@ -341,6 +352,7 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
       }).catch(function (x) { msg.textContent = x.message; });
     });
     [folder, title, date, go, msg].forEach(function (x) { inner.appendChild(x); });
+    if (o.galleryId) inner.appendChild(deleteBtn(o.galleryId, o.galleryTitle || ''));
     box.appendChild(inner);
     return box;
   }
@@ -394,7 +406,15 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
       var paid = el('button', { type: 'button', class: 'mini', text: w.plan === 'paid' ? 'Paid ✓ — back to trial' : 'Mark paid' });
       paid.addEventListener('click', function () { paid.disabled = true; api('setPlan', { g: w.galleryId, plan: w.plan === 'paid' ? 'trial' : 'paid' }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message); paid.disabled = false; }); });
       links.appendChild(paid);
-      return el('div', { class: 'qitem' }, [head, meta, links]);
+      // step 156: read the Drive folder again (or a new folder link), and delete
+      var wf = el('input', { placeholder: 'Google Drive folder link', value: w.folderUrl || '', style: 'min-height:36px;flex:1;min-width:220px' });
+      var wr = el('button', { type: 'button', class: 'mini', text: 'Refresh photos' }), wmsg = el('span', { class: 'muted', style: 'font-size:13px' });
+      wr.addEventListener('click', function () {
+        wmsg.textContent = 'Reading the Drive folder…';
+        busy(wr, api('refreshGallery', { g: w.galleryId, folderUrl: wf.value })).then(function (r) { wmsg.textContent = ''; toast('Refreshed: ' + r.photoCount + ' photos.'); loadQueue(); }).catch(function (x) { wmsg.textContent = x.message; });
+      });
+      var tools = el('span', { style: 'font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [wf, wr, deleteBtn(w.galleryId, w.title), wmsg]);
+      return el('div', { class: 'qitem' }, [head, meta, links, tools]);
     }) : [el('p', { class: 'muted', text: 'No sign-up weddings yet.' })]);
     // step 67: own domains. Buy → in the customer's name, then set the price; own → add it in Vercel; then mark live.
     fill('qDom', (res.domains || []).length ? res.domains.map(function (d) {

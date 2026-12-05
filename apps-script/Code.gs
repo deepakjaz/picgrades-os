@@ -119,6 +119,8 @@ var USER_ROUTES = {
   holdOrder: holdOrder_,
   resumeOrder: resumeOrder_,
   setGallery: setGallery_,
+  refreshGallery: refreshGallery_,
+  deleteGallery: deleteGallery_,
   facesStatus: facesStatus_,
   saveFaces: saveFaces_,
   savePeople: savePeople_,
@@ -766,14 +768,14 @@ function resolveHost_(p) {
   var host = cleanHost_(p.host), path = String(p.path || '').replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase(), gd = galleryDomain_();
   if (!host) return { ok: false, error: 'No address.' };
   ensureTab_('Galleries', GALLERY_COLUMNS);
-  var bySlug = function (slug, company) { return readTable_('Galleries').filter(function (g) { return String(g.slug) === slug && (!company || String(g.companyName).trim().toLowerCase() === String(company).trim().toLowerCase()); })[0]; };
+  var bySlug = function (slug, company) { return galleries_().filter(function (g) { return String(g.slug) === slug && (!company || String(g.companyName).trim().toLowerCase() === String(company).trim().toLowerCase()); })[0]; };
   if (host === gd) return { home: true };
   var mySite = String(getSettings_().siteAddress || '').toLowerCase();   // step 116: a client's own copy — its address opens its wedding or studio
   if (mySite && host === mySite + '.' + gd) {
     ensureTab_('Studios', STUDIO_COLUMNS);
     var stu = readTable_('Studios').filter(function (x) { return x.status !== 'Off'; })[0];
     if (stu && String(getSettings_().siteKind) === 'photographer') return { studio: String(stu.slug) };
-    var gs = readTable_('Galleries').filter(function (g) { return String(g.status) !== 'Deleted'; });
+    var gs = galleries_().filter(function (g) { return String(g.status) !== 'Deleted'; });
     return gs.length ? { galleryId: gs[gs.length - 1].galleryId } : { ok: false, error: 'Your wedding is not made yet. Sign in and make it.' };
   }
   if (host.slice(-gd.length - 1) === '.' + gd) {
@@ -797,7 +799,7 @@ function domainRequest_(p, user) {
   if (p.studio) {
     if (!isPhotographer_(user)) return { ok: false, error: 'One domain for all weddings is for photographers.' };
     company = String(user.companyName || '');
-    var c = findCompany_(company), mine = readTable_('Galleries').filter(function (x) { return String(x.companyName).trim().toLowerCase() === company.trim().toLowerCase(); });
+    var c = findCompany_(company), mine = galleries_().filter(function (x) { return String(x.companyName).trim().toLowerCase() === company.trim().toLowerCase(); });
     if (!isStaff_(user) && !(c && c.packageType) && !mine.some(isPaid_)) return { ok: false, error: 'Your own domain comes with the paid plan. Please upgrade first.', upgrade: upgradeLink_() };
   } else {
     g = findGallery_(p.g || p.galleryId);
@@ -866,7 +868,7 @@ function setPlan_(p, user) {
 function myWeddings_(p, user) {
   ensureTab_('Galleries', GALLERY_COLUMNS);
   var key = String(user.companyName).trim().toLowerCase();
-  return { weddings: readTable_('Galleries').filter(function (g) { return /^W/.test(String(g.orderId)) && String(g.companyName).trim().toLowerCase() === key; })
+  return { weddings: galleries_().filter(function (g) { return /^W/.test(String(g.orderId)) && String(g.companyName).trim().toLowerCase() === key; })
     .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).map(weddingCard_) };
 }
 function weddingCard_(g) {
@@ -1001,7 +1003,7 @@ function publicOrder_(o, s, user) {
     lrFilesLink: o.lrFilesLink || '', source: o.source, galleryId: o.galleryLink || '', holdReason: o.holdReason || '', heldBy: o.heldBy || '',
     companyName: o.companyName, fullName: o.fullName, email: o.email
   };
-  if (out.galleryId) out.galleryStatus = galleryStatusOf_(out.galleryId);   // step 62b: Draft / Published on the order and admin pages
+  if (out.galleryId) { out.galleryStatus = galleryStatusOf_(out.galleryId); try { out.galleryTitle = (findGallery_(out.galleryId) || {}).title || ''; } catch (e) {} }   // step 62b: Draft / Published on the order and admin pages
   if (s && user) {
     var f = orderFlags_(o, s, user);
     out.canEdit = f.canEdit; out.editUntil = f.editUntil ? fmt_(f.editUntil) : '';
@@ -1150,7 +1152,7 @@ function ownerOrder_(orderId, user, makeNew) {
   if (/^W[A-Za-z0-9]+$/.test(String(orderId || ''))) {
     if (makeNew) return { orderId: orderId, companyName: user.companyName, status: 'Gallery', _row: 0 };
     ensureTab_('Galleries', GALLERY_COLUMNS);
-    var g = readTable_('Galleries').filter(function (x) { return String(x.orderId) === String(orderId); })[0];
+    var g = galleries_().filter(function (x) { return String(x.orderId) === String(orderId); })[0];
     if (!g || (!isStaff_(user) && String(g.companyName).trim().toLowerCase() !== String(user.companyName).trim().toLowerCase())) throw new Error('Wedding not found.');
     return { orderId: orderId, companyName: g.companyName, status: 'Gallery', _row: 0 };
   }
@@ -1298,9 +1300,9 @@ function queue_(p, user) {
     .sort(function (a, b) { return parseDate_(b.completedAt || b.placedAt) - parseDate_(a.completedAt || a.placedAt); }).slice(0, 20);
   // step 65b: weddings people made themselves (no editing order) — Find me faces are due within 24 hours
   ensureTab_('Galleries', GALLERY_COLUMNS);
-  var self = readTable_('Galleries').filter(function (g) { return /^W/.test(String(g.orderId)); })
+  var self = galleries_().filter(function (g) { return /^W/.test(String(g.orderId)); })
     .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0, 30)
-    .map(function (g) { var c = weddingCard_(g); c.companyName = g.companyName; c.createdAt = g.createdAt; c.createdBy = g.createdBy;
+    .map(function (g) { var c = weddingCard_(g); c.companyName = g.companyName; c.createdAt = g.createdAt; c.createdBy = g.createdBy; c.folderUrl = g.folderUrl || '';
       c.facesDue = fmt_(new Date(parseDate_(g.createdAt).getTime() + 24 * 3600000)); return c; });
   ensureTab_('Enquiries', ENQ_COLUMNS);
   var enq = readTable_('Enquiries').sort(function (a, b) { return (a.status === 'new' ? 0 : 1) - (b.status === 'new' ? 0 : 1) || String(b.at).localeCompare(String(a.at)); }).slice(0, 30)
@@ -1709,7 +1711,7 @@ function makeGallery_(p, user, opts) {
     ensureOrderColumns_(); ensureTab_('Galleries', GALLERY_COLUMNS);
     var o = ownerOrder_(p.orderId, user, !!opts.made);
     if (statusKey_(o.status) === 'cancelled') return { ok: false, error: 'This order was cancelled.' };
-    var existing = readTable_('Galleries').filter(function (g) { return String(g.orderId) === String(o.orderId); })[0];
+    var existing = galleries_().filter(function (g) { return String(g.orderId) === String(o.orderId); })[0];
     var folderId = folderIdFromUrl_(p.folderUrl) || (existing && existing.folderId);
     if (!folderId) return { ok: false, error: 'Paste the Google Drive folder link (it contains /folders/).' };
     var scan = scanWeddingFolder_(folderId, existing ? jsonObj_(existing.timeGroups) : {});
@@ -1726,7 +1728,7 @@ function makeGallery_(p, user, opts) {
   }
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
-    existing = readTable_('Galleries').filter(function (g) { return String(g.orderId) === String(o.orderId); })[0];   // read again inside the lock
+    existing = galleries_().filter(function (g) { return String(g.orderId) === String(o.orderId); })[0];   // read again inside the lock
     var fileId;
     if (existing && existing.manifestFileId) {
       try { DriveApp.getFileById(existing.manifestFileId).setContent(json); fileId = existing.manifestFileId; } catch (e) { fileId = null; }
@@ -1756,9 +1758,37 @@ function makeGallery_(p, user, opts) {
   } finally { lock.releaseLock(); }
 }
 
+/** step 156: every wedding that is not deleted (a deleted wedding is gone for guests, couples, studios and admin). */
+function galleries_() { return readTable_('Galleries').filter(function (g) { return String(g.status) !== 'Deleted'; }); }
+
+/** step 156: read the wedding folder again — new, changed or moved photos, or a lost photo list — from admin or the
+ *  Control Panel (PicGrades and the wedding's own studio or client account). A new folder link may be given. */
+function refreshGallery_(p, user) {
+  var x = staffGallery_(p.g, user), g = x.g;
+  return makeGallery_({ orderId: g.orderId, folderUrl: String(p.folderUrl || '').trim() || g.folderUrl, title: g.title, eventDate: g.eventDate }, user, {});
+}
+
+/** step 156: delete a wedding. Only the PicGrades copy goes: its photo list and face data in PicGrades' own Drive
+ *  folder. The wedding's Drive folder and the photos in it are never touched. The name must be typed to confirm. */
+function deleteGallery_(p, user) {
+  var x = staffGallery_(p.g, user), g = x.g;
+  if (String(p.confirm || '').trim().toLowerCase() !== String(g.title || '').trim().toLowerCase()) return { ok: false, error: 'Type the wedding name exactly to delete it.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    [g.manifestFileId, g.facesFileId].forEach(function (id) { if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } });
+    updateRowByNumber_('Galleries', g._row, { status: 'Deleted', slug: '', updatedAt: fmt_(new Date()) });
+    if (!/^W/.test(String(g.orderId))) {
+      var o = readTable_('Orders').filter(function (r) { return String(r.orderId) === String(g.orderId); })[0];
+      if (o && String(o.galleryLink) === String(g.galleryId)) updateRowByNumber_('Orders', o._row, { galleryLink: '' });
+    }
+  } finally { lock.releaseLock(); }
+  try { cacheRemoveBig_('gal:' + g.galleryId); } catch (e) {}
+  return { ok: true, deleted: g.galleryId };
+}
+
 function findGallery_(gid) {
   ensureTab_('Galleries', GALLERY_COLUMNS);
-  return readTable_('Galleries').filter(function (g) { return String(g.galleryId) === String(gid || ''); })[0] || null;
+  return galleries_().filter(function (g) { return String(g.galleryId) === String(gid || ''); })[0] || null;
 }
 
 function loadManifest_(g, raw) {
@@ -1794,7 +1824,9 @@ function getGallery_(p) {
   m.status = g.status === 'Draft' ? 'Draft' : 'Published';   // step 62b
   m.galleryId = g.galleryId;
   if (!privileged_(g, p)) m.timeGroups = []; // step 80: group thumbnails and keys are Control Panel data, never guest data
-  else m.timeAll = jsonObj_(g.timeGroups)._all || '';   // step 117: the All in one name (Control Panel only)
+  else { m.timeAll = jsonObj_(g.timeGroups)._all || '';   // step 117: the All in one name (Control Panel only)
+    if (p.token && privileged_(g, p) === 'staff') m.folderUrl = g.folderUrl || '';   // step 156: Control Panel › Wedding folder (studio / PicGrades)
+  }
   m.likes = sum.likes; m.notes = sum.noteCount; m.recentNotes = sum.recent; m.guestPosts = sum.posts;
   m.mine = {};   // each phone remembers its own hearts (no per-phone scan on the server)
   m.faceSearch = g.facesStatus === 'Ready' || g.facesStatus === 'Needs update';
@@ -3392,7 +3424,7 @@ function setupNightly() {
 /** step 65d: one email 7 days before the free trial ends, one when it has ended (to whoever made the wedding). */
 function trialMails_(now) {
   var sent = 0, day = 86400000;
-  readTable_('Galleries').forEach(function (g) {
+  galleries_().forEach(function (g) {
     if (g.plan !== 'trial' || !g.createdBy) return;
     var ends = parseDate_(g.trialEnds); if (!(ends.getTime() > 0)) return;
     var left = (ends - now) / day, pl = planOf_(g), up = upgradeLink_(), site = String(getSettings_().siteUrl || 'https://picgrades-os.vercel.app').replace(/\/+$/, '');
@@ -3544,7 +3576,7 @@ function getStudio_(p) {
   if (hit) return { gallery: JSON.parse(hit) };
   var listed = String(st.galleries || '').split(/[\s,]+/).filter(String);
   ensureTab_('Galleries', GALLERY_COLUMNS);
-  var gals = readTable_('Galleries').filter(function (g) {
+  var gals = galleries_().filter(function (g) {
     if (g.status !== 'Published' || String(g.portfolio || '').toLowerCase() === 'off') return false;
     return listed.indexOf(g.galleryId) > -1 || (st.companyName && String(g.companyName) === String(st.companyName));
   }).sort(function (a, b) { return String(b.eventDate || b.createdAt).localeCompare(String(a.eventDate || a.createdAt)); });
