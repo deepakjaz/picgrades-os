@@ -227,7 +227,9 @@ const PH={};
 const DEMO_IMG=["/app/demo-wedding/cover-1-l.webp", "/app/demo-wedding/sangeet-1-l.webp", "/app/demo-wedding/wedding-1-l.webp", "/app/demo-wedding/reception-1-l.webp", "/app/demo-wedding/hl-1-l.webp", "/app/demo-wedding/ready-1-l.webp", "/app/demo-wedding/cover-2-l.webp", "/app/demo-wedding/sangeet-2-l.webp", "/app/demo-wedding/wedding-2-l.webp", "/app/demo-wedding/reception-2-l.webp", "/app/demo-wedding/hl-2-l.webp", "/app/demo-wedding/ready-2-l.webp", "/app/demo-wedding/cover-3-l.webp", "/app/demo-wedding/sangeet-3-l.webp", "/app/demo-wedding/wedding-3-l.webp", "/app/demo-wedding/reception-3-l.webp", "/app/demo-wedding/hl-3-l.webp", "/app/demo-wedding/ready-3-l.webp", "/app/demo-wedding/sangeet-4-l.webp", "/app/demo-wedding/wedding-4-l.webp", "/app/demo-wedding/hl-4-l.webp", "/app/demo-wedding/ready-4-l.webp", "/app/demo-wedding/wedding-5-l.webp", "/app/demo-wedding/hl-5-l.webp", "/app/demo-wedding/ready-5-l.webp", "/app/demo-wedding/wedding-6-l.webp", "/app/demo-wedding/hl-6-l.webp"];
 const REF=[];const AST={"arch": "/app/templates/assets/fce4069dad03.webp", "archDesk": "/app/templates/assets/fbb8cf511c1d.webp", "toran": "/app/templates/assets/ba9176a59ae0.webp", "bell": "/app/templates/assets/f19b796d1c7f.webp", "diya": "/app/templates/assets/d633f51e23db.webp", "brocade": "/app/templates/assets/bd5233ed6787.webp", "lotus": "/app/templates/assets/e8a0f6af7ac0.webp", "cut_haldi": "/app/templates/assets/15e1c5ee8ac4.webp", "cut_mehendi": "/app/templates/assets/1e5bb2c60852.webp", "cut_sangeet": "/app/templates/assets/5bdba5ab1893.webp", "cut_reception": "/app/templates/assets/55a0945ab888.webp", "grapes": "/app/templates/assets/f9cea01dad43.webp", "chandelier": "/app/templates/assets/c3ddac67ffbf.webp", "aartilamp": "/app/templates/assets/8a1fca4eaffe.webp", "marble": "/app/templates/assets/bd2c1e7c8dc0.webp", "lake": "/app/templates/assets/837f46111a14.webp"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const S={t:0,ev:5,dark:false,names:'Anika & Rohan',date:'14.12.26 · Surat',paused:false,cols:{}};
+const S={t:0,ev:5,dark:false,names:'Anika & Rohan',date:'14.12.26 · Surat',studio:'Studio Alpha',paused:false,cols:{}};
+// step 155: the real "Photographed by" name (the wedding's photographer, else the studio of the order)
+const stu=u=>String(S.studio||'Your photographer')[u?'toUpperCase':'toString']().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const EVN=['Haldi','Mehendi','Sangeet','Wedding','Reception','Cocktail','Pooja','Baraat','Vidaai','Brunch','Garba','After party'];
 const EVT=['Day 1 · morning','Day 1 · evening','Day 2 · night','Day 3 · sunset','Day 3 · night','Day 2 · evening','Day 1 · dawn','Day 3 · noon','Day 4 · morning','Day 4 · noon','Day 2 · late','Day 4 · night'];
 const EVP=[24,63,31,59,54,27,28,86,29,9,81,44];
@@ -330,7 +332,7 @@ function gpt(c){return{...c,src:'ChatGPT',render(){const E=evs();const dk=S.dark
    ${L('Root Moment tile',`<div style="display:flex;justify-content:center;margin-bottom:6px">${[MOM[5],MOM[6],MOM[7]].map((m,i)=>`<div style="width:44px;height:52px;border:3px solid #fff;margin:0 -6px;transform:rotate(${(i-1)*9}deg);box-shadow:0 3px 8px #0003">${img(m)}</div>`).join('')}</div><b>Root Moment</b>`,'div','class="rise" style="background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:14px;text-align:center;font:600 14px var(--fd);cursor:pointer" onclick="toast(\'Root Moment · guests\\u2019 photos and videos\')"')}
    ${L('Notes & Blessings tile',`<div style="font-size:26px;color:var(--acc)">✉</div><b>Notes & Blessings</b><div style="font:italic 12px var(--fd);opacity:.75;margin-top:4px">“May your home always be this full of light.”</div>`,'div','class="rise" style="background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:14px;text-align:center;font:600 14px var(--fd);cursor:pointer" onclick="toast(\'Write a blessing\')"')}
   </div>
-  ${L('Photographer credit',`Photographed by<br><b style="font:600 16px var(--fd)">Studio Alpha</b>`,'div','style="text-align:center;font-size:11px;opacity:.75;margin:24px 0"')}
+  ${L('Photographer credit',`Photographed by<br><b style="font:600 16px var(--fd)">${stu()}</b>`,'div','style="text-align:center;font-size:11px;opacity:.75;margin:24px 0"')}
  </section>${nav(c.hub)}`},
  scroll(vp){const p=Math.min(1,vp.scrollTop/300),v=document.querySelector('#ov [data-veil]');if(!v||v._p===p)return;v._p=p;
   v.innerHTML=VEIL[c.veil](p)+`<div data-l="Reveal · names first" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--veilInk);opacity:${Math.max(0,1-p*2.2)};transform:translateY(${-p*40}px)"><div style="font-size:10px;letter-spacing:3px">${c.venue.toUpperCase()}</div><div style="font:500 44px/1.05 var(--fd);margin:10px 0">${nm()[0]}<br><span style="font-size:24px">&amp;</span><br>${nm()[1]||''}</div><div style="font-size:10px;letter-spacing:2px;animation:pulse 2s infinite">SCROLL TO OPEN ↓</div></div>`;
@@ -411,7 +413,7 @@ const C1={id:'c1',src:'Claude',name:'Darbar Invitation',venue:'Palace / haveli /
  </section>
  <style>.open .sealpv{opacity:1!important;transform:translate(var(--dx),var(--dy))!important}.open #c1seal{transform:scale(.7) translateY(-30px)}.fold:not(.in){transform:perspective(700px) rotateX(-70deg);opacity:.15}.fold.in.mid{background:color-mix(in srgb,var(--acc) 16%,transparent)}</style>
  ${L('Blessing card',`<div style="font:italic 16px 'Cormorant Garamond'">“May your home always be this full of light.”</div><div style="font-size:10px;opacity:.6;margin-top:4px">— Nani, on a Haldi photo</div><div style="font:600 11px Jost;color:var(--acc2);margin-top:10px">Leave a blessing</div>`,'div','style="margin:0 18px;background:var(--card);border:1px solid var(--acc);padding:16px" onclick="toast(\'Write a blessing\')"')}
- ${L('Photographer credit','Photographed by Studio Alpha','div','style="text-align:center;font:italic 14px \'Cormorant Garamond\';opacity:.7;padding:24px 0 110px"')}
+ ${L('Photographer credit','Photographed by '+stu(),'div','style="text-align:center;font:italic 14px \'Cormorant Garamond\';opacity:.7;padding:24px 0 110px"')}
  ${nav('palace')}`},
  scroll(vp){const st=vp.querySelector('[data-stage]');if(!st)return;const p=Math.min(1,vp.scrollTop/620),a=Math.min(1,p/.4),z=Math.max(0,(p-.4)/.6);
   const q=id=>vp.querySelector('#'+id);q('c1dl').style.transform=`perspective(600px) rotateY(${-a*100}deg)`;q('c1dr').style.transform=`perspective(600px) rotateY(${a*100}deg)`;
@@ -447,7 +449,7 @@ const C2={id:'c2',src:'Claude',name:'Tide Journey',venue:'Beach destination',fd:
   ${L('Waves',`<svg viewBox="0 0 390 80" width="390" height="80" style="position:absolute;left:0;top:230px"><path d="M0,30 C60,0 130,60 195,30 C260,0 330,60 390,30 V80H0Z" fill="#9CC7CB"/></svg>`)}
   ${CR.map((x,i)=>`<button data-l="Create · ${x[1]}" class="c2pv" onclick="toast('${x[3]}')" style="--dx:${[-120,0,120][i]}px;position:absolute;left:50%;top:170px;margin-left:-40px;background:none;border:0;cursor:pointer;color:#123F4A;opacity:0;transform:scale(.2);transition:.6s cubic-bezier(.34,1.56,.64,1) ${i*.1}s;display:flex;flex-direction:column;align-items:center;gap:5px">${pv(x[0],80,'16px')}<b style="font-size:11.5px">${x[1]}</b></button>`).join('')}
  </section><style>#c2c.open .c2pv{opacity:1;transform:translate(var(--dx),110px)}</style>
- ${L('Photographer credit','Photographed by Studio Alpha','div','style="text-align:center;font:13px Marcellus;opacity:.7;padding:24px 0 110px"')}${nav()}`},
+ ${L('Photographer credit','Photographed by '+stu(),'div','style="text-align:center;font:13px Marcellus;opacity:.7;padding:24px 0 110px"')}${nav()}`},
  scroll(vp){const p=Math.min(1,vp.scrollTop/560);vp.querySelectorAll('.c2w').forEach(w=>{w.style.transform=`translateY(${p*(320+w.dataset.k*160)}px)`});
   const n=vp.querySelector('#c2n');n.style.transform=`translateY(${p*260}px)`;n.style.opacity=1-p*1.3;vp.querySelector('#c2e').style.opacity=Math.max(0,(p-.7)*3.3)}};
 function c2dots(t){const i=Math.round(t.scrollLeft/288);document.querySelectorAll('#c2dots i').forEach((d,k)=>{d.style.background=k===i?'var(--acc)':'#c8b99c';d.style.width=d.style.height=(k===i?10:7)+'px'})}
@@ -475,7 +477,7 @@ const C3={id:'c3',src:'Claude',name:'Cloud Pages',venue:'Mountain destination',f
  <section data-l="Notes page" style="min-height:500px;padding:120px 26px 140px;scroll-snap-align:start">
   <div style="font:44px 'Instrument Serif'">Words for us</div>
   ${['May your home always be this full of light. — Nani','Best mountain wedding ever! — the cousins'].map(q=>`<div class="rise" style="font:italic 20px 'Instrument Serif';margin:22px 0;border-left:2px solid var(--acc);padding-left:14px">${q}</div>`).join('')}
-  <div style="font-size:11px;opacity:.6;margin-top:40px">Photographed by Studio Alpha</div></section>
+  <div style="font-size:11px;opacity:.6;margin-top:40px">Photographed by ${stu()}</div></section>
  ${ov(L('Drawer tab',`↑ Make something`,'div','onclick="document.getElementById(\'c3dr\').classList.add(\'open\')" style="pointer-events:auto;position:absolute;bottom:84px;left:50%;transform:translateX(-50%);z-index:41;background:var(--card);color:var(--ink);padding:8px 18px;border-radius:18px 18px 0 0;font:600 12px Jost;cursor:pointer;box-shadow:0 -4px 14px #0002"'))}
  ${ov(`<div id="c3dr" data-l="Create drawer" style="pointer-events:auto;position:absolute;left:0;right:0;bottom:0;height:470px;z-index:45;background:var(--bg);border-radius:28px 28px 0 0;padding:16px 22px;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.9,.2,1);box-shadow:0 -10px 40px #0004">
   <div onclick="this.parentNode.classList.remove('open')" style="width:50px;height:5px;border-radius:3px;background:#5D6C7066;margin:0 auto 18px;cursor:pointer"></div>
@@ -515,7 +517,7 @@ const C4={id:'c4',src:'Claude',name:'Haldi Splash',venue:'Farmhouse / garden day
  <style>.hand{display:inline-block;clip-path:inset(0 100% 0 0);animation:hand 1.6s ease forwards}@keyframes hand{to{clip-path:inset(0 0 0 0)}}
  .scat{transition:transform 1s cubic-bezier(.34,1.3,.64,1);transform:translate(var(--sx),var(--sy)) rotate(calc(var(--r)*3))}.scat.in{transform:rotate(var(--r))}
  .peel .corner{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;background:linear-gradient(135deg,transparent 50%,#e9dcc6 50%);border-radius:0 0 14px 0}.peel.pl{transform:rotate(-6deg) translateY(-8px);box-shadow:0 12px 20px #0003}</style>
- ${L('Photographer credit','Photographed by Studio Alpha','div','style="text-align:center;font:22px Parisienne;color:var(--acc2);padding:20px 0 110px"')}${nav('flower')}`},
+ ${L('Photographer credit','Photographed by '+stu(),'div','style="text-align:center;font:22px Parisienne;color:var(--acc2);padding:20px 0 110px"')}${nav('flower')}`},
  scroll(vp){const p=Math.min(1,vp.scrollTop/560);vp.querySelectorAll('.c4b').forEach((b,i)=>b.style.transform=`scale(${Math.max(0,p*2.6-(i%3)*.25)})`);
   const n=vp.querySelector('#c4n');if(n){n.style.opacity=1-p*1.6;n.style.transform=`translateY(${-p*120}px)`}
   vp.querySelectorAll('.scat').forEach(s=>{const r=s.getBoundingClientRect(),o=vp.getBoundingClientRect();s.classList.toggle('in',r.top-o.top<vp.clientHeight*.8)})}};
@@ -545,7 +547,7 @@ const C5={id:'c5',src:'Claude',name:'Cinema Chapters',venue:'5-star ballroom · 
   <div style="font-size:11px;color:#D8C197;margin-top:10px">guests and the couple · tap the board</div>
   <div class="cpv" style="display:flex;justify-content:center;gap:16px;margin-top:20px">${CR.map(x=>`<button data-l="Create · ${x[1]}" onclick="toast('${x[3]}')" style="background:none;border:0;cursor:pointer;color:#F4EDE2;display:flex;flex-direction:column;align-items:center;gap:6px">${pv(x[0],86,'6px')}<b style="font-size:11.5px">${x[1]}</b></button>`).join('')}</div>
   <div data-l="Toast note" style="margin:26px 20px 0;border:1px solid #D8C197;padding:16px"><div style="font:italic 16px Bodoni Moda">“To the most beautiful evening.”</div><div style="font-size:10px;color:#D8C197;margin-top:4px">— from table seven</div><div style="font:600 10px Jost;letter-spacing:2px;color:#C98B7A;margin-top:10px">RAISE A TOAST · LEAVE A NOTE</div></div>
-  <div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;padding:28px 0 100px">PHOTOGRAPHED BY STUDIO ALPHA</div></section>
+  <div style="font:500 9px Jost;letter-spacing:3px;color:#D8C197;padding:28px 0 100px">PHOTOGRAPHED BY ${stu(1)}</div></section>
  <style>.strip{animation:strip linear infinite}@keyframes strip{to{transform:translateX(-50%)}}.cpv{max-height:0;overflow:hidden;opacity:0;transition:.5s}#c5c.open .cpv{max-height:200px;opacity:1}#c5c.open #c5arm{transform:none}</style>${nav('chand')}`},
  scroll(vp){const p=Math.min(1,vp.scrollTop/560),q=id=>vp.querySelector('#'+id);if(!q('c5f'))return;const r=p*560;
   q('c5f').style.clipPath=`circle(${r}px at 50% 50%)`;q('c5r').style.width=q('c5r').style.height=2*r+'px';q('c5r').parentNode.style.opacity=p<.95?1:0;
@@ -644,7 +646,7 @@ ${c.heroFn?c.heroFn():` <section data-hero data-l="Hero" style="position:relativ
    ${L('Root Moment tile',`<div style="position:relative;height:50px;margin-bottom:6px">${[MOM[5],MOM[6]].map((m,i)=>`<div style="position:absolute;left:${34+i*26}px;top:2px;width:36px;height:42px;border:3px solid #fff;transform:rotate(${i?8:-8}deg);box-shadow:0 3px 8px #0003">${img(m)}</div>`).join('')}<div class="rm-front" data-k="7" data-l="Newest guest photo" style="position:absolute;left:47px;top:0;width:38px;height:46px;border:3px solid #fff;box-shadow:0 4px 10px #0004">${img(MOM[7])}</div><span class="rm-badge" style="position:absolute;right:4px;top:0;font:700 8px Jost;background:var(--acc);color:var(--nextInk,#fff);border-radius:8px;padding:2px 5px">+1 new</span></div><b style="font:600 12.5px Jost;letter-spacing:1px;color:var(--tileAcc,var(--acc))">ROOT MOMENT</b><div style="font-size:11px;opacity:.8">Our story, our beginning</div>`,'div',`class="rise" onclick="toast('Root Moment · photos and videos from guests, arriving live')" style="${c.tile('root')};text-align:center;cursor:pointer;padding:12px 10px"`)}
    ${L('Notes & Blessings tile',`<div style="font-size:22px;color:var(--tileAcc,var(--acc))">${c.id==='v10'?'🪔':'✉'}</div><b style="font:600 12.5px Jost;letter-spacing:1px;color:var(--tileAcc,var(--acc))">NOTES & BLESSINGS</b><div style="font:italic 12px var(--fd);opacity:.85;margin-top:3px"><span class="typed">“Full of light & love” — Nani</span></div><div style="font-size:10px;opacity:.7;margin-top:2px">${c.id==='v10'?'Tap to float a wish':'Share your wishes'}</div>`,'div',`class="rise" onclick="${c.id==='v10'?'floatWish()':"toast('Write a blessing')"}" style="${c.tile('notes')};text-align:center;cursor:pointer;padding:12px 10px"`)}
   </div>
-  ${L('Photographer credit',`<div style="font:600 8.5px Jost;letter-spacing:2px;color:var(--acc)">PHOTOGRAPHY BY</div><div style="font:500 22px var(--fd);margin-top:2px">Studio Alpha</div>`,'div','style="text-align:center;margin:22px 0 0;color:var(--credit,var(--ink))"')}
+  ${L('Photographer credit',`<div style="font:600 8.5px Jost;letter-spacing:2px;color:var(--acc)">PHOTOGRAPHY BY</div><div style="font:500 22px var(--fd);margin-top:2px">${stu()}</div>`,'div','style="text-align:center;margin:22px 0 0;color:var(--credit,var(--ink))"')}
  </section>
  ${ov(`<nav data-l="Bottom nav" style="pointer-events:auto;position:absolute;left:0;right:0;bottom:0;height:74px;padding-bottom:10px;background:var(--nav);border-top:1px solid var(--acc);display:flex;justify-content:space-around;align-items:center;color:var(--navInk);z-index:40">${[['ev','Events'],[c.hub,'Hub'],['mom','Moments'],['more','More']].map(([k,t],i)=>`<button onclick="${i==0?'goEvents()':i==1?"document.getElementById('vp').scrollTo({top:0,behavior:'smooth'})":`toast('${t}')`}" style="background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:${i==1?700:500} 10px Jost;letter-spacing:.5px;color:${i==1?'var(--navOn,var(--acc))':'inherit'};opacity:${i==1?1:.8};cursor:pointer;position:relative">${ICON[k]}${t.toUpperCase()}${i==1?'<i style="position:absolute;bottom:-7px;width:22px;height:2px;background:var(--navOn,var(--acc))"></i>':''}</button>`).join('')}</nav>`)}
  <style>${VCSS}${c.css||''}</style>`},
@@ -865,7 +867,7 @@ ${c.vec?vecHero(c):` <section data-hero${R.desk?' class="rt-real"':''} data-l="S
   ${L('Root Moment',`<div style="position:relative;height:120px;border-radius:12px;overflow:hidden"><div class="rm-front" data-k="7" style="position:absolute;inset:0">${img(MOM[7])}</div></div><b style="display:block;font:600 12px Jost;letter-spacing:1px;margin-top:10px;color:var(--acc)">ROOT MOMENT</b><span style="font-size:11px;opacity:.7">guests’ photos, live</span>`,'div',`class="rise rv rv-up" onclick="toast('Root Moment')" style="cursor:pointer;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px"`)}
   ${L('Notes & Blessings',`<div style="height:120px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;padding:12px;font:italic 15px var(--fd);text-align:center">“May your home always be full of light.”</div><b style="display:block;font:600 12px Jost;letter-spacing:1px;margin-top:10px;color:var(--acc)">NOTES & BLESSINGS</b><span style="font-size:11px;opacity:.7">leave a wish</span>`,'div',`class="rise rv rv-up" onclick="toast('Write a blessing')" style="cursor:pointer;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px;transition-delay:.1s"`)}
  </section>
- ${L('Photographer credit',`<div style="font:600 8.5px Jost;letter-spacing:2px;color:var(--acc)">PHOTOGRAPHY BY</div><div style="font:500 22px var(--fd);margin-top:2px">Studio Alpha</div>`,'div','class="rise rv rv-up" style="text-align:center;padding:40px 0 110px"')}
+ ${L('Photographer credit',`<div style="font:600 8.5px Jost;letter-spacing:2px;color:var(--acc)">PHOTOGRAPHY BY</div><div style="font:500 22px var(--fd);margin-top:2px">${stu()}</div>`,'div','class="rise rv rv-up" style="text-align:center;padding:40px 0 110px"')}
  ${ov(`<nav data-l="Bottom nav" style="pointer-events:auto;position:absolute;left:0;right:0;bottom:0;height:74px;padding-bottom:10px;background:var(--nav);display:flex;justify-content:space-around;align-items:center;color:var(--navInk);z-index:40">${[['ev','Events'],[c.hub,'Hub'],['mom','Moments'],['more','More']].map(([kk,t],i)=>`<button onclick="${i==0?'goEvents()':i==1?"document.getElementById('vp').scrollTo({top:0,behavior:'smooth'})":`toast('${t}')`}" style="background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:${i==1?700:500} 10px Jost;letter-spacing:.5px;color:${i==1?'var(--acc)':'inherit'};opacity:${i==1?1:.75};cursor:pointer">${ICON[kk]}${t.toUpperCase()}</button>`).join('')}</nav>`)}
  <style>${VCSS}${RCSS}${THCSS}${VKF}${CPLCSS}${LAKECSS}${DESCSS}${KERCSS}${ROOFCSS}${VINECSS}${FORTCSS}${BALLCSS}${GHATCSS}${c.css||''}</style>`},
  scroll(vp){threadScroll(vp);rvScroll(vp);const h=document.querySelector('#ov .hdr');if(h)h.classList.toggle('solid',vp.scrollTop>560);c.onScroll&&c.onScroll(vp);vp.querySelectorAll('[data-hero] svg').forEach(g=>{if(!g.getAttribute('viewBox')&&g.getAttribute('width'))g.setAttribute('viewBox','0 0 '+g.getAttribute('width')+' '+g.getAttribute('height'));if(g.getAttribute('preserveAspectRatio')!=='xMidYMid slice')g.setAttribute('preserveAspectRatio','xMidYMid slice')})}}}
@@ -1353,7 +1355,7 @@ const G1_old={id:'g1',col:'gemini',src:'Gemini',name:'Heritage Courtyard · Dusk
    <div style="font:400 10px Jost;letter-spacing:2px;color:#CFA86E;margin-top:8px">— MAASI &amp; FAMILY</div>
    <div onclick="toast('Write a blessing')" style="display:inline-block;margin-top:14px;font:500 10px Jost;letter-spacing:2px;color:#F9F7F3;border-bottom:0.5px solid #CFA86E;padding-bottom:3px;cursor:pointer">LEAVE A BLESSING</div>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:42px;font:400 9.5px Jost;letter-spacing:2.6px;color:#CFA86E;opacity:.85">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:42px;font:400 9.5px Jost;letter-spacing:2.6px;color:#CFA86E;opacity:.85">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('palace')}`},
  scroll(vp){
@@ -1427,7 +1429,7 @@ const G2_old={id:'g2',col:'gemini',src:'Gemini',name:'Misty Tea Estate · Mornin
    <div style="font:500 9.5px Jost;letter-spacing:2px;color:var(--acc);margin-top:8px">— ADITI &amp; ROHAN</div>
    <div onclick="toast('Write a blessing')" style="display:inline-block;margin-top:12px;font:500 10px Jost;letter-spacing:1.8px;color:var(--ink);border-bottom:0.5px solid var(--acc);padding-bottom:2px;cursor:pointer">ADD YOUR NOTE</div>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:34px;font:400 9.5px Jost;letter-spacing:2.5px;color:var(--acc)">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:34px;font:400 9.5px Jost;letter-spacing:2.5px;color:var(--acc)">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('palm')}`},
  scroll(vp){
@@ -1497,7 +1499,7 @@ const G3_old={id:'g3',col:'gemini',src:'Gemini',name:'Alabaster Gallery · Minim
    <div style="font:500 9.5px Jost;letter-spacing:2.2px;color:var(--acc);margin-top:8px">— VIKRAM &amp; MEERA</div>
    <div onclick="toast('Write a blessing')" style="display:inline-block;margin-top:12px;font:500 9.5px Jost;letter-spacing:2px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer">SIGN THE GUESTBOOK</div>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:32px;font:400 9px Jost;letter-spacing:2.8px;color:var(--acc)">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:32px;font:400 9px Jost;letter-spacing:2.8px;color:var(--acc)">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('chand')}`},
  scroll(vp){
@@ -1625,7 +1627,7 @@ const G4_old={id:'g4',col:'gemini',src:'Gemini',name:'The Letter · Ivory Wax',v
 
   <div data-l="Closing & Studio" style="text-align:center;padding-top:26px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Folded with love until we meet.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}`},
@@ -1748,7 +1750,7 @@ const G5_old={id:'g5',col:'gemini',src:'Gemini',name:'Window Light · Morning',v
 
   <div data-l="Closing & Studio" style="text-align:center;padding-top:24px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">May morning light always find your sill.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}`},
@@ -1879,7 +1881,7 @@ const G6_old={id:'g6',col:'gemini',src:'Gemini',name:'The Album · Linen & Gold'
 
   <div data-l="Closing & Studio" style="text-align:center;padding-top:24px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Every page kept in quiet company.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}`},
@@ -2007,7 +2009,7 @@ const G7_old={id:'g7',col:'gemini',src:'Gemini',name:'Contact Sheet · 35mm Proo
 
   <div data-l="Closing & Studio" style="text-align:center;padding-top:24px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Every frame kept in archival light.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}`},
@@ -2882,7 +2884,7 @@ const G1={id:'g1',desk:true,col:'gemini',src:'Gemini',name:'Heritage Courtyard �
    <div style="font:400 10px Jost;letter-spacing:2px;color:#CFA86E;margin-top:8px">— MAASI &amp; FAMILY</div>
    <button data-cta onclick="toast('Write a blessing')" style="min-height:44px;margin-top:14px;padding:0 18px;background:transparent;border:0.5px solid #CFA86E;border-radius:10px;font:500 10px Jost;letter-spacing:2px;color:#F9F7F3;cursor:pointer">LEAVE A BLESSING</button>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:42px;font:400 9.5px Jost;letter-spacing:2.6px;color:#CFA86E;opacity:.85">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:42px;font:400 9.5px Jost;letter-spacing:2.6px;color:#CFA86E;opacity:.85">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('palace')}
  <style>
@@ -3002,7 +3004,7 @@ const G2={id:'g2',desk:true,col:'gemini',src:'Gemini',name:'Misty Tea Estate · 
    <div style="font:500 9.5px Jost;letter-spacing:2px;color:var(--acc);margin-top:8px">— ADITI &amp; ROHAN</div>
    <button data-cta onclick="toast('Write a blessing')" style="min-height:44px;margin-top:12px;padding:0 18px;background:transparent;border:0.5px solid var(--acc);border-radius:10px;font:500 10px Jost;letter-spacing:1.8px;color:var(--ink);cursor:pointer">ADD YOUR NOTE</button>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:34px;font:400 9.5px Jost;letter-spacing:2.5px;color:var(--acc)">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:34px;font:400 9.5px Jost;letter-spacing:2.5px;color:var(--acc)">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('palm')}
  <style>
@@ -3103,7 +3105,7 @@ const G3={id:'g3',desk:true,col:'gemini',src:'Gemini',name:'Alabaster Gallery ·
    <div style="font:500 9.5px Jost;letter-spacing:2.2px;color:var(--acc);margin-top:8px">— VIKRAM &amp; MEERA</div>
    <button data-cta onclick="toast('Write a blessing')" style="min-height:44px;margin-top:12px;padding:0 18px;background:transparent;border:0.5px solid var(--acc);border-radius:8px;font:500 9.5px Jost;letter-spacing:2px;color:var(--ink);cursor:pointer">SIGN THE GUESTBOOK</button>
   </div>
-  <div data-l="Photographer credit" style="text-align:center;margin-top:32px;font:400 9px Jost;letter-spacing:2.8px;color:var(--acc)">PHOTOGRAPHED BY STUDIO ALPHA</div>
+  <div data-l="Photographer credit" style="text-align:center;margin-top:32px;font:400 9px Jost;letter-spacing:2.8px;color:var(--acc)">PHOTOGRAPHED BY ${stu(1)}</div>
  </section>
  ${nav('chand')}
  <style>
@@ -3249,7 +3251,7 @@ const G4={id:'g4',desk:true,col:'gemini',src:'Gemini',name:'The Letter · Ivory 
   </div>
   <div data-l="Closing & Studio" style="grid-column:1/-1;text-align:center;padding-top:26px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Folded with love until we meet.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}
@@ -3391,7 +3393,7 @@ const G5={id:'g5',desk:true,col:'gemini',src:'Gemini',name:'Window Light · Morn
   </div>
   <div data-l="Closing & Studio" style="grid-column:1/-1;text-align:center;padding-top:24px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">May morning light always find your sill.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}
@@ -3544,7 +3546,7 @@ const G6={id:'g6',desk:true,col:'gemini',src:'Gemini',name:'The Album · Linen &
   </div>
   <div data-l="Closing & Studio" style="grid-column:1/-1;text-align:center;padding-top:24px">
    <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Every page kept in quiet company.</div>
-   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+   <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:10px">PHOTOGRAPHED BY ${stu(1)}</div>
   </div>
  </section>
  ${nav('palace')}
@@ -3698,7 +3700,7 @@ const G7={id:'g7',desk:true,col:'gemini',src:'Gemini',name:'Colour Splash · Bru
    </div>
    <div style="grid-column:1/-1;text-align:center;padding-top:16px">
     <div style="font:italic 19px 'Cormorant Garamond';color:var(--ink);opacity:.85">Every frame kept in living colour.</div>
-    <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:8px">PHOTOGRAPHED BY STUDIO ALPHA</div>
+    <div style="font:400 9.5px Jost;letter-spacing:2.8px;color:var(--acc);margin-top:8px">PHOTOGRAPHED BY ${stu(1)}</div>
    </div>
   </div>
  </section>
@@ -4599,7 +4601,7 @@ html.emb-edit .pg-focus{outline:2.5px solid #e5b878!important;outline-offset:3px
   E.forEach(function(e,i){EVN.push(e.n||'Event');EVT.push(e.t||'');EVP.push(200+i);PH[200+i]=e.photo||U[i%U.length]});
   if(!E.length){EVN.push('Our wedding');EVT.push('');EVP.push(58)}
   S.ev=EVN.length;
-  if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;
+  if(d.names)S.names=d.names;if(d.date!=null)S.date=d.date;if(d.studio)S.studio=d.studio;
   if(typeof d.dark==='boolean')S.dark=d.dark;
   NF=+d.films||0;
   S.venue=d.venue||'';NOTES=(d.notes||[]).filter(function(n){return n&&n.x});   // step 148: the real place (or nothing), the real blessings

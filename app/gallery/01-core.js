@@ -716,7 +716,8 @@ document.getElementById('mkQuickCurlBtn').addEventListener('click', () => { nav.
     const look = x => JSON.stringify([x.theme || '', x.layout || '', x.features || {}, x.pages || {}, x.custom || {}, x.story || {}, x.canvas || null]), lookChanged = look(res.gallery) !== look(GALLERY);   // step 98b: the wedding's own canvas layout too (a changed photo, or a phone that kept an older copy)
     // step 59: the story photos and the photographer were never refreshed, so a restart showed the old choice
     if (!(window.PGStoryPicks && PGStoryPicks.saving())) GALLERY.story = res.gallery.story || {};
-    GALLERY.photographer = res.gallery.photographer; GALLERY.studio = res.gallery.studio; GALLERY.credit = res.gallery.credit;
+    GALLERY.photographer = res.gallery.photographer; GALLERY.studio = (res.gallery.photographer && res.gallery.photographer.name) || res.gallery.studio;   // step 155: the name set in Settings › Photographer wins after a reload too
+    GALLERY.credit = res.gallery.credit;
     GALLERY.theme = res.gallery.theme || ''; GALLERY.layout = res.gallery.layout || ''; GALLERY.features = res.gallery.features || {}; GALLERY.pages = res.gallery.pages || {}; GALLERY.custom = res.gallery.custom || { blocks: [] };
     if (!GALLERY.demo) { if ((GALLERY.logoUrl || '') !== (res.gallery.logoUrl || '')) { GALLERY.logoUrl = res.gallery.logoUrl || ''; pgMonogram(); } }   // step 99d: a new logo reaches returning guests
     if (!GALLERY.demo && JSON.stringify(GALLERY.films || []) !== JSON.stringify(res.gallery.films || [])) { GALLERY.films = res.gallery.films || []; if (window.PGLayout) setTimeout(() => PGLayout.refresh(), 0); }   // step 111: new films reach returning guests
