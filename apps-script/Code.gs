@@ -143,6 +143,7 @@ var EDITOR_ROUTES = {
 
 // Admin only (money + studios)
 var ADMIN_ROUTES = {
+  wixImport: wixImport_,
   adminOverview: adminOverview_,
   adminCompany: adminCompany_,
   recordPayment: recordPayment_,
@@ -1099,6 +1100,72 @@ function calcOrder_(c, o, s, existingOrders, baseDate) {
     quotaUsed: quotaUsed, creditsUsed: creditsUsed, creditsEarned: creditsEarned, deliveryDue: deliveryDue,
     bw: cullOnly ? '0' : bw
   };
+}
+
+/** step 157: bring Wix data into PicGrades OS during the move from picgrades.com (Wix) to the PicGrades OS order system.
+ *  p.data = the file made by tools/wix_delta.py. Orders match by wixId, companies by wixId (else name), users by email:
+ *  new rows are added, existing ones take Wix's status / delivery / LR link / quota. p.apply false = preview only. */
+function wixImport_(p) {
+  var d = p.data || {};
+  if (d.kind !== 'picgrades-wix-import') return { ok: false, error: 'This is not a PicGrades Wix import file.' };
+  var apply = p.apply === true, out = { companies: [], orders: [], users: [] };
+  var lock = LockService.getScriptLock(); if (apply) lock.waitLock(30000);
+  try {
+    var num = function (v) { return Math.round((+v || 0) * 10000) / 10000; };
+    var CF = ['packageType', 'currency', 'perImageRate', 'cullingRate', 'totalQuota', 'usedQuota', 'totalImagesCulled', 'creditsEnabled', 'credits'];
+    var comps = readTable_('Companies');
+    (d.companies || []).forEach(function (c) {
+      var name = String(c.companyName || '').trim(); if (!name) return;
+      var row = comps.filter(function (x) { return c.wixId && String(x.wixId) === String(c.wixId); })[0]
+        || comps.filter(function (x) { return String(x.companyName).trim().toLowerCase() === name.toLowerCase(); })[0];
+      if (!row) {
+        out.companies.push({ name: name, change: 'new', quota: num(c.totalQuota) + ' / used ' + num(c.usedQuota) });
+        if (apply) {
+          var ids = readTable_('Companies').map(function (x) { return +(String(x.companyId || '').replace(/\D/g, '')) || 0; });
+          appendRow_('Companies', { companyId: 'C' + String(Math.max.apply(null, ids.concat([0])) + 1).padStart(3, '0'), companyName: name, adminEmail: c.adminEmail || '',
+            packageType: c.packageType, currency: c.currency || 'INR', perImageRate: c.perImageRate, cullingRate: c.cullingRate, totalQuota: c.totalQuota, usedQuota: c.usedQuota,
+            totalImagesCulled: c.totalImagesCulled, creditsEnabled: !!c.creditsEnabled, credits: c.credits, status: 'Active', createdAt: c.createdAt || fmt_(new Date()), wixId: c.wixId || '' });
+        }
+        return;
+      }
+      var patch = {}, diff = [];
+      CF.forEach(function (k) {
+        var a = row[k], b = c[k];
+        var same = (typeof b === 'boolean') ? (String(a).toUpperCase() === String(b).toUpperCase()) : (typeof b === 'number' ? num(a) === num(b) : String(a || '') === String(b || ''));
+        if (!same) { patch[k] = b; diff.push(k + ' ' + (a === '' ? '–' : a) + ' → ' + b); }
+      });
+      if (c.wixId && !row.wixId) patch.wixId = c.wixId;
+      if (diff.length) out.companies.push({ name: name, change: 'update', diff: diff });
+      if (apply && Object.keys(patch).length) updateRowByNumber_('Companies', row._row, patch);
+    });
+    var OF = ['status', 'deliveryDue', 'lrFilesLink', 'completedAt', 'numberOfImages', 'cullingImages', 'quotaUsed'];
+    var ords = readTable_('Orders');
+    (d.orders || []).forEach(function (o) {
+      if (!o.wixId) return;
+      var row = ords.filter(function (x) { return String(x.wixId) === String(o.wixId); })[0];
+      var label = o.companyName + ' · ' + o.catalogName;
+      if (!row) {
+        out.orders.push({ name: label, change: 'new', status: o.status });
+        if (apply) { var rec = {}; Object.keys(o).forEach(function (k) { rec[k] = o[k]; }); rec.orderId = nextOrderId_(); rec.source = 'wix'; rec.pausedHours = 0; appendRow_('Orders', rec); }
+        return;
+      }
+      var patch = {}, diff = [];
+      OF.forEach(function (k) {
+        var a = row[k], b = o[k]; if (b === '' || b == null) return;
+        if (typeof b === 'number' ? num(a) !== num(b) : String(a || '') !== String(b)) { patch[k] = b; diff.push(k === 'lrFilesLink' ? 'LR link added' : k + ' ' + (a === '' ? '–' : a) + ' → ' + b); }
+      });
+      if (diff.length) out.orders.push({ name: label, id: row.orderId, change: 'update', diff: diff });
+      if (apply && diff.length) updateRowByNumber_('Orders', row._row, patch);
+    });
+    (d.users || []).forEach(function (u) {
+      if (!u.email || findUser_(u.email)) return;
+      out.users.push({ name: u.name + ' <' + u.email + '>', change: 'new', company: u.companyName });
+      if (apply) appendRow_('Users', u);
+    });
+  } finally { if (apply) lock.releaseLock(); }
+  out.applied = apply; out.pulledAt = d.pulledAt || '';
+  out.counts = { companies: out.companies.length, orders: out.orders.length, users: out.users.length };
+  return out;
 }
 
 function nextOrderId_() {
