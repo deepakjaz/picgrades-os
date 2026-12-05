@@ -45,6 +45,7 @@
       slotPhotos: Object.keys(ph).filter(k => /^p\d{1,3}$/.test(k)).reduce((o, k) => { o[k] = url(ph[k]); return o; }, {}),
       hero: url(pool[0]), photos: pool.slice(0, 60).map(url), events: evs,
       films: window.PGFilms ? PGFilms.list().length : 0,
+      studio: (typeof GALLERY !== 'undefined' && GALLERY.studio) || (data.studio !== 'Your photographer' && data.studio) || '',   // step 155: the real photographer / studio name
       venue: data.place || '', notes: ((typeof GALLERY !== 'undefined' && GALLERY.recentNotes) || []).slice(-12).reverse().map(n => ({ x: n.text, by: n.name })),   // step 148   // step 138: how many videos guests can play (the film card shows ▶ Play our film)
       dark: dark != null ? !!dark : document.documentElement.getAttribute('data-tkg-theme') === 'dark'   // step 135: the editor's Light / Dark choice wins; otherwise the app's
     };
