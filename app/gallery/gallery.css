@@ -4067,3 +4067,11 @@ body.pgv-playing #view-root{cursor:none}
 body.pg-only-dark[data-view="hub"] .tkg-global-nav{background:rgba(18,18,18,.72)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
 body.pg-only-dark[data-view="hub"] .tkg-nav-item{color:rgba(255,255,255,.9)!important}
 body.pg-only-dark[data-view="hub"] .tkg-nav-item.active{color:#F3CE9A!important;background:rgba(243,206,154,.18)!important}
+
+/* step 156: Control Panel › Drive folder — refresh, and delete (red, enabled only after the name is typed) */
+.pgw-del{margin-top:22px;padding-top:16px;border-top:1px solid rgba(185,28,28,.18)}
+.pgw-del input{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(185,28,28,.35);padding:0 12px;font:inherit;background:#fff;color:#1c1917}
+.pgw-delete{margin-top:10px;min-height:46px;border-radius:14px;border:0;background:#b91c1c;color:#fff;font:600 15px/1 inherit;cursor:pointer}
+.pgw-delete:disabled{opacity:.4;cursor:not-allowed}
+.pgw-gone{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:Jost,system-ui,sans-serif;color:#44403c;background:#f6efe4}
+.pgw-gone h1{font:500 34px/1.1 'Cormorant Garamond',Georgia,serif;color:#6b1e2e;margin:0 0 10px}

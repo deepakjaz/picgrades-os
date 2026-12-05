@@ -89,9 +89,9 @@ function pgAuthBody() {
   if (!o.coupleKey && !o.token) { try { const gu = JSON.parse(localStorage.getItem('pg_guest_' + GALLERY_ID) || 'null'); if (gu && gu.guestId) { o.guestId = gu.guestId; o.guestKey = gu.guestKey; } } catch (e) {} }
   return o;
 }
-function pgApi(action, body) {
+function pgApi(action, body, waitMs) {   // step 156: waitMs — a longer wait (reading a big Drive folder)
   // step 60b: never wait forever (a blocked or lost answer left "Saving…" on screen): stop after 45 seconds and say so
-  const stop = window.AbortController ? new AbortController() : null, timer = stop && setTimeout(() => stop.abort(), 45000);
+  const stop = window.AbortController ? new AbortController() : null, timer = stop && setTimeout(() => stop.abort(), waitMs || 45000);
   return fetch(API, { method: 'POST', signal: stop ? stop.signal : undefined, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, g: GALLERY_ID, device: pgDevice() }, PG_STUDIO_SLUG ? { slug: PG_STUDIO_SLUG } : {}, pgAuthBody(), body || {})) })
     .then(r => r.json(), e => { throw new Error(e && e.name === 'AbortError' ? 'The server did not answer. Please check your internet and try again.' : 'Your browser could not reach the PicGrades server. If your internet works, an ad blocker or another browser extension may be blocking it: allow this site, or open the link in another browser.'); })
     .then(res => { if (!res.ok) { const err = new Error(res.error || 'Something went wrong.'); err.draft = !!res.draft; err.res = res; throw err; } return res; })
