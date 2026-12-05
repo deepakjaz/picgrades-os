@@ -43,6 +43,6 @@ const srv = http.createServer((req, res) => {
     ok(r.photographer && r.photographer.name === 'Lens & Light Co', 'Settings › Photographer saves the name');
     for (const id of ['v1r', 'g4', 'g7']) { const t = await scan(id); ok(/Lens & Light Co/i.test(t) && !t.toUpperCase().includes(studio.toUpperCase() + '\n') && !/Studio Alpha/i.test(t), id + ': shows the name from Settings after a reload'); }
   } catch (e) { ok(false, 'crashed: ' + e.message); }
-  ok(!errors.length, 'no page errors ' + JSON.stringify(errors.slice(0, 3)));
+  ok(!errors.length, 'page errors: ' + JSON.stringify(errors.slice(0, 3)));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);
 });
