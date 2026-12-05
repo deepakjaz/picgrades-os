@@ -25,6 +25,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px}
 .btn:disabled,.mini:disabled{opacity:.6;cursor:wait}
 .ghost{background:transparent;color:var(--text);border:1px solid #3A3A40;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
+.wixrow{padding:5px 0;border-bottom:1px solid var(--line,#eee);word-break:break-word}
 .mini.pgdel{color:#b91c1c;border-color:#fca5a5}
 .mini{background:var(--chip);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
@@ -164,6 +165,10 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
       <div class="card" style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">New wedding galleries (sign-ups · free trial)</p><div id="qWed"></div></div>
       <div class="card" style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">Own domains (buy in the customer’s name · domain price + yearly fee)</p><div id="qDom"></div></div>
       <div class="card" style="flex:999 1 560px;min-width:0"><p class="eyebrow" style="margin:0">Open orders</p><div id="qOpen"></div></div>
+      <div class="card" data-admin style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">Import from Wix (picgrades.com orders, company quota, new logins)</p>
+        <p class="muted" style="font-size:14px;margin:6px 0 10px">Choose the Wix import file. You see every change first; nothing is saved until you press Import. Safe to import the same file again.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="file" id="wixFile" accept=".json,application/json"><button type="button" class="mini" id="wixGo" disabled>Import</button></div>
+        <div id="wixOut" style="font-size:14px;margin-top:10px"></div></div>
       <div class="card" style="flex:1 1 300px;min-width:0"><p class="eyebrow" style="margin:0">Recently completed</p><div id="qDone"></div></div>
     </div>
   </section>
@@ -315,6 +320,32 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
     });
     return b;
   }
+  // step 157: Import from Wix — preview first, then import
+  (function () {
+    var file = $('wixFile'), go = $('wixGo'), out = $('wixOut'), data = null;
+    if (!file) return;
+    function show(r) {
+      var parts = [el('p', { style: 'margin:0 0 6px;font-weight:600', text: (r.applied ? 'Imported' : 'Preview') + ' — ' + r.counts.orders + ' orders, ' + r.counts.companies + ' companies, ' + r.counts.users + ' new logins' + (r.pulledAt ? ' (Wix data from ' + r.pulledAt + ' UTC)' : '') })];
+      [['orders', 'Orders'], ['companies', 'Company quota'], ['users', 'New logins']].forEach(function (k) {
+        if (!r[k[0]].length) return;
+        parts.push(el('p', { class: 'eyebrow', style: 'margin:10px 0 4px', text: k[1] }));
+        r[k[0]].forEach(function (x) { parts.push(el('div', { class: 'wixrow', text: (x.change === 'new' ? 'NEW  ' : 'UPDATE  ') + x.name + (x.id ? ' (' + x.id + ')' : '') + (x.diff ? ' — ' + x.diff.join(' · ') : x.status ? ' — ' + x.status : x.quota ? ' — quota ' + x.quota : x.company ? ' — ' + x.company : '') })); });
+      });
+      if (!r.counts.orders && !r.counts.companies && !r.counts.users) parts.push(el('p', { class: 'muted', text: 'Nothing to change: PicGrades OS already matches this Wix data.' }));
+      out.replaceChildren.apply(out, parts);
+    }
+    file.addEventListener('change', function () {
+      go.disabled = true; out.textContent = 'Reading…'; data = null;
+      var f = file.files[0]; if (!f) { out.textContent = ''; return; }
+      f.text().then(function (t) { data = JSON.parse(t); return api('wixImport', { data: data, apply: false }); })
+        .then(function (r) { show(r); go.disabled = !(r.counts.orders || r.counts.companies || r.counts.users); })
+        .catch(function (x) { out.textContent = x.message; });
+    });
+    go.addEventListener('click', function () {
+      if (!data || !window.confirm('Import these changes into PicGrades OS?')) return;
+      busy(go, api('wixImport', { data: data, apply: true })).then(function (r) { show(r); go.disabled = true; toast('Imported from Wix'); loadQueue(); }).catch(function (x) { toast(x.message, true); });
+    });
+  })();
   function loadQueue() { api('queue').then(function (res) { renderQueue(res); }).catch(function (x) { toast(x.message, true); }); }
   function act(label, fn, cls) { var b = el('button', { type: 'button', class: cls || 'mini', text: label }); b.addEventListener('click', function () { busy(b, fn(b)).then(function (m) { if (m) toast(m); loadQueue(); }).catch(function (x) { toast(x.message, true); }); }); return b; }
   function galleryUrl(id) { return location.origin + '/g/' + id; }
