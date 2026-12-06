@@ -70,6 +70,8 @@ const srv = http.createServer((req, res) => {
   check(!!sent && sent.city === 'Surat' && sent.country === 'India',
     'Studio profile Save sends setProfile with the entered city and country');
 
+  await page.locator('#dock [data-go="home"]').click();
+  await page.waitForTimeout(100);
   const mobile = await page.evaluate(() => ({
     width: document.documentElement.scrollWidth,
     bar: (() => { const r = document.getElementById('dock').getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom <= innerHeight; })()
