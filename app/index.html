@@ -157,6 +157,15 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   .profile-details{grid-template-columns:minmax(0,1fr)}
 }
 
+
+.latest-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);text-align:left;cursor:pointer;min-width:0}
+.latest-summary-row:hover{border-color:var(--gold)}
+.latest-summary-row .summary-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.latest-summary-row .summary-meta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.latest-summary-row .summary-date{font-size:12px;color:var(--mute);white-space:nowrap}
+.item-highlight{animation:pgItemHighlight 1.5s ease-out}
+@keyframes pgItemHighlight{0%,35%{outline:2px solid var(--gold);outline-offset:2px;background:var(--warm)}100%{outline:2px solid transparent;outline-offset:5px}}
+
 </style>
 </head>
 <body>
@@ -570,29 +579,54 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     ['notes', 'Notes', 'Wishes and comments'], ['hearts', 'Hearts', 'Guests heart their favourite photos'],
     ['download', 'Downloads', 'Guests download their photos'], ['share', 'Share', 'Share buttons'], ['install', 'Install as app', 'Add to the phone home screen']];
   function paintFreeHint() { api('editOffers').then(function (o) { $('freeHint').textContent = o.freeLeft ? 'Your first ' + o.freeLeft + ' photos are free (AI or AI + Human).' : ''; }).catch(function () {}); }
+  function openDashboardItem(page, attr, id) {
+    go(page);
+    window.setTimeout(function () {
+      var nodes = document.querySelectorAll('[' + attr + ']'), target = null;
+      for (var i = 0; i < nodes.length; i++) if (String(nodes[i].getAttribute(attr)) === String(id)) { target = nodes[i]; break; }
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('item-highlight'); void target.offsetWidth; target.classList.add('item-highlight');
+      window.setTimeout(function () { target.classList.remove('item-highlight'); }, 1700);
+    }, 90);
+  }
+  function summaryRow(name, status, date, action) {
+    var row = el('button', { type: 'button', class: 'latest-summary-row' }, [
+      el('span', { class: 'summary-name', text: name || 'Untitled' }),
+      el('span', { class: 'summary-meta' }, [
+        el('span', { class: 'pill ' + pillClass(status), text: (status || '—').toUpperCase() }),
+        el('span', { class: 'summary-date', text: date || '—' })
+      ])
+    ]);
+    row.addEventListener('click', action);
+    return row;
+  }
   function renderWeddings() {
     if (state.data && state.data.company && !state.data.company.packageType) paintFreeHint();
     var list = state.weddings || [];
-    function cards(items) {
-      return items.length ? items.map(function (w) {
-        var faces = w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'Find me ready ✓' : 'Find me: faces not read yet') : 'Find me off';
-        var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';
-        var copy = el('button', { type: 'button', class: 'mini', text: 'Copy guest link' });
-        copy.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(w.guestLink) : Promise.reject()).then(function () { toast('Guest link copied'); }, function () { window.prompt('Guest link', w.guestLink); }); });
-        return el('div', { class: 'card wcard' }, [
-          el('div', { style: 'flex:2 1 260px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600;font-size:17px', text: w.title }),
-            el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:13px', text: [w.eventDate ? dmy(w.eventDate) : '', num(w.photoCount) + ' photos', faces, trial].filter(Boolean).join(' · ') }), addressLine(w)]),
-          el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'DRAFT' : 'LIVE' }),
-          el('div', { class: 'wbtns' }, [w.features && w.features.findme === 'on' && w.facesStatus !== 'Ready' ? el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), style: 'border-color:var(--gold)', text: 'Read faces now' }) : null,
-            el('a', { class: 'mini', href: w.coupleLink, target: '_blank', rel: 'noopener', text: 'Open my wedding app' }), w.status === 'Draft' ? null : copy,
-            (function () { var b = el('button', { type: 'button', class: 'mini', text: 'Get these edited' }); b.addEventListener('click', function () { state.editFor = w.galleryId; go('editing'); }); return b; })(),
-            (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
-            w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
-            el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
-      }) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })];
+    function weddingCard(w) {
+      var faces = w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'Find me ready ✓' : 'Find me: faces not read yet') : 'Find me off';
+      var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';
+      var copy = el('button', { type: 'button', class: 'mini', text: 'Copy guest link' });
+      copy.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(w.guestLink) : Promise.reject()).then(function () { toast('Guest link copied'); }, function () { window.prompt('Guest link', w.guestLink); }); });
+      return el('div', { class: 'card wcard', 'data-gallery-id': w.galleryId }, [
+        el('div', { style: 'flex:2 1 260px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600;font-size:17px', text: w.title }),
+          el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:13px', text: [w.eventDate ? dmy(w.eventDate) : '', num(w.photoCount) + ' photos', faces, trial].filter(Boolean).join(' · ') }), addressLine(w)]),
+        el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'DRAFT' : 'LIVE' }),
+        el('div', { class: 'wbtns' }, [w.features && w.features.findme === 'on' && w.facesStatus !== 'Ready' ? el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), style: 'border-color:var(--gold)', text: 'Read faces now' }) : null,
+          el('a', { class: 'mini', href: w.coupleLink, target: '_blank', rel: 'noopener', text: 'Open my wedding app' }), w.status === 'Draft' ? null : copy,
+          (function () { var b = el('button', { type: 'button', class: 'mini', text: 'Get these edited' }); b.addEventListener('click', function () { state.editFor = w.galleryId; go('editing'); }); return b; })(),
+          (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
+          w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
+          el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
     }
-    $('weddings').replaceChildren.apply($('weddings'), cards(list.slice(0, 3)));
-    $('weddingsAll').replaceChildren.apply($('weddingsAll'), cards(list));
+    var summaries = list.slice(0,3).map(function (w) {
+      return summaryRow(w.title, w.status === 'Draft' ? 'Draft' : 'Live', w.eventDate ? dmy(w.eventDate) : dmy(w.createdAt), function () {
+        openDashboardItem('weddings', 'data-gallery-id', w.galleryId);
+      });
+    });
+    $('weddings').replaceChildren.apply($('weddings'), summaries.length ? summaries : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet.' })]);
+    $('weddingsAll').replaceChildren.apply($('weddingsAll'), list.length ? list.map(weddingCard) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
   }
   // ---- the wedding's own address and own domain (step 67) ----
   function addressLine(w) {
@@ -868,12 +902,17 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         if (o.lrFilesLink) kids.push(el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-weight:600;text-decoration:none;padding:10px 14px;border:1px solid #5A4A26;border-radius:10px', text: 'Download LR files' }));
         var act = orderActions(o); if (act) kids.push(act);
         if (/completed/i.test(o.status)) kids.push(galleryControls(o));
-        return el('div', { class: 'order' }, kids);
+        return el('div', { class: 'order', 'data-order-id': o.orderId }, kids);
       });
       return list.length ? list : [el('p', { class: 'muted', text: 'No orders yet.' })];
     }
     $('orders').replaceChildren.apply($('orders'), orderCards(orders));
-    $('ordersLatest').replaceChildren.apply($('ordersLatest'), orderCards(orders.slice(0, 3)));
+    var orderSummaries = orders.slice(0,3).map(function (o) {
+      return summaryRow(o.catalogName, orderIsOverdue(o) ? 'Overdue' : o.status, dmy(o.placedAt), function () {
+        openDashboardItem('orders', 'data-order-id', o.orderId);
+      });
+    });
+    $('ordersLatest').replaceChildren.apply($('ordersLatest'), orderSummaries.length ? orderSummaries : [el('p', { class: 'muted', text: 'No orders yet.' })]);
 
     renderProfile();
     paintDashPage(state.page || 'home');
