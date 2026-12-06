@@ -216,7 +216,7 @@ h4{margin:14px 0 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:upperc
 
 /* ===== PicGrades Live TV Hub · additive preview inside the existing Studio ===== */
 #screen.tv-mode{background:#211a17;color:#f7edda}
-#screen.tv-mode:before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(180deg,#1b120b18 0%,#1b120b20 36%,#1b120bdc 100%),url("data:image/jpeg;base64,");background-size:cover;background-position:center;filter:brightness(1.08) saturate(.92);transform:scale(1.02);transition:filter 2.5s ease,background-color 2.5s ease}
+#screen.tv-mode:before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(180deg,#1b120b18 0%,#1b120b20 36%,#1b120bdc 100%),var(--tv-image,none);background-size:cover;background-position:center;filter:brightness(1.08) saturate(.92);transform:scale(1.02);transition:filter 2.5s ease,background-color 2.5s ease}
 #screen.tv-mode:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#2b16001a 0%,transparent 28%,#180e0bb8 100%)}
 #screen.tv-mode.tv-night:before{filter:brightness(.52) saturate(.78) hue-rotate(8deg)}
 #screen.tv-mode #vp{z-index:2;background:transparent!important;color:#f7edda;scrollbar-width:none}
@@ -4514,13 +4514,12 @@ function openLiveHub(){
  const idx=TPL.findIndex(t=>t.id==='v8r');if(idx>=0){S.t=idx;S.font=null;S.cols={};list();insp();}
  tvHubOpen=true;tvNight=!!S.dark;
  const sc=$('#screen');sc.classList.add('tv-mode');sc.classList.toggle('tv-night',tvNight);sc.classList.remove('desk');
- sc.style.setProperty('--tv-bg-image',`url(${p(81)})`);
- sc.style.setProperty('background-image',`linear-gradient(180deg,#170f0a18,#170f0a88),url(${p(81)})`);
+ sc.style.setProperty('--tv-image',`url(${p(81)})`);
  $('#vp').innerHTML=liveHubMarkup();$('#vp').style.background='transparent';$('#ov').innerHTML='';
  $('#tvMode').textContent='← Back to Studio';$('#tvMode').classList.add('on');
 }
 function closeLiveHub(){
- tvHubOpen=false;$('#screen').classList.remove('tv-mode','tv-night','tv-transition');$('#screen').style.removeProperty('background-image');$('#tvMode').textContent='▣ Live TV Hub';$('#tvMode').classList.remove('on');render();insp();
+ tvHubOpen=false;$('#screen').classList.remove('tv-mode','tv-night','tv-transition');$('#screen').style.removeProperty('--tv-image');$('#tvMode').textContent='▣ Live TV Hub';$('#tvMode').classList.remove('on');render();insp();
 }
 function setTvTime(night){
  const sc=$('#screen');tvNight=night;sc.classList.remove('tv-transition');void sc.offsetWidth;sc.classList.add('tv-transition');sc.classList.toggle('tv-night',night);
