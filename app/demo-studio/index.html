@@ -213,12 +213,50 @@ h4{margin:14px 0 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:upperc
 @media(min-width:700px){.bs-sticky-scene{height:760px}.bs-scene-art{inset:16% 22% 7%}.bs-story-chapter{padding-left:60px;padding-right:60px}.bs-story-chapter .bs-chapter-copy{max-width:460px}.bs-photo-window{height:310px}.bs-gifts-feature{padding-bottom:110px}}
 @media(prefers-reduced-motion:reduce){.bs-scroll-hint,.bs-mini-characters img{animation:none!important}.bs-sticky-scene *,.bs-cake-composition *{transition:none!important;animation:none!important}.bs-layer-lit,.bs-balloon-left-layer,.bs-balloon-right-layer,.bs-character,.bs-block-layer,.bs-welcome-layer{opacity:1!important;transform:none!important}}
 
+
+/* ===== PicGrades Live TV Hub · additive preview inside the existing Studio ===== */
+#screen.tv-mode{background:#211a17;color:#f7edda}
+#screen.tv-mode:before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(180deg,#1b120b18 0%,#1b120b20 36%,#1b120bdc 100%),url("data:image/jpeg;base64,");background-size:cover;background-position:center;filter:brightness(1.08) saturate(.92);transform:scale(1.02);transition:filter 2.5s ease,background-color 2.5s ease}
+#screen.tv-mode:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#2b16001a 0%,transparent 28%,#180e0bb8 100%)}
+#screen.tv-mode.tv-night:before{filter:brightness(.52) saturate(.78) hue-rotate(8deg)}
+#screen.tv-mode #vp{z-index:2;background:transparent!important;color:#f7edda;scrollbar-width:none}
+#screen.tv-mode #ov{z-index:3}
+.tv-hub{min-height:100%;position:relative;color:#f7edda;padding-bottom:104px;font-family:Jost,sans-serif}
+.tv-topline{display:flex;justify-content:space-between;align-items:center;padding:54px 18px 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#f4dfb7}
+.tv-live{display:inline-flex;align-items:center;gap:6px;border:1px solid #e6c58a66;background:#1a120a66;padding:5px 9px;border-radius:20px;backdrop-filter:blur(10px)}
+.tv-live i{width:6px;height:6px;border-radius:50%;background:#d7a85a;box-shadow:0 0 10px #e6ba69}
+.tv-hero{text-align:center;padding:48px 22px 52px;min-height:510px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tv-kicker{font:600 9px Jost;letter-spacing:3px;color:#e7c88f;text-transform:uppercase}
+.tv-names{font:500 42px/1.05 'Cormorant Garamond',serif;color:#fff1d7;margin:17px 0 12px;text-shadow:0 3px 24px #140900}
+.tv-date{font:500 10px Jost;letter-spacing:2px;color:#f0d7ac}
+.tv-sub{max-width:270px;font:italic 18px/1.35 'Cormorant Garamond',serif;color:#f4dfbd;margin:22px auto 26px}
+.tv-cta{border:1px solid #d5ad68;background:linear-gradient(135deg,#a77a3c,#d5b477);color:#24170c;border-radius:3px;padding:12px 22px;font:600 10px Jost;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer}
+.tv-themebar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 16px 18px}
+.tv-themebar button{border:1px solid #f1d7a766;background:#160f0b88;color:#f9e9cb;border-radius:22px;padding:8px 12px;font:500 10px Jost;cursor:pointer;backdrop-filter:blur(8px)}
+.tv-themebar button.active{background:#e2c18a;color:#21170e;border-color:#e2c18a}
+.tv-section{padding:30px 20px 36px;background:linear-gradient(180deg,#21150cce,#160f0feF);border-top:1px solid #d8b67a35}
+.tv-section h2{font:500 29px/1.1 'Cormorant Garamond',serif;text-align:center;margin:8px 0 8px;color:#f8e9cd}
+.tv-section p{font:400 11px/1.6 Jost;text-align:center;color:#e8d5b7;opacity:.82;margin:0 auto 20px;max-width:270px}
+.tv-event{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #e5c88b38}
+.tv-event b{display:block;font:500 18px 'Cormorant Garamond',serif;color:#f8e9cd}
+.tv-event small{font:10px Jost;color:#d8bc8b;letter-spacing:1px}
+.tv-num{width:30px;height:30px;border:1px solid #d3aa66;border-radius:50%;display:grid;place-items:center;color:#e7c88f;font:11px Jost}
+.tv-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tv-strip img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #d6b47a66;border-radius:3px}
+.tv-foot{padding:28px 20px 8px;text-align:center;color:#d8bd91;font:italic 18px 'Cormorant Garamond',serif}
+.tv-dock{position:sticky;bottom:10px;margin:12px 14px 0;padding:12px 10px;display:flex;justify-content:space-around;gap:4px;border:1px solid #d7b87966;border-radius:28px;background:#160f0de8;backdrop-filter:blur(16px);box-shadow:0 10px 32px #0008}
+.tv-dock button{background:none;border:0;color:#f3dfbd;font:10px Jost;padding:5px;cursor:pointer}
+.tv-note{font:9px Jost;color:#e8d5b7;opacity:.75;text-align:center;padding:12px 18px}
+#screen.tv-transition:before{animation:tvTimeShift 2.5s ease both}
+@keyframes tvTimeShift{0%{filter:brightness(var(--tv-from,1)) saturate(.9)}50%{filter:brightness(1.18) saturate(1.02)}100%{filter:brightness(var(--tv-to,.52)) saturate(.8)}}
+@media(prefers-reduced-motion:reduce){#screen.tv-mode:before{transition:none!important}#screen.tv-transition:before{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="top"><b>✦ PicGrades · Hub Template Studio</b><small>Every template is built in layers. Scroll inside the phone to play the reveal.</small><span class="sp"></span>
 <span class="note">Events</span><button class="pill" data-ev="1">1</button><button class="pill on" data-ev="5">5</button><button class="pill" data-ev="12">12</button><button class="pill" data-ev="20">20</button>
-<span class="note">Couple</span><button class="pill on" data-cm="illus" title="Illustrated · any wedding">Illustrated</button><button class="pill" data-cm="photo" title="Their cut-out · needs consent">Cut-out</button><button class="pill" data-cm="silh" title="Silhouette · private">Silhouette</button><button class="pill on" data-vw="mob">📱 Mobile</button><button class="pill" data-vw="desk">💻 Desktop</button><button class="pill" id="dk">◐ Light / Dark</button><button class="pill" id="mo">Ⅱ Pause motion</button><button class="pill" id="rp">↻ Replay reveal</button></div>
+<span class="note">Couple</span><button class="pill on" data-cm="illus" title="Illustrated · any wedding">Illustrated</button><button class="pill" data-cm="photo" title="Their cut-out · needs consent">Cut-out</button><button class="pill" data-cm="silh" title="Silhouette · private">Silhouette</button><button class="pill on" data-vw="mob">📱 Mobile</button><button class="pill" data-vw="desk">💻 Desktop</button><button class="pill" id="dk">◐ Light / Dark</button><button class="pill" id="mo">Ⅱ Pause motion</button><button class="pill" id="rp">↻ Replay reveal</button><button class="pill" id="tvMode">▣ Live TV Hub</button></div>
 <aside class="side"><div id="list"></div></aside>
 <main class="stage"><div class="row"><div class="bezel"><div id="screen"><div id="bdrop"></div><div id="vp"></div><div id="ov" style="position:absolute;inset:0;pointer-events:none;z-index:40"></div><div class="toast" id="toast"></div></div></div>
 <div class="ref" id="ref"></div></div></main>
@@ -4430,6 +4468,67 @@ function bsPage(delta){
  $$('.bs-progress i').forEach((x,i)=>x.classList.toggle('done',i<=n));$('#bs-pagecount').textContent=(n+1)+' / 5';
 }
 
+
+/* ===== Live TV Hub preview · uses the existing Royal Fort · Royal Scroll template ===== */
+let tvHubOpen=false,tvNight=false;
+function liveHubMarkup(){return `
+<div class="tv-hub">
+ <div class="tv-topline"><span>✦ PICGRADES WEDDING HUB</span><span class="tv-live"><i></i> LIVE VENUE</span></div>
+ <section class="tv-hero">
+  <div class="tv-kicker">A ROYAL CELEBRATION · MANDU FORT</div>
+  <h1 class="tv-names">${S.names}</h1>
+  <div class="tv-date">${S.date}</div>
+  <p class="tv-sub">A timeless place. A thousand little moments. One story to keep forever.</p>
+  <button class="tv-cta" onclick="document.getElementById('tv-events').scrollIntoView({behavior:'smooth'})">Enter the celebration</button>
+ </section>
+ <div class="tv-themebar">
+  <button id="tvDay" class="${tvNight?'':'active'}" onclick="setTvTime(false)">☀ Day</button>
+  <button id="tvNight" class="${tvNight?'active':''}" onclick="setTvTime(true)">☾ Night</button>
+  <button onclick="toast('Ambient sound preview is not included in this visual demo')">♫ Ambient sound</button>
+ </div>
+ <section class="tv-section" id="tv-events">
+  <div class="tv-kicker" style="text-align:center">THE WEDDING STORY</div>
+  <h2>Every chapter, together</h2>
+  <p>Step into the moments that made this celebration unforgettable.</p>
+  <div class="tv-event"><span class="tv-num">01</span><span><b>Welcome & Mehendi</b><small>DAY ONE · THE FIRST GATHERING</small></span></div>
+  <div class="tv-event"><span class="tv-num">02</span><span><b>Sangeet Under the Stars</b><small>DAY TWO · MUSIC & MEMORIES</small></span></div>
+  <div class="tv-event"><span class="tv-num">03</span><span><b>The Wedding</b><small>THE MAIN CELEBRATION</small></span></div>
+ </section>
+ <section class="tv-section">
+  <div class="tv-kicker" style="text-align:center">A FEW FAVOURITE MOMENTS</div>
+  <h2>Held in photographs</h2>
+  <p>The venue stays behind the story. Your photographs always take the lead.</p>
+  <div class="tv-strip">${[24,63,31].map(n=>`<img src="${p(n)}" alt="Wedding moment">`).join('')}</div>
+ </section>
+ <section class="tv-section">
+  <div class="tv-kicker" style="text-align:center">LEAVE A LITTLE LOVE</div>
+  <h2>Blessings & wishes</h2>
+  <p>Send the couple a message they can keep close long after the celebration.</p>
+  <div style="text-align:center"><button class="tv-cta" onclick="toast('Blessings interaction preview')">Write a blessing</button></div>
+ </section>
+ <div class="tv-foot">With love, ${S.names}</div>
+ <div class="tv-note">DEMO · The venue backdrop is a still image with a slow-light treatment. Final day/night video loops and audio are production assets still to be generated.</div>
+ <nav class="tv-dock"><button onclick="document.getElementById('tv-events').scrollIntoView({behavior:'smooth'})">✧ Events</button><button onclick="toast('Gallery interaction preview')">▧ Gallery</button><button onclick="toast('Wedding film interaction preview')">▷ Film</button><button onclick="toast('Blessings interaction preview')">♡ Blessings</button></nav>
+</div>`;}
+function openLiveHub(){
+ const idx=TPL.findIndex(t=>t.id==='v8r');if(idx>=0){S.t=idx;S.font=null;S.cols={};list();insp();}
+ tvHubOpen=true;tvNight=!!S.dark;
+ const sc=$('#screen');sc.classList.add('tv-mode');sc.classList.toggle('tv-night',tvNight);sc.classList.remove('desk');
+ sc.style.setProperty('--tv-bg-image',`url(${p(81)})`);
+ sc.style.setProperty('background-image',`linear-gradient(180deg,#170f0a18,#170f0a88),url(${p(81)})`);
+ $('#vp').innerHTML=liveHubMarkup();$('#vp').style.background='transparent';$('#ov').innerHTML='';
+ $('#tvMode').textContent='← Back to Studio';$('#tvMode').classList.add('on');
+}
+function closeLiveHub(){
+ tvHubOpen=false;$('#screen').classList.remove('tv-mode','tv-night','tv-transition');$('#screen').style.removeProperty('background-image');$('#tvMode').textContent='▣ Live TV Hub';$('#tvMode').classList.remove('on');render();insp();
+}
+function setTvTime(night){
+ const sc=$('#screen');tvNight=night;sc.classList.remove('tv-transition');void sc.offsetWidth;sc.classList.add('tv-transition');sc.classList.toggle('tv-night',night);
+ sc.style.setProperty('--tv-from',night?'1':'.52');sc.style.setProperty('--tv-to',night?'.52':'1');
+ const d=$('#tvDay'),n=$('#tvNight');if(d)d.classList.toggle('active',!night);if(n)n.classList.toggle('active',night);
+ setTimeout(()=>sc.classList.remove('tv-transition'),2600);
+}
+
 /* ================= studio engine ================= */
 function list(){$('#list').innerHTML=[['baby','Baby Shower (3)'],['venue','Venue collection (10) · one unique event reveal each'],['story','Story collection · Claude (5)'],['minimal','Minimal collection · Gemini (3)']].map(([g,h])=>`<h4>${h}</h4>`+TPL.map((t,i)=>t.col!==g?'':`<button class="tpl ${i===S.t?'on':''}" onclick="sel(${i})"><i style="background:linear-gradient(160deg,${t.pal.bg},${t.pal.acc} 70%,${t.pal.nav})"></i><span><b>${t.name}</b><small>${t.venue}</small></span></button>`).join('')).join('')+`<p class="note" style="margin:6px">Also in Minimal, already live in the app: Original Hub · Magazine Cover · iOS Widget Home · Editorial Timeline · Portrait Atlas.</p>`}
 function vars(){const t=TPL[S.t],P={...(S.dark?t.dpal:t.pal),...S.cols},sc=$('#screen');Object.entries(P).forEach(([k,v])=>sc.style.setProperty('--'+k,v));sc.style.setProperty('--fd',`'${S.font||t.fd}',serif`);sc.style.setProperty('--fb',`'${t.fb}',sans-serif`)}
@@ -4465,6 +4564,7 @@ function setBackdrop(){const t=TPL[S.t];$('#bdrop').style.backgroundImage=`url($
 $$('[data-cm]').forEach(b=>b.onclick=()=>{S.cm=b.dataset.cm;$$('[data-cm]').forEach(x=>x.classList.toggle('on',x===b));render(true)});
 $('#dk').onclick=toggleDark;$('#mo').onclick=()=>{S.paused=!S.paused;$('#screen').classList.toggle('paused',S.paused);$('#mo').textContent=S.paused?'▶ Play motion':'Ⅱ Pause motion'};
 $('#rp').onclick=()=>{if(TPL[S.t].col==='baby'){const vp=$('#vp');vp.scrollTop=0;const n=$('#bs-neon');if(n)n.classList.remove('lit');vp.querySelectorAll('.bs-cake').forEach(e=>e.classList.remove('shone'));vp.querySelectorAll('.bs-calendar').forEach(e=>e.classList.remove('circled'));TPL[S.t].scroll(vp);return}if(TPL[S.t].col==='venue'){$('#vp').scrollTop=0;replayOpen();return}const vp=$('#vp');vp.scrollTop=0;vp._fw=0;let y=0;const tgt=TPL[S.t].col==='draft'?320:TPL[S.t].col==='venue'?180:620;const st=()=>{y+=8;vp.scrollTop=y;if(y<tgt)requestAnimationFrame(st)};setTimeout(st,500)};
+$('#tvMode').onclick=()=>tvHubOpen?closeLiveHub():openLiveHub();
 $('#eNames').oninput=e=>{S.names=e.target.value;render(true)};$('#eDate').oninput=e=>{S.date=e.target.value;render(true)};$('#eFont').onchange=e=>{S.font=e.target.value;vars()};
 const st=document.createElement('style');st.textContent='@keyframes rip{from{transform:scale(.4);opacity:.8}to{transform:scale(2.2);opacity:0}}';document.head.appendChild(st);
 list();render();if(TPL[S.t].id==='bs2')bsPage(0);insp();
