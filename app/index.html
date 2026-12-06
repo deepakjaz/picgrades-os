@@ -594,7 +594,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     var row = el('button', { type: 'button', class: 'latest-summary-row' }, [
       el('span', { class: 'summary-name', text: name || 'Untitled' }),
       el('span', { class: 'summary-meta' }, [
-        el('span', { class: 'pill ' + (/^live$/i.test(status || '') ? 'p-done' : /^draft$/i.test(status || '') ? 'p-hold' : pillClass(status)), text: (status || '—').toUpperCase() }),
+        el('span', { class: 'pill ' + (/^live$/i.test(status || '') ? 'p-done' : /^draft$/i.test(status || '') ? 'p-hold' : /^overdue$/i.test(status || '') ? 'p-overdue' : pillClass(status)), text: (status || '—').toUpperCase() }),
         el('span', { class: 'summary-date', text: date || '—' })
       ])
     ]);
