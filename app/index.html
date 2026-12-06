@@ -249,7 +249,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
             <div id="latestWeddings" class="latest-list"><div id="weddings" style="display:flex;flex-direction:column;gap:10px"></div></div>
             <div class="section-heading"><h2>Latest orders</h2><button type="button" class="text-link" data-go="orders">See all</button></div>
             <div id="latestOrders" class="latest-list">
-              <div id="latestOrdersList" class="latest-list"></div>
+              <div id="ordersLatest" style="display:flex;flex-direction:column;gap:10px"></div>
               <div class="card editcard">
                 <div style="flex:2 1 280px;min-width:0"><p style="margin:0;font-weight:600;font-size:17px">Edit your photos</p>
                   <p class="muted" style="margin:6px 0 0;font-size:14px">Our heart is the human touch — the emotion in a photo is read and understood by people. <b>Human touch</b> ₹8 a photo · <b>AI + Human</b> ₹7 · <b>After AI</b> ₹3 (we fix edits another AI got wrong) · <b>AI</b> ₹3. <span id="freeHint"></span></p></div>
@@ -798,19 +798,6 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     var placed = new Date(String(o.placedAt || '').replace(' ', 'T'));
     return unpaid && !isNaN(placed.getTime()) && Date.now() - placed.getTime() > 30 * 86400000;
   }
-  function renderLatest() {
-    var recentOrders = ((state.data && state.data.orders) || []).slice().sort(function (a,b) { return String(b.placedAt || '').localeCompare(String(a.placedAt || '')); });
-    function row(title, detail, action, label) {
-      var b = el('div', { class: 'latest-row' }, [
-        el('div', {}, [el('strong', { text: title || 'Untitled' }), el('small', { text: detail || '' })]),
-        el('button', { type: 'button', class: 'text-link', text: label || 'Open' })
-      ]);
-      b.querySelector('button').addEventListener('click', action);
-      return b;
-    }
-    var oo = recentOrders.slice(0,3).map(function (o) { return row(o.catalogName, (o.editingOptions || '') + ' · ' + dmy(o.placedAt), function () { go('orders'); }); });
-    $('latestOrdersList').replaceChildren.apply($('latestOrdersList'), oo.length ? oo : [el('p', { class:'muted', text:'No orders yet.' })]);
-  }
   function renderProfile() {
     var d = state.data || {}, u = d.user || {}, c = d.company || {};
     $('profileName').textContent = u.name || '—';
@@ -844,7 +831,6 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     $('dashEyebrow').textContent = selfMade || !c ? 'Your wedding galleries · free trial' : 'Studio dashboard · ' + c.packageType + ' package · ' + c.currency;
     document.querySelectorAll('[data-go="order"]').forEach(function (b) { b.classList.toggle('hidden', !!selfMade); });
     renderWeddings();
-    renderLatest();
     if (c && !selfMade) {
       var b = Number(c.balance || 0);
       $('bal').textContent = (b < 0 ? '−' : '') + num(Math.abs(b));
@@ -870,21 +856,25 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       $('dueLines').replaceChildren(); $('dueLinesBilling').replaceChildren(); $('tiles').replaceChildren();
     }
     var orders = ((d.orders || [])).slice().sort(function (a,b) { return String(b.placedAt || '').localeCompare(String(a.placedAt || '')); });
-    var list = orders.map(function (o) {
-      var imgs = o.cullingImages > 0 ? num(o.numberOfImages) + ' of ' + num(o.cullingImages) + ' culled' : num(o.numberOfImages) + ' images';
-      var overdue = orderIsOverdue(o);
-      var kids = [
-        el('div', { style: 'flex:2 1 230px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600', text: o.catalogName }), el('p', { class: 'muted', style: 'margin:2px 0 0;font-size:13px', text: (o.editingOptions || '—') + ' · ' + imgs })]),
-        el('div', { style: 'flex:1 1 150px;font-size:13px;color:var(--soft)' }, ['Placed ' + dmy(o.placedAt), el('br'), 'Delivery ' + dmy(o.deliveryDue) + ' · ' + o.hours + 'h']),
-        el('span', { class: 'pill ' + (overdue ? 'p-overdue' : pillClass(o.status)), text: overdue ? 'OVERDUE' : (o.status || '').toUpperCase() })
-      ];
-      if (o.lrFilesLink) kids.push(el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-weight:600;text-decoration:none;padding:10px 14px;border:1px solid #5A4A26;border-radius:10px', text: 'Download LR files' }));
-      var act = orderActions(o); if (act) kids.push(act);
-      if (/completed/i.test(o.status)) kids.push(galleryControls(o));
-      return el('div', { class: 'order' }, kids);
-    });
-    if (!list.length) list = [el('p', { class: 'muted', text: 'No orders yet.' })];
-    $('orders').replaceChildren.apply($('orders'), list);
+    function orderCards(items) {
+      var list = items.map(function (o) {
+        var imgs = o.cullingImages > 0 ? num(o.numberOfImages) + ' of ' + num(o.cullingImages) + ' culled' : num(o.numberOfImages) + ' images';
+        var overdue = orderIsOverdue(o);
+        var kids = [
+          el('div', { style: 'flex:2 1 230px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600', text: o.catalogName }), el('p', { class: 'muted', style: 'margin:2px 0 0;font-size:13px', text: (o.editingOptions || '—') + ' · ' + imgs })]),
+          el('div', { style: 'flex:1 1 150px;font-size:13px;color:var(--soft)' }, ['Placed ' + dmy(o.placedAt), el('br'), 'Delivery ' + dmy(o.deliveryDue) + ' · ' + o.hours + 'h']),
+          el('span', { class: 'pill ' + (overdue ? 'p-overdue' : pillClass(o.status)), text: overdue ? 'OVERDUE' : (o.status || '').toUpperCase() })
+        ];
+        if (o.lrFilesLink) kids.push(el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-weight:600;text-decoration:none;padding:10px 14px;border:1px solid #5A4A26;border-radius:10px', text: 'Download LR files' }));
+        var act = orderActions(o); if (act) kids.push(act);
+        if (/completed/i.test(o.status)) kids.push(galleryControls(o));
+        return el('div', { class: 'order' }, kids);
+      });
+      return list.length ? list : [el('p', { class: 'muted', text: 'No orders yet.' })];
+    }
+    $('orders').replaceChildren.apply($('orders'), orderCards(orders));
+    $('ordersLatest').replaceChildren.apply($('ordersLatest'), orderCards(orders.slice(0, 3)));
+
     renderProfile();
     paintDashPage(state.page || 'home');
   }
