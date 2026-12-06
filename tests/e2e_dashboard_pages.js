@@ -11,7 +11,7 @@ const codeOf = e => {
   return m && /code: (\d{6})/.exec(m.subject)[1];
 };
 call('requestCode', { email });
-const loginCode = codeOf(email);
+const loginToken = call('verifyCode', { email, code: codeOf(email) }).token;
 const srv = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api') {
     let b = '';
@@ -40,12 +40,8 @@ const srv = http.createServer((req, res) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**fonts.g**', r => r.abort());
+  await page.context().addInitScript(t => localStorage.setItem('pg_token', t), loginToken);
   await page.goto('http://localhost:8890/app/');
-  await page.fill('#email', email);
-  await page.click('#loginBtn');
-  await page.waitForSelector('#step2:not(.hidden)');
-  await page.fill('#code', loginCode);
-  await page.click('#loginBtn');
   await page.waitForSelector('#v-dash:not(.hidden)');
   await page.waitForTimeout(700);
 
