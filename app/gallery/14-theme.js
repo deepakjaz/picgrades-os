@@ -54,8 +54,17 @@
   function choose() {
     const q = new URLSearchParams(location.search).get('theme');
     if (q === 'original') return null;   // preview of the original look
+    // step 158: when the Hub is one of the new templates, the whole app wears that template's theme (one place to choose the look)
+    const hub = !q && hubTheme(); if (hub) return hub;
     const id = q || (galleryKnown() ? (window.pgDemoRotates && pgDemoRotates('theme') ? pgDemoPick('theme', THEMES.map(t => t.id)) : GALLERY.theme || '') : '');   // step 72: demo rotates
     return THEMES.find(t => t.id === id) || null;
+  }
+  function hubTheme() {
+    if (!galleryKnown()) return null;
+    const ql = new URLSearchParams(location.search).get('layout'), lay = ql || GALLERY.layout || '';
+    let kind = (/^tpl-(nt-[a-z0-9]+)$/.exec(lay) || [])[1];
+    if (!kind && lay === 'custom') { let c = GALLERY.custom; try { if (typeof c === 'string') c = JSON.parse(c); } catch (e) { c = null; } const k = c && c.story && c.story.kind; if (/^nt-/.test(k || '')) kind = k; }
+    return (kind && THEMES.find(t => t.id === kind)) || null;
   }
   function clear() { store('pg_theme_cache', null); const s = document.getElementById('pgThemeVars'); if (s) s.remove(); delete document.documentElement.dataset.pgTheme; }
   // the wedding's theme (or the original look); before the gallery has loaded, the cached theme stays to avoid a flash
@@ -69,7 +78,7 @@
   }).catch(() => []);
   pgAfter('pgRenderHub', sync);
   // apply(id) shows a theme on this phone straight away (the Control Panel saves it for the wedding); '' = the original look
-  window.PGTheme = { ready, list: () => THEMES.slice(), sync, current: () => document.documentElement.dataset.pgTheme || '',
+  window.PGTheme = { ready, hub: () => { const t = hubTheme(); return t ? t.id : ''; }, list: () => THEMES.slice(), sync, current: () => document.documentElement.dataset.pgTheme || '',
     apply: id => { const t = THEMES.find(x => x.id === id); if (t) apply(t); else if (!id) clear(); return !!t || !id; },
     reset: () => clear() };
 })();

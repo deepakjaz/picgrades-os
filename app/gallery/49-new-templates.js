@@ -110,9 +110,16 @@
   function appColours(cur) {
     const r = document.documentElement.style, V = { bg: ['--bg-cream'], card: ['--bg-box'], ink: ['--ink'], acc: ['--cta-peach'], acc2: ['--accent-terracotta'] };
     Object.values(V).forEach(a => a.forEach(v => r.removeProperty(v)));
+    ['--bg-cream-rgb', '--pg-glass', '--ink-soft', '--border-hairline', '--pg-glass-line'].forEach(v => r.removeProperty(v));
     const t = cur && ntId(cur.story) && cur.tune, dark = document.documentElement.getAttribute('data-tkg-theme') === 'dark';
     const c = t && t.colors && t.colors[dark ? 'dark' : 'light']; if (!c) return;
     Object.keys(V).forEach(k => { if (/^#[0-9a-f]{6}$/i.test(c[k] || '')) V[k].forEach(v => r.setProperty(v, c[k])); });
+    // step 158: the nav bar, sheets and lines follow the couple's colours too (they come from the theme otherwise)
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+    if (/^#[0-9a-f]{6}$/i.test(c.bg || '')) r.setProperty('--bg-cream-rgb', rgb(c.bg));
+    const glass = /^#[0-9a-f]{6}$/i.test(c.card || '') ? c.card : (/^#[0-9a-f]{6}$/i.test(c.bg || '') ? c.bg : '');
+    if (glass) r.setProperty('--pg-glass', 'rgba(' + rgb(glass) + ',0.72)');
+    if (/^#[0-9a-f]{6}$/i.test(c.ink || '')) { r.setProperty('--ink-soft', 'rgba(' + rgb(c.ink) + ',0.72)'); r.setProperty('--border-hairline', 'rgba(' + rgb(c.ink) + ',0.16)'); r.setProperty('--pg-glass-line', 'rgba(' + rgb(c.ink) + ',0.12)'); }
   }
   let lastCur = null; window.pgNtColours = cur => { lastCur = cur; appColours(cur); };
   new MutationObserver(() => appColours(lastCur)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tkg-theme'] });
