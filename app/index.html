@@ -225,9 +225,9 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           <button class="btn" type="button" data-go="order" style="border-radius:999px">+ Place new order</button>
         </div>
         <div id="noCompany" class="card hidden"><p style="margin:0">Your login works, but no studio account is linked yet. Please contact PicGrades.</p></div>
-        <div id="dashBody">
+        <div>
           <section id="page-home" class="dash-page">
-            <div class="grid dashboard-summary">
+            <div id="dashBody" class="grid dashboard-summary">
               <div class="card summary-card" id="balanceCard">
                 <div style="min-width:0">
                   <p class="muted" style="margin:0;font-size:13px">Balance</p>
@@ -246,9 +246,16 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
               </div>
             </div>
             <div class="section-heading"><h2>Latest weddings</h2><button type="button" class="text-link" data-go="weddings">See all</button></div>
-            <div id="latestWeddings" class="latest-list"></div>
+            <div id="latestWeddings" class="latest-list"><div id="weddingsAll" style="display:flex;flex-direction:column;gap:10px"></div></div>
             <div class="section-heading"><h2>Latest orders</h2><button type="button" class="text-link" data-go="orders">See all</button></div>
-            <div id="latestOrders" class="latest-list"></div>
+            <div id="latestOrders" class="latest-list">
+              <div id="latestOrdersList" class="latest-list"></div>
+              <div class="card editcard">
+                <div style="flex:2 1 280px;min-width:0"><p style="margin:0;font-weight:600;font-size:17px">Send photos for editing</p>
+                  <p class="muted" style="margin:6px 0 0;font-size:14px">Our heart is the human touch — the emotion in a photo is read and understood by people. <b>Human touch</b> ₹8 a photo · <b>AI + Human</b> ₹7 · <b>After AI</b> ₹3 (we fix edits another AI got wrong) · <b>AI</b> ₹3. <span id="freeHint"></span></p></div>
+                <button class="btn" type="button" data-go="editing" style="border-radius:999px">Edit my photos</button>
+              </div>
+            </div>
           </section>
           <section id="page-weddings" class="dash-page hidden">
             <div id="wedBox">
@@ -257,14 +264,10 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
             </div>
           </section>
           <section id="page-orders" class="dash-page hidden">
-            <div class="section-heading"><h2>Your orders</h2><button class="btn" type="button" data-go="order">+ New order</button></div>
+            <div class="section-heading"><h2>Your orders</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" type="button" data-go="editing">Send photos for editing</button><button class="btn" type="button" data-go="order">+ New order</button></div></div>
             <div id="tiles" class="grid" style="margin-bottom:20px"></div>
             <div id="orders" style="display:flex;flex-direction:column;gap:10px"></div>
-            <div class="card editcard">
-              <div style="flex:2 1 280px;min-width:0"><p style="margin:0;font-weight:600;font-size:17px">Send photos for editing</p>
-                <p class="muted" style="margin:6px 0 0;font-size:14px">Our heart is the human touch — the emotion in a photo is read and understood by people. <b>Human touch</b> ₹8 a photo · <b>AI + Human</b> ₹7 · <b>After AI</b> ₹3 (we fix edits another AI got wrong) · <b>AI</b> ₹3. <span id="freeHint"></span></p></div>
-              <button class="btn" type="button" data-go="editing" style="border-radius:999px">Send photos for editing</button>
-            </div>
+
           </section>
           <section id="page-billing" class="dash-page hidden">
             <p class="muted" style="margin:0 0 18px">Bills, receipts and invoices will be here soon.</p>
@@ -570,22 +573,26 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   function renderWeddings() {
     if (state.data && state.data.company && !state.data.company.packageType) paintFreeHint();
     var list = state.weddings || [];
-    $('weddings').replaceChildren.apply($('weddings'), list.length ? list.map(function (w) {
-      var faces = w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'Find me ready ✓' : 'Find me: faces not read yet') : 'Find me off';
-      var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';   // step 65d
-      var copy = el('button', { type: 'button', class: 'mini', text: 'Copy guest link' });
-      copy.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(w.guestLink) : Promise.reject()).then(function () { toast('Guest link copied'); }, function () { window.prompt('Guest link', w.guestLink); }); });
-      return el('div', { class: 'card wcard' }, [
-        el('div', { style: 'flex:2 1 260px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600;font-size:17px', text: w.title }),
-          el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:13px', text: [w.eventDate ? dmy(w.eventDate) : '', num(w.photoCount) + ' photos', faces, trial].filter(Boolean).join(' · ') }), addressLine(w)]),
-        el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'DRAFT' : 'LIVE' }),
-        el('div', { class: 'wbtns' }, [w.features && w.features.findme === 'on' && w.facesStatus !== 'Ready' ? el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), style: 'border-color:var(--gold)', text: 'Read faces now' }) : null,
-          el('a', { class: 'mini', href: w.coupleLink, target: '_blank', rel: 'noopener', text: 'Open my wedding app' }), w.status === 'Draft' ? null : copy,
-          (function () { var b = el('button', { type: 'button', class: 'mini', text: 'Get these edited' }); b.addEventListener('click', function () { state.editFor = w.galleryId; go('editing'); }); return b; })(),
-          (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
-          w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
-          el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
-    }) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
+    function cards(items) {
+      return items.length ? items.map(function (w) {
+        var faces = w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'Find me ready ✓' : 'Find me: faces not read yet') : 'Find me off';
+        var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';
+        var copy = el('button', { type: 'button', class: 'mini', text: 'Copy guest link' });
+        copy.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(w.guestLink) : Promise.reject()).then(function () { toast('Guest link copied'); }, function () { window.prompt('Guest link', w.guestLink); }); });
+        return el('div', { class: 'card wcard' }, [
+          el('div', { style: 'flex:2 1 260px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600;font-size:17px', text: w.title }),
+            el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:13px', text: [w.eventDate ? dmy(w.eventDate) : '', num(w.photoCount) + ' photos', faces, trial].filter(Boolean).join(' · ') }), addressLine(w)]),
+          el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'DRAFT' : 'LIVE' }),
+          el('div', { class: 'wbtns' }, [w.features && w.features.findme === 'on' && w.facesStatus !== 'Ready' ? el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), style: 'border-color:var(--gold)', text: 'Read faces now' }) : null,
+            el('a', { class: 'mini', href: w.coupleLink, target: '_blank', rel: 'noopener', text: 'Open my wedding app' }), w.status === 'Draft' ? null : copy,
+            (function () { var b = el('button', { type: 'button', class: 'mini', text: 'Get these edited' }); b.addEventListener('click', function () { state.editFor = w.galleryId; go('editing'); }); return b; })(),
+            (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
+            w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
+            el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
+      }) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })];
+    }
+    $('weddings').replaceChildren.apply($('weddings'), cards(list.slice(0, 3)));
+    $('weddingsAll').replaceChildren.apply($('weddingsAll'), cards(list));
   }
   // ---- the wedding's own address and own domain (step 67) ----
   function addressLine(w) {
@@ -792,7 +799,6 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     return unpaid && !isNaN(placed.getTime()) && Date.now() - placed.getTime() > 30 * 86400000;
   }
   function renderLatest() {
-    var weddings = (state.weddings || []).slice();
     var recentOrders = ((state.data && state.data.orders) || []).slice().sort(function (a,b) { return String(b.placedAt || '').localeCompare(String(a.placedAt || '')); });
     function row(title, detail, action, label) {
       var b = el('div', { class: 'latest-row' }, [
@@ -802,10 +808,8 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       b.querySelector('button').addEventListener('click', action);
       return b;
     }
-    var ww = weddings.slice(0,3).map(function (w) { return row(w.title, (w.status || '') + (w.photoCount != null ? ' · ' + num(w.photoCount) + ' photos' : ''), function () { go('weddings'); }); });
     var oo = recentOrders.slice(0,3).map(function (o) { return row(o.catalogName, (o.editingOptions || '') + ' · ' + dmy(o.placedAt), function () { go('orders'); }); });
-    $('latestWeddings').replaceChildren.apply($('latestWeddings'), ww.length ? ww : [el('p', { class:'muted', text:'No weddings yet.' })]);
-    $('latestOrders').replaceChildren.apply($('latestOrders'), oo.length ? oo : [el('p', { class:'muted', text:'No orders yet.' })]);
+    $('latestOrdersList').replaceChildren.apply($('latestOrdersList'), oo.length ? oo : [el('p', { class:'muted', text:'No orders yet.' })]);
   }
   function renderProfile() {
     var d = state.data || {}, u = d.user || {}, c = d.company || {};
@@ -835,7 +839,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     $('who').textContent = user.name || user.email || '';
     show('adminLink', user.role === 'admin' || user.role === 'editor');
     var selfMade = c && !c.packageType;
-    show('noCompany', !c); show('dashBody', true);
+    show('noCompany', !c); show('dashBody', !!c && !selfMade);
     $('dashName').textContent = c ? c.companyName : (user.companyName || 'Welcome');
     $('dashEyebrow').textContent = selfMade || !c ? 'Your wedding galleries · free trial' : 'Studio dashboard · ' + c.packageType + ' package · ' + c.currency;
     document.querySelectorAll('[data-go="order"]').forEach(function (b) { b.classList.toggle('hidden', !!selfMade); });
