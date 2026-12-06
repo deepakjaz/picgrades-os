@@ -66,12 +66,12 @@ const srv = http.createServer((req, res) => {
   for (const p of ['weddings', 'orders', 'billing', 'profile']) {
     await page.locator('#dock [data-go="' + p + '"]').click();
     await page.waitForTimeout(100);
-    check(await page.locator('#page-' + p).isVisible() && await page.evaluate(() => location.hash === '#' + p),
+    check(await page.locator('#page-' + p).isVisible() && await page.evaluate(p => location.hash === '#' + p, p),
       p + ' menu opens the right page and updates the hash');
   }
   await page.goBack();
   await page.waitForTimeout(100);
-  check(await page.locator('#page-orders').isVisible() && await page.evaluate(() => location.hash === '#orders'),
+  check(await page.locator('#page-billing').isVisible() && await page.evaluate(() => location.hash === '#billing'),
     'browser Back returns to the previous dashboard page');
 
   await page.locator('#dock [data-go="profile"]').click();
