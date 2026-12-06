@@ -2,23 +2,14 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { call, mail, DRIVE } = require('./gas_mock');
+const { call, mail } = require('./gas_mock');
 const root = path.join(__dirname, '..');
 const requests = [];
 const email = 'user17@example.com';
-const W = 'DASHBOARDSTEP160';
-DRIVE.folders[W] = { name: 'Anika_Rohan', access: 'ANYONE_WITH_LINK' };
-DRIVE.folders[W + 'e'] = { name: 'Wedding', parent: W };
-DRIVE.files[W + 'p'] = { name: 'wedding.jpg', parent: W + 'e', mime: 'image/jpeg' };
 const codeOf = e => {
   const m = mail.slice().reverse().find(x => x.to === e && /code: (\d{6})/.test(x.subject));
   return m && /code: (\d{6})/.exec(m.subject)[1];
 };
-const setupToken = (() => {
-  call('requestCode', { email });
-  return call('verifyCode', { email, code: codeOf(email) }).token;
-})();
-call('createWedding', { token: setupToken, folderUrl: W, title: 'Anika & Rohan' });
 call('requestCode', { email });
 const loginCode = codeOf(email);
 const srv = http.createServer((req, res) => {

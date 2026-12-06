@@ -502,7 +502,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       if (st.pgView === 'domain') renderDomain();
     } else { go(page, { replace: true, pop: true }); }
   });
-  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { toast(''); if (state.editing && ['home','weddings','orders','billing','profile','dash'].indexOf(b.dataset.go) > -1) stopEdit(); go(b.dataset.go); }); });
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { toast(''); if (state.editing) stopEdit(); go(b.dataset.go); }); });
 
   // ---- login ----
   var loginStep = 1;
