@@ -50,6 +50,17 @@ const srv = http.createServer((req, res) => {
     await page.locator('#latestWeddings').isVisible() && await page.locator('#latestOrders').isVisible(),
     'Home shows Balance, Amount due, Latest weddings and Latest orders');
 
+  const homeSummary = await page.evaluate(() => ({
+    weddingRows: document.querySelectorAll('#latestWeddings .latest-summary-row').length,
+    orderRows: document.querySelectorAll('#latestOrders .latest-summary-row').length,
+    fullCards: document.querySelectorAll('#page-home .wcard, #page-home .order').length,
+    nestedActions: Array.from(document.querySelectorAll('#page-home .latest-summary-row')).some(row => row.querySelector('button, a'))
+  }));
+  check(homeSummary.weddingRows <= 3 && homeSummary.orderRows <= 3,
+    'Home shows no more than three compact wedding and order summary rows');
+  check(homeSummary.fullCards === 0 && !homeSummary.nestedActions,
+    'Home has no full wedding/order cards or action controls');
+
   for (const p of ['weddings', 'orders', 'billing', 'profile']) {
     await page.locator('#dock [data-go="' + p + '"]').click();
     await page.waitForTimeout(100);
