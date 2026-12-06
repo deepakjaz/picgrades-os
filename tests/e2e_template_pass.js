@@ -52,6 +52,10 @@ const srv = http.createServer((req, res) => {
     ok(/^0%/.test(early) && /^400%/.test(late.m) && late.fr >= 2 && /url/.test(late.paint), 'opening a scroll: photos in small frames show painted first, then the splash opens the real photo ' + JSON.stringify({ early, late }));
     await pg.close();
     // colours follow the Look layers, also the fixed ones; a dark band follows Bands & scrolls
+    ({ pg, fr } = await open('v8r', 1600, 1000, { card: '#336699' }));
+    const frame = await fr.evaluate(() => getComputedStyle(document.querySelector('#vp [data-hero]')).backgroundColor);
+    ok(/srgb 0\.1[6-9] 0\.3[4-8] 0\.5[2-6]|4[4-8],\s*9[0-4],\s*13[6-9]/.test(frame), 'Royal Fort: Cards & frames also changes the colour around the arch photo (' + frame + ')');
+    await pg.close();
     ({ pg, fr } = await open('g1', 1600, 1000, { bg: '#2f6b3a', band: '#123456' }));
     const g1 = await fr.evaluate(() => { const all = [...document.querySelectorAll('#vp *')].map(e => getComputedStyle(e).backgroundColor); return { green: all.filter(c => c === 'rgb(47, 107, 58)').length, band: all.filter(c => c === 'rgb(18, 52, 86)').length, navy: all.filter(c => c === 'rgb(18, 21, 28)').length }; });
     const nav = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pg-glass').trim());

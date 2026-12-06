@@ -1099,7 +1099,7 @@ const HOLES={
  ghats:'M34,770 V330 Q34,210 195,84 Q356,210 356,330 V770Z'};
 function vecHero(c){const H=770;return `<section data-hero data-l="Screen 1 · Image only" style="position:relative;height:${H}px;overflow:hidden;background:var(--nav)">
  ${L('Couple photo',`<div class="vph" style="position:absolute;inset:0">${img(c.hero,'cover kb','object-position:'+(c.pos||'50% 30%'))}</div>`,'div','id="vh" style="position:absolute;inset:0"')}
- ${L('Venue frame (vector, real frame pending)',`<svg width="390" height="${H}" viewBox="0 0 390 ${H}" preserveAspectRatio="none"><path d="M-10,-10 H400 V${H+10} H-10Z ${HOLES[c.hole]}" fill-rule="evenodd" style="fill:var(--nav)"/><path d="${HOLES[c.hole]}" fill="none" style="stroke:var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`,'div','style="position:absolute;inset:0;pointer-events:none"')}
+ ${L('Venue frame (vector, real frame pending)',`<svg width="390" height="${H}" viewBox="0 0 390 ${H}" preserveAspectRatio="none"><path d="M-10,-10 H400 V${H+10} H-10Z ${HOLES[c.hole]}" fill-rule="evenodd" style="fill:var(--frame,var(--nav))"/><path d="${HOLES[c.hole]}" fill="none" style="stroke:var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`,'div','style="position:absolute;inset:0;pointer-events:none"')}
  ${c.heroAcc?c.heroAcc():''}
  <i class="scrollcue" data-l="Scroll cue"></i></section>`}
 
@@ -2797,8 +2797,8 @@ const V8R=realT({id:'v8r',desk:true,vec:1,hole:'fort',name:'Royal Fort · Royal 
   #vp [data-hero]{width:100%!important;height:min(100cqh,960px)!important}
   #vp [data-hero] .rzoom{transform:none!important;width:100%!important;height:100%!important}
   #vp [data-hero] .bdv{height:100%!important}
-  #vp [data-hero]{background:var(--nav)!important;background-image:radial-gradient(ellipse at 50% 120%,#00000022,transparent 60%)!important}
-  #vp [data-hero] #vh{left:50%!important;right:auto!important;top:clamp(56px,9cqh,96px)!important;bottom:0!important;width:min(1180px,88cqw)!important;height:auto!important;transform:translateX(-50%)!important;border-radius:50% 50% 0 0/26% 26% 0 0!important;border:2px solid var(--acc)!important;border-bottom:0!important;box-shadow:0 0 0 7px var(--nav),0 0 0 8px var(--acc)!important;overflow:hidden!important}   /* step 158: the arch frame stays whole on a laptop */
+  #vp [data-hero]{background:var(--frame,var(--nav))!important;background-image:radial-gradient(ellipse at 50% 120%,#00000022,transparent 60%)!important}
+  #vp [data-hero] #vh{left:50%!important;right:auto!important;top:clamp(56px,9cqh,96px)!important;bottom:0!important;width:min(1180px,88cqw)!important;height:auto!important;transform:translateX(-50%)!important;border-radius:50% 50% 0 0/26% 26% 0 0!important;border:2px solid var(--acc)!important;border-bottom:0!important;box-shadow:0 0 0 7px var(--frame,var(--nav)),0 0 0 8px var(--acc)!important;overflow:hidden!important}   /* step 158: the arch frame stays whole on a laptop */
   #vp [data-hero] svg{display:none!important}
   #vp [data-l="Screen 2 · Names"]>div{max-width:640px;margin-left:auto!important;margin-right:auto!important}
   #vp [data-l="Screen 2 · Wedding film"]>div:first-child{width:min(900px,78cqw)!important;height:auto!important;aspect-ratio:16/9!important;border-radius:18px!important;margin:0 auto!important}
@@ -4471,7 +4471,7 @@ function bsPage(delta){
 
 /* ================= studio engine ================= */
 function list(){}
-function vars(){const t=TPL[S.t],P={...(S.dark?t.dpal:t.pal),...S.cols},sc=$('#screen');Object.entries(P).forEach(([k,v])=>sc.style.setProperty('--'+k,v));sc.style.setProperty('--fd',`'${S.font||t.fd}',serif`);sc.style.setProperty('--fb',`'${t.fb}',sans-serif`)}
+function vars(){const t=TPL[S.t],P={...(S.dark?t.dpal:t.pal),...S.cols},sc=$('#screen');Object.entries(P).forEach(([k,v])=>sc.style.setProperty('--'+k,v));if(S.cols.card)sc.style.setProperty('--frame',`color-mix(in srgb,${S.cols.card} 90%,#000)`);else sc.style.removeProperty('--frame');sc.style.setProperty('--fd',`'${S.font||t.fd}',serif`);sc.style.setProperty('--fb',`'${t.fb}',sans-serif`)}
 function render(keep){const t=TPL[S.t],vp=$('#vp'),y=keep?vp.scrollTop:0;$('#screen').classList.toggle('bs-desk',t.col==='baby');
  ['--glass','--sea','--veil','--veil2','--veilInk','--orn','--acc2','--sky','--wall','--river','--pin','--pinInk','--btn','--btnInk','--muted','--cardInk','--line','--tag','--navOn','--nextInk','--btnBorder','--tileAcc','--credit'].forEach(k=>$('#screen').style.removeProperty(k));vars();
  OV='';vp.innerHTML=tint(t.render());pin(vp,t);if(t.id==='bs2')bsPage(0);$('#ov').innerHTML=OV;vp.scrollTop=y;vp.style.scrollSnapType=t.id==='c3'?'y proximity':'';
