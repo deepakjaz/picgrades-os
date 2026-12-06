@@ -356,10 +356,10 @@
   function render() {
     document.body.classList.toggle('pg-only-dark', onlyDarkNow());   // step 149
     const view = $('view-hub'); if (!view || typeof GALLERY === 'undefined' || !GALLERY) return;
+    if (window.pgNtColours) pgNtColours(GALLERY.isStudio ? null : cur);   // 1 Dec: a new template's own colours on the whole app (step 158: before the story returns, so they really reach it)
     if (cur && cur.story && !GALLERY.isStudio) { if (document.body.dataset.view && document.body.dataset.view !== 'hub') return; if (storyRender(view, cur.story)) return; }
     storyStop();
     let box = $('pgLay');
-    if (window.pgNtColours) pgNtColours(GALLERY.isStudio ? null : cur);   // 1 Dec: a new template's own colours on the whole app
     if (!cur || GALLERY.isStudio) { document.body.classList.remove('pg-lay-on'); if (box) box.remove(); if (window.PGX) PGX.palette(null); return; }
     if (!box) { box = h('div', 'pgl-grid'); box.id = 'pgLay'; view.prepend(box); }
     document.body.classList.add('pg-lay-on'); shownOn = screenOf();

@@ -166,7 +166,11 @@
     if (!box || !box.isConnected) return;
     const th = box.querySelector('.pgcp-themes'), la = box.querySelector('.pgcp-layouts');
     const themes = window.PGTheme ? PGTheme.list() : [], layouts = window.PGLayout ? PGLayout.list() : [];
-    if (th) { th.innerHTML = ''; th.appendChild(themeCard(ORIGINAL_T, !GALLERY.theme)); themes.forEach(t => th.appendChild(themeCard(t, GALLERY.theme === t.id))); }
+    const hubId = window.PGTheme && PGTheme.hub ? PGTheme.hub() : '', inUse = hubId || GALLERY.theme || '';
+    if (th) { th.innerHTML = ''; th.appendChild(themeCard(ORIGINAL_T, !inUse)); themes.forEach(t => th.appendChild(themeCard(t, inUse === t.id))); }
+    // step 158: a new Hub template brings its own theme to the whole app (nav bar, panels); the couple changes it with Colours in the template
+    const note = box.querySelector('.pgcp-hubnote'); if (note) note.remove();
+    if (th && hubId) { const t = themes.find(x => x.id === hubId), n = h('p', 'pgcp-hubnote', 'Your Hub template' + (t ? ' (' + t.name + ')' : '') + ' gives the whole app its colours — the nav bar and these panels too. To change them, open Hub layout → Try your photos → Colours.'); n.style.cssText = 'margin:0 0 10px;font-size:13px;line-height:1.45;opacity:.85'; th.parentNode.insertBefore(n, th); }
     if (la) {
       // step 76: the layouts in groups — Story, Minimal, and (PicGrades only) the ones being reworked. A layout the couple designed
       // and applied is "in use" under its own name; "Our own Hub" is only a Hub designed from scratch.
@@ -675,11 +679,11 @@
   }
   function sections() {
     const themes = window.PGTheme ? PGTheme.list() : [], layouts = window.PGLayout ? PGLayout.list() : [];
-    const th = themes.find(t => t.id === GALLERY.theme), la = layouts.find(l => l.id === GALLERY.layout);
+    const th = themes.find(t => t.id === GALLERY.theme), la = layouts.find(l => l.id === GALLERY.layout), hubT = window.PGTheme && PGTheme.hub && themes.find(t => t.id === PGTheme.hub());
     const feats = window.PGFeatures ? PGFeatures.list() : [], onN = feats.filter(([k]) => ((GALLERY.features || {})[k] || 'on') === 'on').length;
     const st = GALLERY.story || {};
     const groups = [
-      ['Look', [['theme', 'Theme', th ? th.name : 'Original', '#c2410c'], ['layout', 'Hub layout', GALLERY.layout === 'custom' ? 'Our own Hub' : la ? la.name : 'Original', '#7c3aed'], ['pages', 'Page styles', 'Events, photos, notes', '#0e7490']]],
+      ['Look', [['theme', 'Theme', hubT ? hubT.name + ' (comes with your Hub)' : th ? th.name : 'Original', '#c2410c'], ['layout', 'Hub layout', GALLERY.layout === 'custom' ? 'Our own Hub' : la ? la.name : 'Original', '#7c3aed'], ['pages', 'Page styles', 'Events, photos, notes', '#0e7490']]],
       ['Photos', [['story', 'Story & highlights', (st.wh || []).length ? (st.wh || []).length + ' Wedding Highlights' : 'Choose what guests see first', '#d97706']].concat(
         (['couple', 'photographer', 'picgrades'].indexOf(ROLE) > -1 && !GALLERY.isStudio ? [['prep', 'Prepare photos', 'Make fast web copies for every guest', '#0f766e']] : []),
         (TV_PANEL && ROLE !== 'guest' && !GALLERY.isStudio ? [['videos', 'Videos', (GALLERY.films || []).length ? (GALLERY.films || []).filter(f => !f.off).length + ' on' + (((GALLERY.features || {}).films || 'on') === 'on' ? '' : ' · switched off') : 'Your wedding films for the Hub', '#be123c']] : []),   // step 138

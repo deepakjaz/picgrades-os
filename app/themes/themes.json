@@ -1295,26 +1295,26 @@
         "easing": "cubic-bezier(.2,.8,.2,1)"
       },
       "light": {
-        "bg": "#0C1430",
-        "surface": "#101A3A",
-        "glass": "#101A3A",
-        "ink": "#F3E3BE",
-        "ink2": "#a29b8c",
-        "line": "#2f3345",
-        "accent": "#D4A24C",
-        "accent2": "#ddb66e",
-        "onAccent": "#111111"
+        "bg": "#F1E2C8",
+        "surface": "#E8D3AE",
+        "glass": "#E8D3AE",
+        "ink": "#4A1810",
+        "ink2": "#7A4A30",
+        "line": "#D2B98C",
+        "accent": "#B07A2A",
+        "accent2": "#7A2A1E",
+        "onAccent": "#FFF6E6"
       },
       "dark": {
-        "bg": "#05080F",
-        "surface": "#0A1024",
-        "glass": "#0A1024",
-        "ink": "#F3E3BE",
-        "ink2": "#a09681",
-        "line": "#292929",
-        "accent": "#C9963F",
-        "accent2": "#d6ad65",
-        "onAccent": "#ffffff"
+        "bg": "#1D110B",
+        "surface": "#2A1811",
+        "glass": "#2A1811",
+        "ink": "#F3DDB0",
+        "ink2": "#C2A57C",
+        "line": "#4A3222",
+        "accent": "#D2A04C",
+        "accent2": "#E2B868",
+        "onAccent": "#1D110B"
       }
     },
     {

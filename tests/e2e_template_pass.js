@@ -40,6 +40,8 @@ const srv = http.createServer((req, res) => {
     const fort = await fr.evaluate(() => { const vh = document.querySelector('#vp [data-hero] #vh'), cs = getComputedStyle(vh), pc = getComputedStyle(document.querySelector('.v8-parch')), band = { src: pc.borderImageSource, op: pc.opacity, inside: !!document.querySelector('.v8-parch .v8-grid .v8-ph') };
       return { bg: getComputedStyle(document.getElementById('screen')).getPropertyValue('--bg').trim(), r: cs.borderTopLeftRadius, top: vh.getBoundingClientRect().top, band }; });
     ok(/F1E2C8/i.test(fort.bg) && !/0C1430/i.test(fort.bg), 'Royal Fort is sandstone, not blue (' + fort.bg + ')');
+    const app = await pg.evaluate(() => { const c = getComputedStyle(document.documentElement); return { bg: c.getPropertyValue('--bg-cream').trim(), glass: c.getPropertyValue('--pg-glass').trim() }; });
+    ok(/F1E2C8/i.test(app.bg) && !/16, 26, 58|12, 20, 48/.test(app.glass), 'the app around it (nav bar, panels) is sandstone too, not navy ' + JSON.stringify(app));
     ok(parseFloat(fort.r) >= 26 && fort.top > 30, 'on a laptop the photo sits in a whole arch frame (top is not cut) ' + JSON.stringify(fort));
     ok(/d6213f5ae1b8/.test(fort.band.src) && fort.band.op === '1' && fort.band.inside, 'the scroll is the real scroll picture (rollers, border), not faded, and the photos sit inside it ' + JSON.stringify(fort.band));
     await fr.evaluate(() => { const a = document.querySelector('.v8-scroll'); a.scrollIntoView(); a.firstElementChild.click(); });
@@ -52,6 +54,8 @@ const srv = http.createServer((req, res) => {
     // colours follow the Look layers, also the fixed ones; a dark band follows Bands & scrolls
     ({ pg, fr } = await open('g1', 1600, 1000, { bg: '#2f6b3a', band: '#123456' }));
     const g1 = await fr.evaluate(() => { const all = [...document.querySelectorAll('#vp *')].map(e => getComputedStyle(e).backgroundColor); return { green: all.filter(c => c === 'rgb(47, 107, 58)').length, band: all.filter(c => c === 'rgb(18, 52, 86)').length, navy: all.filter(c => c === 'rgb(18, 21, 28)').length }; });
+    const nav = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pg-glass').trim());
+    ok(/47,\s*107,\s*58/.test(nav), 'the couple\'s colours also reach the nav bar (' + nav + ')');
     ok(g1.green > 0 && g1.band > 0 && g1.navy === 0, 'Heritage Courtyard: Background and Bands & scrolls change every part (no fixed navy left) ' + JSON.stringify(g1));
     await pg.close();
     // an opening played by scrolling holds the first screen still until it is complete
