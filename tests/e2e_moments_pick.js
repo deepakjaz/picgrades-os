@@ -49,11 +49,14 @@ const srv = http.createServer((req, res) => {
     await cp.click('.pgx-mgrid .pgx-cell[data-i="1"]'); await cp.waitForTimeout(300);
     await cp.evaluate(() => switchViewFromNav('hub')); await cp.evaluate(() => switchViewFromNav('moments')); await cp.waitForTimeout(400);
     ok(!(await cp.$('.pgx-mtip')), 'the tip shows only once');
-    // Choose → Control Panel › Story at Moments; remove one there
-    await cp.click('.pgx-mchoose'); await cp.waitForSelector('#pgspMoments', { timeout: 8000 });
-    ok(/Moments/.test(await cp.textContent('#pgspMoments')) && /3 \/ 10/.test(await cp.textContent('#pgspMoments')), 'Choose opens Story & highlights at Moments (3 / 10)');
-    await cp.click('[data-key="rm"][data-i="0"] [data-do="del"]'); await cp.waitForFunction(() => !(window.PGStoryPicks && PGStoryPicks.saving()), null, { timeout: 8000 }); await cp.waitForTimeout(300);
-    ok(story().rm.length === 2 && story().rm[0] === want[1], 'a moment can be removed there');
+    // Choose → the picker opens right in Moments (step 158); remove one there and Done
+    await cp.click('.pgx-mchoose'); await cp.waitForSelector('.pgmc', { timeout: 8000 });
+    ok(/3 of 10/.test(await cp.textContent('.pgmc-t small')) && (await cp.$$('.pgmc-ph.on')).length === 3, 'Choose opens the picker in Moments, with the 3 chosen marked (3 of 10)');
+    ok(await cp.evaluate(w => document.querySelector('.pgmc-ph[data-id="' + w + '"] i').textContent === '1', want[0]), 'the order is shown on each chosen photo');
+    if (process.env.SHOT) await cp.screenshot({ path: '/tmp/m_choose.jpg', type: 'jpeg', quality: 60 });
+    await cp.click('.pgmc-ph[data-id="' + want[0] + '"]'); await cp.click('.pgmc-done');
+    await cp.waitForFunction(() => !document.querySelector('.pgmc') && !(window.PGStoryPicks && PGStoryPicks.saving()), null, { timeout: 8000 }); await cp.waitForTimeout(300);
+    ok(story().rm.length === 2 && story().rm[0] === want[1], 'a moment can be removed there, and Done saves');
     await cp.close();
     // ---- a guest (photos only after Find me) still sees the chosen moments ----
     call('coupleLook', { g: G, coupleKey: ck });   // no change; guests below
