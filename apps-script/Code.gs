@@ -3027,7 +3027,7 @@ function customOf_(v) {
 // photos (slot → one of the wedding's photo ids), colours (light / dark), hidden parts, motion, the names and the date line.
 var STORY_KINDS = ['living', 'editorial', 'c1', 'c2', 'c3', 'c4', 'c5', 'g1', 'g2', 'g3', 'canvas', 'c1i', 'c2i', 'c3i', 'c4i', 'c5i', 'g1i', 'g2i', 'g3i',   // step 115: Gemini's iPhone versions
   'nt-v1r', 'nt-v7r', 'nt-v8r', 'nt-v9r', 'nt-g1', 'nt-g2', 'nt-g3', 'nt-g4', 'nt-g5', 'nt-g6', 'nt-g7', 'nt-w1', 'nt-w2', 'nt-w3'];   // 1 Dec: the 14 new templates
-var TPL_COLOURS = ['bg', 'ink', 'acc', 'acc2', 'card', 'sea'];
+var TPL_COLOURS = ['bg', 'ink', 'acc', 'acc2', 'card', 'sea', 'band'];   // band (step 158): a template's contrast bands and scrolls
 function tplTune_(st, out) {
   if (out.kind === 'canvas' && st.doc) out.doc = canvasDoc_(st.doc);   // step 77 (step 103: a ready canvas template keeps only the couple's choices, no doc)
   // step 103: "Try your photos" — every template keeps the couple's choices: photos per spot, colours, hidden parts, motion, framing, names, date

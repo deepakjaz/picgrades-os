@@ -126,7 +126,46 @@
   const headR = mv.querySelector('.pgm-head-r'); if (headR) headR.insertBefore(toGrid, headR.firstChild);
   // step 145: the couple chooses which moments open Moments (Control Panel › Story & highlights › Moments)
   const choose = h('button', 'pgm-chip pgsp-btn pgx-mchoose', '<span>Choose</span>'); choose.type = 'button'; choose.setAttribute('aria-label', 'Choose the moments');
-  choose.addEventListener('click', () => { if (!window.PGControl) return; PGControl.go('story'); setTimeout(() => { const t = document.getElementById('pgspMoments'); if (t) t.scrollIntoView({ block: 'start' }); }, 350); });
+  choose.addEventListener('click', () => chooseMoments());   // step 158: choose right here in Moments (was: Control Panel › Story & highlights)
+  // step 158: the Moments picker — every photo of the wedding by event; tap to add or remove a moment (up to 10), Done saves.
+  // Same choice as Control Panel › Story & highlights › Moments (one list: GALLERY.story.rm).
+  function chooseMoments() {
+    if (!window.PGStoryPicks || !PGStoryPicks.canPick()) return;
+    const MAXM = 10, P = PGStoryPicks.picks(), sel = (P.rm || []).slice(), idOf = x => (x && typeof x === 'object' ? x.id : x);
+    const box = h('div', 'pgmc', '<div class="pgmc-top"><button type="button" class="pgmc-x" aria-label="Close">✕</button><div class="pgmc-t"><b>Choose the moments</b><small></small></div><button type="button" class="pgmc-done">Done</button></div><div class="pgmc-body"></div>');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Choose the moments');
+    const body = box.querySelector('.pgmc-body'), count = box.querySelector('.pgmc-t small');
+    const paintCount = () => { count.textContent = sel.length + ' of ' + MAXM + ' chosen · they open Moments, like posts'; };
+    (GALLERY.events || []).forEach(ev => {
+      const ids = (ev.photos || []).map(idOf).filter(Boolean); if (!ids.length) return;
+      body.appendChild(h('h4', 'pgmc-ev', pgEsc(ev.name || 'Photos')));
+      const grid = h('div', 'pgmc-grid');
+      ids.forEach(id => {
+        const b = h('button', 'pgmc-ph' + (sel.indexOf(id) > -1 ? ' on' : ''), '<img alt="" loading="lazy" src="' + pgImg(id, 300) + '"><i aria-hidden="true"></i>');
+        b.type = 'button'; b.dataset.id = id; b.setAttribute('aria-pressed', sel.indexOf(id) > -1 ? 'true' : 'false');
+        b.addEventListener('click', () => {
+          const i = sel.indexOf(id);
+          if (i > -1) sel.splice(i, 1); else { if (sel.length >= MAXM) { showToast('Up to ' + MAXM + ' moments — remove one first'); return; } sel.push(id); }
+          box.querySelectorAll('.pgmc-ph').forEach(x => { const k = sel.indexOf(x.dataset.id); x.classList.toggle('on', k > -1); x.setAttribute('aria-pressed', k > -1 ? 'true' : 'false'); x.querySelector('i').textContent = k > -1 ? String(k + 1) : ''; });
+          paintCount();
+        });
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+    });
+    box.querySelectorAll('.pgmc-ph.on').forEach(x => { x.querySelector('i').textContent = String(sel.indexOf(x.dataset.id) + 1); });
+    paintCount();
+    const close = () => { box.remove(); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    box.querySelector('.pgmc-x').addEventListener('click', close);
+    box.querySelector('.pgmc-done').addEventListener('click', () => {
+      const next = PGStoryPicks.picks(); next.rm = sel.slice(); close();
+      PGStoryPicks.save(next).then(() => showToast(sel.length ? 'Moments saved' : 'Moments cleared')).catch(err => showToast((err && err.message) || 'Could not save'));
+      if (window.pgMomentsRefresh) setTimeout(pgMomentsRefresh, 50);
+    });
+    document.body.appendChild(box); box.querySelector('.pgmc-done').focus();
+  }
   if (headR) headR.insertBefore(choose, toGrid);
   // step 145: Moments opens like a reel, so show once (on each phone) that it is also a grid
   pgAfter('switchView', v => {
