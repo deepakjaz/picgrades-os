@@ -106,6 +106,7 @@ var USER_ROUTES = {
   logout: logout_,
   me: me_,
   createWedding: createWedding_,
+  setProfile: setProfile_, weddingSetup: weddingSetup_, weddingPhotos: weddingPhotos_,   // step 159
   editingEnquiry: editingEnquiry_,
   editOffers: editOffersFor_,
   enquiryStatus: enquiryStatus_,
@@ -227,7 +228,7 @@ function testEmail() {
 // account, keeps PicGrades as an editor (the backup), switches on the nightly clean-up and sends a test email.
 // After that they publish it (Deploy → New deployment → Web app) and send PicGrades the web app link.
 var PG_STAFF_EMAIL = 'adcmediaa@gmail.com';
-var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
+var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "city", "country", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
 var INSTALL_SETTINGS = [["signupCode", "", "Invite code(s) for sign-up, comma-separated (step 119). Empty = anyone can sign up"], ["signupsPerHour", 20, "Most new sign-ups an hour (step 119)"], ["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"]];
 
 /** Adds the PicGrades menu to the Sheet (runs by itself when the Sheet opens). */
@@ -469,9 +470,14 @@ var TRIAL_DAYS = 30, TRIAL_PHOTOS = 500;
 //     today, so login codes keep working; the account is made only after the email code is right (verifyCode_), so a
 //     made-up or someone else's email never becomes an account; one account per email, as before.
 var SIGNUP_WAIT = 1800;   // seconds a sign-up waits for its code
+var USER_EXTRA_COLUMNS = ['city', 'country'];   // step 159: where the studio or couple is
+function cleanLoc_(v) {
+  return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60);
+}
 function signUp_(p) {
   var email = normEmail_(p.email), name = String(p.name || '').replace(/<[^>]*>/g, '').trim().slice(0, 60), kind = p.kind === 'photographer' ? 'photographer' : 'couple';
   var studio = String(p.studio || '').replace(/<[^>]*>/g, '').trim().slice(0, 60), phone = String(p.phone || '').replace(/[^\d+ ]/g, '').slice(0, 20);
+  var city = cleanLoc_(p.city), country = cleanLoc_(p.country);   // step 159
   var generic = { sent: true, message: 'If this email has a PicGrades account, a 6-digit code is on its way.' };
   if (String(p.website || '').trim() || (p.ms != null && Number(p.ms) < 2500)) return generic;   // a bot: same answer, nothing made, no email
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Enter a valid email.' };
@@ -490,7 +496,7 @@ function signUp_(p) {
     var n = Number(cache.get(hk) || 0);
     if (n >= Number(st.signupsPerHour || 20)) return { ok: false, error: 'Too many sign-ups right now. Please try again in an hour.' };
     cache.put(hk, String(n + 1), 3700);
-    cache.put('su:' + email, JSON.stringify({ name: name, kind: kind, studio: studio, phone: phone }), SIGNUP_WAIT);
+    cache.put('su:' + email, JSON.stringify({ name: name, kind: kind, studio: studio, phone: phone, city: city, country: country }), SIGNUP_WAIT);
   } finally { lock.releaseLock(); }
   return sendCode_(email) || generic;
 }
@@ -500,20 +506,21 @@ function finishSignUp_(email) {
   if (!raw) return null;
   try { d = JSON.parse(raw); } catch (e) { return null; }
   cache.remove('su:' + email);
-  var company = makeAccount_(email, d.name, d.kind, d.studio, d.phone);
+  var company = makeAccount_(email, d.name, d.kind, d.studio, d.phone, d.city, d.country);
   var adm = String(getSettings_().adminNotifyEmail || '').trim();
   if (adm) try { sendEmail_(adm, 'New sign-up: ' + d.name + ' (' + d.kind + ')', 'New sign-up',
     [esc_(d.name) + ' signed up as a <b>' + d.kind + '</b>.', 'Email: ' + esc_(email) + (d.phone ? ' · Mobile: ' + esc_(d.phone) : ''), d.kind === 'photographer' ? 'Studio: ' + esc_(company) : ''], 'signup', email); } catch (e) {}
   return findUser_(email);
 }
 /** One account for a couple or photographer: a "company" row with no editing package, and one user (sign-up, step 65b; admin form, step 99). */
-function makeAccount_(email, name, kind, studio, phone) {
+function makeAccount_(email, name, kind, studio, phone, city, country) {
+  ensureColumns_('Users', USER_EXTRA_COLUMNS);
   var base = kind === 'photographer' ? studio : name, company = base, n = 2;
   while (findCompany_(company)) company = base + ' (' + n++ + ')';
   var ids = readTable_('Companies').map(function (c) { return +(String(c.companyId || '').replace(/\D/g, '')) || 0; });
   appendRow_('Companies', { companyId: 'C' + String(Math.max.apply(null, ids.concat([0])) + 1).padStart(3, '0'), companyName: company, adminEmail: email, contactName: name,
     phone: phone, packageType: '', currency: 'INR', status: 'Active', createdAt: fmt_(new Date()) });
-  appendRow_('Users', { email: email, name: name, companyName: company, role: 'client', profession: kind, phone: phone, status: 'Active', joinedAt: fmt_(new Date()) });
+  appendRow_('Users', { email: email, name: name, companyName: company, role: 'client', profession: kind, phone: phone, city: cleanLoc_(city), country: cleanLoc_(country), status: 'Active', joinedAt: fmt_(new Date()) });
   return company;
 }
 
@@ -565,6 +572,62 @@ function createWedding_(p, user) {
     [esc_(user.name || user.email) + ' made <b>' + esc_(g.title) + '</b> with ' + r.photoCount + ' photos in ' + r.events.length + ' collections.',
      'Trial ends ' + esc_(fmt_(ends).slice(0, 10)) + '.', featuresOf_(g).findme === 'on' ? 'Find me is on: faces should be read within 24 hours.' : 'Find me is off.'], 'wedding-new', g.galleryId);
   return Object.assign(r, weddingCard_(g));
+}
+// ---------- Setup walkthrough (step 159): each wedding's setup ticks, its photos for choosing the 15, the account's city / country ----------
+var SETUP_SKIP_KEYS = ['picks', 'template', 'photos', 'editing', 'tour', 'publish'];
+function cleanSetup_(raw) {
+  var o = typeof raw === 'string' ? jsonObj_(raw) : (raw || {});
+  var out = {};
+  if (typeof o.picks === 'boolean') out.picks = o.picks;
+  if (typeof o.template === 'string' && /^[a-z0-9-]{1,20}$/.test(o.template)) out.template = o.template;
+  if (['yes', 'no', 'later'].indexOf(String(o.editing)) > -1) out.editing = String(o.editing);
+  if (typeof o.tour === 'boolean') out.tour = o.tour;
+  if (Array.isArray(o.skipped)) {
+    var sk = [];
+    o.skipped.forEach(function (k) {
+      k = String(k || '');
+      if (SETUP_SKIP_KEYS.indexOf(k) > -1 && sk.indexOf(k) < 0) sk.push(k);
+    });
+    out.skipped = sk;
+  }
+  return out;
+}
+function weddingSetup_(p, user) {
+  var g = findGallery_(p.g);
+  if (!ownsGallery_(g, user)) return { ok: false, error: 'Wedding not found.' };
+  ensureTab_('Galleries', GALLERY_COLUMNS);
+  var cur = cleanSetup_(g.setup);
+  var patch = cleanSetup_(p.setup);
+  var next = Object.assign({}, cur, patch);
+  updateRowByNumber_('Galleries', g._row, { setup: JSON.stringify(next), updatedAt: fmt_(new Date()) });
+  return { ok: true, setup: next };
+}
+function weddingPhotos_(p, user) {
+  var g = findGallery_(p.g);
+  if (!ownsGallery_(g, user)) return { ok: false, error: 'Wedding not found.' };
+  var m = loadManifest_(g);
+  var seen = {};
+  var photos = [];
+  (m.events || []).forEach(function (ev) {
+    (ev.photos || []).forEach(function (ph) {
+      if (!ph || !ph.id || seen[ph.id] || photos.length >= 300) return;
+      seen[ph.id] = true;
+      photos.push({ id: ph.id, name: ph.name || '', event: ev.name || '' });
+    });
+  });
+  (m.root || []).forEach(function (ph) {
+    if (!ph || !ph.id || seen[ph.id] || photos.length >= 300) return;
+    seen[ph.id] = true;
+    photos.push({ id: ph.id, name: ph.name || '', event: 'Root Moment' });
+  });
+  return { ok: true, photos: photos };
+}
+function setProfile_(p, user) {
+  ensureColumns_('Users', USER_EXTRA_COLUMNS);
+  var city = cleanLoc_(p.city);
+  var country = cleanLoc_(p.country);
+  updateRowByNumber_('Users', user._row, { city: city, country: country });
+  return { city: city, country: country };
 }
 /** The signed-in account's own weddings (the ones made by signing up). */
 // ---------- Editing requests (step 65e, offers in step 66) ----------
@@ -873,16 +936,18 @@ function myWeddings_(p, user) {
     .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); }).map(weddingCard_) };
 }
 function weddingCard_(g) {
+  var sp = picksOf_(g.storyPicks);   // step 159
   var ends = g.trialEnds ? parseDate_(g.trialEnds) : null, left = ends ? Math.max(0, Math.ceil((ends - new Date()) / 86400000)) : null;
   var site = String(getSettings_().siteUrl || 'https://picgrades-os.vercel.app').replace(/\/+$/, '');
   return { galleryId: g.galleryId, title: g.title, eventDate: g.eventDate, photoCount: Number(g.photoCount || 0), status: g.status === 'Draft' ? 'Draft' : 'Published',
     plan: planOf_(g).plan, trialEnds: g.trialEnds || '', daysLeft: left, basicEnds: planOf_(g).basicEnds || '', upgrade: upgradeLink_(), facesStatus: g.facesStatus || '', features: featuresOf_(g),
+    setup: cleanSetup_(g.setup), layout: lookId_(g.layout), picks: (sp.wh || []).length,   // step 159: setup ticks on the dashboard card
     guestLink: site + '/g/' + g.galleryId, coupleLink: site + '/c/' + g.galleryId + '/' + coupleKey_(g), photographerLink: site + '/ph/' + g.galleryId,
     address: 'https://' + slugOf_(g) + '.' + galleryDomain_(), slug: slugOf_(g), addressLive: addressesLive_(), paid: isPaid_(g), domain: domainOfGallery_(g.galleryId), domainFee: domainFee_() };
 }
 
 function publicUser_(u) {
-  return { email: normEmail_(u.email), name: u.name, companyName: u.companyName, role: u.role, profession: u.profession || '' };
+  return { email: normEmail_(u.email), name: u.name, companyName: u.companyName, role: u.role, profession: u.profession || '', city: u.city || '', country: u.country || '' };
 }
 
 function hash_(s) {
@@ -1581,7 +1646,7 @@ var GALLERY_COLUMNS = ['galleryId', 'orderId', 'companyName', 'title', 'eventDat
   'photoCount', 'rootCount', 'status', 'createdAt', 'updatedAt', 'createdBy',
   'facesFileId', 'facesStatus', 'faceCount', 'facesPhotos', 'facesAt', 'sentAt', 'sentTo', 'publishedAt', 'publishedBy',
   'coupleKey', 'thanksNote', 'guestFolderId', 'portfolio',
-  'features', 'allowed', 'theme', 'layout', 'pages', 'demo', 'photographer', 'credit', 'custom', 'storyPicks', 'guestPhotos', 'plan', 'trialEnds', 'trialMail', 'slug', 'hubVersions', 'timeGroups', 'logo', 'couplePhotos', 'films', 'advanced', 'bigPhotos'];   // bigPhotos (step 144): photos over 2048 px or 2 MB found when the folder was read   // logo (step 99d): the couple's own logo picture, a small data URL (PNG / WebP / JPEG, made at most 256 px on the phone)   // hubVersions (step 76): the couple's own version of each Hub layout they designed, JSON { layoutId: custom }   // slug (step 67): the wedding's own address, couple's names first — anika-rohan.picgrades.in   // trialMail (step 65d): 'warned' / 'ended' — the trial emails already sent   // plan / trialEnds (step 65b): a self-made wedding starts a 30-day trial   // guestPhotos (step 63b): 'findme' = guests see photos only after Find me · '' / 'open' = open gallery   // storyPicks: photos the couple / photographer chose for the story (JSON, step 56)   // custom: the wedding's own Hub from the Hub editor (JSON, step 44)
+  'features', 'allowed', 'theme', 'layout', 'pages', 'demo', 'photographer', 'credit', 'custom', 'storyPicks', 'guestPhotos', 'plan', 'trialEnds', 'trialMail', 'slug', 'hubVersions', 'timeGroups', 'logo', 'couplePhotos', 'films', 'advanced', 'bigPhotos', 'setup'];   // setup (step 159): the new-wedding walkthrough ticks, JSON   // bigPhotos (step 144): photos over 2048 px or 2 MB found when the folder was read   // logo (step 99d): the couple's own logo picture, a small data URL (PNG / WebP / JPEG, made at most 256 px on the phone)   // hubVersions (step 76): the couple's own version of each Hub layout they designed, JSON { layoutId: custom }   // slug (step 67): the wedding's own address, couple's names first — anika-rohan.picgrades.in   // trialMail (step 65d): 'warned' / 'ended' — the trial emails already sent   // plan / trialEnds (step 65b): a self-made wedding starts a 30-day trial   // guestPhotos (step 63b): 'findme' = guests see photos only after Find me · '' / 'open' = open gallery   // storyPicks: photos the couple / photographer chose for the story (JSON, step 56)   // custom: the wedding's own Hub from the Hub editor (JSON, step 44)
    // photographer: who photographed this wedding (JSON, step 42); credit: 'off' hides PicGrades' name
    // demo: 'yes' = a demo wedding where anyone can try the Control Panel (changes stay on their phone, step 39)
    // theme / layout: the wedding's look ('' = the original look); pages: style of each page, e.g. {"event":"collage"} (step 36) — all chosen in the app's Control Panel
@@ -2915,7 +2980,8 @@ function picksOf_(v) {
 }
 /** Couple link or staff login: save the story photos (the whole choice at once; only photos of this wedding are kept). */
 function storyPicks_(p) {
-  var g = publishedGallery_(p.g);
+  // step 159: the owner (signed in) may choose the 15 photos while the wedding is still a Draft; everyone else only once published
+  var d = findGallery_(p.g), g = d && d.status === 'Draft' && privileged_(d, p) === 'staff' ? d : publishedGallery_(p.g);
   if (!privileged_(g, p)) throw new Error('Only the couple or the photographer can choose the story photos.');
   var m = loadManifest_(g), all = {}, evs = {};
   allPhotoIds_(m).forEach(function (x) { all[x] = true; });
