@@ -37,11 +37,11 @@ const srv = http.createServer((req, res) => {
   try {
     // Royal Fort: sandstone, a whole arch on a laptop, the scroll band follows Bands & scrolls
     let { pg, fr } = await open('v8r', 1600, 1000);
-    const fort = await fr.evaluate(() => { const vh = document.querySelector('#vp [data-hero] #vh'), cs = getComputedStyle(vh), band = getComputedStyle(document.querySelector('.v8-scroll > div')).backgroundColor;
+    const fort = await fr.evaluate(() => { const vh = document.querySelector('#vp [data-hero] #vh'), cs = getComputedStyle(vh), pc = getComputedStyle(document.querySelector('.v8-parch')), band = { src: pc.borderImageSource, op: pc.opacity, inside: !!document.querySelector('.v8-parch .v8-grid .v8-ph') };
       return { bg: getComputedStyle(document.getElementById('screen')).getPropertyValue('--bg').trim(), r: cs.borderTopLeftRadius, top: vh.getBoundingClientRect().top, band }; });
     ok(/F1E2C8/i.test(fort.bg) && !/0C1430/i.test(fort.bg), 'Royal Fort is sandstone, not blue (' + fort.bg + ')');
     ok(parseFloat(fort.r) >= 26 && fort.top > 30, 'on a laptop the photo sits in a whole arch frame (top is not cut) ' + JSON.stringify(fort));
-    ok(/107, 35, 24/.test(fort.band), 'the scrolls are maroon (' + fort.band + ')');
+    ok(/d6213f5ae1b8/.test(fort.band.src) && fort.band.op === '1' && fort.band.inside, 'the scroll is the real scroll picture (rollers, border), not faded, and the photos sit inside it ' + JSON.stringify(fort.band));
     await fr.evaluate(() => { const a = document.querySelector('.v8-scroll'); a.scrollIntoView(); a.firstElementChild.click(); });
     await pg.waitForTimeout(1300);
     const early = await fr.evaluate(() => { const r = document.querySelector('.v8-scroll .v8-real'); return getComputedStyle(r).maskSize || getComputedStyle(r).webkitMaskSize; });

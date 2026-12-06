@@ -2738,32 +2738,35 @@ const V8R=realT({id:'v8r',desk:true,vec:1,hole:'fort',name:'Royal Fort · Royal 
    const picks=[e.ph,...MOM.slice(i,i+5),...MOM.slice(0,5)].slice(0,6);
    const ven=e.v||(S.venue!=null?S.venue:'Mandu Fort'),cnt=e.cnt||264;
    return `<article class="v8-scroll" data-rv data-l="Royal Scroll · ${e.n}" style="position:relative;max-width:1040px;width:100%;margin:0 auto">
-    <div onclick="this.parentElement.classList.toggle('is-unrolled')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.parentElement.classList.toggle('is-unrolled')}" style="position:relative;min-height:112px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;cursor:pointer;overflow:hidden;border-radius:14px;border:1px solid var(--acc);background:var(--band,#6B2318);background-image:linear-gradient(90deg,#00000038,#ffffff10 50%,#00000038);box-shadow:0 12px 28px #00000044">
-     <img src="${AST.rolled}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;pointer-events:none">
-     <div style="position:relative;z-index:2;text-align:left">
-      <div style="font:600 10px Jost;letter-spacing:2.2px;color:var(--acc);text-transform:uppercase">${e.t} · ${ven} · ${cnt} photos</div>
-      <div class="v8-title" style="font:500 28px/1.08 var(--fd);color:#FBEBCB;margin-top:4px">${e.n}</div>
-      <div style="font:italic 13px var(--fd);color:#F0D7A2;margin-top:4px">Tap the wax seal to unroll</div>
+    <div class="v8-head" onclick="this.parentElement.classList.toggle('is-unrolled')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.parentElement.classList.toggle('is-unrolled')}" style="position:relative;cursor:pointer;padding:6px 4px">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+      <div style="text-align:left;min-width:0">
+       <div style="font:600 10px Jost;letter-spacing:2.2px;color:var(--acc);text-transform:uppercase">${e.t} · ${ven} · ${cnt} photos</div>
+       <div class="v8-title" style="font:500 30px/1.08 var(--fd);color:var(--ink);margin-top:4px">${e.n}</div>
+       <div class="v8-hint" style="font:italic 13px var(--fd);color:var(--acc2);margin-top:4px">Tap the wax seal to unroll</div>
+      </div>
+      <button type="button" aria-label="Open or close the ${e.n} scroll" class="v8-seal" style="position:relative;width:68px;height:68px;min-width:44px;min-height:44px;flex:none;border-radius:50%;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;transition:transform .35s ease">
+       <img src="${AST.seal}" alt="" style="width:68px;height:68px;object-fit:contain">
+       <span style="position:absolute;font:600 13px var(--fd);color:#FFF4DC;text-shadow:0 1px 3px #000">${mono()}</span>
+      </button>
      </div>
-     <button type="button" aria-label="Toggle ${e.n} scroll" class="v8-seal" style="position:relative;z-index:2;width:68px;height:68px;min-width:44px;min-height:44px;flex:none;border-radius:50%;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;transition:transform .35s ease">
-      <img src="${AST.seal}" alt="" style="width:68px;height:68px;object-fit:contain">
-      <span style="position:absolute;font:600 13px var(--fd);color:#FFF4DC;text-shadow:0 1px 3px #000">${mono()}</span>
-     </button>
+     <div class="v8-rolled" aria-hidden="true" style="position:relative;width:100%;aspect-ratio:680/96;overflow:hidden;margin-top:2px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent)"><img src="${AST.rolled}" alt="" style="display:block;width:100%;height:auto;margin-top:-21.5%;mix-blend-mode:multiply"></div>
     </div>
-    <div class="v8-body" style="max-height:0;opacity:0;overflow:hidden;transition:max-height .7s cubic-bezier(.22,1,.36,1),opacity .45s ease">
+    <div class="v8-body" style="max-height:0;opacity:0;overflow:hidden;transition:max-height .8s cubic-bezier(.22,1,.36,1),opacity .35s ease">
      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="v8wc"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="10"/><feGaussianBlur stdDeviation=".6"/></filter></svg>
-     <div class="v8-parch" style="position:relative;padding:48px 22px 54px;color:#3A2410;background:linear-gradient(90deg,#D8C297,#F4E7C8 12%,#F4E7C8 88%,#D8C297);border-left:2px solid #8B5A2B;border-right:2px solid #8B5A2B">
-      <img src="${AST.scroll}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.32;pointer-events:none">
-      <div class="v8-grid" style="position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+     <div class="v8-parch" style="position:relative;color:#3A2410;border-style:solid;border-width:58px 44px 62px;border-image-source:url(${AST.scroll});border-image-slice:125 116 130 116 fill;border-image-width:58px 44px 62px 44px;border-image-repeat:stretch round;padding:14px 6px 10px">
+      <div class="v8-grid" style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px">
        ${picks.map((p,j)=>`<div class="v8-fr" style="position:relative;--d:${(j*0.28).toFixed(2)}s">
-        <div class="v8-ph" style="position:relative;aspect-ratio:2/3;overflow:hidden;border:4px double #8B5A2B;outline:1px solid #B0843A;outline-offset:3px;box-shadow:inset 0 0 18px #3A241066,0 10px 22px #00000028;background:#E9D7B0">
-         <div class="v8-paint" aria-hidden="true">${img(p,'cover','object-position:50% 35%')}</div>
-         <div class="v8-real">${img(p,'cover','object-position:50% 35%')}</div>
+        <div class="v8-ph" style="position:relative;aspect-ratio:2/3;padding:4px;border:1px solid #6B4423;outline:1px solid #6B442366;outline-offset:3px">
+         <div style="position:relative;width:100%;height:100%;overflow:hidden">
+          <div class="v8-paint" aria-hidden="true">${img(p,'cover','object-position:50% 35%')}</div>
+          <div class="v8-real">${img(p,'cover','object-position:50% 35%')}</div>
+         </div>
         </div>
        </div>`).join('')}
       </div>
-      <div style="position:relative;z-index:2;text-align:center;margin-top:16px">
-       <button type="button" onclick="event.stopPropagation();this.closest('.v8-scroll').classList.remove('is-unrolled')" style="min-height:44px;padding:0 20px;background:#3A2410;color:#F4E7C8;border:0;font:600 10.5px Jost;letter-spacing:2px;cursor:pointer">ROLL UP SCROLL</button>
+      <div style="position:relative;text-align:center;margin-top:14px">
+       <button type="button" onclick="event.stopPropagation();this.closest('.v8-scroll').classList.remove('is-unrolled')" style="min-height:44px;padding:0 18px;background:transparent;color:#5A2A18;border:1px solid #6B442399;font:600 10.5px Jost;letter-spacing:2px;cursor:pointer">ROLL UP THE SCROLL</button>
       </div>
      </div>
     </div>
@@ -2785,6 +2788,9 @@ const V8R=realT({id:'v8r',desk:true,vec:1,hole:'fort',name:'Royal Fort · Royal 
  @keyframes v8flick{0%{opacity:0;filter:brightness(1.6) sepia(.8)}18%{opacity:.7}26%{opacity:.35}40%{opacity:.9}52%{opacity:.6}100%{opacity:1;filter:none}}
  @keyframes v8splash{0%{-webkit-mask-size:0% 0%;mask-size:0% 0%}60%{-webkit-mask-size:190% 190%;mask-size:190% 190%}100%{-webkit-mask-size:400% 400%;mask-size:400% 400%}}
  .v8-scroll.is-unrolled .v8-seal{transform:scale(.92) rotate(-8deg)}
+ .v8-rolled{transition:opacity .3s ease,max-height .4s ease;max-height:220px}
+ .v8-scroll.is-unrolled .v8-rolled{opacity:0;max-height:0}
+ .v8-scroll.is-unrolled .v8-hint{visibility:hidden}
  
  #vp button,#vp [role="button"]{min-height:44px}
  @container (min-width:900px){
@@ -2803,7 +2809,8 @@ const V8R=realT({id:'v8r',desk:true,vec:1,hole:'fort',name:'Royal Fort · Royal 
  @container (min-width:900px){
   #vp .v8-list{gap:28px!important;padding:0 32px!important}
   #vp .v8-title{font-size:38px!important}
-  #vp .v8-parch{padding:64px 48px 72px!important}
+  #vp .v8-parch{border-width:84px 72px 90px!important;border-image-width:84px 72px 90px 72px!important;padding:22px 26px 16px!important}
+  #vp .v8-rolled{width:72%!important;margin:-10px auto 0!important}
   #vp .v8-grid{gap:28px!important}
  }
  @media(prefers-reduced-motion:reduce){
