@@ -594,7 +594,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     var row = el('button', { type: 'button', class: 'latest-summary-row' }, [
       el('span', { class: 'summary-name', text: name || 'Untitled' }),
       el('span', { class: 'summary-meta' }, [
-        el('span', { class: 'pill ' + pillClass(status), text: (status || '—').toUpperCase() }),
+        el('span', { class: 'pill ' + (/^live$/i.test(status || '') ? 'p-done' : /^draft$/i.test(status || '') ? 'p-hold' : pillClass(status)), text: (status || '—').toUpperCase() }),
         el('span', { class: 'summary-date', text: date || '—' })
       ])
     ]);
@@ -620,7 +620,8 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
           el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
     }
-    var summaries = list.slice(0,3).map(function (w) {
+    var latest = list.slice().sort(function (a,b) { return String(b.createdAt || b.eventDate || '').localeCompare(String(a.createdAt || a.eventDate || '')); });
+    var summaries = latest.slice(0,3).map(function (w) {
       return summaryRow(w.title, w.status === 'Draft' ? 'Draft' : 'Live', w.eventDate ? dmy(w.eventDate) : dmy(w.createdAt), function () {
         openDashboardItem('weddings', 'data-gallery-id', w.galleryId);
       });
