@@ -40,9 +40,11 @@ const first = call('recordPayment', {
   token: admin, companyName: 'Studio Alpha', amount: 1800, rate: 6, method: 'UPI',
   date: baseDate, invoice: true, gst: true, clientState: 'Gujarat', clientCountry: 'India', sendReceipt: false
 });
-assert(first.payment && first.payment.invoiceNo === 'ADCM/2026-27/001', 'Gujarat invoice gets the first financial-year number');
-assert(first.payment.gstType === 'cgst-sgst' && first.payment.taxable === 1800 && first.payment.gstAmount === 324 && first.payment.total === 2124, 'Gujarat GST is 18% and split as CGST + SGST');
-assert(first.payment.imagesAdded === 300 && first.payment.clientName === 'Studio Alpha' && first.payment.clientAddress === 'Surat' && first.payment.clientCountry === 'India', 'prepaid payment adds photos and defaults client details from the account');
+assert(first.payment && first.payment.invoiceNo === 'ADCM/2026-27/001', 'Gujarat invoice gets the first financial-year number: ' + JSON.stringify(first));
+if (first.payment) {
+  assert(first.payment.gstType === 'cgst-sgst' && first.payment.taxable === 1800 && first.payment.gstAmount === 324 && first.payment.total === 2124, 'Gujarat GST is 18% and split as CGST + SGST');
+  assert(first.payment.imagesAdded === 300 && first.payment.clientName === 'Studio Alpha' && first.payment.clientAddress === 'Surat' && first.payment.clientCountry === 'India', 'prepaid payment adds photos and defaults client details from the account');
+}
 
 const second = call('recordPayment', {
   token: admin, companyName: 'Studio Alpha', amount: 600, rate: 6, date: baseDate,
