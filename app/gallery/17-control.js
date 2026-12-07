@@ -863,6 +863,7 @@
       const f = tab === 'home' ? box.querySelector('[data-tab="' + was + '"]') : box.querySelector('.pgcp-nav-back'); if (f) f.focus({ preventScroll: true });
     };
     document.body.append(back, box); document.documentElement.classList.add('pgcp-open');
+    if (window.PGAppTour && (ROLE === 'couple' || ROLE === 'photographer' || ROLE === 'picgrades')) setTimeout(() => PGAppTour.start('panel'), 600);   // step 170: the first time, a short tour of the Control Panel
     requestAnimationFrame(() => box.classList.add('in'));
     tab = start || 'home'; box.classList.toggle('pgcp-t1-open', tab === 'timeGroups'); repaint();
     box.tabIndex = -1; box.focus({ preventScroll: true });   // the panel itself, so no ring appears on a button straight away
