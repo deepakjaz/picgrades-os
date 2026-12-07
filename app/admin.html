@@ -121,7 +121,7 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
     <div class="row" style="align-items:flex-start">
       <div style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
         <div><h2 style="font-size:18px;margin:0 0 10px">Orders</h2><div class="tablebox"><table><thead><tr><th>Placed</th><th>Catalog</th><th class="n">Images</th><th>Option</th><th>Status</th><th>Due</th></tr></thead><tbody id="sOrders"></tbody></table></div></div>
-        <div><h2 style="font-size:18px;margin:0 0 10px">Payments &amp; adjustments</h2><div class="tablebox"><table><thead><tr><th>Date</th><th>Method</th><th class="n">Amount</th><th class="n">Rate</th><th class="n">Images</th><th>Note</th><th>By</th></tr></thead><tbody id="sPays"></tbody></table></div></div>
+        <div><h2 style="font-size:18px;margin:0 0 10px">Payments &amp; adjustments</h2><div class="tablebox"><table><thead><tr><th>Date</th><th>Method</th><th class="n">Amount</th><th class="n">Rate</th><th class="n">Images</th><th>Note</th><th>By</th><th>Bill</th></tr></thead><tbody id="sPays"></tbody></table></div></div>
         <div><h2 style="font-size:18px;margin:0 0 10px">Bonus credits</h2><div class="tablebox"><table><thead><tr><th>Date</th><th>Type</th><th class="n">Points</th><th>Title</th></tr></thead><tbody id="sCredits"></tbody></table></div></div>
       </div>
       <aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
@@ -130,6 +130,16 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
           <div class="row" style="gap:10px"><div style="flex:2 1 0"><label for="pAmt">Amount received</label><input id="pAmt" inputmode="decimal" placeholder="20000"></div><div style="flex:1 1 0"><label for="pRate">Rate / image</label><input id="pRate" inputmode="decimal"></div></div>
           <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="pMethod">Method</label><select id="pMethod"><option>UPI</option><option>Cash</option><option>Cash Deposit</option><option>Bank Transfer</option><option>Razorpay</option><option>Other</option></select></div><div style="flex:1 1 0"><label for="pDate">Date</label><input id="pDate" type="date"></div></div>
           <div><label for="pNote">Note (optional)</label><input id="pNote"></div>
+          <div><label for="pOrder">For order (optional)</label><select id="pOrder"><option value="">Prepaid balance (adds images)</option></select></div>
+          <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pInvoice" type="checkbox" style="width:auto;min-height:0"> Make an invoice (number like ADCM/2026-27/001)</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:0" id="pGstLine" hidden><input id="pGst" type="checkbox" style="width:auto;min-height:0"> Add GST 18%</label>
+          <div id="pBillTo" hidden style="display:flex;flex-direction:column;gap:10px">
+            <div><label for="pClientName">Bill to (name)</label><input id="pClientName"></div>
+            <div><label for="pClientAddress">Address</label><input id="pClientAddress"></div>
+            <div><label for="pClientGstin">GSTIN (only for a GST bill)</label><input id="pClientGstin"></div>
+            <div><label for="pClientState">State</label><input id="pClientState" placeholder="Gujarat"></div>
+            <div><label for="pClientCountry">Country</label><input id="pClientCountry" value="India"></div>
+          </div>
           <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pUpdateRate" type="checkbox" style="width:auto;min-height:0"> Also make this the studio's new rate</label>
           <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pReceipt" type="checkbox" checked style="width:auto;min-height:0"> Email a receipt to the studio</label>
           <p id="payPreview" style="margin:0;font-weight:600"></p>
@@ -286,25 +296,67 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
     fill('sTiles', [['Bought', num(c.totalQuota)], ['Used', num(c.usedQuota)], ['Balance', (c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))], ['Amount due', money(c.totalDue, c.currency)], ['Culled', num(c.totalImagesCulled)], ['Credits', c.creditsEnabled ? num(c.credits) : 'Off']]
       .map(function (x) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', style: 'font-size:13px', text: x[0] }), el('p', { class: 'v', text: x[1], style: x[0] === 'Balance' && c.balance < 0 ? 'color:var(--over)' : '' })]); }));
     fill('sOrders', d.orders.length ? d.orders.map(function (o) { return el('tr', {}, [td(dmy(o.placedAt)), td(o.catalogName), td(num(o.numberOfImages), 'n'), td(o.editingOptions), td(pill(o.status)), td(dmy(o.deliveryDue))]); }) : [el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: 'No orders.' })])]);
-    fill('sPays', d.payments.length ? d.payments.map(function (p) { return el('tr', {}, [td(dmy(p.date)), td(p.method), td(p.amount ? money(p.amount, p.currency) : '—', 'n'), td(p.ratePerImage ? money(p.ratePerImage, p.currency) : '—', 'n'), td((p.imagesAdded > 0 ? '+' : '') + num(p.imagesAdded), 'n'), td(p.note || ''), td(p.recordedBy || '')]); }) : [el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: 'No payments recorded in the new system yet.' })])]);
+    fill('sPays', d.payments.length ? d.payments.map(function (p) {
+      var bill = '—';
+      if (p.paymentId) bill = el('a', { href: '/app/invoice.html?id=' + encodeURIComponent(p.paymentId), target: '_blank', rel: 'noopener', text: p.invoiceNo || 'Open' });
+      return el('tr', {}, [td(dmy(p.date)), td(p.method), td(p.amount ? money(p.amount, p.currency) : '—', 'n'), td(p.ratePerImage ? money(p.ratePerImage, p.currency) : '—', 'n'), td((p.imagesAdded > 0 ? '+' : '') + num(p.imagesAdded), 'n'), td(p.note || ''), td(p.recordedBy || ''), td(bill)]);
+    }) : [el('tr', {}, [el('td', { colspan: '8', class: 'muted', text: 'No payments recorded in the new system yet.' })])]);
     fill('sCredits', d.credits.length ? d.credits.map(function (x) { return el('tr', {}, [td(x.date), td(x.type), td(num(x.points), 'n'), td(x.title)]); }) : [el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: 'No credit history.' })])]);
     $('pRate').value = c.perImageRate; $('pAmt').value = ''; $('pNote').value = ''; $('pUpdateRate').checked = false;
+    var orderOptions = [el('option', { value: '', text: 'Prepaid balance (adds images)' })];
+    (d.orders || []).filter(function (o) { return o.paid !== true && !/cancel/i.test(String(o.status || '')); }).forEach(function (o) {
+      orderOptions.push(el('option', { value: o.orderId, text: dmy(o.placedAt).replace(/\//g, '-') + ' · ' + o.catalogName + ' · ' + num(o.numberOfImages) + ' photos' }));
+    });
+    $('pOrder').replaceChildren.apply($('pOrder'), orderOptions);
+    $('pOrder').value = ''; $('pInvoice').checked = false; $('pGst').checked = false;
+    $('pClientName').value = c.companyName || ''; $('pClientAddress').value = ''; $('pClientGstin').value = '';
+    $('pClientState').value = ''; $('pClientCountry').value = 'India';
+    $('pBillTo').hidden = true; $('pGstLine').hidden = true;
+    $('payForm').querySelector('button[type=submit]').textContent = 'Save payment · add images';
     $('pDate').value = new Date().toISOString().slice(0, 10); payPreview();
     $('eRate').value = c.perImageRate; $('eCull').value = c.cullingRate; $('ePkg').value = c.packageType; $('eCur').value = c.currency; $('eCredits').checked = c.creditsEnabled;
   }
   function payPreview() {
     var a = parseFloat($('pAmt').value) || 0, r = parseFloat($('pRate').value) || 0, cur = S.studio ? S.studio.company.currency : 'INR';
-    $('payPreview').textContent = a > 0 && r > 0 ? 'Adds ' + num(Math.floor(a / r + 1e-9)) + ' images  (' + money(a, cur) + ' ÷ ' + money(r, cur) + ')' : 'Images = amount ÷ rate';
+    var lines = $('pOrder').value ? ['This order will be marked paid. No images are added.'] :
+      [a > 0 && r > 0 ? 'Adds ' + num(Math.floor(a / r + 1e-9)) + ' images  (' + money(a, cur) + ' ÷ ' + money(r, cur) + ')' : 'Images = amount ÷ rate'];
+    if ($('pGst').checked) {
+      var gstAmount = Math.round(a * 0.18 * 100) / 100;
+      lines.push('GST 18%: ' + money(gstAmount, cur) + ' · Total ' + money(Math.round((a + gstAmount) * 100) / 100, cur));
+    }
+    $('payPreview').textContent = lines.join('\n');
+    $('payForm').querySelector('button[type=submit]').textContent = $('pOrder').value ? 'Save payment · mark order paid' : 'Save payment · add images';
   }
   ['pAmt', 'pRate'].forEach(function (id) { $(id).addEventListener('input', payPreview); });
+  $('pOrder').addEventListener('change', payPreview);
+  $('pInvoice').addEventListener('change', function () {
+    $('pBillTo').hidden = !$('pInvoice').checked; $('pGstLine').hidden = !$('pInvoice').checked;
+    if (!$('pInvoice').checked) $('pGst').checked = false;
+    payPreview();
+  });
+  $('pGst').addEventListener('change', payPreview);
   function submitter(formId, action, body, okMsg) {
     $(formId).addEventListener('submit', function (e) {
       e.preventDefault(); var btn = $(formId).querySelector('button[type=submit]');
       busy(btn, api(action, Object.assign({ companyName: S.studioName }, body()))).then(function (res) { toast(okMsg(res)); return loadStudio(); }).catch(function (x) { toast(x.message, true); });
     });
   }
-  submitter('payForm', 'recordPayment', function () { return { amount: $('pAmt').value, rate: $('pRate').value, method: $('pMethod').value, date: $('pDate').value, note: $('pNote').value, updateRate: $('pUpdateRate').checked, sendReceipt: $('pReceipt').checked }; },
-    function (r) { return 'Payment saved: +' + num(r.payment.imagesAdded) + ' images. New balance ' + num(r.company.balance) + '.'; });
+  submitter('payForm', 'recordPayment', function () {
+    var invoice = $('pInvoice').checked, body = {
+      amount: $('pAmt').value, rate: $('pRate').value, method: $('pMethod').value, date: $('pDate').value,
+      note: $('pNote').value, updateRate: $('pUpdateRate').checked, sendReceipt: $('pReceipt').checked,
+      orderId: $('pOrder').value, invoice: invoice, gst: invoice && $('pGst').checked
+    };
+    if (invoice) Object.assign(body, {
+      clientName: $('pClientName').value, clientAddress: $('pClientAddress').value,
+      clientGstin: $('pClientGstin').value, clientState: $('pClientState').value, clientCountry: $('pClientCountry').value
+    });
+    return body;
+  }, function (r) {
+    $('pOrder').value = ''; $('pInvoice').checked = false; $('pGst').checked = false;
+    $('pBillTo').hidden = true; $('pGstLine').hidden = true;
+    return 'Payment saved' + (r.payment.invoiceNo ? ' · ' + r.payment.invoiceNo : '') + (r.payment.orderId ? ' · order marked paid.' : ': +' + num(r.payment.imagesAdded) + ' images. New balance ' + num(r.company.balance) + '.');
+  });
   submitter('adjForm', 'adjustQuota', function () { return { images: $('aImg').value, note: $('aNote').value }; }, function (r) { $('aImg').value = ''; $('aNote').value = ''; return 'Correction saved. New balance ' + num(r.company.balance) + '.'; });
   submitter('credForm', 'addCredits', function () { return { points: $('cPts').value, title: $('cTitle').value }; }, function (r) { $('cPts').value = ''; $('cTitle').value = ''; return 'Credits saved. Now ' + num(r.company.credits) + '.'; });
   submitter('coForm', 'updateCompany', function () { return { patch: { perImageRate: $('eRate').value, cullingRate: $('eCull').value, packageType: $('ePkg').value.trim(), currency: $('eCur').value, creditsEnabled: $('eCredits').checked } }; }, function () { return 'Studio settings saved.'; });
