@@ -95,5 +95,19 @@ assert(paid && paid.paid === true && paid.overdue === false, 'me marks a paid or
 assert(overdue && overdue.paid === false && overdue.overdue === true, 'me marks an unpaid delivered order overdue after 30 days when the balance is negative');
 assert(Array.isArray(me.payments) && me.payments.length >= 3 && me.payments.every(p => !Object.prototype.hasOwnProperty.call(p, 'recordedBy')), 'me returns this studio’s recent payments without recordedBy');
 
+// step 171: no GST without a GSTIN; each bill keeps the business details it was made with
+{
+  setSetting('bizGstin', '');
+  const r = call('recordPayment', { token: admin, companyName: 'Studio Alpha', amount: 1000, rate: 8, invoice: true, gst: true, clientState: 'Gujarat', sendReceipt: false });
+  assert(r.ok === false && /GSTIN is empty/.test(r.error), 'GST is refused while the GSTIN in Settings is empty');
+  setSetting('bankName', 'Old Bank');
+  const plain = call('recordPayment', { token: admin, companyName: 'Studio Alpha', amount: 1000, rate: 8, invoice: true, gst: false, sendReceipt: false });
+  assert(plain.payment && plain.payment.gstType === '', 'a plain invoice still works without a GSTIN');
+  setSetting('bankName', 'New Bank'); setSetting('bizName', 'New Company');
+  const inv = call('invoiceGet', { token: admin, paymentId: plain.payment.paymentId });
+  assert(inv.business.bankName === 'Old Bank' && inv.business.bizName === 'AD Creative Mediaa', 'an old bill keeps the details it was made with');
+  assert(!('business' in inv.invoice), 'the saved details are not repeated inside the invoice row');
+}
+
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exit(fails ? 1 : 0);

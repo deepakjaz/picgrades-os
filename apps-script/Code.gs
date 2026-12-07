@@ -1559,7 +1559,8 @@ function adminCompany_(p, user) {
   };
 }
 
-var PAYMENT_EXTRA_COLUMNS = ['orderId', 'invoiceNo', 'gstType', 'taxable', 'gstAmount', 'total', 'clientName', 'clientAddress', 'clientGstin', 'clientState', 'clientCountry'];
+var PAYMENT_EXTRA_COLUMNS = ['orderId', 'invoiceNo', 'gstType', 'taxable', 'gstAmount', 'total', 'clientName', 'clientAddress', 'clientGstin', 'clientState', 'clientCountry', 'business'];
+var BILL_BUSINESS_KEYS = ['bizName', 'bizAddress', 'bizState', 'bizGstin', 'bizEmail', 'bizPhone', 'bankName', 'bankAccountName', 'bankAccount', 'bankIfsc', 'bankUpi'];   // step 171: saved on each bill when it is made
 
 function billingText_(value, max) {
   return String(value == null ? '' : value).replace(/<[^>]*>/g, '').replace(/[\x00-\x1F]/g, '').trim().slice(0, max || 250);
@@ -1612,6 +1613,7 @@ function recordPayment_(p, user) {
     var clientState = billingText_(p.clientState || c.state || user.state || '', 80);
     var clientCountry = billingText_(p.clientCountry || user.country || '', 80);
     if (gst && clientCountry && clientCountry.toLowerCase() !== 'india') return { ok: false, error: 'No GST for clients outside India.' };
+    if (gst && !String(s.bizGstin || '').trim()) return { ok: false, error: 'GST can\'t be added yet: your GSTIN is empty in Settings. Untick GST to give a plain invoice or receipt.' };   // step 171
 
     var taxable = amount, gstAmount = gst ? round2_(amount * 0.18) : 0, total = gst ? round2_(taxable + gstAmount) : amount;
     var gstType = '';
@@ -1628,7 +1630,8 @@ function recordPayment_(p, user) {
       method: method, ratePerImage: rate, imagesAdded: images, note: billingText_(p.note, 500),
       recordedBy: normEmail_(user.email), orderId: orderId, invoiceNo: invoiceNo, gstType: gstType,
       taxable: taxable, gstAmount: gstAmount, total: total, clientName: clientName,
-      clientAddress: clientAddress, clientGstin: clientGstin, clientState: clientState, clientCountry: clientCountry
+      clientAddress: clientAddress, clientGstin: clientGstin, clientState: clientState, clientCountry: clientCountry,
+      business: JSON.stringify(BILL_BUSINESS_KEYS.reduce(function (o, k) { o[k] = String(s[k] || ''); return o; }, {}))   // step 171: this bill keeps today's business and bank details
     };
     appendRow_('Payments', pay);
 
@@ -1675,9 +1678,10 @@ function invoiceGet_(p, user) {
     var prepaidQty = Number(payment.imagesAdded || 0), prepaidRate = Number(payment.ratePerImage || 0);
     lines.push({ text: 'Prepaid photo balance — ' + prepaidQty + ' photos', qty: prepaidQty, rate: prepaidRate, amount: round2_(Number(payment.taxable || payment.amount || 0)) });
   }
-  var keys = ['bizName', 'bizAddress', 'bizState', 'bizGstin', 'bizEmail', 'bizPhone', 'bankName', 'bankAccountName', 'bankAccount', 'bankIfsc', 'bankUpi'];
-  var settings = getSettings_(), business = {};
-  keys.forEach(function (key) { business[key] = settings[key] || ''; });
+  var settings = getSettings_(), business = {}, saved = null;
+  try { saved = payment.business ? JSON.parse(String(payment.business)) : null; } catch (e) { saved = null; }
+  BILL_BUSINESS_KEYS.forEach(function (key) { business[key] = saved ? String(saved[key] || '') : (settings[key] || ''); });   // step 171: details as they were when the bill was made (older bills: today's)
+  delete invoice.business;
   var signatureId = String(settings.signatureFileId || '').trim();
   return {
     invoice: Object.assign({}, invoice, { lines: lines }),
