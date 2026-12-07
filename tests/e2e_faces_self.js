@@ -44,6 +44,7 @@ const srv = http.createServer((req, res) => {
 
   // 2. the dashboard
   await pg.goto('http://localhost:8875/app/'); await pg.waitForTimeout(1200);
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); 
   check(await pg.locator('#weddings a:has-text("Read faces now")').count() === 1 && /faces not read yet/.test(await pg.locator('#weddings').innerText()), 'dashboard: "Find me: faces not read yet" and "Read faces now"');
   await pg.click('#weddings a:has-text("Read faces now")'); await pg.waitForSelector('#readCard:not(.hidden)');
 
@@ -61,6 +62,7 @@ const srv = http.createServer((req, res) => {
   await shot(pg, '2-done');
   check(call('facesStatus', { token: admin, g: wed.galleryId }).gallery.status === 'Ready', 'the server marks Find me Ready');
   await pg.goto('http://localhost:8875/app/'); await pg.waitForTimeout(1200);
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); 
   const card = await pg.locator('#weddings').innerText();
   check(/Find me ready ✓/.test(card) && await pg.locator('#weddings a:has-text("Read faces now")').count() === 0, 'dashboard now says "Find me ready ✓"');
   await pg.close();

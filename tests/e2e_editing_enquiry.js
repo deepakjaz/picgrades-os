@@ -41,7 +41,7 @@ const srv = http.createServer((req, res) => {
   await shot(pg, '1-dash');
   await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pg.waitForTimeout(300);
   check(await pg.evaluate(() => { const b = document.querySelector('.editcard .btn'), r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === b || b.contains(el); }), 'the bottom bar never covers "Ask for editing"');
-  await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForTimeout(400);
   check(await pg.locator('#v-editing').isVisible() && await pg.inputValue('#edWed') === wed.galleryId, '"Get these edited" opens the form with Nina & Raj chosen');
   await pg.waitForSelector('#edOffers .offer');
   const offers = await pg.$$eval('#edOffers .offer', l => l.map(x => x.innerText.replace(/\s+/g, ' ')));

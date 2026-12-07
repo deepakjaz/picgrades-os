@@ -101,6 +101,7 @@ const srv = http.createServer((req, res) => {
     await op.route('**fonts.g**', r => r.abort());
     await op.goto('http://localhost:8867/app/'); await op.fill('#email', owner[0]); await op.click('#loginBtn'); await op.waitForSelector('#step2:not(.hidden)');
     await op.fill('#code', /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1]); await op.click('#loginBtn'); await op.waitForSelector('#v-dash:not(.hidden)');
+    await op.evaluate(() => { const b = [...document.querySelectorAll('[data-go="orders"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#orders'; }); await op.waitForTimeout(250); 
     const box = op.locator('details', { hasText: 'Draft (guests can’t open it yet)' }).first();
     check(await box.count() === 1, 'order page: "Wedding gallery · Draft"');
     await box.locator('summary').click(); await box.locator('button', { hasText: 'Publish to guests' }).click(); await op.waitForTimeout(900);

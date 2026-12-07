@@ -37,7 +37,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .speed .chip{border-radius:14px;min-height:56px;text-align:center}.speed small{display:block;font-size:12px;opacity:.85}
 .pill{font-size:12px;font-weight:600;letter-spacing:.5px;padding:6px 12px;border-radius:999px;white-space:nowrap}
 .p-done{background:#1E2A1F;color:#A8E6B4;border:1px solid #3F6B45}.p-hold{background:#2C1F12;color:#FFD9A8;border:1px solid #7A4E1E}
-.p-edit{background:#14233A;color:#A9CBFF;border:1px solid #2F5486}.p-rev{background:#2A2614;color:#F5DE8E;border:1px solid #6B5A22}
+.p-edit{background:#14233A;color:#A9CBFF;border:1px solid #2F5486}.p-rev{background:#2A2614;color:#F5DE8E;border:1px solid #6B5A22}.p-overdue{background:#421B1B;color:#FFB4A8;border:1px solid #A63D3D}
 .order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #2E2B24;padding:9px 0}.sum span:first-child{color:var(--soft)}.sum span:last-child{font-weight:600;text-align:right}
 .note{background:#2C1F12;border:1px solid #7A4E1E;color:#FFD9A8;border-radius:12px;padding:12px;font-size:14px;margin:0}
@@ -94,6 +94,78 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
 .wcard{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .wcard .wbtns{display:flex;gap:8px;flex-wrap:wrap}
 .wcard a.mini,.wcard button.mini{text-decoration:none}
+
+/* Step 160: five-page studio dashboard */
+.dash-layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:28px;align-items:start}
+.dash-main{min-width:0;max-width:1180px;width:100%;margin:0 auto}
+.side-nav{position:sticky;top:18px;display:flex;flex-direction:column;gap:6px;padding:12px 0}
+.side-nav .eyebrow{padding:0 12px;margin-bottom:8px}
+.side-nav button{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:12px;background:transparent;color:var(--soft);padding:12px 14px;min-height:46px;font-weight:600;cursor:pointer}
+.side-nav button span{width:18px;text-align:center;color:var(--gold);font-size:17px}
+.side-nav button[aria-current=page]{background:var(--warm);color:var(--gold);border:1px solid var(--warmline)}
+.dash-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:24px}
+.dash-page{min-width:0}
+.dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:26px}
+.summary-card{min-width:0;display:flex;align-items:center;border-radius:22px}
+.summary-card>div{width:100%;min-width:0}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 12px}
+.section-heading h2{font-size:19px;margin:0}
+.text-link{background:none;border:0;color:var(--gold);font-weight:600;cursor:pointer;padding:8px}
+.latest-list{display:flex;flex-direction:column;gap:8px}#latestWeddings,#latestOrders{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.latest-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.latest-row>div{min-width:0}
+.latest-row strong{display:block;overflow-wrap:anywhere}
+.latest-row small{color:var(--mute)}
+.due-copy{display:flex;flex-direction:column;gap:7px;color:var(--soft);font-size:14px}
+.profile-card{max-width:720px}
+.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.profile-details div{min-width:0;padding:12px;background:var(--warm);border:1px solid var(--warmline);border-radius:12px}
+.profile-details dt{font-size:12px;color:var(--mute)}
+.profile-details dd{margin:4px 0 0;overflow-wrap:anywhere;font-weight:600}
+.profile-domain{margin:0 0 18px}
+.profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.profile-form .saved-note,.profile-form .err{grid-column:1/-1;margin:0}
+.saved-note{color:#A8E6B4;font-size:14px}
+#v-dash{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#v-dash .order,#v-dash .wcard{width:100%;min-width:0}
+@media(max-width:820px){
+  .dash-layout{display:block}
+  .side-nav{display:none}
+  .dash-heading{align-items:flex-start}
+  .dash-heading h1{font-size:38px!important}
+  .dashboard-summary{grid-template-columns:minmax(0,1fr)}
+  .profile-details,.profile-form{grid-template-columns:minmax(0,1fr)}
+  nav.dock{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;width:auto;justify-content:space-between;border-radius:17px;padding:5px;gap:2px}
+  nav.dock button{flex:1 1 0;min-width:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:16px;line-height:1.1}
+  nav.dock button small{font-size:10px;font-weight:600}
+  body{padding-bottom:0}
+  #v-dash{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .order,.wcard{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .wcard .wbtns{width:100%}
+  .wcard .wbtns>*{max-width:100%}
+  .latest-row{align-items:flex-start}
+}
+@media(min-width:821px){
+  nav.dock{display:none!important}
+  #v-dash .wrap{max-width:1180px}
+}
+@media(max-width:390px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .dash-heading{flex-direction:column;align-items:stretch}
+  .dash-heading .btn{width:100%}
+  .card{padding:17px}
+  .profile-details{grid-template-columns:minmax(0,1fr)}
+}
+
+
+.latest-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);text-align:left;cursor:pointer;min-width:0}
+.latest-summary-row:hover{border-color:var(--gold)}
+.latest-summary-row .summary-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.latest-summary-row .summary-meta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.latest-summary-row .summary-date{font-size:12px;color:var(--mute);white-space:nowrap}
+.item-highlight{animation:pgItemHighlight 1.5s ease-out}
+@keyframes pgItemHighlight{0%,35%{outline:2px solid var(--gold);outline-offset:2px;background:var(--warm)}100%{outline:2px solid transparent;outline-offset:5px}}
+
 </style>
 </head>
 <body>
@@ -125,6 +197,9 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         <div id="suStudioBox" class="hidden"><label for="suStudio">Studio or business name</label><input id="suStudio" autocomplete="organization" placeholder="Lens & Light Studio"></div>
         <div><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
         <div><label for="suPhone">Mobile (optional)</label><input id="suPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="98765 43210"></div>
+        <div><label for="suCity">City (optional)</label><input id="suCity" autocomplete="address-level2" placeholder="Surat"></div>
+        <div><label for="suCountry">Country (optional)</label><input id="suCountry" list="suCountryList" autocomplete="country-name" placeholder="India">
+          <datalist id="suCountryList"><option value="India"><option value="United States"><option value="United Kingdom"><option value="Canada"><option value="Australia"><option value="UAE"></datalist></div>
         <div id="suInviteBox" class="hidden"><label for="suInvite">Invite code</label><input id="suInvite" autocomplete="off" autocapitalize="off" placeholder="From PicGrades or your photographer"></div>
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="suWebsite">Website</label><input id="suWebsite" name="website" tabindex="-1" autocomplete="off"></div>
         <p id="suErr" class="err hidden" role="alert"></p>
@@ -142,42 +217,91 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     </div>
   </section>
 
-  <!-- DASHBOARD -->
+  <!-- DASHBOARD: existing controls are arranged into five pages -->
   <section id="v-dash" class="hidden">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:22px">
-      <div><p id="dashEyebrow" class="eyebrow"></p><h1 id="dashName" style="margin:0;font-size:46px;line-height:1.05"></h1></div>
-      <button class="btn" type="button" data-go="order" style="border-radius:999px">+ Place new order</button>
-    </div>
-    <div id="noCompany" class="card hidden"><p style="margin:0">Your login works, but no studio account is linked yet. Please contact PicGrades.</p></div>
-    <div id="dashBody">
-      <div class="card row" style="gap:28px;margin-bottom:18px;border-radius:24px">
-        <div style="flex:2 1 340px;min-width:0">
-          <p class="muted" style="margin:0;font-size:13px">Image balance</p>
-          <p id="bal" class="serif big" style="margin:4px 0 0;font-size:72px;line-height:1"></p>
-          <p id="balNote" class="muted" style="margin:8px 0 16px"></p>
-          <div class="meter" role="img" id="meterBox"><div id="meter"></div></div>
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px" class="muted"><span id="usedLbl"></span><span id="boughtLbl"></span></div>
+    <div class="dash-layout">
+      <nav id="sideNav" class="side-nav" aria-label="Studio pages">
+        <p class="eyebrow gold">Studio</p>
+        <button type="button" data-go="home"><span aria-hidden="true">⌂</span> Home</button>
+        <button type="button" data-go="weddings"><span aria-hidden="true">♡</span> Weddings</button>
+        <button type="button" data-go="orders"><span aria-hidden="true">▤</span> Orders</button>
+        <button type="button" data-go="billing"><span aria-hidden="true">₹</span> Billing</button>
+        <button type="button" data-go="profile"><span aria-hidden="true">○</span> Studio profile</button>
+      </nav>
+      <div class="dash-main">
+        <div class="dash-heading">
+          <div><p id="dashEyebrow" class="eyebrow"></p><h1 id="dashName" style="margin:0;font-size:46px;line-height:1.05"></h1></div>
+          <button class="btn" type="button" data-go="order" style="border-radius:999px">+ Place new order</button>
         </div>
-        <div class="duebox" style="flex:1 1 240px;min-width:0">
-          <p class="muted" style="margin:0;font-size:13px">Amount due</p>
-          <p id="due" class="serif" style="margin:4px 0 10px;font-size:44px;line-height:1"></p>
-          <div id="dueLines" style="font-size:14px;color:var(--soft);display:flex;flex-direction:column;gap:4px"></div>
+        <div id="noCompany" class="card hidden"><p style="margin:0">Your login works, but no studio account is linked yet. Please contact PicGrades.</p></div>
+        <div>
+          <section id="page-home" class="dash-page">
+            <div id="dashBody" class="grid dashboard-summary">
+              <div class="card summary-card" id="balanceCard">
+                <div style="min-width:0">
+                  <p class="muted" style="margin:0;font-size:13px">Balance</p>
+                  <p id="bal" class="serif big" style="margin:4px 0 0;font-size:60px;line-height:1"></p>
+                  <p id="balNote" class="muted" style="margin:8px 0 16px"></p>
+                  <div class="meter" role="img" id="meterBox"><div id="meter"></div></div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:8px" class="muted"><span id="usedLbl"></span><span id="boughtLbl"></span></div>
+                </div>
+              </div>
+              <div class="card summary-card" id="amountDueCard">
+                <div style="min-width:0">
+                  <p class="muted" style="margin:0;font-size:13px">Amount due</p>
+                  <p id="due" class="serif" style="margin:4px 0 10px;font-size:44px;line-height:1"></p>
+                  <div id="dueLines" style="font-size:14px;color:var(--soft);display:flex;flex-direction:column;gap:4px"></div>
+                </div>
+              </div>
+            </div>
+            <div class="section-heading"><h2>Latest weddings</h2><button type="button" class="text-link" data-go="weddings">See all</button></div>
+            <div id="latestWeddings" class="latest-list"><div id="weddingsLatest" style="display:flex;flex-direction:column;gap:10px"></div></div>
+            <div class="section-heading"><h2>Latest orders</h2><button type="button" class="text-link" data-go="orders">See all</button></div>
+            <div id="latestOrders" class="latest-list">
+              <div id="ordersLatest" style="display:flex;flex-direction:column;gap:10px"></div>
+              <div class="card editcard">
+                <div style="flex:2 1 280px;min-width:0"><p style="margin:0;font-weight:600;font-size:17px">Edit your photos</p>
+                  <p class="muted" style="margin:6px 0 0;font-size:14px">Our heart is the human touch — the emotion in a photo is read and understood by people. <b>Human touch</b> ₹8 a photo · <b>AI + Human</b> ₹7 · <b>After AI</b> ₹3 (we fix edits another AI got wrong) · <b>AI</b> ₹3. <span id="freeHint"></span></p></div>
+                <button class="btn" type="button" data-go="editing" style="border-radius:999px">Edit my photos</button>
+              </div>
+            </div>
+          </section>
+          <section id="page-weddings" class="dash-page hidden">
+            <div id="wedBox">
+              <div class="section-heading"><h2>Your wedding galleries</h2><button class="btn" type="button" data-go="wedding">+ New wedding</button></div>
+              <div id="weddings" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+          </section>
+          <section id="page-orders" class="dash-page hidden">
+            <div class="section-heading"><h2>Your orders</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" type="button" data-go="editing">Send photos for editing</button><button class="btn" type="button" data-go="order">+ New order</button></div></div>
+            <div id="tiles" class="grid" style="margin-bottom:20px"></div>
+            <div id="orders" style="display:flex;flex-direction:column;gap:10px"></div>
+
+          </section>
+          <section id="page-billing" class="dash-page hidden">
+            <p class="muted" style="margin:0 0 18px">Bills, receipts and invoices will be here soon.</p>
+            <div class="card"><h2 style="font-size:18px;margin:0 0 10px">Amount due</h2><div id="dueLinesBilling" class="due-copy"></div></div>
+          </section>
+          <section id="page-profile" class="dash-page hidden">
+            <div class="card profile-card">
+              <h2 style="font-size:22px;margin:0 0 18px">Studio profile</h2>
+              <dl class="profile-details">
+                <div><dt>Name</dt><dd id="profileName">—</dd></div>
+                <div><dt>Studio</dt><dd id="profileStudio">—</dd></div>
+                <div><dt>Email</dt><dd id="profileEmail">—</dd></div>
+              </dl>
+              <div id="profileDomain" class="profile-domain"></div>
+              <form id="profileForm" class="profile-form" novalidate>
+                <div><label for="profileCity">City</label><input id="profileCity" name="city" autocomplete="address-level2" placeholder="Surat"></div>
+                <div><label for="profileCountry">Country</label><input id="profileCountry" name="country" list="profileCountryList" autocomplete="country-name" placeholder="India">
+                  <datalist id="profileCountryList"><option value="India"><option value="United States"><option value="United Kingdom"><option value="Canada"><option value="Australia"><option value="UAE"></datalist></div>
+                <p id="profileSaved" class="saved-note hidden" role="status">Saved</p>
+                <p id="profileErr" class="err hidden" role="alert"></p>
+                <button id="profileSave" class="btn" type="submit">Save</button>
+              </form>
+            </div>
+          </section>
         </div>
-      </div>
-      <div id="tiles" class="grid" style="margin-bottom:26px"></div>
-      <h2 style="font-size:18px;margin:0 0 12px">Your orders</h2>
-      <div id="orders" style="display:flex;flex-direction:column;gap:10px"></div>
-    </div>
-    <div id="wedBox" style="margin-top:26px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-        <h2 style="font-size:18px;margin:0">Your wedding galleries</h2>
-        <button class="btn" type="button" data-go="wedding" style="border-radius:999px">+ Create a wedding gallery</button>
-      </div>
-      <div id="weddings" style="display:flex;flex-direction:column;gap:10px"></div>
-      <div class="card editcard">
-        <div style="flex:2 1 280px;min-width:0"><p style="margin:0;font-weight:600;font-size:17px">Edit your photos</p>
-          <p class="muted" style="margin:6px 0 0;font-size:14px">Our heart is the human touch — the emotion in a photo is read and understood by people. <b>Human touch</b> ₹8 a photo · <b>AI + Human</b> ₹7 · <b>After AI</b> ₹3 (we fix edits another AI got wrong) · <b>AI</b> ₹3. <span id="freeHint"></span></p></div>
-        <button class="btn" type="button" data-go="editing" style="border-radius:999px">Edit my photos</button>
       </div>
     </div>
   </section>
@@ -288,9 +412,12 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   </section>
 </main>
 
-<nav class="dock hidden" id="dock" aria-label="Main">
-  <button type="button" data-go="dash">Dashboard</button>
-  <button type="button" data-go="order">New order</button>
+<nav class="dock hidden" id="dock" aria-label="Studio pages">
+  <button type="button" data-go="home"><span aria-hidden="true">⌂</span><small>Home</small></button>
+  <button type="button" data-go="weddings"><span aria-hidden="true">♡</span><small>Weddings</small></button>
+  <button type="button" data-go="orders"><span aria-hidden="true">▤</span><small>Orders</small></button>
+  <button type="button" data-go="billing"><span aria-hidden="true">₹</span><small>Billing</small></button>
+  <button type="button" data-go="profile"><span aria-hidden="true">○</span><small>Profile</small></button>
 </nav>
 
 <script src="config.js"></script>
@@ -332,17 +459,61 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   function err(id, msg) { $(id).textContent = msg || ''; show(id, !!msg); }
 
   // ---- views ----
-  function go(view) {
-    state.view = view;
-    ['login', 'dash', 'order', 'wedding', 'editing', 'domain'].forEach(function (v) { show('v-' + v, v === view); });
-    show('dock', view !== 'login'); show('logoutBtn', view !== 'login');
-    document.querySelectorAll('nav.dock button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.go === view ? 'page' : 'false'); });
-    if (view === 'order') renderOrder();
-    if (view === 'wedding') renderWedding();
-    if (view === 'editing') renderEditing();
-    if (view === 'domain') renderDomain();
-    window.scrollTo(0, 0);
+  var DASH_PAGES = ['home', 'weddings', 'orders', 'billing', 'profile'];
+  state.page = DASH_PAGES.indexOf((location.hash || '').slice(1)) > -1 ? location.hash.slice(1) : (DASH_PAGES.indexOf(load('pg_dash_page')) > -1 ? load('pg_dash_page') : 'home');
+  state.returnPage = state.page;
+  function paintDashPage(page) {
+    if (DASH_PAGES.indexOf(page) < 0) page = 'home';
+    state.page = page; save('pg_dash_page', page);
+    DASH_PAGES.forEach(function (p) { show('page-' + p, p === page); });
+    document.querySelectorAll('[data-go]').forEach(function (b) {
+      var active = b.dataset.go === page || (b.dataset.go === 'dash' && page === 'home');
+      if (b.closest('nav') || b.closest('.side-nav')) b.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    if (page === 'profile') renderProfile();
   }
+  function go(view, opts) {
+    opts = opts || {};
+    if (view === 'dash') { view = state.returnPage || state.page || 'home'; opts.replace = true; }
+    if (DASH_PAGES.indexOf(view) > -1) {
+      state.view = 'dash'; state.returnPage = view;
+      ['login', 'dash', 'order', 'wedding', 'editing', 'domain'].forEach(function (v) { show('v-' + v, v === 'dash'); });
+      show('dock', true); show('logoutBtn', true); paintDashPage(view);
+      var hash = '#' + view;
+      if (opts.replace) history.replaceState({ pgView: 'dash', pgPage: view }, '', hash);
+      else if (location.hash !== hash || !history.state || history.state.pgPage !== view) history.pushState({ pgView: 'dash', pgPage: view }, '', hash);
+      window.scrollTo(0, 0); return;
+    }
+    if (['order', 'wedding', 'editing', 'domain'].indexOf(view) > -1) {
+      if (state.view === 'dash') state.returnPage = state.page;
+      state.view = view;
+      ['login', 'dash', 'order', 'wedding', 'editing', 'domain'].forEach(function (v) { show('v-' + v, v === view); });
+      show('dock', false); show('logoutBtn', true);
+      if (view === 'order') renderOrder();
+      if (view === 'wedding') renderWedding();
+      if (view === 'editing') renderEditing();
+      if (view === 'domain') renderDomain();
+      history.pushState({ pgView: view, pgPage: state.returnPage }, '', '#' + state.returnPage);
+      window.scrollTo(0, 0); return;
+    }
+    state.view = 'login';
+    ['login', 'dash', 'order', 'wedding', 'editing', 'domain'].forEach(function (v) { show('v-' + v, v === 'login'); });
+    show('dock', false); show('logoutBtn', false);
+    if (!opts.pop) history.replaceState({ pgView: 'login', pgPage: state.page }, '', location.pathname + location.search);
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state || {}, page = DASH_PAGES.indexOf(st.pgPage) > -1 ? st.pgPage : (DASH_PAGES.indexOf((location.hash || '').slice(1)) > -1 ? location.hash.slice(1) : state.page);
+    state.returnPage = page;
+    if (st.pgView && st.pgView !== 'dash') {
+      state.view = st.pgView;
+      ['login', 'dash', 'order', 'wedding', 'editing', 'domain'].forEach(function (v) { show('v-' + v, v === st.pgView); });
+      show('dock', false); show('logoutBtn', true);
+      if (st.pgView === 'order') renderOrder();
+      if (st.pgView === 'wedding') renderWedding();
+      if (st.pgView === 'editing') renderEditing();
+      if (st.pgView === 'domain') renderDomain();
+    } else { go(page, { replace: true, pop: true }); }
+  });
   document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { toast(''); if (state.editing) stopEdit(); go(b.dataset.go); }); });
 
   // ---- login ----
@@ -387,7 +558,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     var email = $('suEmail').value.trim();
     // step 119: invite code (when PicGrades asks for one), a hidden field only bots fill, and how long the form took
     api('signUp', { kind: kind, name: $('suName').value.trim(), studio: $('suStudio').value.trim(), email: email, phone: $('suPhone').value.trim(),
-      invite: $('suInvite').value.trim(), website: $('suWebsite').value, ms: Date.now() - suShown }).then(function (res) {
+      city: $('suCity').value.trim(), country: $('suCountry').value.trim(), invite: $('suInvite').value.trim(), website: $('suWebsite').value, ms: Date.now() - suShown }).then(function (res) {
       state.afterLogin = 'wedding';   // a new account goes straight to "Create your wedding gallery"
       tab(false); $('email').value = email; loginStep = 2; $('sentMsg').textContent = res.message; show('step2', true); show('backBtn', true);
       $('email').readOnly = true; $('loginBtn').textContent = 'Log in'; $('code').focus();
@@ -408,15 +579,37 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     ['notes', 'Notes', 'Wishes and comments'], ['hearts', 'Hearts', 'Guests heart their favourite photos'],
     ['download', 'Downloads', 'Guests download their photos'], ['share', 'Share', 'Share buttons'], ['install', 'Install as app', 'Add to the phone home screen']];
   function paintFreeHint() { api('editOffers').then(function (o) { $('freeHint').textContent = o.freeLeft ? 'Your first ' + o.freeLeft + ' photos are free (AI or AI + Human).' : ''; }).catch(function () {}); }
+  function openDashboardItem(page, attr, id) {
+    go(page);
+    window.setTimeout(function () {
+      var nodes = document.querySelectorAll('[' + attr + ']'), target = null;
+      for (var i = 0; i < nodes.length; i++) if (String(nodes[i].getAttribute(attr)) === String(id)) { target = nodes[i]; break; }
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('item-highlight'); void target.offsetWidth; target.classList.add('item-highlight');
+      window.setTimeout(function () { target.classList.remove('item-highlight'); }, 1700);
+    }, 90);
+  }
+  function summaryRow(name, status, date, action) {
+    var row = el('button', { type: 'button', class: 'latest-summary-row' }, [
+      el('span', { class: 'summary-name', text: name || 'Untitled' }),
+      el('span', { class: 'summary-meta' }, [
+        el('span', { class: 'pill ' + (/^live$/i.test(status || '') ? 'p-done' : /^draft$/i.test(status || '') ? 'p-hold' : /^overdue$/i.test(status || '') ? 'p-overdue' : pillClass(status)), text: (status || '—').toUpperCase() }),
+        el('span', { class: 'summary-date', text: date || '—' })
+      ])
+    ]);
+    row.addEventListener('click', action);
+    return row;
+  }
   function renderWeddings() {
     if (state.data && state.data.company && !state.data.company.packageType) paintFreeHint();
     var list = state.weddings || [];
-    $('weddings').replaceChildren.apply($('weddings'), list.length ? list.map(function (w) {
+    function weddingCard(w) {
       var faces = w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'Find me ready ✓' : 'Find me: faces not read yet') : 'Find me off';
-      var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';   // step 65d
+      var trial = w.plan === 'trial' ? w.daysLeft + ' days left in your free trial' : w.plan === 'basic' ? 'Free basic gallery until ' + dmy(w.basicEnds) + ' · Find me and the editors are off' : '';
       var copy = el('button', { type: 'button', class: 'mini', text: 'Copy guest link' });
       copy.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(w.guestLink) : Promise.reject()).then(function () { toast('Guest link copied'); }, function () { window.prompt('Guest link', w.guestLink); }); });
-      return el('div', { class: 'card wcard' }, [
+      return el('div', { class: 'card wcard', 'data-gallery-id': w.galleryId }, [
         el('div', { style: 'flex:2 1 260px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600;font-size:17px', text: w.title }),
           el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:13px', text: [w.eventDate ? dmy(w.eventDate) : '', num(w.photoCount) + ' photos', faces, trial].filter(Boolean).join(' · ') }), addressLine(w)]),
         el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'DRAFT' : 'LIVE' }),
@@ -426,7 +619,15 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
           w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
           el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
-    }) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
+    }
+    var latest = list.slice().sort(function (a,b) { return String(b.createdAt || b.eventDate || '').localeCompare(String(a.createdAt || a.eventDate || '')); });
+    var summaries = latest.slice(0,3).map(function (w) {
+      return summaryRow(w.title, w.status === 'Draft' ? 'Draft' : 'Live', w.eventDate ? dmy(w.eventDate) : dmy(w.createdAt), function () {
+        openDashboardItem('weddings', 'data-gallery-id', w.galleryId);
+      });
+    });
+    $('weddingsLatest').replaceChildren.apply($('weddingsLatest'), summaries.length ? summaries : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet.' })]);
+    $('weddings').replaceChildren.apply($('weddings'), list.length ? list.map(weddingCard) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
   }
   // ---- the wedding's own address and own domain (step 67) ----
   function addressLine(w) {
@@ -626,49 +827,96 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
 
   function pillClass(st) { st = (st || '').toLowerCase(); return st.indexOf('completed') > -1 ? 'p-done' : st.indexOf('hold') > -1 ? 'p-hold' : st.indexOf('editing') > -1 ? 'p-edit' : 'p-rev'; }
 
+  function orderIsOverdue(o) {
+    var unpaid = Number(o.unpaidAmount || o.amountDue || o.balanceDue || 0) > 0 ||
+      o.paid === false || /^(unpaid|pending)$/i.test(String(o.paymentStatus || o.paymentState || ''));
+    var placed = new Date(String(o.placedAt || '').replace(' ', 'T'));
+    return unpaid && !isNaN(placed.getTime()) && Date.now() - placed.getTime() > 30 * 86400000;
+  }
+  function renderProfile() {
+    var d = state.data || {}, u = d.user || {}, c = d.company || {};
+    $('profileName').textContent = u.name || '—';
+    $('profileStudio').textContent = c.companyName || u.companyName || '—';
+    $('profileEmail').textContent = u.email || '—';
+    $('profileCity').value = u.city || '';
+    $('profileCountry').value = u.country || '';
+    $('profileSaved').classList.add('hidden'); err('profileErr', '');
+    var w = (state.weddings || [])[0];
+    $('profileDomain').replaceChildren(w ? el('button', { type:'button', class:'mini', text: w.address ? 'Wedding address · ' + w.address.replace(/^https?:\/\//,'') : 'Wedding address & domain' }) : el('p',{class:'muted',text:'Create a wedding gallery to set its address.'}));
+    var link = $('profileDomain').querySelector('button');
+    if (link) link.addEventListener('click', function () { state.domainFor = w; go('domain'); });
+  }
+  $('profileForm').addEventListener('submit', function (e) {
+    e.preventDefault(); err('profileErr',''); show('profileSaved',false);
+    var btn = $('profileSave'); btn.disabled = true;
+    var city = $('profileCity').value.trim(), country = $('profileCountry').value.trim();
+    api('setProfile', { city: city, country: country }).then(function () {
+      if (state.data && state.data.user) { state.data.user.city = city; state.data.user.country = country; }
+      show('profileSaved',true);
+    }).catch(function (x) { err('profileErr',x.message); }).then(function () { btn.disabled = false; });
+  });
+
   function renderDash() {
-    var d = state.data, c = d.company;
-    $('who').textContent = d.user.name || d.user.email;
-    show('adminLink', d.user.role === 'admin' || d.user.role === 'editor');
-    var selfMade = c && !c.packageType;   // step 65b: signed up themselves — no editing package, so no balance or editing orders
-    show('noCompany', !c); show('dashBody', !!c && !selfMade); show('wedBox', !!c);
+    var d = state.data, c = d.company || null, user = d.user || {};
+    $('who').textContent = user.name || user.email || '';
+    show('adminLink', user.role === 'admin' || user.role === 'editor');
+    var selfMade = c && !c.packageType;
+    show('noCompany', !c); show('dashBody', !!c && !selfMade);
+    $('dashName').textContent = c ? c.companyName : (user.companyName || 'Welcome');
+    $('dashEyebrow').textContent = selfMade || !c ? 'Your wedding galleries · free trial' : 'Studio dashboard · ' + c.packageType + ' package · ' + c.currency;
     document.querySelectorAll('[data-go="order"]').forEach(function (b) { b.classList.toggle('hidden', !!selfMade); });
-    $('dashName').textContent = c ? c.companyName : (d.user.companyName || 'Welcome');
     renderWeddings();
-    if (!c) return;
-    if (selfMade) { $('dashEyebrow').textContent = 'Your wedding galleries · free trial'; return; }
-    $('dashEyebrow').textContent = 'Dashboard · ' + c.packageType + ' package · ' + c.currency;
-    var b = c.balance;
-    $('bal').textContent = (b < 0 ? '−' : '') + num(Math.abs(b));
-    $('bal').style.color = b < 0 ? 'var(--over)' : c.lowBalance ? '#F5DE8E' : 'var(--text)';
-    $('balNote').textContent = b < 0 ? num(c.overQuota) + ' images over your prepaid quota — billed at ' + money(c.perImageRate, c.currency) + ' each.'
-      : c.lowBalance ? 'Low balance: please top up soon to keep ordering.' : 'Images left from your prepaid quota.';
-    var pct = c.totalQuota > 0 ? Math.min(100, Math.round(c.usedQuota / c.totalQuota * 100)) : (c.usedQuota > 0 ? 100 : 0);
-    $('meter').style.width = pct + '%'; $('meter').style.background = b < 0 ? 'var(--over)' : 'var(--gold)';
-    $('meterBox').setAttribute('aria-label', 'Used ' + pct + ' percent of bought quota');
-    $('usedLbl').textContent = 'Used ' + num(c.usedQuota); $('boughtLbl').textContent = 'Bought ' + num(c.totalQuota);
-    $('due').textContent = money(c.totalDue, c.currency);
-    $('dueLines').replaceChildren(
-      el('span', { text: 'Editing over quota: ' + money(c.editingDue, c.currency) }),
-      el('span', { text: 'Culling (' + num(c.totalImagesCulled) + ' images): ' + money(c.cullingDue, c.currency) }),
-      el('span', { text: 'Rates: ' + money(c.perImageRate, c.currency) + ' / image · ' + money(c.cullingRate, c.currency) + ' culling' }));
-    var tiles = [['Bought quota', num(c.totalQuota)], ['Used', num(c.usedQuota)], ['Balance', (b < 0 ? '−' : '') + num(Math.abs(b))], ['Images culled', num(c.totalImagesCulled)], ['Bonus credits', c.creditsEnabled ? num(c.credits) : 'Off']];
-    $('tiles').replaceChildren.apply($('tiles'), tiles.map(function (t) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', text: t[0], style: 'font-size:13px' }), el('p', { class: 'v', text: t[1] })]); }));
-    var list = d.orders.slice(0, 20).map(function (o) {
-      var imgs = o.cullingImages > 0 ? num(o.numberOfImages) + ' of ' + num(o.cullingImages) + ' culled' : num(o.numberOfImages) + ' images';
-      var kids = [
-        el('div', { style: 'flex:2 1 230px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600', text: o.catalogName }), el('p', { class: 'muted', style: 'margin:2px 0 0;font-size:13px', text: (o.editingOptions || '—') + ' · ' + imgs })]),
-        el('div', { style: 'flex:1 1 150px;font-size:13px;color:var(--soft)' }, ['Placed ' + dmy(o.placedAt), el('br'), 'Delivery ' + dmy(o.deliveryDue) + ' · ' + o.hours + 'h']),
-        el('span', { class: 'pill ' + pillClass(o.status), text: (o.status || '').toUpperCase() })
+    if (c && !selfMade) {
+      var b = Number(c.balance || 0);
+      $('bal').textContent = (b < 0 ? '−' : '') + num(Math.abs(b));
+      $('bal').style.color = b < 0 ? 'var(--over)' : c.lowBalance ? '#F5DE8E' : 'var(--text)';
+      $('balNote').textContent = b < 0 ? num(c.overQuota) + ' images over your prepaid quota — billed at ' + money(c.perImageRate, c.currency) + ' each.'
+        : c.lowBalance ? 'Low balance: please top up soon to keep ordering.' : 'Images left from your prepaid quota.';
+      var pct = c.totalQuota > 0 ? Math.min(100, Math.round(c.usedQuota / c.totalQuota * 100)) : (c.usedQuota > 0 ? 100 : 0);
+      $('meter').style.width = pct + '%'; $('meter').style.background = b < 0 ? 'var(--over)' : 'var(--gold)';
+      $('meterBox').setAttribute('aria-label', 'Used ' + pct + ' percent of bought quota');
+      $('usedLbl').textContent = 'Used ' + num(c.usedQuota); $('boughtLbl').textContent = 'Bought ' + num(c.totalQuota);
+      $('due').textContent = money(c.totalDue, c.currency);
+      var dueNodes = [
+        el('span', { text: 'Editing over quota: ' + money(c.editingDue, c.currency) }),
+        el('span', { text: 'Culling (' + num(c.totalImagesCulled) + ' images): ' + money(c.cullingDue, c.currency) }),
+        el('span', { text: 'Rates: ' + money(c.perImageRate, c.currency) + ' / image · ' + money(c.cullingRate, c.currency) + ' culling' })
       ];
-      if (o.lrFilesLink) kids.push(el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-weight:600;text-decoration:none;padding:10px 14px;border:1px solid #5A4A26;border-radius:10px', text: 'Download LR files' }));
-      var act = orderActions(o);
-      if (act) kids.push(act);
-      if (/completed/i.test(o.status)) kids.push(galleryControls(o));
-      return el('div', { class: 'order' }, kids);
+      $('dueLines').replaceChildren.apply($('dueLines'), dueNodes);
+      $('dueLinesBilling').replaceChildren.apply($('dueLinesBilling'), dueNodes.map(function (n) { return n.cloneNode(true); }));
+      var tiles = [['Bought quota', num(c.totalQuota)], ['Used', num(c.usedQuota)], ['Balance', (b < 0 ? '−' : '') + num(Math.abs(b))], ['Images culled', num(c.totalImagesCulled)], ['Bonus credits', c.creditsEnabled ? num(c.credits) : 'Off']];
+      $('tiles').replaceChildren.apply($('tiles'), tiles.map(function (t) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', text: t[0], style: 'font-size:13px' }), el('p', { class: 'v', text: t[1] })]); }));
+    } else {
+      $('bal').textContent = '—'; $('due').textContent = money(0, 'INR');
+      $('dueLines').replaceChildren(); $('dueLinesBilling').replaceChildren(); $('tiles').replaceChildren();
+    }
+    var orders = ((d.orders || [])).slice().sort(function (a,b) { return String(b.placedAt || '').localeCompare(String(a.placedAt || '')); });
+    function orderCards(items) {
+      var list = items.map(function (o) {
+        var imgs = o.cullingImages > 0 ? num(o.numberOfImages) + ' of ' + num(o.cullingImages) + ' culled' : num(o.numberOfImages) + ' images';
+        var overdue = orderIsOverdue(o);
+        var kids = [
+          el('div', { style: 'flex:2 1 230px;min-width:0' }, [el('p', { style: 'margin:0;font-weight:600', text: o.catalogName }), el('p', { class: 'muted', style: 'margin:2px 0 0;font-size:13px', text: (o.editingOptions || '—') + ' · ' + imgs })]),
+          el('div', { style: 'flex:1 1 150px;font-size:13px;color:var(--soft)' }, ['Placed ' + dmy(o.placedAt), el('br'), 'Delivery ' + dmy(o.deliveryDue) + ' · ' + o.hours + 'h']),
+          el('span', { class: 'pill ' + (overdue ? 'p-overdue' : pillClass(o.status)), text: overdue ? 'OVERDUE' : (o.status || '').toUpperCase() })
+        ];
+        if (o.lrFilesLink) kids.push(el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-weight:600;text-decoration:none;padding:10px 14px;border:1px solid #5A4A26;border-radius:10px', text: 'Download LR files' }));
+        var act = orderActions(o); if (act) kids.push(act);
+        if (/completed/i.test(o.status)) kids.push(galleryControls(o));
+        return el('div', { class: 'order', 'data-order-id': o.orderId }, kids);
+      });
+      return list.length ? list : [el('p', { class: 'muted', text: 'No orders yet.' })];
+    }
+    $('orders').replaceChildren.apply($('orders'), orderCards(orders));
+    var orderSummaries = orders.slice(0,3).map(function (o) {
+      return summaryRow(o.catalogName, orderIsOverdue(o) ? 'Overdue' : o.status, dmy(o.placedAt), function () {
+        openDashboardItem('orders', 'data-order-id', o.orderId);
+      });
     });
-    if (!list.length) list = [el('p', { class: 'muted', text: 'No orders yet.' })];
-    $('orders').replaceChildren.apply($('orders'), list);
+    $('ordersLatest').replaceChildren.apply($('ordersLatest'), orderSummaries.length ? orderSummaries : [el('p', { class: 'muted', text: 'No orders yet.' })]);
+
+    renderProfile();
+    paintDashPage(state.page || 'home');
   }
 
   // ---- order actions: edit / cancel / hold / resume ----
@@ -846,7 +1094,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   // ---- start ----
   if (!API) { document.body.insertAdjacentHTML('afterbegin', '<p class="err" style="padding:12px">Missing apiUrl in config.js</p>'); }
   state.token = load('pg_token');
-  if (state.token) { refresh().then(function () { go('dash'); }).catch(function () { go('login'); }); } else { go('login'); }
+  if (state.token) { refresh().then(function () { go(state.page || 'home', { replace: true }); }).catch(function () { go('login', { replace: true }); }); } else { go('login', { replace: true }); }
 })();
 </script>
 </body>

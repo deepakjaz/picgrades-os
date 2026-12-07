@@ -53,6 +53,7 @@ const srv = http.createServer((req, res) => {
 
   // 3. the dashboard
   await pg.click('#wDone button.ghost'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250);   // step 160: weddings have their own page
   const dash = await pg.evaluate(() => ({ wed: document.getElementById('weddings').innerText, bal: !document.getElementById('dashBody').classList.contains('hidden'), order: [...document.querySelectorAll('[data-go="order"]')].some(b => !b.classList.contains('hidden')), eyebrow: document.getElementById('dashEyebrow').textContent }));
   check(/Riya & Arjun/.test(dash.wed) && /DRAFT/.test(dash.wed) && /12 photos/.test(dash.wed) && /30 days left/.test(dash.wed), 'dashboard lists the wedding: Draft, 12 photos, 30 days left');
   check(!dash.bal && !dash.order, 'no editing balance and no "Place new order" for a self-made account');

@@ -30,7 +30,7 @@ const srv = http.createServer((req, res) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }); const pg = await ctx.newPage(); pg.on('pageerror', e => errors.push(e.message));
     await pg.route('**fonts.g**', r => r.abort());
     await pg.goto('http://localhost:8866/app/'); await pg.fill('#email', owner[0]); await pg.click('#loginBtn'); await pg.waitForSelector('#step2:not(.hidden)');
-    await pg.fill('#code', /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1]); await pg.click('#loginBtn'); await pg.waitForSelector('#v-dash:not(.hidden)');
+    await pg.fill('#code', /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1]); await pg.click('#loginBtn'); await pg.waitForSelector('#v-dash:not(.hidden)'); await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="orders"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#orders'; }); await pg.waitForTimeout(250); 
     const box = pg.locator('details', { hasText: 'Wedding gallery is live' }).first(); await box.locator('summary').click();
     await box.locator('button', { hasText: 'Copy guest link' }).click(); await pg.waitForTimeout(300);
     const g1 = await pg.evaluate(() => navigator.clipboard.readText());
