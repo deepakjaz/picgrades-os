@@ -4,6 +4,7 @@ const { call, mail, DB } = require('./gas_mock');
 let fails = 0;
 const assert = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } else console.log('ok  ', m); };
 const row = (table, obj) => { const head = DB[table][0]; DB[table].push(head.map(k => obj[k] === undefined ? '' : obj[k])); };
+['city', 'country'].forEach(k => { if (DB.Users[0].indexOf(k) < 0) DB.Users[0].push(k); });
 const setSetting = (key, value) => {
   const at = DB.Settings.findIndex(r => r[0] === key);
   if (at < 0) DB.Settings.push([key, value, 'step 164 test']);
