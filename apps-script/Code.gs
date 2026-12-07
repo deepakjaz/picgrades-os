@@ -1676,9 +1676,7 @@ function invoiceGet_(p, user) {
     lines.push({ text: 'Prepaid photo balance — ' + prepaidQty + ' photos', qty: prepaidQty, rate: prepaidRate, amount: round2_(prepaidQty * prepaidRate) });
   }
   var keys = ['bizName', 'bizAddress', 'bizState', 'bizGstin', 'bizEmail', 'bizPhone', 'bankName', 'bankAccountName', 'bankAccount', 'bankIfsc', 'bankUpi'];
-  var business = {};
-  keys.forEach(function (key) { business[key] = sValue_(key); });
-  var settings = getSettings_();
+  var settings = getSettings_(), business = {};
   keys.forEach(function (key) { business[key] = settings[key] || ''; });
   var signatureId = String(settings.signatureFileId || '').trim();
   return {
@@ -1687,8 +1685,6 @@ function invoiceGet_(p, user) {
     signatureUrl: signatureId ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(signatureId) + '=w600' : ''
   };
 }
-function sValue_(key) { return getSettings_()[key] || ''; }
-
 /** Manual correction of images (+ or −) with a note, logged in Payments as an Adjustment. */
 function adjustQuota_(p, user) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
