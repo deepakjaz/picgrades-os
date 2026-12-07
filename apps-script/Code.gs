@@ -132,7 +132,8 @@ var USER_ROUTES = {
   freshStart: freshStart_,   // step 104: the same, for its photographer or PicGrades
   myRole: myRole_,
   setDemo: setDemo_,
-  setPhotographer: setPhotographer_
+  setPhotographer: setPhotographer_,
+  invoiceGet: invoiceGet_
 };
 
 // Admin or editor (order queue + delivery)
@@ -228,8 +229,8 @@ function testEmail() {
 // account, keeps PicGrades as an editor (the backup), switches on the nightly clean-up and sends a test email.
 // After that they publish it (Deploy → New deployment → Web app) and send PicGrades the web app link.
 var PG_STAFF_EMAIL = 'adcmediaa@gmail.com';
-var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "city", "country", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
-var INSTALL_SETTINGS = [["signupCode", "", "Invite code(s) for sign-up, comma-separated (step 119). Empty = anyone can sign up"], ["signupsPerHour", 20, "Most new sign-ups an hour (step 119)"], ["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"]];
+var INSTALL_TABS = {"Settings": ["key", "value", "note"], "Companies": ["companyId", "companyName", "adminEmail", "contactName", "phone", "packageType", "currency", "perImageRate", "cullingRate", "totalQuota", "usedQuota", "totalImagesCulled", "creditsEnabled", "credits", "status", "createdAt", "wixId"], "Orders": ["orderId", "placedAt", "deliveryDue", "hours", "status", "companyName", "email", "fullName", "mobile", "catalogName", "numberOfImages", "cullingImages", "editingOptions", "bwPercent", "creditsRedeemed", "quotaUsed", "perImageRate", "cullingRate", "catalogLink", "referenceLinks", "comments", "lrFilesLink", "completedAt", "source", "wixId", "paidAt"], "Payments": ["paymentId", "date", "companyName", "amount", "currency", "method", "ratePerImage", "imagesAdded", "note", "recordedBy", "orderId", "invoiceNo", "gstType", "taxable", "gstAmount", "total", "clientName", "clientAddress", "clientGstin", "clientState", "clientCountry"], "CreditLog": ["date", "companyName", "type", "points", "title", "method", "relatedWixOrderId"], "Packages": ["planCode", "title", "countryCode", "totalImages", "editingOptions", "wixId"], "Users": ["email", "name", "companyName", "role", "profession", "phone", "city", "country", "status", "joinedAt", "wixMemberId"], "Sessions": ["token", "email", "type", "codeHash", "createdAt", "expiresAt", "used"], "EmailLog": ["sentAt", "to", "subject", "kind", "relatedId", "result"]};
+var INSTALL_SETTINGS = [["signupCode", "", "Invite code(s) for sign-up, comma-separated (step 119). Empty = anyone can sign up"], ["signupsPerHour", 20, "Most new sign-ups an hour (step 119)"], ["speedMultiplier.96", 1, "Quota used per image at 96 hours"], ["speedMultiplier.72", 1.25, "Quota used per image at 72 hours"], ["speedMultiplier.48", 1.5, "Quota used per image at 48 hours"], ["speedMultiplier.24", 2, "Quota used per image at 24 hours"], ["cullingExtraDays", 3, "Extra delivery days for Culling + Color Correction"], ["cullingOnlyHours", 72, "Culling-only orders are always this many hours"], ["busyShiftImages", 2000, "If open orders reach this many images, new order starts after latest + busyShiftDays"], ["busyShiftDays", 2, "Days added after the latest open order when busy"], ["lowQuotaWarning", 250, "Show low-balance warning at or below this many images"], ["sampleQuota", 150, "Free images for a new SAMPLE company"], ["creditBonusMinImages", 1500, "Order size that earns bonus credits (CUSTOM + credits enabled)"], ["creditBonusPoints", 100, "Bonus credits earned per qualifying order"], ["deleteWindowHours", 24, "Client can delete an order within this many hours, before LR files"], ["adminNotifyEmail", "adcmediaa@gmail.com", "New-order emails go here"], ["emailFromName", "PicGrades Alerts", "Sender name on emails"], ["otpMinutes", 10, "Login code is valid for this many minutes"], ["sessionDays", 30, "Client stays logged in this many days"], ["bizName", "", "Business name shown on invoices"], ["bizAddress", "", "Business address shown on invoices"], ["bizState", "", "Business state used to decide CGST and SGST or IGST"], ["bizGstin", "", "Business GSTIN shown on invoices"], ["bizEmail", "", "Business email shown on invoices"], ["bizPhone", "", "Business phone shown on invoices"], ["bankName", "", "Bank name shown on invoices"], ["bankAccountName", "", "Bank account name shown on invoices"], ["bankAccount", "", "Bank account number shown on invoices"], ["bankIfsc", "", "Bank IFSC shown on invoices"], ["bankUpi", "", "UPI ID shown on invoices"], ["signatureFileId", "", "Google Drive file ID of the invoice signature PNG"], ["invoicePrefix", "ADCM", "Prefix used for invoice numbers"]];
 
 /** Adds the PicGrades menu to the Sheet (runs by itself when the Sheet opens). */
 function onOpen() {
@@ -964,9 +965,23 @@ function hash_(s) {
 
 function me_(p, user) {
   var s = getSettings_();
+  ensureColumns_('Payments', PAYMENT_EXTRA_COLUMNS);
+  ensureOrderColumns_();
   var company = findCompany_(user.companyName);
-  var orders = companyOrders_(user.companyName).slice(0, 50).map(function (o) { return publicOrder_(o, s, user); });
-  var out = { user: publicUser_(user), company: null, orders: orders, rules: publicRules_(s) };
+  var numbers = company ? companyNumbers_(company) : { balance: 0 };
+  var orders = companyOrders_(user.companyName).slice(0, 50).map(function (o) {
+    var out = publicOrder_(o, s, user);
+    out.paid = !!String(o.paidAt || '').trim();
+    var deliveredAt = o.completedAt ? parseDate_(o.completedAt) : new Date(0);
+    out.overdue = statusKey_(o.status) === 'completed' && !out.paid && numbers.balance < 0 && deliveredAt.getTime() > 0 && (new Date().getTime() - deliveredAt.getTime()) > 30 * 86400000;
+    return out;
+  });
+  var key = String(user.companyName || '').trim().toLowerCase();
+  var payments = readTable_('Payments').filter(function (x) { return String(x.companyName || '').trim().toLowerCase() === key; })
+    .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).slice(0, 50).map(function (x) {
+      var row = stripRow_(x); delete row.recordedBy; return row;
+    });
+  var out = { user: publicUser_(user), company: null, orders: orders, payments: payments, rules: publicRules_(s) };
   if (company) {
     out.company = publicCompany_(company, s);
     out.orderForm = orderForm_(company, s);
@@ -1246,7 +1261,7 @@ function nextOrderId_() {
 // 5b. Order lifecycle: edit, cancel, hold, resume (client + staff)
 // =====================================================================
 
-var ORDER_EXTRA_COLUMNS = ['creditsEarned', 'holdReason', 'heldAt', 'heldBy', 'prevStatus', 'pausedHours', 'editedAt', 'cancelledAt', 'galleryLink'];
+var ORDER_EXTRA_COLUMNS = ['creditsEarned', 'holdReason', 'heldAt', 'heldBy', 'prevStatus', 'pausedHours', 'editedAt', 'cancelledAt', 'galleryLink', 'paidAt'];
 var EDIT_WINDOW_DEFAULT = { 96: 24, 72: 16, 48: 8, 24: 4 };
 
 function ensureOrderColumns_() { ensureColumns_('Orders', ORDER_EXTRA_COLUMNS); }
@@ -1544,36 +1559,132 @@ function adminCompany_(p, user) {
   };
 }
 
+var PAYMENT_EXTRA_COLUMNS = ['orderId', 'invoiceNo', 'gstType', 'taxable', 'gstAmount', 'total', 'clientName', 'clientAddress', 'clientGstin', 'clientState', 'clientCountry'];
+
+function billingText_(value, max) {
+  return String(value == null ? '' : value).replace(/<[^>]*>/g, '').replace(/[\x00-\x1F]/g, '').trim().slice(0, max || 250);
+}
+
+/** Indian financial year for an invoice date, e.g. 2026-27. */
+function billingFinancialYear_(dateText) {
+  var d = parseDate_(dateText);
+  var y = d.getFullYear(), m = d.getMonth();
+  var start = m >= 3 ? y : y - 1;
+  return start + '-' + String(start + 1).slice(-2);
+}
+
+/** The next invoice number is shared by every studio in this sheet. */
+function nextInvoiceNo_(payments, prefix, fy) {
+  var highest = 0;
+  payments.forEach(function (row) {
+    var parts = String(row.invoiceNo || '').split('/');
+    if (parts.length === 3 && parts[1] === fy && /^\d+$/.test(parts[2])) highest = Math.max(highest, Number(parts[2]));
+  });
+  return prefix + '/' + fy + '/' + String(highest + 1).padStart(3, '0');
+}
+
 function recordPayment_(p, user) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
+    ensureColumns_('Payments', PAYMENT_EXTRA_COLUMNS);
+    ensureOrderColumns_();
     var s = getSettings_();
     var c = findCompany_(p.companyName);
     if (!c) return { ok: false, error: 'Studio not found.' };
-    var amount = Number(p.amount), rate = Number(p.rate);
-    if (!(amount > 0)) return { ok: false, error: 'Enter the amount received.' };
-    if (!(rate > 0)) return { ok: false, error: 'Enter the rate per image.' };
-    var method = String(p.method || '').trim() || 'UPI';
-    var images = Math.floor(amount / rate + 1e-9);
+    var orderId = billingText_(p.orderId, 80), order = null;
+    if (orderId) {
+      order = readTable_('Orders').filter(function (o) { return String(o.orderId) === orderId; })[0];
+      if (!order || String(order.companyName || '').trim().toLowerCase() !== String(c.companyName).trim().toLowerCase()) return { ok: false, error: 'Order not found for this studio.' };
+      if (String(order.paidAt || '').trim()) return { ok: false, error: 'This order is already paid.' };
+    }
+    var amount = Number(p.amount);
+    var rate = Number(p.rate || (order && order.perImageRate));
+    if (!(amount > 0) || !isFinite(amount)) return { ok: false, error: 'Enter the amount received.' };
+    if (!(rate > 0) || !isFinite(rate)) return { ok: false, error: 'Enter the rate per image.' };
+
+    var method = billingText_(p.method || 'UPI', 40) || 'UPI';
+    var images = orderId ? 0 : Math.floor(amount / rate + 1e-9);
     var date = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? p.date + ' 12:00:00' : fmt_(new Date());
-    var pay = { paymentId: 'PAY' + Utilities.formatDate(new Date(), tz_(), 'yyMMddHHmmss') + '-' + randomId_(4), date: date, companyName: c.companyName,
-      amount: amount, currency: c.currency || 'INR', method: method, ratePerImage: rate, imagesAdded: images,
-      note: String(p.note || '').trim(), recordedBy: normEmail_(user.email) };
+    var invoice = isTrue_(p.invoice), gst = isTrue_(p.gst);
+    var clientName = billingText_(p.clientName || c.companyName, 120);
+    var clientAddress = billingText_(p.clientAddress || user.city || '', 300);
+    var clientGstin = billingText_(p.clientGstin, 30);
+    var clientState = billingText_(p.clientState || c.state || user.state || '', 80);
+    var clientCountry = billingText_(p.clientCountry || user.country || '', 80);
+    if (gst && clientCountry && clientCountry.toLowerCase() !== 'india') return { ok: false, error: 'No GST for clients outside India.' };
+
+    var taxable = amount, gstAmount = gst ? round2_(amount * 0.18) : 0, total = gst ? round2_(taxable + gstAmount) : amount;
+    var gstType = '';
+    if (gst) gstType = clientState.toLowerCase() === String(s.bizState || '').trim().toLowerCase() && clientState ? 'cgst-sgst' : 'igst';
+    var invoiceNo = '';
+    if (invoice) {
+      var prefix = billingText_(s.invoicePrefix || 'ADCM', 24).replace(/[\/\\]/g, '') || 'ADCM';
+      invoiceNo = nextInvoiceNo_(readTable_('Payments'), prefix, billingFinancialYear_(date));
+    }
+    var now = fmt_(new Date());
+    var pay = {
+      paymentId: 'PAY' + Utilities.formatDate(new Date(), tz_(), 'yyMMddHHmmss') + '-' + randomId_(4),
+      date: date, companyName: c.companyName, amount: amount, currency: c.currency || 'INR',
+      method: method, ratePerImage: rate, imagesAdded: images, note: billingText_(p.note, 500),
+      recordedBy: normEmail_(user.email), orderId: orderId, invoiceNo: invoiceNo, gstType: gstType,
+      taxable: taxable, gstAmount: gstAmount, total: total, clientName: clientName,
+      clientAddress: clientAddress, clientGstin: clientGstin, clientState: clientState, clientCountry: clientCountry
+    };
     appendRow_('Payments', pay);
-    var patch = { totalQuota: Number(c.totalQuota || 0) + images };
-    if (p.updateRate) patch.perImageRate = rate;
-    updateRowByNumber_('Companies', c._row, patch);
-    var after = publicCompany_(Object.assign({}, c, patch), s);
+
+    if (orderId) {
+      updateRowByNumber_('Orders', order._row, { paidAt: now });
+    } else {
+      var patch = { totalQuota: Number(c.totalQuota || 0) + images };
+      if (p.updateRate) patch.perImageRate = rate;
+      updateRowByNumber_('Companies', c._row, patch);
+      c = Object.assign({}, c, patch);
+    }
+    var after = publicCompany_(c, s);
     if (p.sendReceipt !== false && c.adminEmail) {
-      sendEmail_(c.adminEmail, 'Payment received: ' + money_(amount, pay.currency), 'Payment received',
-        ['Thank you. We received <b>' + money_(amount, pay.currency) + '</b> (' + esc_(method) + ').',
-         'Added to your balance: <b>' + images + ' images</b> at ' + money_(rate, pay.currency) + ' per image.',
+      var paidAmount = total;
+      sendEmail_(c.adminEmail, 'Payment received: ' + money_(paidAmount, pay.currency), 'Payment received',
+        ['Thank you. We received <b>' + money_(paidAmount, pay.currency) + '</b> (' + esc_(method) + ').',
+         orderId ? 'Payment recorded for order <b>' + esc_(orderId) + '</b>.' : 'Added to your balance: <b>' + images + ' images</b> at ' + money_(rate, pay.currency) + ' per image.',
          'New balance: ' + after.balance + ' images.'], 'payment', pay.paymentId);
     }
     return { payment: pay, company: after };
   } finally { lock.releaseLock(); }
 }
 
+/** Return one invoice to its studio, or to an administrator. PAN is never exposed. */
+function invoiceGet_(p, user) {
+  ensureColumns_('Payments', PAYMENT_EXTRA_COLUMNS);
+  var paymentId = billingText_(p.paymentId, 100);
+  if (!paymentId) return { ok: false, error: 'Missing paymentId.' };
+  var payment = readTable_('Payments').filter(function (x) { return String(x.paymentId) === paymentId; })[0];
+  if (!payment) return { ok: false, error: 'Bill not found.' };
+  var admin = String(user.role || '').toLowerCase() === 'admin';
+  if (!admin && String(user.companyName || '').trim().toLowerCase() !== String(payment.companyName || '').trim().toLowerCase()) {
+    return { ok: false, error: 'Not your bill.' };
+  }
+  var invoice = stripRow_(payment);
+  delete invoice.recordedBy;
+  var lines = [];
+  if (payment.orderId) {
+    var order = readTable_('Orders').filter(function (x) { return String(x.orderId) === String(payment.orderId); })[0];
+    if (!order || String(order.companyName || '').trim().toLowerCase() !== String(payment.companyName || '').trim().toLowerCase()) return { ok: false, error: 'Order not found for this bill.' };
+    var qty = Number(order.numberOfImages || 0), lineRate = Number(order.perImageRate || payment.ratePerImage || 0);
+    lines.push({ text: billingText_(order.catalogName, 160) + ' — ' + qty + ' photos', qty: qty, rate: lineRate, amount: round2_(Number(payment.taxable || payment.amount || 0)) });   // the bill's line always equals the amount billed
+  } else {
+    var prepaidQty = Number(payment.imagesAdded || 0), prepaidRate = Number(payment.ratePerImage || 0);
+    lines.push({ text: 'Prepaid photo balance — ' + prepaidQty + ' photos', qty: prepaidQty, rate: prepaidRate, amount: round2_(Number(payment.taxable || payment.amount || 0)) });
+  }
+  var keys = ['bizName', 'bizAddress', 'bizState', 'bizGstin', 'bizEmail', 'bizPhone', 'bankName', 'bankAccountName', 'bankAccount', 'bankIfsc', 'bankUpi'];
+  var settings = getSettings_(), business = {};
+  keys.forEach(function (key) { business[key] = settings[key] || ''; });
+  var signatureId = String(settings.signatureFileId || '').trim();
+  return {
+    invoice: Object.assign({}, invoice, { lines: lines }),
+    business: business,
+    signatureUrl: signatureId ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(signatureId) + '=w600' : ''
+  };
+}
 /** Manual correction of images (+ or −) with a note, logged in Payments as an Adjustment. */
 function adjustQuota_(p, user) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
