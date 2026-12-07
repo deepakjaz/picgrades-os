@@ -37,7 +37,7 @@ const srv = http.createServer((req, res) => {
   }
   // ---- couple: address on the card, change it, own domain locked ----
   let pg = await open('/app/', tok);
-  await pg.waitForSelector('#weddings .waddr');
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.waitForSelector('#weddings .waddr');
   check(/nina-raj\.picgrades\.in · your address, coming soon/.test(await pg.locator('#weddings .waddr').innerText()), 'wedding card: nina-raj.picgrades.in (couple’s names first), coming soon');
   await pg.click('#weddings .waddr button:has-text("Change")');
   await pg.fill('#weddings .waddr input', 'Nina Raj 2026'); await pg.waitForTimeout(100);
@@ -58,7 +58,7 @@ const srv = http.createServer((req, res) => {
 
   // ---- couple asks for their own domain ----
   pg = await open('/app/', tok);
-  await pg.waitForSelector('#weddings .waddr');
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.waitForSelector('#weddings .waddr');
   await pg.click('#weddings button:has-text("Own domain")'); await pg.waitForTimeout(300);
   check(await pg.isVisible('#dmForm') && /Free to connect/.test(await pg.textContent('#dmPrice')) && !(await pg.isVisible('#dmStudioBox')), 'paid: the form shows; couples don’t see "all my weddings"');
   await pg.click('#dmForm input[value="buy"]');
@@ -88,8 +88,8 @@ const srv = http.createServer((req, res) => {
 
   // ---- photographer: editing extras ----
   pg = await open('/app/', ptok);
-  await pg.waitForSelector('#weddings .waddr');
-  await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForSelector('#edOffers .offer');
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.waitForSelector('#weddings .waddr');
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForSelector('#edOffers .offer');
   const offers = await pg.$$eval('#edOffers .offer', l => l.map(x => x.innerText.replace(/\s+/g, ' ')));
   check(offers.length === 7 && /For photographers/.test(await pg.textContent('#edOffers')) && /^Culling .*₹0\.80 a photo/.test(offers[4]) && /^Culling \+ Colour Correction/.test(offers[5]) && /^Retouching .*from ₹120/.test(offers[6]), 'photographer: Culling ₹0.80, Culling + Colour Correction, Retouching from ₹120');
   await pg.click('#edOffers input[value="retouch"]'); await pg.fill('#edCount', '10');
@@ -102,7 +102,7 @@ const srv = http.createServer((req, res) => {
   await pg.click('#edBtn'); await pg.waitForSelector('#edDone:not(.hidden)');
   check(/₹2,000/.test(await pg.locator('#edDone').innerText()), 'retouching request sent, ₹2,000');
   await pg.click('#edDone button'); await pg.waitForTimeout(300);
-  await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForSelector('#edOffers .offer');
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250); await pg.click('#weddings button:has-text("Get these edited")'); await pg.waitForSelector('#edOffers .offer');
   await pg.click('#edOffers input[value="cullcc"]');
   check(await pg.isVisible('#edKeepBox') && await pg.isVisible('#edEditKindBox') && /catalog/.test(await pg.textContent('#edCountLabel')), 'combo: asks the catalog size, how many to keep, and the editing');
   await pg.fill('#edCount', '1000'); await pg.fill('#edKeep', '400'); await pg.selectOption('#edEditKind', 'aihuman');

@@ -255,7 +255,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
               </div>
             </div>
             <div class="section-heading"><h2>Latest weddings</h2><button type="button" class="text-link" data-go="weddings">See all</button></div>
-            <div id="latestWeddings" class="latest-list"><div id="weddings" style="display:flex;flex-direction:column;gap:10px"></div></div>
+            <div id="latestWeddings" class="latest-list"><div id="weddingsLatest" style="display:flex;flex-direction:column;gap:10px"></div></div>
             <div class="section-heading"><h2>Latest orders</h2><button type="button" class="text-link" data-go="orders">See all</button></div>
             <div id="latestOrders" class="latest-list">
               <div id="ordersLatest" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -269,7 +269,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           <section id="page-weddings" class="dash-page hidden">
             <div id="wedBox">
               <div class="section-heading"><h2>Your wedding galleries</h2><button class="btn" type="button" data-go="wedding">+ New wedding</button></div>
-              <div id="weddingsAll" style="display:flex;flex-direction:column;gap:10px"></div>
+              <div id="weddings" style="display:flex;flex-direction:column;gap:10px"></div>
             </div>
           </section>
           <section id="page-orders" class="dash-page hidden">
@@ -626,8 +626,8 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         openDashboardItem('weddings', 'data-gallery-id', w.galleryId);
       });
     });
-    $('weddings').replaceChildren.apply($('weddings'), summaries.length ? summaries : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet.' })]);
-    $('weddingsAll').replaceChildren.apply($('weddingsAll'), list.length ? list.map(weddingCard) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
+    $('weddingsLatest').replaceChildren.apply($('weddingsLatest'), summaries.length ? summaries : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet.' })]);
+    $('weddings').replaceChildren.apply($('weddings'), list.length ? list.map(weddingCard) : [el('p', { class: 'muted', style: 'margin:0', text: 'No wedding galleries yet. Create one from your Google Drive folder — free for 30 days.' })]);
   }
   // ---- the wedding's own address and own domain (step 67) ----
   function addressLine(w) {
