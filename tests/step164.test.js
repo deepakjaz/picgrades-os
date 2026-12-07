@@ -39,7 +39,7 @@ const other = tokenFor('other-step164@example.com', 'Other Owner', 'Studio Beta'
 const baseDate = '2026-12-07';
 const first = call('recordPayment', {
   token: admin, companyName: 'Studio Alpha', amount: 1800, rate: 6, method: 'UPI',
-  date: baseDate, invoice: true, gst: true, clientState: 'Gujarat', clientCountry: 'India', sendReceipt: false
+  date: baseDate, invoice: true, gst: true, clientState: 'Gujarat', sendReceipt: false
 });
 assert(first.payment && first.payment.invoiceNo === 'ADCM/2026-27/001', 'Gujarat invoice gets the first financial-year number: ' + JSON.stringify(first));
 if (first.payment) {
