@@ -132,6 +132,14 @@
   function chooseMoments() {
     if (!window.PGStoryPicks || !PGStoryPicks.canPick()) return;
     const MAXM = 10, P = PGStoryPicks.picks(), sel = (P.rm || []).slice(), idOf = x => (x && typeof x === 'object' ? x.id : x);
+    // step 169: your current moments first; change one at a time from its own collection
+    if (window.PGMomentsPicker) {
+      return PGMomentsPicker.open({ current: sel.map(idOf).filter(Boolean), max: MAXM, img: (id, w) => pgImg(id, w),
+        events: (GALLERY.events || []).map(ev => ({ name: ev.name || 'Photos', photos: (ev.photos || []).map(idOf).filter(Boolean) })).filter(ev => ev.photos.length),
+        onSave: ids => { const next = PGStoryPicks.picks(); next.rm = ids.slice();
+          PGStoryPicks.save(next).then(() => showToast(ids.length ? 'Moments saved' : 'Moments cleared')).catch(err => showToast((err && err.message) || 'Could not save'));
+          if (window.pgMomentsRefresh) setTimeout(pgMomentsRefresh, 50); } });
+    }
     const box = h('div', 'pgmc', '<div class="pgmc-top"><button type="button" class="pgmc-x" aria-label="Close">✕</button><div class="pgmc-t"><b>Choose the moments</b><small></small></div><button type="button" class="pgmc-done">Done</button></div><div class="pgmc-body"></div>');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Choose the moments');
     const body = box.querySelector('.pgmc-body'), count = box.querySelector('.pgmc-t small');
