@@ -1562,7 +1562,7 @@ function adminCompany_(p, user) {
 var PAYMENT_EXTRA_COLUMNS = ['orderId', 'invoiceNo', 'gstType', 'taxable', 'gstAmount', 'total', 'clientName', 'clientAddress', 'clientGstin', 'clientState', 'clientCountry'];
 
 function billingText_(value, max) {
-  return String(value == null ? '' : value).replace(/<[^>]*>/g, '').replace(/[\\u0000-\\u001f]/g, '').trim().slice(0, max || 250);
+  return String(value == null ? '' : value).replace(/<[^>]*>/g, '').replace(/[\x00-\x1F]/g, '').trim().slice(0, max || 250);
 }
 
 /** Indian financial year for an invoice date, e.g. 2026-27. */
@@ -1578,7 +1578,7 @@ function nextInvoiceNo_(payments, prefix, fy) {
   var highest = 0;
   payments.forEach(function (row) {
     var parts = String(row.invoiceNo || '').split('/');
-    if (parts.length === 3 && parts[1] === fy && /^\\d+$/.test(parts[2])) highest = Math.max(highest, Number(parts[2]));
+    if (parts.length === 3 && parts[1] === fy && /^\d+$/.test(parts[2])) highest = Math.max(highest, Number(parts[2]));
   });
   return prefix + '/' + fy + '/' + ('000' + (highest + 1)).slice(-3);
 }
@@ -1604,7 +1604,7 @@ function recordPayment_(p, user) {
 
     var method = billingText_(p.method || 'UPI', 40) || 'UPI';
     var images = orderId ? 0 : Math.floor(amount / rate + 1e-9);
-    var date = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(p.date || '')) ? p.date + ' 12:00:00' : fmt_(new Date());
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? p.date + ' 12:00:00' : fmt_(new Date());
     var invoice = isTrue_(p.invoice), gst = isTrue_(p.gst);
     var clientName = billingText_(p.clientName || c.companyName, 120);
     var clientAddress = billingText_(p.clientAddress || user.city || '', 300);
