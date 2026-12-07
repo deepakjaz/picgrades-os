@@ -28,7 +28,7 @@
       '.pgns-ready{display:flex;align-items:center;justify-content:space-between;gap:12px;}',
       '.pgns-ready-text{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;}',
       '.pgns-close{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;border:none;background:none;color:var(--ink-soft);font:inherit;font-size:18px;line-height:1;cursor:pointer;border-radius:999px;padding:0;flex-shrink:0;}'
-    ].join('\\n');
+    ].join('\n');
     document.head.appendChild(style);
   }
 
