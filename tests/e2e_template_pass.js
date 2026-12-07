@@ -71,9 +71,15 @@ const srv = http.createServer((req, res) => {
     // a wide (27") screen keeps the sections framed; Wedding Wheel shows photos only first and opens events below
     ({ pg, fr } = await open('w1', 2560, 1400));
     const w1 = await fr.evaluate(() => ({ meta: [...document.querySelectorAll('#w1stage .w-ev-meta')].filter(e => e.getBoundingClientRect().width).length,
-      cards: document.querySelectorAll('.w-evs .w-ev-card').length, guests: Math.round(document.querySelector('.w-guest-grid').getBoundingClientRect().width), hero: Math.round(document.getElementById('w1stage').getBoundingClientRect().width) }));
+      cards: document.querySelectorAll('.w-evs .w-ev-card').length, guests: Math.round(document.querySelector('.w-guest-grid').closest('section').getBoundingClientRect().width), hero: Math.round(document.getElementById('w1stage').getBoundingClientRect().width) }));
     ok(w1.meta === 0 && w1.cards === 2, 'Wedding Wheel: no event names on the first screen; an events section with the 2 events ' + JSON.stringify(w1));
-    ok(w1.guests <= 1280 && w1.hero > 2400, 'on a 27" screen the sections stay framed (the first screen stays full) ' + JSON.stringify(w1));
+    ok(w1.hero > 2400, 'on a 27" screen the first screen fills it ' + JSON.stringify(w1));
+    await pg.close();
+    ({ pg, fr } = await open('g7', 1900, 1000));
+    const g7 = await fr.evaluate(() => [...document.querySelectorAll('#vp > section')].slice(0, 3).map(x => Math.round(x.getBoundingClientRect().width)));
+    ok(g7.every(w => w >= 1880), 'step 166: Colour Splash sections fill a wide screen again, with no side padding ' + JSON.stringify(g7));
+    await pg.close();
+    ({ pg, fr } = await open('w1', 2560, 1400));
     await fr.evaluate(() => [...document.querySelectorAll('.w-evs .w-ev-card')].find(x => /Wedding/.test(x.textContent)).click()); await pg.waitForTimeout(500);
     ok((await pg.evaluate(() => window.__msgs.join('\n'))).includes('"a":"event","x":"Wedding"'), 'tapping an event opens it');
     await pg.close();
