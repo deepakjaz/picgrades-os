@@ -1613,7 +1613,7 @@ function recordPayment_(p, user) {
     var clientCountry = billingText_(p.clientCountry || user.country || '', 80);
     if (gst && clientCountry && clientCountry.toLowerCase() !== 'india') return { ok: false, error: 'No GST for clients outside India.' };
 
-    var taxable = amount, gstAmount = gst ? round2_(amount * 0.18) : 0, total = round2_(taxable + gstAmount);
+    var taxable = amount, gstAmount = gst ? round2_(amount * 0.18) : 0, total = gst ? round2_(taxable + gstAmount) : amount;
     var gstType = '';
     if (gst) gstType = clientState.toLowerCase() === String(s.bizState || '').trim().toLowerCase() && clientState ? 'cgst-sgst' : 'igst';
     var invoiceNo = '';
