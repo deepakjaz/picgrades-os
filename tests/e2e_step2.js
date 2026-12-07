@@ -21,7 +21,7 @@ const srv = http.createServer((req, res) => {
   console.log('dash name:', await pg.textContent('#dashName'), '| balance:', await pg.textContent('#bal'), '| due:', await pg.textContent('#due'));
   console.log('orders shown:', await pg.$$eval('#orders .order', x => x.length));
   await pg.screenshot({ path: '/tmp/s2_dash.png', fullPage: false });
-  await pg.click('nav.dock button[data-go=order]');
+  await pg.locator('[data-go=order]:visible').first().click();
   await pg.fill('#cat', 'E2E Wedding'); await pg.fill('#n', '200'); await pg.click('#speeds button:nth-child(3)'); await pg.fill('#link', 'https://drive.google.com/e2e');
   await pg.dispatchEvent('#n', 'input');
   console.log('summary:', (await pg.textContent('#sum')).replace(/\s+/g, ' '));
