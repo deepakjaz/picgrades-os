@@ -1552,7 +1552,7 @@ function adminCompany_(p, user) {
   var users = readTable_('Users').filter(function (u) { return String(u.companyName).trim().toLowerCase() === key; }).map(stripRow_);
   return {
     company: Object.assign(publicCompany_(c, s), { adminEmail: c.adminEmail, contactName: c.contactName, phone: c.phone, status: c.status || 'Active' }),
-    orders: companyOrders_(c.companyName).slice(0, 100).map(function (o) { return publicOrder_(o, s, user); }),
+    orders: companyOrders_(c.companyName).slice(0, 100).map(function (o) { var out = publicOrder_(o, s, user); out.paid = !!String(o.paidAt || '').trim(); return out; }),   // step 167: admin's "For order" list hides paid orders
     payments: readTable_('Payments').filter(function (x) { return String(x.companyName).trim().toLowerCase() === key; }).reverse().map(stripRow_),
     credits: readTable_('CreditLog').filter(function (x) { return String(x.companyName).trim().toLowerCase() === key; }).reverse().slice(0, 50).map(stripRow_),
     users: users

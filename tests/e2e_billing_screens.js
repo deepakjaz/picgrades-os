@@ -81,7 +81,7 @@ const srv = http.createServer((req, res) => {
     await ap.fill('#filter', 'Studio 15');
     await ap.locator('#studios button').first().click();
     await ap.waitForFunction(() => document.getElementById('sName').textContent === 'Studio 15');
-    await ap.waitForSelector('#pOrder option[value="BILL167ORDER"]');
+    await ap.waitForSelector('#pOrder option[value="BILL167ORDER"]', { state: 'attached' });
 
     await ap.fill('#pAmt', '1200');
     await ap.check('#pInvoice');
@@ -132,8 +132,8 @@ const srv = http.createServer((req, res) => {
     await sp.waitForSelector('#billsList a[href^="/app/invoice.html?id="]');
     check(await sp.locator('#billsList .latest-row').count() === 2,
       'Billing lists both payments');
-    check(await sp.locator('#billsList a[href^="/app/invoice.html?id="]').count() === 4,
-      'both bill rows have Open and WhatsApp links, including Open links');
+    check(await sp.locator('#billsList a[href^="/app/invoice.html?id="]').count() === 2 && await sp.locator('#billsList a[href^="https://wa.me/"]').count() === 2,
+      'both bill rows have an Open link and a WhatsApp link');
     const me = call('me', { token: studioToken });
     const unpaid = (me.orders || []).find(o => o.orderId === 'BILL167UNPAID');
     check(!!unpaid && unpaid.paid === false && unpaid.overdue === false,
