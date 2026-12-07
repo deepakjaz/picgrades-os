@@ -421,6 +421,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
 </nav>
 
 <script src="config.js"></script>
+<script src="setup-walkthrough.js"></script>
 <script>
 (function () {
   'use strict';
@@ -601,6 +602,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     row.addEventListener('click', action);
     return row;
   }
+  function setupOpts() { return { api: api, onChange: function () { refresh(); }, openEditing: function (g) { state.editFor = g; go('editing'); } }; }   // step 162: the setup walkthrough
   function renderWeddings() {
     if (state.data && state.data.company && !state.data.company.packageType) paintFreeHint();
     var list = state.weddings || [];
@@ -618,7 +620,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           (function () { var b = el('button', { type: 'button', class: 'mini', text: 'Get these edited' }); b.addEventListener('click', function () { state.editFor = w.galleryId; go('editing'); }); return b; })(),
           (function () { var b = el('button', { type: 'button', class: 'mini', text: w.domain ? 'Own domain · ' + (w.domain.status === 'live' ? 'live' : 'asked') : 'Own domain' }); b.addEventListener('click', function () { state.domainFor = w; go('domain'); }); return b; })(),
           w.plan === 'basic' && w.upgrade ? el('a', { class: 'mini', href: w.upgrade, target: /^mailto:/.test(w.upgrade) ? '_self' : '_blank', rel: 'noopener', style: 'border-color:var(--gold)', text: 'Upgrade' }) : null,
-          el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean))]);
+          el('a', { class: 'mini', href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: 'Links & settings' })].filter(Boolean)), window.PGSetup ? el('div', { style: 'flex:1 1 100%;min-width:0' }, [PGSetup.checklist(w, setupOpts())]) : null].filter(Boolean));
     }
     var latest = list.slice().sort(function (a,b) { return String(b.createdAt || b.eventDate || '').localeCompare(String(a.createdAt || a.eventDate || '')); });
     var summaries = latest.slice(0,3).map(function (w) {
@@ -822,6 +824,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
           el('button', { class: 'ghost', type: 'button', style: 'border-radius:12px', text: 'Back to my galleries' })])].filter(Boolean));
       $('wDone').querySelector('button.ghost').addEventListener('click', function () { refresh().then(function () { go('dash'); }); });
       ['wTitle', 'wDate', 'wFolder'].forEach(function (k) { $(k).value = ''; });
+      refresh().then(function () { var nw = (state.weddings || []).filter(function (x) { return x.galleryId === r.galleryId; })[0]; if (nw && window.PGSetup) PGSetup.open(nw, setupOpts()); });   // step 162: start the setup walkthrough
     }).catch(function (x) { err('wErr', x.message); }).then(function () { btn.disabled = false; btn.textContent = 'Create my wedding app'; });
   });
 
