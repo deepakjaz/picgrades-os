@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bill — AD Creative Mediaa</title>
+<script src="/app/config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceae6;color:#111;font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{max-width:794px;margin:16px auto 0;padding:0 12px;display:flex;gap:8px;flex-wrap:wrap}
+.bar a,.bar button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #bbb;background:#fff;color:#111;font:600 13px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.bar .main{background:#0B0B0B;color:#fff;border-color:#0B0B0B}
+.sheet{max-width:794px;margin:12px auto 32px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.08);padding:36px 40px;position:relative;overflow:hidden}
+.msg{max-width:794px;margin:40px auto;padding:20px;background:#fff;border-radius:12px}
+.top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:3px solid #0B0B0B;padding-bottom:16px}
+.biz h1{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
+.biz p,.to p{margin:0;color:#444}
+.ttl{text-align:right}
+.ttl h2{margin:0 0 6px;font-size:20px;letter-spacing:.08em}
+.ttl p{margin:0;color:#444}
+.to{margin:18px 0;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lab{font-size:11px;font-weight:700;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0 0 4px!important}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{padding:9px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+th{background:#f4f3f1;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr{break-inside:avoid}
+.sum{margin-left:auto;width:min(320px,100%)}
+.sum div{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #eee}
+.sum .tot{font-weight:700;font-size:16px;border-bottom:2px solid #0B0B0B}
+.words{margin:10px 0 0;color:#333}
+.low{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:26px;align-items:flex-end}
+.bank{border:1px solid #ddd;border-radius:8px;padding:12px 14px;min-width:240px}
+.bank p{margin:2px 0}
+.sign{text-align:right}
+.sign img{max-width:160px;max-height:80px;display:block;margin:0 0 6px auto}
+.stamp{position:absolute;top:235px;right:48px;transform:rotate(-12deg);border:3px solid #1d8a4a;color:#1d8a4a;border-radius:8px;padding:6px 12px;font-weight:800;letter-spacing:.08em;opacity:.85;text-align:center;font-size:13px}
+.foot{margin-top:28px;padding-top:12px;border-top:1px solid #ddd;color:#777;font-size:12px;text-align:center}
+@media (max-width:600px){.sheet{padding:22px 16px}.ttl{text-align:left}.stamp{top:auto;bottom:120px;right:16px}th,td{padding:7px 5px;font-size:12px}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden>
+  <a href="/app/#billing">← Back</a>
+  <button type="button" class="main" id="printBtn">Print / Save as PDF</button>
+  <a id="waBtn" target="_blank" rel="noopener">Share on WhatsApp</a>
+</div>
+<div id="root"></div>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), root = document.getElementById('root');
+  function el(tag, cls, text, kids) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; (kids || []).forEach(function (k) { if (k) e.appendChild(k); }); return e; }
+  function say(text, link) { root.replaceChildren(el('div', 'msg', text, link ? [document.createElement('br'), (function () { var a = el('a', '', 'Log in'); a.href = '/app/'; return a; })()] : [])); }
+  function money(n, cur) { var v = Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (cur && cur !== 'INR' ? cur + ' ' : '₹') + v; }
+  function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(s || ''); }
+  // number to words, Indian system (thousand, lakh, crore)
+  var ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  var TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function two(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+  function three(n) { var h = Math.floor(n / 100), r = n % 100; return (h ? ONES[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? two(r) : ''); }
+  function words(n) {
+    n = Math.floor(n); if (!n) return 'Zero';
+    var parts = [], cr = Math.floor(n / 1e7); n %= 1e7;
+    var lk = Math.floor(n / 1e5); n %= 1e5; var th = Math.floor(n / 1e3); n %= 1e3;
+    if (cr) parts.push(words(cr) + ' Crore'); if (lk) parts.push(two(lk) + ' Lakh'); if (th) parts.push(two(th) + ' Thousand'); if (n) parts.push(three(n));
+    return parts.join(' ');
+  }
+  function inWords(total, cur) {
+    var rupees = Math.floor(total + 1e-9), paise = Math.round((total - rupees) * 100);
+    if (cur && cur !== 'INR') return cur + ' ' + words(rupees) + (paise ? ' and ' + two(paise) + ' Cents' : '') + ' Only';
+    return 'Rupees ' + words(rupees) + (paise ? ' and ' + two(paise) + ' Paise' : '') + ' Only';
+  }
+  var DEMO = { ok: true, invoice: { paymentId: 'PAY261207101500-ab12', date: '2026-12-07 10:15:00', invoiceNo: 'ADCM/2026-27/001', method: 'UPI', companyName: 'Studio Anika', currency: 'INR', amount: 40000, ratePerImage: 8, imagesAdded: 5000, gstType: 'cgst-sgst', taxable: 40000, gstAmount: 7200, total: 47200, clientName: 'Studio Anika', clientAddress: '12 Ring Road, Surat', clientGstin: '', clientState: 'Gujarat', clientCountry: 'India', lines: [{ text: 'Prepaid photo balance — 5000 photos', qty: 5000, rate: 8, amount: 40000 }] },
+    business: { bizName: 'AD Creative Mediaa', bizAddress: 'Surat, Gujarat, India', bizState: 'Gujarat', bizGstin: '', bizEmail: 'deepak@picgrades.com', bizPhone: '', bankName: '', bankAccountName: '', bankAccount: '', bankIfsc: '', bankUpi: '' }, signatureUrl: '' };
+
+  function paint(r) {
+    var inv = r.invoice || {}, b = r.business || {}, cur = inv.currency || 'INR';
+    var gst = inv.gstType === 'cgst-sgst' || inv.gstType === 'igst';
+    var title = gst ? 'TAX INVOICE' : inv.invoiceNo ? 'INVOICE' : 'PAYMENT RECEIPT';
+    var no = inv.invoiceNo || inv.paymentId || '';
+    var taxable = Number(inv.taxable || inv.amount || 0), gstAmt = Number(inv.gstAmount || 0), total = Number(inv.total || (taxable + gstAmt));
+    document.title = title + ' ' + no + ' — ' + (b.bizName || 'AD Creative Mediaa');
+    var line = function (label, v) { return v ? el('p', '', label + v) : null; };
+    var top = el('div', 'top', null, [
+      el('div', 'biz', null, [el('h1', '', b.bizName || 'AD Creative Mediaa'), line('', b.bizAddress), line('GSTIN: ', b.bizGstin), line('', [b.bizEmail, b.bizPhone].filter(Boolean).join(' · '))]),
+      el('div', 'ttl', null, [el('h2', '', title), el('p', '', 'No. ' + no), el('p', '', 'Date: ' + dmy(inv.date))])]);
+    var to = el('div', 'to', null, [el('div', '', null, [el('p', 'lab', 'Bill to'), el('p', '', inv.clientName || inv.companyName || ''), line('', inv.clientAddress), line('GSTIN: ', inv.clientGstin),
+      line('', [inv.clientState, inv.clientCountry].filter(Boolean).join(', '))])]);
+    var tb = el('tbody');
+    (inv.lines || []).forEach(function (l, i) {
+      tb.appendChild(el('tr', '', null, [el('td', '', String(i + 1)), el('td', '', l.text || ''), el('td', 'n', String(l.qty == null ? '' : Number(l.qty).toLocaleString('en-IN'))), el('td', 'n', money(l.rate, cur)), el('td', 'n', money(l.amount, cur))]));
+    });
+    var table = el('table', '', null, [el('thead', '', null, [el('tr', '', null, [el('th', '', '#'), el('th', '', 'Description'), el('th', 'n', 'Qty'), el('th', 'n', 'Rate'), el('th', 'n', 'Amount')])]), tb]);
+    var row = function (k, v, cls) { return el('div', cls || '', null, [el('span', '', k), el('span', '', v)]); };
+    var sum = el('div', 'sum', null, [row('Taxable value', money(taxable, cur)),
+      inv.gstType === 'cgst-sgst' ? row('CGST 9%', money(gstAmt / 2, cur)) : null, inv.gstType === 'cgst-sgst' ? row('SGST 9%', money(gstAmt / 2, cur)) : null,
+      inv.gstType === 'igst' ? row('IGST 18%', money(gstAmt, cur)) : null, row('Total', money(total, cur), 'tot')]);
+    var bankRows = [['Bank', b.bankName], ['Account name', b.bankAccountName], ['Account no.', b.bankAccount], ['IFSC', b.bankIfsc], ['UPI', b.bankUpi]].filter(function (x) { return x[1]; });
+    var bank = bankRows.length ? el('div', 'bank', null, [el('p', 'lab', 'Bank details')].concat(bankRows.map(function (x) { return el('p', '', x[0] + ': ' + x[1]); }))) : el('div');
+    var sig = el('div', 'sign');
+    if (r.signatureUrl) { var img = document.createElement('img'); img.src = r.signatureUrl; img.alt = 'Signature'; sig.appendChild(img); }
+    sig.appendChild(el('p', '', 'For ' + (b.bizName || 'AD Creative Mediaa'))); sig.appendChild(el('p', 'lab', 'Authorised signatory'));
+    var stamp = el('div', 'stamp', 'PAID · ' + (inv.method || '') + ' · ' + dmy(inv.date));
+    var sheet = el('div', 'sheet', null, [top, to, table, sum, el('p', 'words', 'Amount in words: ' + inWords(total, cur)), el('div', 'low', null, [bank, sig]),
+      el('div', 'foot', null, [el('p', '', 'This is a computer-generated ' + (inv.invoiceNo ? 'invoice' : 'receipt') + '.'), el('p', '', 'PicGrades is a brand of ' + (b.bizName || 'AD Creative Mediaa') + '.')]), stamp]);
+    root.replaceChildren(sheet);
+    document.getElementById('bar').hidden = false;
+    document.getElementById('printBtn').onclick = function () { window.print(); };
+    document.getElementById('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent('Bill ' + no + ' from ' + (b.bizName || 'AD Creative Mediaa') + ': ' + money(total, cur) + ' — ' + location.href);
+  }
+
+  if (q.has('demo')) return paint(DEMO);
+  var id = q.get('id'), token = '';
+  try { token = localStorage.getItem('pg_token') || ''; } catch (e) {}
+  if (!id) return say('No bill was chosen.');
+  if (!token) return say('Please log in again.', true);
+  var api = (window.PG_CONFIG && PG_CONFIG.apiUrl) || '';
+  say('Opening your bill…');
+  fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'invoiceGet', token: token, paymentId: id }) })
+    .then(function (x) { return x.json(); })
+    .then(function (r) { if (r.code === 'AUTH') return say('Please log in again.', true); if (!r.ok) return say('We couldn’t open this bill: ' + (r.error || 'unknown error')); paint(r); })
+    .catch(function () { say('We couldn’t open this bill. Check your internet and try again.'); });
+})();
+</script>
+</body>
+</html>
