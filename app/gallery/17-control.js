@@ -814,6 +814,7 @@
           setTimeout(() => { if (PGTemplateEditor.open(qid) === false) return; PGTemplateEditor.tab(k === 'videos' ? 'more' : k); if (k === 'videos') PGTemplateEditor.videos(); }, 230); }));   // step 141: Videos = the video links (More › Your videos)
         wrap.appendChild(qs);
       }
+      if ((ROLE === 'couple' || ROLE === 'photographer' || ROLE === 'picgrades') && !GALLERY.isStudio && window.PGNextStep) wrap.appendChild(PGNextStep.card({ goTo: k => goTo(k), close }));   // step 161: the couple's next step
       if (ROLE !== 'demo' && !GALLERY.isStudio) wrap.appendChild(publishStrip());
       if (window.PGPlan && PGPlan.line()) wrap.appendChild(PGPlan.line());   // step 65d: free trial / free basic gallery
       const list = h('nav', 'pgcp-tabs pgcp-list'); list.setAttribute('aria-label', 'Sections');
