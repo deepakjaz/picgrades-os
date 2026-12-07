@@ -50,12 +50,18 @@ const srv = http.createServer((req, res) => {
     await cp.evaluate(() => switchViewFromNav('hub')); await cp.evaluate(() => switchViewFromNav('moments')); await cp.waitForTimeout(400);
     ok(!(await cp.$('.pgx-mtip')), 'the tip shows only once');
     // Choose → the picker opens right in Moments (step 158); remove one there and Done
-    await cp.click('.pgx-mchoose'); await cp.waitForSelector('.pgmc', { timeout: 8000 });
-    ok(/3 of 10/.test(await cp.textContent('.pgmc-t small')) && (await cp.$$('.pgmc-ph.on')).length === 3, 'Choose opens the picker in Moments, with the 3 chosen marked (3 of 10)');
-    ok(await cp.evaluate(w => document.querySelector('.pgmc-ph[data-id="' + w + '"] i').textContent === '1', want[0]), 'the order is shown on each chosen photo');
-    if (process.env.SHOT) await cp.screenshot({ path: '/tmp/m_choose.jpg', type: 'jpeg', quality: 60 });
-    await cp.click('.pgmc-ph[data-id="' + want[0] + '"]'); await cp.click('.pgmc-done');
-    await cp.waitForFunction(() => !document.querySelector('.pgmc') && !(window.PGStoryPicks && PGStoryPicks.saving()), null, { timeout: 8000 }); await cp.waitForTimeout(300);
+    // step 169: Choose shows your current moments first; change one from its own collection, remove one, Save
+    await cp.click('.pgx-mchoose'); await cp.waitForSelector('.pgmp-sheet', { timeout: 8000 });
+    ok(/3 of 10/.test(await cp.textContent('.pgmp-sub')) && (await cp.$$('.pgmp-tile')).length === 3, 'Choose shows the 3 current moments first (3 of 10)');
+    ok(await cp.evaluate(w => document.querySelector('.pgmp-tile img').src.includes(w), want[0]), 'in their order');
+    if (process.env.SHOT) await cp.screenshot({ path: '/tmp/m_list.jpg', type: 'jpeg', quality: 60 });
+    await cp.click('.pgmp-tile:nth-child(3) .pgmp-tile-main'); await cp.waitForSelector('.pgmp-acc', { timeout: 4000 });
+    const acc = await cp.evaluate(() => ({ open: document.querySelectorAll('.pgmp-acc-panel').length, all: document.querySelectorAll('.pgmp-acc').length, now: document.querySelectorAll('.pgmp-pick-cell.is-now').length }));
+    ok(acc.open === 1 && acc.all >= 1 && acc.now === 1, 'changing one opens only its own collection, with that photo marked Now ' + JSON.stringify(acc));
+    if (process.env.SHOT) await cp.screenshot({ path: '/tmp/m_pick.jpg', type: 'jpeg', quality: 60 });
+    await cp.click('.pgmp-back-btn'); await cp.waitForSelector('.pgmp-tile');
+    await cp.click('.pgmp-tile:nth-child(1) .pgmp-remove-btn'); await cp.click('.pgmp-save-btn');
+    await cp.waitForFunction(() => !document.querySelector('.pgmp-sheet') && !(window.PGStoryPicks && PGStoryPicks.saving()), null, { timeout: 8000 }); await cp.waitForTimeout(300);
     ok(story().rm.length === 2 && story().rm[0] === want[1], 'a moment can be removed there, and Done saves');
     await cp.close();
     // ---- a guest (photos only after Find me) still sees the chosen moments ----
