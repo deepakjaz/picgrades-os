@@ -8,8 +8,8 @@ const requests = [];
 const adminEmail = 'adcmediaa@gmail.com';
 const studioEmail = 'user16@example.com';
 const codeOf = email => {
-  const m = mail.slice().reverse().find(x => x.to === email && /code: (\\d{6})/.test(x.subject));
-  return m && /code: (\\d{6})/.exec(m.subject)[1];
+  const m = mail.slice().reverse().find(x => x.to === email && /code: (\d{6})/.test(x.subject));
+  return m && /code: (\d{6})/.exec(m.subject)[1];
 };
 function login(email) {
   call('requestCode', { email });
