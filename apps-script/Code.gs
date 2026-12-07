@@ -1580,7 +1580,7 @@ function nextInvoiceNo_(payments, prefix, fy) {
     var parts = String(row.invoiceNo || '').split('/');
     if (parts.length === 3 && parts[1] === fy && /^\d+$/.test(parts[2])) highest = Math.max(highest, Number(parts[2]));
   });
-  return prefix + '/' + fy + '/' + ('000' + (highest + 1)).slice(-3);
+  return prefix + '/' + fy + '/' + String(highest + 1).padStart(3, '0');
 }
 
 function recordPayment_(p, user) {
