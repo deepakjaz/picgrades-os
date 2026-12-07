@@ -23,6 +23,14 @@
     { id: 'w3', name: 'Deck of Moments' }
   ];
 
+  var TOUR_STEPS = [   // step 168: real buttons in the wedding app
+    { target: '#globalNav [data-nav="hub"]', title: 'Hub', text: 'The first screen your guests see.' },
+    { target: '#pgcFind', title: 'Find me', text: 'Guests take a selfie and see every photo they are in.' },
+    { target: '#globalNav [data-nav="moments"]', title: 'Moments', text: 'Guests add their own photos and wishes.' },
+    { target: '#globalNav [data-nav="gallery"]', title: 'Galleries', text: 'Every photo, event by event.' },
+    { target: '#globalNav [data-nav="studio"]', title: 'Control Panel', text: 'The couple changes colours, words and who can see.' }
+  ];
+
   var TOUR_SLIDES = [
     { key: 'hub', icon: '✦', title: 'Hub', text: 'The first screen your guests see.' },
     { key: 'find-me', icon: '◎', title: 'Find me', text: 'Guests take a selfie and see every photo they are in.' },
@@ -297,6 +305,8 @@
 
     // Step 2 state
     var previewTemplateId = null;
+    var previewDevice = 'phone';   // step 168: Phone / Laptop frame
+    var tourHandle = null;
     var savingTemplateId = null;
 
     // Step 3 state
@@ -409,6 +419,7 @@
       if (closed) return;
       closed = true;
       stopPrepPolling();
+      if (tourHandle) { tourHandle.stop(); tourHandle = null; }
       document.removeEventListener('keydown', onKeyDown);
       if (overlay.parentNode) {
         overlay.parentNode.removeChild(overlay);
@@ -443,6 +454,7 @@
       }
       errorMessage = '';
       previewTemplateId = null;
+      if (tourHandle) { tourHandle.stop(); tourHandle = null; }
       stepIndex = nextIdx;
       syncPrepPolling();
       if (STEP_KEYS[stepIndex] === 'photos') {
@@ -756,12 +768,9 @@
         previewTop.appendChild(previewActions);
         previewBox.appendChild(previewTop);
 
-        if (w.coupleLink) {
-          var iframe = document.createElement('iframe');
-          iframe.className = 'pgsu-iframe';
-          iframe.setAttribute('src', appendPreviewUrl(w.coupleLink, previewTemplateId));
-          iframe.setAttribute('title', (tplObj ? tplObj.name : 'Template') + ' preview');
-          previewBox.appendChild(iframe);
+        if (w.coupleLink && window.PGDevice) {
+          // step 168: the app runs at a real phone or laptop size inside a device frame
+          previewBox.appendChild(PGDevice.frame(appendPreviewUrl(w.coupleLink, previewTemplateId), { device: previewDevice, onDeviceChange: function (d) { previewDevice = d; } }));
         } else {
           previewBox.appendChild(el('p', 'pgsu-lead', 'Preview link is not available for this wedding yet.'));
         }
@@ -883,36 +892,21 @@
 
     function renderTourStep() {
       body.appendChild(el('h2', 'pgsu-h2', 'A quick tour'));
-
-      var slide = TOUR_SLIDES[tourIndex] || TOUR_SLIDES[0];
-      var cardEl = el('div', 'pgsu-tour-card');
-      cardEl.appendChild(el('div', 'pgsu-tour-icon', slide.icon));
-      cardEl.appendChild(el('h3', 'pgsu-tour-title', slide.title));
-      cardEl.appendChild(el('p', 'pgsu-lead', slide.text));
-
-      var controls = el('div', 'pgsu-row');
-      var isLast = tourIndex >= TOUR_SLIDES.length - 1;
-      var nextSlideBtn = button(isLast ? 'Finish tour' : 'Next', 'pgsu-btn pgsu-btn-gold', function () {
-        if (!isLast) {
-          tourIndex++;
-          errorMessage = '';
-          render();
-        } else {
-          completeTourAndAdvance();
-        }
+      if (savingTour) { body.appendChild(el('p', 'pgsu-lead', 'Saving…')); return; }
+      if (!w.coupleLink || !window.PGDevice || !window.PGTour) {
+        body.appendChild(el('p', 'pgsu-lead', 'The tour opens once the wedding app is ready.'));
+        return;
+      }
+      // step 168: the real app in a phone, dimmed, with one real button lit up at a time
+      body.appendChild(el('p', 'pgsu-lead', 'Your wedding app, as guests see it. Follow the lit-up buttons.'));
+      var sep = w.coupleLink.indexOf('?') !== -1 ? '&' : '?';
+      var dev = PGDevice.frame(w.coupleLink + sep + 'pgpreview=1', { device: previewDevice, onDeviceChange: function (d) { previewDevice = d; } });
+      body.appendChild(dev);
+      if (tourHandle) tourHandle.stop();
+      tourHandle = PGTour.start(dev, TOUR_STEPS, {
+        onDone: function () { tourHandle = null; completeTourAndAdvance(); },
+        onSkip: function () { tourHandle = null; completeTourAndAdvance(); }
       });
-      nextSlideBtn.disabled = savingTour || busy;
-
-      var skipTourBtn = button('Skip tour', 'pgsu-btn', function () {
-        completeTourAndAdvance();
-      });
-      skipTourBtn.disabled = savingTour || busy;
-
-      controls.appendChild(nextSlideBtn);
-      controls.appendChild(skipTourBtn);
-      cardEl.appendChild(controls);
-
-      body.appendChild(cardEl);
     }
 
     function renderPublishStep() {
