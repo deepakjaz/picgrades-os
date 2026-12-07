@@ -279,7 +279,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
 
           </section>
           <section id="page-billing" class="dash-page hidden">
-            <p class="muted" style="margin:0 0 18px">Bills, receipts and invoices will be here soon.</p>
+            <div class="card"><h2 style="font-size:18px;margin:0 0 10px">Your bills</h2><div id="billsList"></div></div>
             <div class="card"><h2 style="font-size:18px;margin:0 0 10px">Amount due</h2><div id="dueLinesBilling" class="due-copy"></div></div>
           </section>
           <section id="page-profile" class="dash-page hidden">
@@ -834,7 +834,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
     var unpaid = Number(o.unpaidAmount || o.amountDue || o.balanceDue || 0) > 0 ||
       o.paid === false || /^(unpaid|pending)$/i.test(String(o.paymentStatus || o.paymentState || ''));
     var placed = new Date(String(o.placedAt || '').replace(' ', 'T'));
-    return unpaid && !isNaN(placed.getTime()) && Date.now() - placed.getTime() > 30 * 86400000;
+    return o.overdue === true;   // step 167: the backend decides (delivered, unpaid, no prepaid balance, over 30 days)
   }
   function renderProfile() {
     var d = state.data || {}, u = d.user || {}, c = d.company || {};
@@ -858,6 +858,33 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       show('profileSaved',true);
     }).catch(function (x) { err('profileErr',x.message); }).then(function () { btn.disabled = false; });
   });
+
+  function renderBills(payments, currency) {
+    var rows = (payments || []).slice(0, 50);
+    if (!rows.length) {
+      $('billsList').replaceChildren(el('p', { class: 'muted', text: 'No bills yet. When you pay, your receipt or invoice shows here.' }));
+      return;
+    }
+    $('billsList').replaceChildren.apply($('billsList'), rows.map(function (p) {
+      var amount = p.total != null && p.total !== '' ? p.total : p.amount;
+      var paymentId = String(p.paymentId || ''), invoiceNo = p.invoiceNo || 'Receipt';
+      var left = el('div', { style: 'min-width:0;flex:1 1 180px' }, [
+        el('strong', { text: invoiceNo }),
+        el('small', { text: dmy(p.date).replace(/\//g, '-') + ' · ' + (p.method || '—') })
+      ]);
+      var right = el('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end' }, [
+        el('strong', { text: money(amount, p.currency || currency) }),
+        el('span', { class: 'pill p-done', style: 'font-size:10px;padding:3px 7px', text: 'PAID' })
+      ]);
+      if (paymentId) {
+        var invoiceUrl = '/app/invoice.html?id=' + encodeURIComponent(paymentId);
+        right.appendChild(el('a', { href: invoiceUrl, target: '_blank', rel: 'noopener', class: 'mini', style: 'text-decoration:none', text: 'Open' }));
+        var message = 'Bill ' + (p.invoiceNo || paymentId) + ': ' + money(amount, p.currency || currency) + ' — ' + location.origin + '/app/invoice.html?id=' + paymentId;
+        right.appendChild(el('a', { href: 'https://wa.me/?text=' + encodeURIComponent(message), target: '_blank', rel: 'noopener', class: 'mini', style: 'text-decoration:none', text: 'WhatsApp' }));
+      }
+      return el('div', { class: 'latest-row', style: 'margin-bottom:8px' }, [left, right]);
+    }));
+  }
 
   function renderDash() {
     var d = state.data, c = d.company || null, user = d.user || {};
@@ -887,11 +914,12 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       ];
       $('dueLines').replaceChildren.apply($('dueLines'), dueNodes);
       $('dueLinesBilling').replaceChildren.apply($('dueLinesBilling'), dueNodes.map(function (n) { return n.cloneNode(true); }));
+      renderBills(d.payments || [], c.currency);
       var tiles = [['Bought quota', num(c.totalQuota)], ['Used', num(c.usedQuota)], ['Balance', (b < 0 ? '−' : '') + num(Math.abs(b))], ['Images culled', num(c.totalImagesCulled)], ['Bonus credits', c.creditsEnabled ? num(c.credits) : 'Off']];
       $('tiles').replaceChildren.apply($('tiles'), tiles.map(function (t) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', text: t[0], style: 'font-size:13px' }), el('p', { class: 'v', text: t[1] })]); }));
     } else {
       $('bal').textContent = '—'; $('due').textContent = money(0, 'INR');
-      $('dueLines').replaceChildren(); $('dueLinesBilling').replaceChildren(); $('tiles').replaceChildren();
+      $('dueLines').replaceChildren(); $('dueLinesBilling').replaceChildren(); $('billsList').replaceChildren(); $('tiles').replaceChildren();
     }
     var orders = ((d.orders || [])).slice().sort(function (a,b) { return String(b.placedAt || '').localeCompare(String(a.placedAt || '')); });
     function orderCards(items) {
