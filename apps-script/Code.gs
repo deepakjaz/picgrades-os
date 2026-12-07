@@ -2987,6 +2987,7 @@ function storyPicks_(p) {
   allPhotoIds_(m).forEach(function (x) { all[x] = true; });
   (m.events || []).forEach(function (e) { evs[e.name] = {}; e.photos.forEach(function (ph) { evs[e.name][ph.id] = true; }); });
   var want = picksOf_(p.picks), hl = {};
+  if (p.only === 'wh') { var keep = picksOf_(g.storyPicks); keep.wh = want.wh; want = keep; }   // step 162: the setup walkthrough saves only the 15 photos, keeping the other picks
   Object.keys(want.hl).forEach(function (k) { if (evs[k]) { var ids = want.hl[k].filter(function (x) { return evs[k][x]; }); if (ids.length) hl[k] = ids; } });
   var out = { cover: want.cover.filter(function (x) { return all[x]; }), bride: all[want.bride] ? want.bride : '', groom: all[want.groom] ? want.groom : '', hl: hl, wh: want.wh.filter(function (x) { return all[x]; }), rm: want.rm.filter(function (x) { return all[x]; }), welcome: all[want.welcome] ? want.welcome : '' };
   ensureTab_('Galleries', GALLERY_COLUMNS);

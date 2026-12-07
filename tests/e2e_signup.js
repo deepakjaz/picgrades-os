@@ -52,6 +52,9 @@ const srv = http.createServer((req, res) => {
   check(JSON.parse(row[DB.Galleries[0].indexOf('features')]).reel === 'off', 'Reel Edits saved as off');
 
   // 3. the dashboard
+  // step 162: the setup walkthrough opens after a new wedding; it closes with Esc
+  await pg.waitForSelector('.pgsu-overlay', { timeout: 8000 }); check(/Your 15 best photos/.test(await pg.locator('.pgsu-overlay').innerText()), 'the setup walkthrough opens on the 15 photos step');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
   await pg.click('#wDone button.ghost'); await pg.waitForTimeout(800);
   await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-go="weddings"]')].find(x => x.offsetParent); if (b) b.click(); else location.hash = '#weddings'; }); await pg.waitForTimeout(250);   // step 160: weddings have their own page
   const dash = await pg.evaluate(() => ({ wed: document.getElementById('weddings').innerText, bal: !document.getElementById('dashBody').classList.contains('hidden'), order: [...document.querySelectorAll('[data-go="order"]')].some(b => !b.classList.contains('hidden')), eyebrow: document.getElementById('dashEyebrow').textContent }));
