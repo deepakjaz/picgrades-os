@@ -1618,7 +1618,7 @@ function recordPayment_(p, user) {
     if (gst) gstType = clientState.toLowerCase() === String(s.bizState || '').trim().toLowerCase() && clientState ? 'cgst-sgst' : 'igst';
     var invoiceNo = '';
     if (invoice) {
-      var prefix = billingText_(s.invoicePrefix || 'ADCM', 24).replace(/\\//g, '') || 'ADCM';
+      var prefix = billingText_(s.invoicePrefix || 'ADCM', 24).replace(/[\/\\]/g, '') || 'ADCM';
       invoiceNo = nextInvoiceNo_(readTable_('Payments'), prefix, billingFinancialYear_(date));
     }
     var now = fmt_(new Date());
@@ -1670,10 +1670,10 @@ function invoiceGet_(p, user) {
     var order = readTable_('Orders').filter(function (x) { return String(x.orderId) === String(payment.orderId); })[0];
     if (!order || String(order.companyName || '').trim().toLowerCase() !== String(payment.companyName || '').trim().toLowerCase()) return { ok: false, error: 'Order not found for this bill.' };
     var qty = Number(order.numberOfImages || 0), lineRate = Number(order.perImageRate || payment.ratePerImage || 0);
-    lines.push({ text: billingText_(order.catalogName, 160) + ' — ' + qty + ' photos', qty: qty, rate: lineRate, amount: round2_(qty * lineRate) });
+    lines.push({ text: billingText_(order.catalogName, 160) + ' — ' + qty + ' photos', qty: qty, rate: lineRate, amount: round2_(Number(payment.taxable || payment.amount || 0)) });   // the bill's line always equals the amount billed
   } else {
     var prepaidQty = Number(payment.imagesAdded || 0), prepaidRate = Number(payment.ratePerImage || 0);
-    lines.push({ text: 'Prepaid photo balance — ' + prepaidQty + ' photos', qty: prepaidQty, rate: prepaidRate, amount: round2_(prepaidQty * prepaidRate) });
+    lines.push({ text: 'Prepaid photo balance — ' + prepaidQty + ' photos', qty: prepaidQty, rate: prepaidRate, amount: round2_(Number(payment.taxable || payment.amount || 0)) });
   }
   var keys = ['bizName', 'bizAddress', 'bizState', 'bizGstin', 'bizEmail', 'bizPhone', 'bankName', 'bankAccountName', 'bankAccount', 'bankIfsc', 'bankUpi'];
   var settings = getSettings_(), business = {};
