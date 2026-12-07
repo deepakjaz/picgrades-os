@@ -304,7 +304,7 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
     fill('sCredits', d.credits.length ? d.credits.map(function (x) { return el('tr', {}, [td(x.date), td(x.type), td(num(x.points), 'n'), td(x.title)]); }) : [el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: 'No credit history.' })])]);
     $('pRate').value = c.perImageRate; $('pAmt').value = ''; $('pNote').value = ''; $('pUpdateRate').checked = false;
     var orderOptions = [el('option', { value: '', text: 'Prepaid balance (adds images)' })];
-    (d.orders || []).filter(function (o) { return o.paid !== true && !/^cancelled$/i.test(String(o.status || '').trim()); }).forEach(function (o) {
+    (d.orders || []).filter(function (o) { return o.paid !== true && !/cancel/i.test(String(o.status || '')); }).forEach(function (o) {
       orderOptions.push(el('option', { value: o.orderId, text: dmy(o.placedAt).replace(/\//g, '-') + ' · ' + o.catalogName + ' · ' + num(o.numberOfImages) + ' photos' }));
     });
     $('pOrder').replaceChildren.apply($('pOrder'), orderOptions);
