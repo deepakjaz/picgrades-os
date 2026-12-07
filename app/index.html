@@ -831,9 +831,6 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   function pillClass(st) { st = (st || '').toLowerCase(); return st.indexOf('completed') > -1 ? 'p-done' : st.indexOf('hold') > -1 ? 'p-hold' : st.indexOf('editing') > -1 ? 'p-edit' : 'p-rev'; }
 
   function orderIsOverdue(o) {
-    var unpaid = Number(o.unpaidAmount || o.amountDue || o.balanceDue || 0) > 0 ||
-      o.paid === false || /^(unpaid|pending)$/i.test(String(o.paymentStatus || o.paymentState || ''));
-    var placed = new Date(String(o.placedAt || '').replace(' ', 'T'));
     return o.overdue === true;   // step 167: the backend decides (delivered, unpaid, no prepaid balance, over 30 days)
   }
   function renderProfile() {
