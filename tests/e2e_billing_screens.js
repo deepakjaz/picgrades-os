@@ -15,6 +15,7 @@ function login(email) {
   call('requestCode', { email });
   return call('verifyCode', { email, code: codeOf(email) }).token;
 }
+DB.Settings.push(['bizGstin', '24TESTGSTIN', 'step 171: GST needs a GSTIN']);
 const adminToken = login(adminEmail);
 const studioToken = login(studioEmail);
 

@@ -47,7 +47,7 @@ global.Utilities = {
     const t = { yyyy: x.getUTCFullYear(), yy: String(x.getUTCFullYear()).slice(2), MMM: M[x.getUTCMonth()], MM: pad(x.getUTCMonth() + 1), dd: pad(x.getUTCDate()), HH: pad(x.getUTCHours()), mm: pad(x.getUTCMinutes()), ss: pad(x.getUTCSeconds()) };
     return (f || 'yyyy-MM-dd HH:mm:ss').replace(/yyyy|yy|MMM|MM|dd|HH|mm|ss/g, k => t[k]); },
   parseDate: (s) => new Date(s.replace(' ', 'T') + '+05:30'),
-  base64Encode: (b) => Buffer.from(b).toString('base64'),
+  base64Encode: (b) => Buffer.from(b).toString('base64'), base64EncodeWebSafe: (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'), Charset: { UTF_8: 'utf8' },
   base64Decode: (s) => Array.from(Buffer.from(s, 'base64')),
   newBlob: (bytes, mime, name) => ({ bytes, mime, name })
 };
@@ -89,11 +89,12 @@ global.__lockState = () => scriptLockHeld;
 global.__queueAfterLockRelease = fn => afterLockRelease.push(fn);
 global.__setLockHeld = value => { scriptLockHeld = !!value; };
 global.MailApp = { sendEmail: m => mail.push(m) };
+global.Gmail = { Users: { Messages: { send: (msg, who) => { if (global.__gmailFail) throw new Error(global.__gmailFail); const raw = Buffer.from(msg.raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'); mail.push({ viaGmail: true, raw, to: (/^To: (.*)$/m.exec(raw) || [])[1], from: (/^From: .*<(.*)>$/m.exec(raw) || [])[1], subject: Buffer.from(((/^Subject: =\?UTF-8\?B\?(.*)\?=$/m.exec(raw) || [])[1] || ''), 'base64').toString('utf8') }); } } } };   // step 172
 global.ScriptApp = { __t: [], getProjectTriggers() { return this.__t; }, deleteTrigger(t) { this.__t = this.__t.filter(x => x !== t); },
   getOAuthToken: () => 'mock-oauth-token', newTrigger(fn) { const self = this, t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, everyMinutes: () => b, atHour: () => b, create: () => { self.__t.push(t); return t; } }; return b; } };
 global.Logger = { log: () => {} };
 global.console = console;
-eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;global.__install=install_;global.__health=health_;global.__doGet=doGet;global.__siteSlug=siteSlug_;global.__prepServerRun=prepServerRun_;global.__prepLoadServerStates=prepLoadServerStates_;global.__prepSaveServerStates=prepSaveServerStates_;global.__prepSaveWebCopyBytes=prepSaveWebCopyBytes_;global.__webMapLoadFresh=webMapLoadFresh_;global.__findGallery=findGallery_;global.__prepStateRaw=()=>props[PREP_SERVER_STATE_PROP]||\"\";');
+eval(fs.readFileSync(__dirname + '/../apps-script/Code.gs', 'utf8') + '\n;global.__route=route_;global.__nightly=nightlyCleanup;global.__setupNightly=setupNightly;global.__makeTimeGroups=makeTimeGroups_;global.__scanWeddingFolder=scanWeddingFolder_;global.__install=install_;global.__health=health_;global.__doGet=doGet;global.__siteSlug=siteSlug_;global.__prepServerRun=prepServerRun_;global.__prepLoadServerStates=prepLoadServerStates_;global.__prepSaveServerStates=prepSaveServerStates_;global.__prepSaveWebCopyBytes=prepSaveWebCopyBytes_;global.__webMapLoadFresh=webMapLoadFresh_;global.__findGallery=findGallery_;global.__sendEmail=sendEmail_;global.__prepStateRaw=()=>props[PREP_SERVER_STATE_PROP]||\"\";');
 global.__clock = 0; const RealDate = Date;
 global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + global.__clock); } static now() { return RealDate.now() + global.__clock; } };
 module.exports = { DRIVE, advance: h => { global.__clock += h * 3600000; }, call: (action, p) => {
