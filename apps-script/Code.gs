@@ -3519,18 +3519,54 @@ function orderEmails_(o, c, before, after, s) {
 
 function sendEmail_(to, subject, title, lines, kind, relatedId) {
   var s = getSettings_();
+  var replyTo = String(s.emailReplyTo || '').trim();   // step 172: e.g. support@picgrades.com; empty = no reply address
   var html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#141413">' +
     '<h2 style="font-weight:normal;font-family:Georgia,serif">' + title + '</h2>' +
     lines.map(function (l) { return '<p style="margin:6px 0">' + l + '</p>'; }).join('') +
-    '<p style="color:#777;font-size:12px;margin-top:24px">PicGrades · automated email, please do not reply.</p></div>';
-  var result = 'sent';
-  try {
-    MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, name: s.emailFromName || 'PicGrades Alerts' });
-  } catch (err) {
-    result = 'error: ' + (err && err.message || err);
+    '<p style="color:#777;font-size:12px;margin-top:24px">' + (replyTo ? 'PicGrades · questions? Just reply to this email.' : 'PicGrades · automated email, please do not reply.') + '</p></div>';
+  var result = 'sent', alias = emailAliasFor_(kind, s);
+  if (alias) {   // step 172: receipts from accounts@, order mails from orders@; any problem → the normal Gmail sender below
+    try { sendFromAlias_(alias, to, subject, html, replyTo); }
+    catch (err) { alias = null; result = 'sent (alias failed: ' + String(err && err.message || err).slice(0, 80) + ')'; }
   }
-  appendRow_('EmailLog', { sentAt: fmt_(new Date()), to: to, subject: subject, kind: kind, relatedId: relatedId, result: result });
-  return result;   // step 119b: 'sent' or 'error: …'
+  if (!alias) {
+    try {
+      var opts = { to: to, subject: subject, htmlBody: html, name: s.emailFromName || 'PicGrades Alerts' };
+      if (replyTo) opts.replyTo = replyTo;
+      MailApp.sendEmail(opts);
+    } catch (err) {
+      result = 'error: ' + (err && err.message || err);
+    }
+  }
+  appendRow_('EmailLog', { sentAt: fmt_(new Date()), to: to, subject: subject, kind: kind, relatedId: relatedId, result: alias ? 'sent (' + alias.from + ')' : result });
+  return /^sent/.test(result) ? 'sent' : result;   // step 119b: 'sent' or 'error: …'
+}
+
+// Step 172: which emails may go out from a picgrades.com address. Login codes and everything else never do,
+// so nothing important depends on the picgrades.com account. Settings: emailFromAlias = on (empty/off = all from this Gmail),
+// emailAccounts / emailOrders to change the addresses. Each must be a verified "Send mail as" address in this Gmail.
+var EMAIL_ALIASES_ = [
+  { test: /^(payment|receipt|invoice)/, key: 'emailAccounts', from: 'accounts@picgrades.com', name: 'PicGrades Accounts' },
+  { test: /^order/, key: 'emailOrders', from: 'orders@picgrades.com', name: 'PicGrades Orders' }
+];
+function emailAliasFor_(kind, s) {
+  if (!/^(on|yes|true|1)$/i.test(String(s.emailFromAlias || '').trim())) return null;
+  for (var i = 0; i < EMAIL_ALIASES_.length; i++) {
+    var a = EMAIL_ALIASES_[i];
+    if (a.test.test(String(kind || ''))) {
+      var from = String(s[a.key] || a.from).trim();
+      return /^[^@\s]+@[^@\s]+$/.test(from) ? { from: from, name: a.name } : null;
+    }
+  }
+  return null;
+}
+function mimeWord_(t) { return '=?UTF-8?B?' + Utilities.base64Encode(String(t), Utilities.Charset.UTF_8) + '?='; }
+function sendFromAlias_(alias, to, subject, html, replyTo) {
+  var head = ['From: ' + mimeWord_(alias.name) + ' <' + alias.from + '>', 'To: ' + to, 'Subject: ' + mimeWord_(subject),
+    'MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64'];
+  if (replyTo) head.push('Reply-To: ' + replyTo);
+  var body = Utilities.base64Encode(html, Utilities.Charset.UTF_8).replace(/(.{76})/g, '$1\r\n');
+  Gmail.Users.Messages.send({ raw: Utilities.base64EncodeWebSafe(head.join('\r\n') + '\r\n\r\n' + body, Utilities.Charset.UTF_8) }, 'me');
 }
 
 function esc_(v) {
