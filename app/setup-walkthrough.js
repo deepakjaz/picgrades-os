@@ -91,6 +91,7 @@
       '.pgsu-link-text{font-size:13px;color:#f3f1ec;word-break:break-all;background:#0f0f12;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;}',
       '.pgsu-link{color:#E9B44C;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;}',
       '.pgsu-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.09);background:#18181c;color:#f3f1ec;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;}',
+      '.pgsu-panel.pgsu-panel-wide{max-width:1240px;}',
       '.pgsu-btn-gold{background:#E9B44C;color:#0f0f12;border-color:#E9B44C;}',
       '.pgsu-btn-ghost{background:transparent;}',
       '.pgsu-btn:disabled{opacity:.5;cursor:not-allowed;}',
@@ -179,11 +180,24 @@
     return 0;
   }
 
-  function appendPreviewUrl(baseUrl, templateId) {
+  function appendPreviewUrl(baseUrl, templateId, look) {
     var url = String(baseUrl || '');
     var sep = url.indexOf('?') !== -1 ? '&' : '?';
-    return url + sep + 'pgpreview=1&layout=tpl-nt-' + encodeURIComponent(templateId);
+    var lk = look || {};
+    return url + sep + 'pgpreview=1&layout=tpl-nt-' + encodeURIComponent(templateId) +
+      (lk.dark ? '&ntdark=1' : '&ntdark=0') + (lk.accent ? '&ntacc=' + encodeURIComponent(lk.accent) : '') + '#hub';   // step 173: Light/Dark + colour in the preview only
   }
+
+  // step 173: the colour choices in the template studio (the template's own colour first)
+  var ACCENTS = [
+    { name: 'Original', value: '' },
+    { name: 'Gold', value: '#C9A35E' },
+    { name: 'Rose', value: '#C86D70' },
+    { name: 'Maroon', value: '#8E3538' },
+    { name: 'Sage', value: '#7FA38B' },
+    { name: 'Teal', value: '#4F8A8B' },
+    { name: 'Royal blue', value: '#3F5C99' }
+  ];
 
   function checklist(wedding, opts) {
     injectStyles();
@@ -308,6 +322,9 @@
     var previewDevice = 'phone';   // step 168: Phone / Laptop frame
     var tourHandle = null;
     var savingTemplateId = null;
+    var studio = null, studioBox = null;   // step 173: the template studio stays mounted while on this step (no reloads)
+    var savedLook = /^tpl-nt-/.test(String(w.layout || '')) ? { id: String(w.layout).slice(7), accent: '' } : null;
+    function stopStudio() { if (studio) { try { studio.destroy(); } catch (e) {} } studio = null; studioBox = null; }
 
     // Step 3 state
     var prepData = { total: typeof w.photoCount === 'number' ? w.photoCount : 0, done: 0, server: { running: false } };
@@ -420,6 +437,7 @@
       closed = true;
       stopPrepPolling();
       if (tourHandle) { tourHandle.stop(); tourHandle = null; }
+      stopStudio();
       document.removeEventListener('keydown', onKeyDown);
       if (overlay.parentNode) {
         overlay.parentNode.removeChild(overlay);
@@ -432,6 +450,7 @@
     }
 
     function onKeyDown(e) {
+      if (document.querySelector('.pgts-sheet-backdrop')) return;   // step 173: Esc closes the Look sheet first
       if (e.key === 'Escape' || e.keyCode === 27) {
         e.preventDefault();
         closeWalkthrough();
@@ -733,89 +752,46 @@
       body.appendChild(grid);
     }
 
+    // step 173: save a template with its colour. Original colour = the plain template (as before);
+    // another colour = the couple's version of it, saved the same way the template editor's Apply does.
+    function saveLook(look) {
+      var layoutId = 'tpl-nt-' + look.id;
+      if (typeof o.api !== 'function') {
+        w.layout = look.accent ? 'custom' : layoutId; setup.template = look.id; savedLook = { id: look.id, accent: look.accent || '' }; notifyChange();
+        return Promise.resolve();
+      }
+      var body = { g: g, layout: layoutId, theme: 'nt-' + look.id };
+      if (look.accent) {
+        var custom = { base: layoutId, story: { kind: 'nt-' + look.id, colors: { light: { acc: look.accent }, dark: { acc: look.accent } } }, blocks: [] };
+        body = { g: g, layout: 'custom', custom: JSON.stringify(custom), version: JSON.stringify({ id: layoutId, custom: custom }), theme: 'nt-' + look.id };
+      }
+      return o.api('setLook', body).then(function () {
+        return o.api('weddingSetup', { g: g, setup: { template: look.id } });
+      }).then(function () {
+        w.layout = body.layout; setup.template = look.id; savedLook = { id: look.id, accent: look.accent || '' };
+        notifyChange();
+        if (!closed) renderFooter();
+      });
+    }
+
     function renderTemplateStep() {
       body.appendChild(el('h2', 'pgsu-h2', 'Choose your template'));
-
-      if (previewTemplateId) {
-        var previewBox = el('div', 'pgsu-preview-wrap');
-        var previewTop = el('div', 'pgsu-row');
-        var tplObj = null;
-        for (var t = 0; t < TEMPLATES.length; t++) {
-          if (TEMPLATES[t].id === previewTemplateId) {
-            tplObj = TEMPLATES[t];
-            break;
-          }
-        }
-        previewTop.appendChild(el('span', 'pgsu-card-title', tplObj ? tplObj.name : previewTemplateId));
-
-        var previewActions = el('div', 'pgsu-row');
-        var useBtn = button(
-          w.layout === 'tpl-nt-' + previewTemplateId ? 'In use' : 'Use this template',
-          'pgsu-btn pgsu-btn-gold',
-          function () {
-            selectTemplate(previewTemplateId);
-          }
-        );
-        useBtn.disabled = busy || w.layout === 'tpl-nt-' + previewTemplateId;
-
-        var closePrevBtn = button('Close preview', 'pgsu-btn', function () {
-          previewTemplateId = null;
-          render();
-        });
-
-        previewActions.appendChild(useBtn);
-        previewActions.appendChild(closePrevBtn);
-        previewTop.appendChild(previewActions);
-        previewBox.appendChild(previewTop);
-
-        if (w.coupleLink && window.PGDevice) {
-          // step 168: the app runs at a real phone or laptop size inside a device frame
-          previewBox.appendChild(PGDevice.frame(appendPreviewUrl(w.coupleLink, previewTemplateId), { device: previewDevice, onDeviceChange: function (d) { previewDevice = d; } }));
-        } else {
-          previewBox.appendChild(el('p', 'pgsu-lead', 'Preview link is not available for this wedding yet.'));
-        }
-
-        body.appendChild(previewBox);
+      if (!w.coupleLink || !window.PGTemplateStudio) {
+        body.appendChild(el('p', 'pgsu-lead', 'Preview link is not available for this wedding yet.'));
         return;
       }
-
-      var tplGrid = el('div', 'pgsu-tpl-grid');
-      for (var i = 0; i < TEMPLATES.length; i++) {
-        (function (tpl) {
-          var isInUse = w.layout === 'tpl-nt-' + tpl.id;
-          var cardEl = el('div', 'pgsu-card' + (isInUse ? ' is-active' : ''));
-
-          var info = el('div');
-          info.appendChild(el('div', 'pgsu-card-title', tpl.name));
-          if (isInUse) {
-            info.appendChild(el('span', 'pgsu-tag', 'In use'));
-          }
-          cardEl.appendChild(info);
-
-          var row = el('div', 'pgsu-row');
-          var prevBtn = button('Preview', 'pgsu-btn', function () {
-            previewTemplateId = tpl.id;
-            errorMessage = '';
-            render();
-          });
-          prevBtn.disabled = busy;
-
-          var useBtn = button(
-            isInUse ? 'In use' : 'Use this template',
-            isInUse ? 'pgsu-btn' : 'pgsu-btn pgsu-btn-gold',
-            function () {
-              selectTemplate(tpl.id);
-            }
-          );
-          useBtn.disabled = busy || isInUse || savingTemplateId === tpl.id;
-
-          row.appendChild(prevBtn);
-          row.appendChild(useBtn);
-          cardEl.appendChild(row);
-          tplGrid.appendChild(cardEl);
-        })(TEMPLATES[i]);
-      }
-      body.appendChild(tplGrid);
+      studioBox = el('div', 'pgsu-studio');
+      body.appendChild(studioBox);
+      studio = PGTemplateStudio.mount(studioBox, {
+        templates: TEMPLATES,
+        current: { id: savedLook ? savedLook.id : (setup.template || ''), dark: false, accent: savedLook ? savedLook.accent : '' },
+        accents: function () { return ACCENTS; },
+        previewUrl: function (st) { return appendPreviewUrl(w.coupleLink, st.id, st); },
+        device: previewDevice,
+        onDeviceChange: function (d) { previewDevice = d; },
+        inUse: function (st) { return !!savedLook && savedLook.id === st.id && savedLook.accent === (st.accent || ''); },
+        onUse: saveLook
+      });
     }
 
     function renderReadyStep() {
@@ -1013,6 +989,9 @@
     function render() {
       if (closed) return;
       renderTopBar();
+      if (STEP_KEYS[stepIndex] === 'template' && studio && studioBox && studioBox.parentNode === body) { renderFooter(); return; }   // step 173: keep the live preview (no reload)
+      stopStudio();
+      panel.classList.toggle('pgsu-panel-wide', STEP_KEYS[stepIndex] === 'template');
       body.textContent = '';
 
       var currentKey = STEP_KEYS[stepIndex];

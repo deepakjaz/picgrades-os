@@ -341,6 +341,8 @@
     const box = h('div', 'pgl-story'); box.id = 'pgStory'; view.prepend(box); document.body.classList.add('pg-story-on');
     let asked = false; try { asked = localStorage.getItem('pg_storyq_' + GALLERY_ID) === '1'; } catch (e) {}
     let D = storyData(), T = cur.tune || null;
+    { const pq = new URLSearchParams(location.search), acc = pq.get('ntacc');   // step 173: the setup's template studio tries a colour (preview only)
+      if (pq.has('pgpreview') && /^nt-/.test(kind) && /^#[0-9a-f]{6}$/i.test(acc || '')) T = Object.assign({}, T, { colors: { light: { acc }, dark: { acc } } }); }
     if (T && window.PGTune && (T.photos || T.motion || T.hide || T.names || T.date || T.frame || T.colors || (kind === 'canvas' && (T.texts || T.sections || T.add || T.fonts)))) {   // step 103: the couple's choices from "Try your photos"
       if (kind === 'canvas' && T.doc) T = Object.assign({}, T, { doc: PGTune.overlayCanvas(T.doc, T, document.documentElement.getAttribute('data-tkg-theme') === 'dark') });
       if (kind === 'canvas') D = PGTune.overlayWords(D, T);

@@ -11,6 +11,8 @@
   const PREVIEW = new URLSearchParams(location.search).has('pgpreview');
   if (PREVIEW) {
     document.documentElement.classList.add('pg-previewing');
+    const nd = new URLSearchParams(location.search).get('ntdark');   // step 173: the setup's template studio asks for Light or Dark
+    if (nd === '1' || nd === '0') document.documentElement.setAttribute('data-tkg-theme', nd === '1' ? 'dark' : 'light');
     window.addEventListener('message', e => {
       const m = e.data || {}; if (e.origin !== location.origin || m.pg !== 'preview') return;
       if (m.dark != null) document.documentElement.setAttribute('data-tkg-theme', m.dark ? 'dark' : 'light');
