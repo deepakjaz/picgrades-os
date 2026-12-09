@@ -12,7 +12,7 @@
   <style>
     :root {
       --bg-obsidian: #0b0b0d;
-      --bg-glass: rgba(18, 18, 23, 0.84);
+      --bg-glass: rgba(18, 18, 23, 0.86);
       --border-glass: rgba(255, 255, 255, 0.11);
       --pg-yellow: #facc15;
       --pg-amber: #f59e0b;
@@ -39,7 +39,7 @@
     .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
 
     /* ============================================================
-       DESKTOP & PHONE VIEWPORT SHELL
+       DESKTOP & PHONE PREVIEW SHELL
     ============================================================ */
     #viewport-outer {
       min-height: 100vh;
@@ -79,31 +79,11 @@
       overflow-y: auto;
       overflow-x: clip;
       border-radius: 44px;
-      border: 8px solid #26262e;
+      border: 8px solid #262630;
       box-shadow: 0 36px 96px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(250, 204, 21, 0.25);
       scrollbar-width: none;
     }
     body.phone-mode #phone-scroller::-webkit-scrollbar { display: none; }
-
-    /* Phone Mode Layout Overrides */
-    body.phone-mode .desktop-only { display: none !important; }
-    body.phone-mode .mobile-only { display: flex !important; }
-    body.phone-mode .phone-notch { display: block !important; }
-    body.phone-mode .hero-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
-    body.phone-mode .hero-h1 { font-size: 25px !important; line-height: 1.08 !important; }
-    body.phone-mode .hero-sub { font-size: 12px !important; line-height: 1.45 !important; }
-    body.phone-mode #hero-stage-box { height: 320px !important; }
-    body.phone-mode #hero-runway { height: 280vh !important; }
-    body.phone-mode #hero-sticky { height: 100% !important; align-items: flex-start !important; padding-top: 68px !important; }
-    body.phone-mode .two-col-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
-    body.phone-mode #explode-runway { height: 320vh !important; }
-    body.phone-mode #explode-sticky { height: 100% !important; }
-    body.phone-mode #explode-stage { height: 430px !important; }
-    body.phone-mode .explode-card { width: 156px !important; height: 232px !important; border-radius: 20px !important; }
-    body.phone-mode #templates-runway { height: 240vh !important; }
-    body.phone-mode #templates-sticky { height: 100% !important; padding-top: 66px !important; }
-    body.phone-mode .templates-pair-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
-    body.phone-mode .tpl-phone-shell { width: 170px !important; height: 265px !important; border-radius: 26px !important; border-width: 4px !important; }
 
     .phone-notch {
       display: none;
@@ -116,6 +96,21 @@
       top: 0;
       z-index: 95;
     }
+
+    body.phone-mode .desktop-only { display: none !important; }
+    body.phone-mode .mobile-only { display: flex !important; }
+    body.phone-mode .phone-notch { display: block !important; }
+    body.phone-mode .hero-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    body.phone-mode .hero-h1 { font-size: 25px !important; line-height: 1.08 !important; }
+    body.phone-mode .hero-sub { font-size: 12px !important; line-height: 1.45 !important; }
+    body.phone-mode #hero-stage-box { height: 320px !important; }
+    body.phone-mode #hero-runway { height: 280vh !important; }
+    body.phone-mode #hero-sticky { height: 100% !important; align-items: flex-start !important; padding-top: 68px !important; }
+    body.phone-mode .two-col-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+    body.phone-mode #templates-runway { height: 240vh !important; }
+    body.phone-mode #templates-sticky { height: 100% !important; padding-top: 66px !important; }
+    body.phone-mode .templates-pair-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    body.phone-mode .tpl-phone-shell { width: 170px !important; height: 265px !important; border-radius: 26px !important; border-width: 4px !important; }
 
     /* ============================================================
        AMBIENT STAGE BACKLIGHTS & MARIGOLD EMBERS
@@ -132,7 +127,7 @@
       position: absolute;
       border-radius: 9999px;
       filter: blur(100px);
-      opacity: 0.34;
+      opacity: 0.32;
       will-change: transform;
     }
 
@@ -181,7 +176,7 @@
     }
 
     /* ============================================================
-       ACT 1: PINNED HERO RUNWAY (340vh) — SCATTERED -> PHONE HUB -> SCRUB
+       ACT 1: PINNED HERO RUNWAY (340vh)
     ============================================================ */
     #hero-runway {
       height: 340vh;
@@ -219,7 +214,6 @@
       justify-content: center;
     }
 
-    /* Center Phone Frame where scattered cards converge & hub-scroll plays */
     #hero-phone-device {
       position: relative;
       width: 232px;
@@ -319,109 +313,389 @@
     }
 
     /* ============================================================
-       ACT 3: APPLE-STYLE SCROLL-SCRUBBED 3D EXPLODED-VIEW RUNWAY
+       ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS (250vh EACH)
     ============================================================ */
-    #explode-runway {
-      height: 420vh;
+    .fn-chapter-runway {
+      height: 250vh;
       position: relative;
       z-index: 10;
     }
 
-    #explode-sticky {
+    .fn-chapter-sticky {
       position: sticky;
       top: 0;
       height: 100vh;
       width: 100%;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
+      align-items: center;
       overflow: hidden;
     }
 
-    #explode-stage {
+    /* Chapter Phone Shell (Transform & Opacity Only) */
+    .fn-phone-mockup {
       position: relative;
-      width: 100%;
-      height: 490px;
-      perspective: 1400px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .explode-card {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 248px;
-      height: 380px;
-      border-radius: 28px;
-      background: rgba(18, 18, 24, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(20px);
+      width: 320px;
+      height: 78vh;
+      max-height: 640px;
+      min-height: 410px;
+      border-radius: 44px;
+      border: 7px solid #262630;
+      background: #0d0d11;
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(250, 204, 21, 0.22);
       overflow: hidden;
       will-change: transform, opacity;
-      transform-style: preserve-3d;
-      cursor: pointer;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      flex-shrink: 0;
     }
 
-    .explode-card:hover,
-    .explode-card.is-highlighted {
-      border-color: #facc15;
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.9), 0 0 42px rgba(250, 204, 21, 0.35);
+    .fn-header-block {
+      will-change: transform, opacity;
     }
 
-    #explode-beams {
-      position: absolute;
-      inset: 0;
+    /* Sequential Feature Labels (Active Bright, Others Dim) */
+    .fn-step-item {
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 18, 24, 0.55);
+      opacity: 0.36;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .fn-step-item.is-active {
+      opacity: 1;
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .fn-step-item.is-active .fn-step-dot {
+      background-color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    }
+
+    /* Chapter 3 Horizontal Strip inside Pinned Section */
+    .h-strip-viewport {
       width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(16, 16, 22, 0.72);
     }
 
-    @keyframes eqPulse {
-      0%, 100% { height: 4px; }
-      50% { height: 15px; }
+    .h-strip-track {
+      display: flex;
+      width: 300%;
+      will-change: transform;
     }
-    .eq-bar {
-      width: 2.5px;
-      border-radius: 99px;
-      background: #facc15;
-      animation: eqPulse 0.6s ease-in-out infinite;
-    }
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
-    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
-    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
 
-    /* Find Me Biometric Scan & 3x3 Grid Reveal */
-    @keyframes biometricSweep {
-      0%, 100% { top: 10%; opacity: 0.85; }
-      50% { top: 88%; opacity: 1; }
+    .h-strip-panel {
+      width: 33.3333%;
+      padding: 18px 20px;
+      flex-shrink: 0;
     }
-    .biometric-beam {
+
+    /* Chapter 4 Find Me Code Animation (Selfie + Scan Line + 3x3 Grid) */
+    .findme-scan-line {
       position: absolute;
       left: 6%;
       right: 6%;
+      top: 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, #facc15, #fff, #facc15, transparent);
-      box-shadow: 0 0 16px #facc15;
-      animation: biometricSweep 1.8s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, #facc15, #ffffff, #facc15, transparent);
+      box-shadow: 0 0 14px #facc15;
+      will-change: transform, opacity;
+      pointer-events: none;
     }
 
-    .findme-grid-tile {
+    .findme-tile {
       opacity: 0;
-      transform: scale(0.84);
-      transition: opacity 0.4s var(--spring), transform 0.4s var(--spring);
+      transform: scale(0.86);
+      transition: opacity 0.35s var(--spring), transform 0.35s var(--spring);
+      will-change: transform, opacity;
     }
-    .findme-grid-tile.is-revealed {
+    .findme-tile.is-shown {
       opacity: 1;
       transform: scale(1);
     }
 
     /* ============================================================
-       NEW SECTION (ACT 4): DESIGNED TEMPLATES SCROLL SHOWCASE
+       MOBILE / PHONE MODE OVERRIDES FOR CHAPTERS (max-width: 760px OR body.phone-mode)
+    ============================================================ */
+    @media (max-width: 760px) {
+      .fn-chapter-sticky {
+        align-items: flex-start;
+        padding-top: 66px;
+        padding-bottom: 14px;
+      }
+
+      .fn-chapter-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        height: 100%;
+      }
+
+      .fn-header-block {
+        text-align: center;
+        max-width: 100% !important;
+      }
+
+      .fn-header-block h2 {
+        font-size: 22px !important;
+        line-height: 1.12 !important;
+      }
+
+      .fn-header-block p {
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        margin-top: 2px !important;
+      }
+
+      .fn-labels-col {
+        width: 100%;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 6px !important;
+        justify-content: center;
+      }
+
+      .fn-step-item {
+        padding: 6px 10px !important;
+        border-radius: 999px !important;
+        flex: 1;
+        text-align: center;
+        min-width: 0;
+      }
+
+      .fn-step-item .fn-step-desc {
+        display: none !important;
+      }
+
+      .fn-step-item .fn-step-title {
+        font-size: 10.5px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .fn-phone-mockup {
+        width: 242px !important;
+        height: 75vh !important;
+        max-height: 510px !important;
+        min-height: 320px !important;
+        border-radius: 34px !important;
+        border-width: 5px !important;
+      }
+
+      /* Horizontal Chapter 3 Compact Strip above Phone on Mobile */
+      .h-strip-panel {
+        padding: 8px 12px !important;
+      }
+      .h-strip-panel h3 {
+        font-size: 13px !important;
+      }
+      .h-strip-panel p {
+        display: none !important;
+      }
+    }
+
+    /* Same compact mobile rules when Phone View toggle is active on desktop */
+    body.phone-mode .fn-chapter-sticky {
+      height: 100% !important;
+      align-items: flex-start !important;
+      padding-top: 56px !important;
+      padding-bottom: 12px !important;
+    }
+
+    body.phone-mode .fn-chapter-layout {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      height: 100% !important;
+    }
+
+    body.phone-mode .fn-header-block {
+      text-align: center !important;
+    }
+
+    body.phone-mode .fn-header-block h2 {
+      font-size: 20px !important;
+      line-height: 1.1 !important;
+    }
+
+    body.phone-mode .fn-header-block p {
+      font-size: 11px !important;
+      line-height: 1.3 !important;
+    }
+
+    body.phone-mode .fn-labels-col {
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 5px !important;
+    }
+
+    body.phone-mode .fn-step-item {
+      padding: 5px 8px !important;
+      border-radius: 999px !important;
+      flex: 1 !important;
+      text-align: center !important;
+      min-width: 0 !important;
+    }
+
+    body.phone-mode .fn-step-item .fn-step-desc {
+      display: none !important;
+    }
+
+    body.phone-mode .fn-step-item .fn-step-title {
+      font-size: 10px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    body.phone-mode .fn-phone-mockup {
+      width: 228px !important;
+      height: 75% !important;
+      max-height: 495px !important;
+      min-height: 300px !important;
+      border-radius: 32px !important;
+      border-width: 5px !important;
+    }
+
+    body.phone-mode .h-strip-panel {
+      padding: 7px 10px !important;
+    }
+    body.phone-mode .h-strip-panel h3 {
+      font-size: 12px !important;
+    }
+    body.phone-mode .h-strip-panel p {
+      display: none !important;
+    }
+
+    /* ============================================================
+       FLOATING "FUNCTIONS" COLLAPSE MENU (BOTTOM-RIGHT, CHAPTERS ONLY)
+    ============================================================ */
+    #fn-menu-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s var(--spring);
+    }
+
+    #fn-menu-container.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    #fn-menu-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      width: 268px;
+      border-radius: 20px;
+      background: rgba(16, 16, 22, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(22px);
+      padding: 8px;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s var(--spring);
+    }
+
+    #fn-menu-container.is-open #fn-menu-popover {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Bottom Sheet on Phones (max-width: 760px) */
+    @media (max-width: 760px) {
+      #fn-menu-popover {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 68px !important;
+        width: auto !important;
+        border-radius: 24px !important;
+        padding: 12px !important;
+        transform: translate3d(0, 24px, 0) !important;
+      }
+      #fn-menu-container.is-open #fn-menu-popover {
+        transform: translate3d(0, 0, 0) !important;
+      }
+    }
+
+    body.phone-mode #fn-menu-popover {
+      position: fixed !important;
+      left: 16px !important;
+      right: 16px !important;
+      bottom: 72px !important;
+      width: auto !important;
+      border-radius: 24px !important;
+    }
+
+    .fn-menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #d4d4d8;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fn-menu-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .fn-menu-row.is-current {
+      background: rgba(250, 204, 21, 0.14);
+      color: #facc15;
+      font-weight: 600;
+    }
+
+    .fn-prog-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .fn-menu-row.is-done .fn-prog-dot {
+      background: #10b981;
+    }
+
+    .fn-menu-row.is-current .fn-prog-dot {
+      background: #facc15;
+      transform: scale(1.25);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+    }
+
+    /* ============================================================
+       ACT 4: DESIGNED TEMPLATES SCROLL SHOWCASE
     ============================================================ */
     #templates-runway {
       height: 280vh;
@@ -476,25 +750,39 @@
     @media (prefers-reduced-motion: reduce) {
       .ember-dot,
       .lens-live-pan,
-      .live-pulse,
-      .eq-bar,
-      .biometric-beam {
+      .live-pulse {
         animation: none !important;
       }
 
       #hero-runway,
-      #explode-runway,
+      .fn-chapter-runway,
       #templates-runway {
         height: auto !important;
-        padding-top: 4rem;
-        padding-bottom: 4rem;
+        padding-top: 3.5rem;
+        padding-bottom: 3.5rem;
       }
 
       #hero-sticky,
-      #explode-sticky,
+      .fn-chapter-sticky,
       #templates-sticky {
         position: relative !important;
         height: auto !important;
+      }
+
+      .fn-phone-mockup,
+      .fn-header-block {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .h-strip-track {
+        width: 100% !important;
+        flex-direction: column !important;
+        transform: none !important;
+      }
+
+      .h-strip-panel {
+        width: 100% !important;
       }
     }
   </style>
@@ -534,7 +822,7 @@
           <nav class="desktop-only hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
             <a href="#hero-runway" class="hover:text-white transition-colors">The Living Hub</a>
             <a href="#capture-story" class="hover:text-white transition-colors">Capture Story</a>
-            <a href="#explode-runway" class="hover:text-white transition-colors">OS Layers</a>
+            <a href="#chapter-0" class="hover:text-white transition-colors">Functions</a>
             <a href="#templates-runway" class="hover:text-white transition-colors">Templates</a>
             <a href="#live-wedding-demo" class="hover:text-white transition-colors">Live Wedding</a>
             <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold px-4 py-2 rounded-full transition-transform active:scale-95 cursor-pointer">
@@ -553,7 +841,7 @@
       <!-- ============================================================
            ACT 1: PINNED HERO (340vh) — SCATTERED CARDS CONVERGE INTO PHONE -> HUB-SCROLL
       ============================================================ -->
-      <section id="hero-runway" data-seq-trigger="hero">
+      <section id="hero-runway">
         <div id="hero-sticky" class="max-w-7xl mx-auto px-5 sm:px-8">
           <div class="hero-grid w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             
@@ -651,8 +939,8 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-[#0b0b0d]"></span>
                   <span id="act2-snap-label">SNAP SHUTTER</span>
                 </button>
-                <a href="#explode-runway" class="glass-card hover:bg-white/10 text-white font-medium text-xs sm:text-sm px-5 py-3.5 rounded-full transition-colors">
-                  Expand in 3D OS ↓
+                <a href="#chapter-0" class="glass-card hover:bg-white/10 text-white font-medium text-xs sm:text-sm px-5 py-3.5 rounded-full transition-colors">
+                  Explore Functions ↓
                 </a>
               </div>
             </div>
@@ -715,159 +1003,304 @@
       </section>
 
       <!-- ============================================================
-           ACT 3: APPLE-STYLE SCROLL-SCRUBBED 3D EXPLODED-VIEW OS EXPANSION
+           ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS (250vh EACH)
       ============================================================ -->
-      <section id="explode-runway" data-seq-trigger="explode" class="border-t border-white/[0.07]">
-        <div id="explode-sticky" class="max-w-7xl mx-auto px-5 sm:px-8">
-          
-          <!-- Pinned Top Header Bar -->
-          <div class="text-center max-w-3xl mx-auto space-y-2.5 mb-4 sm:mb-6">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
-              <span>ACT 03 · SCROLL TO EXPAND THE LIVING OS</span>
-              <span class="text-white/30">|</span>
-              <span id="explode-pct-badge">0% EXPANDED</span>
-            </div>
-            <h2 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.08]">
-              One captured frame. Ripped open into a complete social ecosystem.
-            </h2>
-            <p class="text-xs sm:text-sm text-[#9898a2]">
-              Keep scrolling to separate all 4 OS modules in 3D space—each running your real PicGrades app interface.
-            </p>
-          </div>
+      <div id="functions-chapters-wrapper">
 
-          <!-- Center-Stage 3D Exploded Stack -->
-          <div id="explode-stage">
-            
-            <!-- Glowing SVG Connector Beams -->
-            <svg id="explode-beams" viewBox="0 0 1200 480" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="rgba(250,204,21,0.05)" />
-                  <stop offset="50%" stop-color="rgba(250,204,21,0.65)" />
-                  <stop offset="100%" stop-color="rgba(250,204,21,0.05)" />
-                </linearGradient>
-              </defs>
-              <line x1="150" y1="240" x2="1050" y2="240" stroke="url(#beamGrad)" stroke-width="2" stroke-dasharray="6 6" />
-              <circle cx="600" cy="240" r="140" fill="none" stroke="rgba(250,204,21,0.16)" stroke-width="1.5" />
-            </svg>
-
-            <!-- CARD 1: ROOT MOMENT & GALLERIES -> galleries (001–090) -->
-            <div id="exp-card-0" onclick="interactExplodeModule(0, event)" class="explode-card select-none">
-              <canvas id="canvas-galleries" class="seq-canvas"></canvas>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/55 pointer-events-none"></div>
-
-              <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                <span class="px-2 py-0.5 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[9px]">
-                  ROOT MOMENT &amp; GALLERIES
-                </span>
-              </div>
-
-              <div class="absolute bottom-3 left-3 right-3 space-y-1 pointer-events-none">
-                <div class="text-xs sm:text-sm font-display font-bold text-white leading-snug">
-                  Moments &amp; curated event galleries
+        <!-- CHAPTER 1: ROOT MOMENT & GALLERIES -> galleries (001–090) -->
+        <section id="chapter-0" class="fn-chapter-runway border-t border-white/[0.07]">
+          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              <!-- Left Title + Sequential Feature Labels -->
+              <div class="md:col-span-5 space-y-5">
+                <div id="ch0-header" class="fn-header-block space-y-2.5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
+                    <span>01 / 04 · FUNCTION CHAPTER</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]">
+                    Root Moment &amp; Galleries
+                  </h2>
+                  <p class="text-[#9898a2] text-sm sm:text-base leading-relaxed">
+                    Every celebration chapter stays pinned at the top of Anika &amp; Rohan's hub—never buried in a feed.
+                  </p>
                 </div>
-                <div class="text-[10px] text-zinc-300">Tap to send a live heart</div>
-              </div>
-            </div>
 
-            <!-- CARD 2: EDITS & REELS -> reel-editor (001–150) -->
-            <div id="exp-card-1" onclick="interactExplodeModule(1, event)" class="explode-card select-none">
-              <canvas id="canvas-reel-editor" class="seq-canvas"></canvas>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/55 pointer-events-none"></div>
+                <div class="fn-labels-col space-y-2.5">
+                  <div id="ch0-step-0" class="fn-step-item is-active">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Event story rings</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Tap Haldi, Sangeet, or Mandap moments at the top of the hub.</p>
+                  </div>
 
-              <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                <span class="px-2 py-0.5 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[9px]">
-                  EDITS &amp; REELS
-                </span>
-                <div class="flex items-end gap-0.5 h-3.5 px-2 py-0.5 rounded-full bg-black/70">
-                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                  <div id="ch0-step-1" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Curated ceremony galleries</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Browse full-resolution albums organized by each wedding ritual.</p>
+                  </div>
+
+                  <div id="ch0-step-2" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Live guest reactions</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Family and friends react and revisit memories on your own domain.</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="absolute bottom-3 left-3 right-3 space-y-1 pointer-events-none">
-                <div class="text-xs sm:text-sm font-display font-bold text-white leading-snug">
-                  Vertical reel editor inside your hub
-                </div>
-                <div class="text-[10px] text-zinc-300">Scroll scrubs the live editor</div>
-              </div>
-            </div>
-
-            <!-- CARD 3: POST & CAROUSEL -> post-album-editor (001–148) -->
-            <div id="exp-card-2" onclick="interactExplodeModule(2, event)" class="explode-card select-none">
-              <canvas id="canvas-post-album-editor" class="seq-canvas"></canvas>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/55 pointer-events-none"></div>
-
-              <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                <span class="px-2 py-0.5 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[9px]">
-                  POST &amp; CAROUSEL
-                </span>
-              </div>
-
-              <div class="absolute bottom-3 left-3 right-3 space-y-1 pointer-events-none">
-                <div class="text-xs sm:text-sm font-display font-bold text-white leading-snug">
-                  Posts, albums &amp; family carousels
-                </div>
-                <div class="text-[10px] text-zinc-300">Scroll scrubs the post composer</div>
-              </div>
-            </div>
-
-            <!-- CARD 4: FIND ME (Animated in Code: Round Selfie + Scan Line + 3x3 Galleries Grid) -->
-            <div id="exp-card-3" onclick="interactExplodeModule(3, event)" class="explode-card p-3 flex flex-col justify-between select-none bg-[#101015]">
-              <div class="flex items-center justify-between">
-                <span class="px-2 py-0.5 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[9px]">
-                  FIND ME
-                </span>
-                <span id="findme-status-pill" class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono-hud text-[#facc15]">
-                  SELFIE SCAN
-                </span>
-              </div>
-
-              <!-- Round Guest Selfie Camera Frame with Scan Line -->
-              <div class="relative mx-auto my-1.5 w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_24px_rgba(250,204,21,0.35)] overflow-hidden shrink-0">
-                <img src="home-seq/hub-scroll/010.webp" alt="Guest Selfie" class="w-full h-full rounded-full object-cover" />
-                <div class="biometric-beam"></div>
-              </div>
-
-              <!-- 3x3 Grid of Frames from galleries as "your photos" -->
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-[9px] font-mono-hud text-zinc-300 px-0.5">
-                  <span class="text-[#facc15] font-semibold">Your photos</span>
-                  <span>Google Drive</span>
-                </div>
-                <div id="findme-3x3-grid" class="grid grid-cols-3 gap-1">
-                  <img src="home-seq/galleries/006.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/010.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/014.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/028.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/035.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/046.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/055.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/066.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
-                  <img src="home-seq/galleries/080.webp" alt="Matched wedding photo" class="findme-grid-tile w-full h-11 sm:h-12 object-cover rounded-md border border-white/10" />
+              <!-- Right/Center Pinned Phone Mockup (galleries 001-090) -->
+              <div class="md:col-span-7 flex justify-center">
+                <div id="ch0-phone" class="fn-phone-mockup">
+                  <div class="hero-phone-pill"></div>
+                  <canvas id="canvas-galleries" class="seq-canvas"></canvas>
                 </div>
               </div>
-            </div>
 
-          </div>
-
-          <!-- Bottom Exploded Progress Indicator -->
-          <div class="max-w-md mx-auto w-full mt-4 space-y-1.5">
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div id="explode-progress-bar" class="h-full bg-[#facc15] w-[4%] transition-all duration-75"></div>
-            </div>
-            <div class="flex justify-between text-[10px] font-mono-hud text-[#9898a2]">
-              <span>COLLAPSED FRAME</span>
-              <span>3D EXPLODED OS</span>
             </div>
           </div>
+        </section>
 
-        </div>
-      </section>
+        <!-- CHAPTER 2: EDITS & REELS -> reel-editor (001–150) -->
+        <section id="chapter-1" class="fn-chapter-runway border-t border-white/[0.07]">
+          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              <!-- Left Title + Sequential Feature Labels -->
+              <div class="md:col-span-5 space-y-5">
+                <div id="ch1-header" class="fn-header-block space-y-2.5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
+                    <span>02 / 04 · FUNCTION CHAPTER</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]">
+                    Edits &amp; Reels
+                  </h2>
+                  <p class="text-[#9898a2] text-sm sm:text-base leading-relaxed">
+                    Turn favorite wedding photos and clips into vertical reels right inside your hub.
+                  </p>
+                </div>
+
+                <div class="fn-labels-col space-y-2.5">
+                  <div id="ch1-step-0" class="fn-step-item is-active">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Pick a template</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Choose a wedding reel layout built for vertical storytelling.</p>
+                  </div>
+
+                  <div id="ch1-step-1" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Tap to the beat</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Sync clips and transitions cleanly with your wedding soundtrack.</p>
+                  </div>
+
+                  <div id="ch1-step-2" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Share to Instagram &amp; WhatsApp</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Publish to your hub and share directly with guests anywhere.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right/Center Pinned Phone Mockup (reel-editor 001-150) -->
+              <div class="md:col-span-7 flex justify-center">
+                <div id="ch1-phone" class="fn-phone-mockup">
+                  <div class="hero-phone-pill"></div>
+                  <canvas id="canvas-reel-editor" class="seq-canvas"></canvas>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 3: POST & CAROUSEL -> HORIZONTAL STRIP + post-album-editor (001–148) -->
+        <section id="chapter-2" class="fn-chapter-runway border-t border-white/[0.07]">
+          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              <!-- Left Title + Horizontal Strip (Post -> Album -> Post to Root Moment) -->
+              <div class="md:col-span-5 space-y-5">
+                <div id="ch2-header" class="fn-header-block space-y-2.5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
+                    <span>03 / 04 · HORIZONTAL FLOW</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]">
+                    Post &amp; Carousel
+                  </h2>
+                  <p class="text-[#9898a2] text-sm sm:text-base leading-relaxed">
+                    Compose multi-photo posts, build curated albums, and pin highlights to your Root Moment.
+                  </p>
+                </div>
+
+                <!-- Horizontal Strip of 3 Panels driven by vertical scroll -->
+                <div class="space-y-2.5 w-full">
+                  <div class="h-strip-viewport">
+                    <div id="ch2-h-track" class="h-strip-track">
+                      <!-- Panel 1: Post -->
+                      <div class="h-strip-panel space-y-1.5">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#facc15]/20 text-[#facc15] font-mono-hud text-[10px] font-semibold">
+                          STEP 01 · POST
+                        </span>
+                        <h3 class="font-display font-bold text-lg text-white">Create a photo carousel</h3>
+                        <p class="text-xs text-[#9898a2] leading-relaxed">
+                          Combine favorite frames from a ceremony into a clean swipeable post with captions and family notes.
+                        </p>
+                      </div>
+
+                      <!-- Panel 2: Album -->
+                      <div class="h-strip-panel space-y-1.5">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#facc15]/20 text-[#facc15] font-mono-hud text-[10px] font-semibold">
+                          STEP 02 · ALBUM
+                        </span>
+                        <h3 class="font-display font-bold text-lg text-white">Group into an Album</h3>
+                        <p class="text-xs text-[#9898a2] leading-relaxed">
+                          Organize couple portraits, family blessings, and candid moments into structured collections guests love browsing.
+                        </p>
+                      </div>
+
+                      <!-- Panel 3: Post to Root Moment -->
+                      <div class="h-strip-panel space-y-1.5">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#facc15]/20 text-[#facc15] font-mono-hud text-[10px] font-semibold">
+                          STEP 03 · PUBLISH
+                        </span>
+                        <h3 class="font-display font-bold text-lg text-white">Post to Root Moment</h3>
+                        <p class="text-xs text-[#9898a2] leading-relaxed">
+                          Send the finished story straight into Anika &amp; Rohan's Root Moment so everyone sees it the moment they open the hub.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Compact Pill Indicators synced with Horizontal Strip -->
+                  <div class="fn-labels-col flex gap-2">
+                    <div id="ch2-step-0" class="fn-step-item is-active flex-1 text-center py-2 px-2">
+                      <span class="fn-step-title font-display font-bold text-xs text-white">Post</span>
+                    </div>
+                    <div id="ch2-step-1" class="fn-step-item flex-1 text-center py-2 px-2">
+                      <span class="fn-step-title font-display font-bold text-xs text-white">Album</span>
+                    </div>
+                    <div id="ch2-step-2" class="fn-step-item flex-1 text-center py-2 px-2">
+                      <span class="fn-step-title font-display font-bold text-xs text-white">Post to Root Moment</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right/Center Pinned Phone Mockup (post-album-editor 001-148) -->
+              <div class="md:col-span-7 flex justify-center">
+                <div id="ch2-phone" class="fn-phone-mockup">
+                  <div class="hero-phone-pill"></div>
+                  <canvas id="canvas-post-album-editor" class="seq-canvas"></canvas>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4: FIND ME -> CODE ANIMATION (SELFIE + SCAN LINE + 3x3 GRID) -->
+        <section id="chapter-3" class="fn-chapter-runway border-t border-white/[0.07]">
+          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              <!-- Left Title + Sequential Feature Labels -->
+              <div class="md:col-span-5 space-y-5">
+                <div id="ch3-header" class="fn-header-block space-y-2.5">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
+                    <span>04 / 04 · FUNCTION CHAPTER</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]">
+                    Find Me
+                  </h2>
+                  <p class="text-[#9898a2] text-sm sm:text-base leading-relaxed">
+                    Every guest takes one quick selfie and immediately sees their own photos from your Google Drive.
+                  </p>
+                </div>
+
+                <div class="fn-labels-col space-y-2.5">
+                  <div id="ch3-step-0" class="fn-step-item is-active">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">One guest selfie</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Open Find Me inside the hub and snap a quick selfie.</p>
+                  </div>
+
+                  <div id="ch3-step-1" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Instant face match</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Scans across every event folder connected to Google Drive.</p>
+                  </div>
+
+                  <div id="ch3-step-2" class="fn-step-item">
+                    <div class="flex items-center gap-2.5">
+                      <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 shrink-0"></span>
+                      <span class="fn-step-title font-display font-bold text-sm text-white">Your personal gallery</span>
+                    </div>
+                    <p class="fn-step-desc text-xs text-[#9898a2] mt-1 pl-4.5">Every photo you appear in gathers into one personal view.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right/Center Pinned Phone Mockup (Code Animation: Round Selfie + Scan Line + 3x3 Grid) -->
+              <div class="md:col-span-7 flex justify-center">
+                <div id="ch3-phone" class="fn-phone-mockup p-4 pt-8 flex flex-col justify-between bg-[#101015]">
+                  <div class="hero-phone-pill"></div>
+
+                  <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+                    <span class="text-[#facc15] font-bold">FIND ME</span>
+                    <span id="ch3-scan-status" class="text-zinc-300">READY TO SCAN</span>
+                  </div>
+
+                  <!-- Round Camera Frame with Guest Selfie & Scan Line -->
+                  <div class="relative mx-auto my-2 w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
+                    <img src="home-seq/hub-scroll/010.webp" alt="Guest selfie inside round camera frame" class="w-full h-full rounded-full object-cover" />
+                    <div id="ch3-scan-line" class="findme-scan-line"></div>
+                  </div>
+
+                  <!-- 3x3 Grid of Frames from galleries as "your photos" -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+                      <span class="text-[#facc15] font-semibold">Your photos</span>
+                      <span class="text-zinc-400">Anika &amp; Rohan</span>
+                    </div>
+                    <div id="ch3-3x3-grid" class="grid grid-cols-3 gap-1.5">
+                      <img src="home-seq/galleries/006.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/010.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/014.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/028.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/035.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/046.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/055.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/066.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                      <img src="home-seq/galleries/080.webp" alt="Your wedding photo" class="findme-tile w-full h-14 sm:h-16 object-cover rounded-lg border border-white/10" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </div>
 
       <!-- ============================================================
-           NEW SECTION (ACT 4): "A DESIGNED TEMPLATE, NOT A FOLDER OF PHOTOS"
+           ACT 4: "A DESIGNED TEMPLATE, NOT A FOLDER OF PHOTOS"
       ============================================================ -->
-      <section id="templates-runway" data-seq-trigger="templates" class="border-t border-white/[0.07] bg-[#0a0a0d]">
+      <section id="templates-runway" class="border-t border-white/[0.07] bg-[#0a0a0d]">
         <div id="templates-sticky" class="max-w-6xl mx-auto px-5 sm:px-8">
           
           <div class="text-center max-w-3xl mx-auto space-y-2.5 mb-6 sm:mb-8">
@@ -905,7 +1338,6 @@
 
           </div>
 
-          <!-- Exact Requested Caption -->
           <div class="text-center mt-6 sm:mt-8">
             <p class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-xs sm:text-sm font-medium text-[#facc15]">
               14 templates · Light &amp; Dark · your colours
@@ -945,7 +1377,7 @@
                 </div>
               </div>
 
-              <!-- On-Demand Lazy Device Frame (Uses home-seq frame, zero stock images) -->
+              <!-- On-Demand Lazy Device Frame -->
               <div class="lg:col-span-7 space-y-2">
                 <div id="live-demo-frame" class="relative h-[360px] sm:h-[430px] rounded-[26px] overflow-hidden border border-white/15 bg-[#121217] flex flex-col">
                   <!-- Device URL Bar -->
@@ -1032,7 +1464,7 @@
   </div>
 
   <!-- ============================================================
-       FLOATING CONTROL DOCK (Replay Intro + Phone View)
+       FLOATING BOTTOM-LEFT CONTROL DOCK (Replay Intro + Phone View)
   ============================================================ -->
   <div class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 p-1.5 rounded-full bg-[#141418]/90 border border-white/15 backdrop-blur-xl shadow-2xl">
     <button onclick="replayIntro()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold text-xs transition-transform active:scale-95 cursor-pointer">
@@ -1045,8 +1477,46 @@
     </button>
   </div>
 
+  <!-- ============================================================
+       FLOATING BOTTOM-RIGHT "FUNCTIONS" MENU (VISIBLE ONLY IN 4 CHAPTERS)
+  ============================================================ -->
+  <div id="fn-menu-container">
+    <div id="fn-menu-popover" role="menu" aria-label="Function Chapters">
+      <div class="px-3 py-1.5 text-[10px] font-mono-hud uppercase tracking-wider text-[#9898a2] border-b border-white/[0.07] mb-1">
+        Jump to Function
+      </div>
+      <button type="button" id="fn-row-0" onclick="jumpToFunctionChapter(0)" class="fn-menu-row is-current">
+        <span>Root Moment &amp; Galleries</span>
+        <span class="fn-prog-dot"></span>
+      </button>
+      <button type="button" id="fn-row-1" onclick="jumpToFunctionChapter(1)" class="fn-menu-row">
+        <span>Edits &amp; Reels</span>
+        <span class="fn-prog-dot"></span>
+      </button>
+      <button type="button" id="fn-row-2" onclick="jumpToFunctionChapter(2)" class="fn-menu-row">
+        <span>Post &amp; Carousel</span>
+        <span class="fn-prog-dot"></span>
+      </button>
+      <button type="button" id="fn-row-3" onclick="jumpToFunctionChapter(3)" class="fn-menu-row">
+        <span>Find Me</span>
+        <span class="fn-prog-dot"></span>
+      </button>
+    </div>
+
+    <button
+      id="fn-menu-btn"
+      type="button"
+      onclick="toggleFunctionsMenu()"
+      aria-expanded="false"
+      class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-[#facc15]/45 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-transform active:scale-95 cursor-pointer"
+    >
+      <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
+      <span>Functions</span>
+    </button>
+  </div>
+
   <!-- Toast Notification -->
-  <div id="pg-toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-[#141418] border border-[#facc15]/45 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
+  <div id="pg-toast" class="fixed top-20 right-4 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-[#141418] border border-[#facc15]/45 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
     <span id="pg-toast-msg">Notification</span>
   </div>
@@ -1071,7 +1541,7 @@
         this.currentIndex = REDUCED_MOTION ? Math.max(1, Math.round(totalFrames / 2)) : 1;
         this.restLoaded = false;
 
-        // Load only the initial frame on startup
+        // Load only the initial frame at start
         this.loadFrame(this.currentIndex, true);
       }
 
@@ -1124,7 +1594,6 @@
       draw(idx) {
         if (!this.canvas || !this.ctx) return;
 
-        // Find requested frame or nearest loaded fallback frame
         let img = this.images[idx];
         if (!img || !img.complete || img.naturalWidth === 0) {
           for (let offset = 1; offset < this.totalFrames; offset++) {
@@ -1151,7 +1620,6 @@
           this.canvas.height = h;
         }
 
-        // Object-fit: cover draw onto canvas
         const iw = img.naturalWidth;
         const ih = img.naturalHeight;
         const scale = Math.max(w / iw, h / ih);
@@ -1206,92 +1674,41 @@
     }
 
     function checkSequenceLazyTriggers(viewportH) {
-      const margin = viewportH; // Load when section comes within 1 screen of view
+      const margin = viewportH;
 
-      const heroEl = document.getElementById('hero-runway');
-      if (heroEl) {
-        const r = heroEl.getBoundingClientRect();
-        if (r.top < viewportH + margin && r.bottom > -margin) {
-          SEQUENCES.hubScroll?.preloadRemaining();
-        }
-      }
+      const checks = [
+        { elId: 'hero-runway', seqs: [SEQUENCES.hubScroll] },
+        { elId: 'chapter-0', seqs: [SEQUENCES.galleries] },
+        { elId: 'chapter-1', seqs: [SEQUENCES.reelEditor] },
+        { elId: 'chapter-2', seqs: [SEQUENCES.postAlbumEditor] },
+        { elId: 'templates-runway', seqs: [SEQUENCES.tplSilkRope, SEQUENCES.tplHaveliArch] }
+      ];
 
-      const expEl = document.getElementById('explode-runway');
-      if (expEl) {
-        const r = expEl.getBoundingClientRect();
+      checks.forEach(({ elId, seqs }) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
         if (r.top < viewportH + margin && r.bottom > -margin) {
-          SEQUENCES.galleries?.preloadRemaining();
-          SEQUENCES.reelEditor?.preloadRemaining();
-          SEQUENCES.postAlbumEditor?.preloadRemaining();
+          seqs.forEach(s => s?.preloadRemaining());
         }
-      }
-
-      const tplEl = document.getElementById('templates-runway');
-      if (tplEl) {
-        const r = tplEl.getBoundingClientRect();
-        if (r.top < viewportH + margin && r.bottom > -margin) {
-          SEQUENCES.tplSilkRope?.preloadRemaining();
-          SEQUENCES.tplHaveliArch?.preloadRemaining();
-        }
-      }
+      });
     }
 
     /* ============================================================
        2. ACT 1 DATA & SCATTERED CARDS -> PHONE CONVERGENCE -> HUB-SCROLL
     ============================================================ */
     const SCATTER_SOURCES = [
-      {
-        source: 'Instagram',
-        tagColor: 'bg-pink-500/90 text-white',
-        label: 'Story',
-        img: 'home-seq/galleries/006.webp',
-        sx: -190, sy: -130, srot: -14, sscale: 0.96
-      },
-      {
-        source: 'WhatsApp',
-        tagColor: 'bg-emerald-500/90 text-black',
-        label: 'Chat',
-        img: 'home-seq/galleries/010.webp',
-        sx: 185, sy: -135, srot: 13, sscale: 0.94
-      },
-      {
-        source: 'Google Drive',
-        tagColor: 'bg-blue-500/90 text-white',
-        label: 'Folder',
-        img: 'home-seq/galleries/012.webp',
-        sx: 8, sy: -155, srot: -6, sscale: 1.0
-      },
-      {
-        source: 'Hard Drive',
-        tagColor: 'bg-zinc-700 text-amber-300',
-        label: 'RAW',
-        img: 'home-seq/galleries/028.webp',
-        sx: -210, sy: 30, srot: 11, sscale: 0.95
-      },
-      {
-        source: 'YouTube',
-        tagColor: 'bg-red-600 text-white',
-        label: 'Film',
-        img: 'home-seq/galleries/035.webp',
-        sx: 200, sy: 40, srot: -12, sscale: 0.96
-      },
-      {
-        source: 'Phone',
-        tagColor: 'bg-amber-400 text-black',
-        label: 'Camera Roll',
-        img: 'home-seq/galleries/046.webp',
-        sx: -105, sy: 145, srot: -9, sscale: 0.92
-      },
-      {
-        source: 'Pinterest',
-        tagColor: 'bg-rose-600 text-white',
-        label: 'Board',
-        img: 'home-seq/galleries/066.webp',
-        sx: 110, sy: 140, srot: 15, sscale: 0.93
-      }
+      { source: 'Instagram', tagColor: 'bg-pink-500/90 text-white', label: 'Story', img: 'home-seq/galleries/006.webp', sx: -190, sy: -130, srot: -14, sscale: 0.96 },
+      { source: 'WhatsApp', tagColor: 'bg-emerald-500/90 text-black', label: 'Chat', img: 'home-seq/galleries/010.webp', sx: 185, sy: -135, srot: 13, sscale: 0.94 },
+      { source: 'Google Drive', tagColor: 'bg-blue-500/90 text-white', label: 'Folder', img: 'home-seq/galleries/012.webp', sx: 8, sy: -155, srot: -6, sscale: 1.0 },
+      { source: 'Hard Drive', tagColor: 'bg-zinc-700 text-amber-300', label: 'RAW', img: 'home-seq/galleries/028.webp', sx: -210, sy: 30, srot: 11, sscale: 0.95 },
+      { source: 'YouTube', tagColor: 'bg-red-600 text-white', label: 'Film', img: 'home-seq/galleries/035.webp', sx: 200, sy: 40, srot: -12, sscale: 0.96 },
+      { source: 'Phone', tagColor: 'bg-amber-400 text-black', label: 'Camera Roll', img: 'home-seq/galleries/046.webp', sx: -105, sy: 145, srot: -9, sscale: 0.92 },
+      { source: 'Pinterest', tagColor: 'bg-rose-600 text-white', label: 'Board', img: 'home-seq/galleries/066.webp', sx: 110, sy: 140, srot: 15, sscale: 0.93 }
     ];
 
     let isPhoneMode = false;
+    let fnMenuOpen = false;
 
     function initEmbers() {
       const field = document.getElementById('ember-field');
@@ -1336,8 +1753,6 @@
       const phoneDevice = document.getElementById('hero-phone-device');
       if (!stageBox || !phoneDevice) return;
 
-      // Phase A (0 -> 0.42): Scattered cards converge into the center phone
-      // Phase B (0.35 -> 1.0): Phone scales in & scrubs through hub-scroll (001-120)
       const convergeT = smoothstep(Math.min(1, effectiveProgress / 0.42));
       const scrubT = Math.min(1, Math.max(0, (effectiveProgress - 0.32) / 0.68));
 
@@ -1360,16 +1775,13 @@
         el.style.pointerEvents = cardOpacity < 0.1 ? 'none' : 'auto';
       });
 
-      // Reveal center phone as cards dock into it
       const phoneAlpha = smoothstep(Math.min(1, Math.max(0, (effectiveProgress - 0.16) / 0.26)));
       const basePhoneScale = isPhoneMode ? 0.64 : 1;
       phoneDevice.style.opacity = phoneAlpha.toFixed(2);
       phoneDevice.style.transform = `scale(${(lerp(0.84, 1, phoneAlpha) * basePhoneScale).toFixed(3)})`;
 
-      // Scrub hub-scroll (001-120) on canvas
       SEQUENCES.hubScroll?.setProgress(scrubT);
 
-      // Update 3-Phase Progress Pills & Bar
       const pct = Math.round(effectiveProgress * 100);
       const bar = document.getElementById('hero-progress-bar');
       if (bar) bar.style.width = `${Math.max(5, pct)}%`;
@@ -1427,94 +1839,190 @@
     }
 
     /* ============================================================
-       4. ACT 3: 3D EXPLODED-VIEW OS EXPANSION (WITH REAL SEQUENCES)
+       4. ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS (3 BEATS EACH)
     ============================================================ */
-    const EXPLODE_TARGETS = [
-      { x: -405, y: 12, rotY: 14, scale: 0.96 },
-      { x: -135, y: -12, rotY: 5, scale: 1.02 },
-      { x: 135, y: 12, rotY: -5, scale: 1.02 },
-      { x: 405, y: -12, rotY: -14, scale: 0.96 }
-    ];
-
-    function updateExplodeScrub(progress) {
-      const effectiveProgress = REDUCED_MOTION ? 1 : progress;
-      const eased = smoothstep(effectiveProgress);
-      const stage = document.getElementById('explode-stage');
-      if (!stage) return;
-
-      const stageW = stage.clientWidth || 1100;
-      const spreadFactor = isPhoneMode ? 0.24 : Math.min(1, stageW / 1120);
-
-      for (let i = 0; i < 4; i++) {
-        const card = document.getElementById(`exp-card-${i}`);
-        if (!card) continue;
-
-        const target = EXPLODE_TARGETS[i];
-        const startX = (i - 1.5) * 6;
-        const startY = (i - 1.5) * -4;
-        const startRotZ = (i - 1.5) * 2.2;
-
-        const destX = isPhoneMode ? (i % 2 === 0 ? -84 : 84) : target.x * spreadFactor;
-        const destY = isPhoneMode ? (i < 2 ? -116 : 116) : target.y;
-        const destRotY = isPhoneMode ? (i % 2 === 0 ? 6 : -6) : target.rotY * spreadFactor;
-        const destRotZ = lerp(startRotZ, 0, eased);
-        const destScale = isPhoneMode ? lerp(0.85, 0.94, eased) : lerp(0.88, target.scale, eased);
-
-        const curX = lerp(startX, destX, eased);
-        const curY = lerp(startY, destY, eased);
-        const curRotY = lerp(0, destRotY, eased);
-
-        card.style.transform = `translate(-50%, -50%) translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotateY(${curRotY.toFixed(2)}deg) rotateZ(${destRotZ.toFixed(2)}deg) scale(${destScale.toFixed(3)})`;
-        card.style.zIndex = effectiveProgress < 0.15 ? (4 - i) : (10 + i);
+    function computeBeatTransforms(p) {
+      if (REDUCED_MOTION) {
+        return {
+          phoneScale: 1,
+          phoneY: 0,
+          phoneOpacity: 1,
+          headerOpacity: 1,
+          headerX: 0,
+          exploreT: 0.5,
+          activeStep: 1
+        };
       }
 
-      // Scrub the 3 canvas sequences in Act 3
-      const seqT = Math.min(1, Math.max(0, (effectiveProgress - 0.15) / 0.85));
-      SEQUENCES.galleries?.setProgress(seqT);
-      SEQUENCES.reelEditor?.setProgress(seqT);
-      SEQUENCES.postAlbumEditor?.setProgress(seqT);
+      let phoneScale = 1;
+      let phoneY = 0;
+      let phoneOpacity = 1;
+      let headerOpacity = 1;
+      let headerX = 0;
 
-      // Reveal the 3x3 Find Me grid progressively as the scan completes
-      const tiles = document.querySelectorAll('#findme-3x3-grid .findme-grid-tile');
-      tiles.forEach((tile, idx) => {
-        const threshold = 0.25 + (idx / tiles.length) * 0.55;
-        tile.classList.toggle('is-revealed', effectiveProgress >= threshold);
-      });
-      const findMePill = document.getElementById('findme-status-pill');
-      if (findMePill) {
-        findMePill.textContent = effectiveProgress >= 0.65 ? 'MATCHED ✓' : 'SELFIE SCAN';
+      if (p < 0.2) {
+        // Beat 1: Enter (0–20%) — small in center -> grows to fill screen height, title fades in
+        const t = smoothstep(p / 0.2);
+        phoneScale = lerp(0.56, 1, t);
+        phoneY = lerp(24, 0, t);
+        phoneOpacity = lerp(0.15, 1, t);
+        headerOpacity = t;
+        headerX = lerp(-24, 0, t);
+      } else if (p <= 0.85) {
+        // Beat 2: Explore (20–85%) — phone stays big and still
+        phoneScale = 1;
+        phoneY = 0;
+        phoneOpacity = 1;
+        headerOpacity = 1;
+        headerX = 0;
+      } else {
+        // Beat 3: Exit (85–100%) — phone shrinks and slides out
+        const t = smoothstep((p - 0.85) / 0.15);
+        phoneScale = lerp(1, 0.72, t);
+        phoneY = lerp(0, -64, t);
+        phoneOpacity = lerp(1, 0, t);
+        headerOpacity = lerp(1, 0, t);
+        headerX = lerp(0, -24, t);
       }
 
-      const beams = document.getElementById('explode-beams');
-      if (beams) beams.style.opacity = Math.max(0, (effectiveProgress - 0.25) / 0.6).toFixed(2);
+      const exploreT = Math.min(1, Math.max(0, (p - 0.2) / 0.65));
+      const activeStep = exploreT < 0.34 ? 0 : exploreT < 0.68 ? 1 : 2;
 
-      const pct = Math.round(effectiveProgress * 100);
-      const pctBadge = document.getElementById('explode-pct-badge');
-      const bar = document.getElementById('explode-progress-bar');
-      if (pctBadge) pctBadge.textContent = `${pct}% EXPANDED`;
-      if (bar) bar.style.width = `${Math.max(4, pct)}%`;
+      return { phoneScale, phoneY, phoneOpacity, headerOpacity, headerX, exploreT, activeStep };
     }
 
-    function interactExplodeModule(idx, e) {
-      document.querySelectorAll('.explode-card').forEach((c, i) => {
-        c.classList.toggle('is-highlighted', i === idx);
-      });
+    function applyChapterVisuals(chIdx, p) {
+      const { phoneScale, phoneY, phoneOpacity, headerOpacity, headerX, exploreT, activeStep } = computeBeatTransforms(p);
 
-      if (idx === 0) {
-        burstHeart(e);
-      } else if (idx === 1) {
-        showToast('Edits & Reels — vertical video editor inside your wedding hub');
-      } else if (idx === 2) {
-        showToast('Post & Carousel — curated albums and family posts');
-      } else if (idx === 3) {
-        document.querySelectorAll('#findme-3x3-grid .findme-grid-tile').forEach(t => t.classList.add('is-revealed'));
-        document.getElementById('findme-status-pill').textContent = 'MATCHED ✓';
-        showToast('Find Me matched guest selfie to your photos');
+      const phoneEl = document.getElementById(`ch${chIdx}-phone`);
+      const headerEl = document.getElementById(`ch${chIdx}-header`);
+
+      if (phoneEl && !REDUCED_MOTION) {
+        phoneEl.style.transform = `translate3d(0, ${phoneY.toFixed(1)}px, 0) scale(${phoneScale.toFixed(3)})`;
+        phoneEl.style.opacity = phoneOpacity.toFixed(2);
+      }
+
+      if (headerEl && !REDUCED_MOTION) {
+        headerEl.style.transform = `translate3d(${headerX.toFixed(1)}px, 0, 0)`;
+        headerEl.style.opacity = headerOpacity.toFixed(2);
+      }
+
+      // Highlight only the active feature label; dim the other two
+      for (let s = 0; s < 3; s++) {
+        const stepEl = document.getElementById(`ch${chIdx}-step-${s}`);
+        if (stepEl) {
+          stepEl.classList.toggle('is-active', s === activeStep);
+        }
+      }
+
+      // Chapter-specific media scrubbing during Beat 2 (20–85%)
+      if (chIdx === 0) {
+        SEQUENCES.galleries?.setProgress(exploreT);
+      } else if (chIdx === 1) {
+        SEQUENCES.reelEditor?.setProgress(exploreT);
+      } else if (chIdx === 2) {
+        // Horizontal strip translates left-to-right across 3 panels while post-album-editor scrubs
+        const track = document.getElementById('ch2-h-track');
+        if (track && !REDUCED_MOTION) {
+          const shiftPct = -(exploreT * 66.6667);
+          track.style.transform = `translate3d(${shiftPct.toFixed(2)}%, 0, 0)`;
+        }
+        SEQUENCES.postAlbumEditor?.setProgress(exploreT);
+      } else if (chIdx === 3) {
+        // Find Me code animation: scan line moves down selfie (0–0.45), then 3x3 grid reveals (0.35–1.0)
+        const scanLine = document.getElementById('ch3-scan-line');
+        const scanStatus = document.getElementById('ch3-scan-status');
+        if (scanLine) {
+          const scanPhase = Math.min(1, exploreT / 0.45);
+          scanLine.style.transform = `translate3d(0, ${(scanPhase * 116).toFixed(1)}px, 0)`;
+          scanLine.style.opacity = exploreT < 0.52 ? '1' : '0.25';
+        }
+        if (scanStatus) {
+          scanStatus.textContent = exploreT >= 0.45 ? 'MATCHED ✓' : 'SCANNING SELFIE';
+        }
+
+        const tiles = document.querySelectorAll('#ch3-3x3-grid .findme-tile');
+        tiles.forEach((tile, idx) => {
+          const threshold = REDUCED_MOTION ? 0 : (0.32 + (idx / tiles.length) * 0.58);
+          tile.classList.toggle('is-shown', exploreT >= threshold);
+        });
       }
     }
 
     /* ============================================================
-       5. NEW SECTION (ACT 4): DESIGNED TEMPLATES DUAL-PHONE SCRUB
+       5. FLOATING "FUNCTIONS" MENU (VISIBLE ONLY INSIDE THE 4 CHAPTERS)
+    ============================================================ */
+    function updateFunctionsMenu(chapterProgresses) {
+      const container = document.getElementById('fn-menu-container');
+      const wrapper = document.getElementById('functions-chapters-wrapper');
+      const phoneScroller = document.getElementById('phone-scroller');
+      if (!container || !wrapper) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      const vpH = isPhoneMode && phoneScroller ? phoneScroller.clientHeight : window.innerHeight;
+      const topOffset = isPhoneMode && phoneScroller ? rect.top - phoneScroller.getBoundingClientRect().top : rect.top;
+      const bottomOffset = isPhoneMode && phoneScroller ? rect.bottom - phoneScroller.getBoundingClientRect().top : rect.bottom;
+
+      const isInsideChapters = topOffset <= vpH * 0.45 && bottomOffset >= vpH * 0.45;
+      container.classList.toggle('is-visible', isInsideChapters);
+
+      if (!isInsideChapters && fnMenuOpen) {
+        fnMenuOpen = false;
+        container.classList.remove('is-open');
+        document.getElementById('fn-menu-btn')?.setAttribute('aria-expanded', 'false');
+      }
+
+      // Determine active chapter index
+      let currentIdx = 0;
+      for (let i = 0; i < 4; i++) {
+        if (chapterProgresses[i] > 0 && chapterProgresses[i] < 1) {
+          currentIdx = i;
+          break;
+        }
+        if (chapterProgresses[i] >= 1) {
+          currentIdx = i;
+        }
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const row = document.getElementById(`fn-row-${i}`);
+        if (!row) continue;
+        row.classList.toggle('is-current', i === currentIdx);
+        row.classList.toggle('is-done', chapterProgresses[i] >= 0.85 && i !== currentIdx);
+      }
+    }
+
+    function toggleFunctionsMenu() {
+      const container = document.getElementById('fn-menu-container');
+      if (!container) return;
+      fnMenuOpen = !fnMenuOpen;
+      container.classList.toggle('is-open', fnMenuOpen);
+      document.getElementById('fn-menu-btn')?.setAttribute('aria-expanded', String(fnMenuOpen));
+    }
+
+    function jumpToFunctionChapter(idx) {
+      const targetEl = document.getElementById(`chapter-${idx}`);
+      const phoneScroller = document.getElementById('phone-scroller');
+      const container = document.getElementById('fn-menu-container');
+
+      fnMenuOpen = false;
+      if (container) container.classList.remove('is-open');
+      document.getElementById('fn-menu-btn')?.setAttribute('aria-expanded', 'false');
+
+      if (!targetEl) return;
+      if (isPhoneMode && phoneScroller) {
+        const sRect = phoneScroller.getBoundingClientRect();
+        const tRect = targetEl.getBoundingClientRect();
+        const dest = phoneScroller.scrollTop + (tRect.top - sRect.top) + 2;
+        phoneScroller.scrollTo({ top: dest, behavior: 'smooth' });
+      } else {
+        const dest = targetEl.getBoundingClientRect().top + window.scrollY + 2;
+        window.scrollTo({ top: dest, behavior: 'smooth' });
+      }
+    }
+
+    /* ============================================================
+       6. ACT 4: DESIGNED TEMPLATES DUAL-PHONE SCRUB
     ============================================================ */
     function updateTemplatesScrub(progress) {
       const effectiveProgress = REDUCED_MOTION ? 0.5 : progress;
@@ -1523,11 +2031,11 @@
     }
 
     /* ============================================================
-       6. MASTER 60FPS SCROLL SYNCHRONIZER (DESKTOP + PHONE VIEW)
+       7. MASTER 60FPS SCROLL SYNCHRONIZER (INDEPENDENT SECTION PROGRESS)
     ============================================================ */
-    function computeRunwayProgress(runwayEl, phoneScroller) {
-      if (!runwayEl) return 0;
-      const rect = runwayEl.getBoundingClientRect();
+    function computeSectionProgress(sectionEl, phoneScroller) {
+      if (!sectionEl) return 0;
+      const rect = sectionEl.getBoundingClientRect();
       let viewportH, relTop;
 
       if (isPhoneMode && phoneScroller) {
@@ -1539,7 +2047,7 @@
         relTop = rect.top;
       }
 
-      const scrollable = Math.max(1, runwayEl.offsetHeight - viewportH);
+      const scrollable = Math.max(1, sectionEl.offsetHeight - viewportH);
       return Math.min(1, Math.max(0, -relTop / scrollable));
     }
 
@@ -1549,12 +2057,18 @@
 
       checkSequenceLazyTriggers(viewportH);
 
-      const heroProg = computeRunwayProgress(document.getElementById('hero-runway'), phoneScroller);
-      const explodeProg = computeRunwayProgress(document.getElementById('explode-runway'), phoneScroller);
-      const templatesProg = computeRunwayProgress(document.getElementById('templates-runway'), phoneScroller);
-
+      const heroProg = computeSectionProgress(document.getElementById('hero-runway'), phoneScroller);
       updateHeroScrub(heroProg);
-      updateExplodeScrub(explodeProg);
+
+      const chProgresses = [0, 1, 2, 3].map(idx => {
+        const p = computeSectionProgress(document.getElementById(`chapter-${idx}`), phoneScroller);
+        applyChapterVisuals(idx, p);
+        return p;
+      });
+
+      updateFunctionsMenu(chProgresses);
+
+      const templatesProg = computeSectionProgress(document.getElementById('templates-runway'), phoneScroller);
       updateTemplatesScrub(templatesProg);
     }
 
@@ -1573,7 +2087,7 @@
     window.addEventListener('resize', requestScrollFrame, { passive: true });
 
     /* ============================================================
-       7. LAZY LIVE WEDDING IFRAME, REPLAY INTRO & PHONE TOGGLE
+       8. LAZY LIVE WEDDING IFRAME, REPLAY INTRO & PHONE TOGGLE
     ============================================================ */
     function loadLiveWeddingIframe() {
       const poster = document.getElementById('live-demo-poster');
@@ -1633,11 +2147,11 @@
     function showToast(msg) {
       const toast = document.getElementById('pg-toast');
       document.getElementById('pg-toast-msg').textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.remove('opacity-0', '-translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-0', '-translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
       }, 2800);
     }
