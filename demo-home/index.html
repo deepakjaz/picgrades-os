@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PicGrades — Your Wedding. Your Own Social Hub.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+    }
+
+    body {
       margin: 0;
       padding: 0;
       background-color: var(--bg-obsidian);
@@ -39,73 +45,22 @@
     .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
 
     /* ============================================================
-       DESKTOP & PHONE PREVIEW SHELL
+       REEL SLIDES (100svh, MANDATORY SNAP, ZERO DEAD SCROLL)
     ============================================================ */
-    #viewport-outer {
-      min-height: 100vh;
+    .reel-slide {
+      height: 100svh;
+      min-height: 100svh;
+      max-height: 100svh;
       width: 100%;
-      background-color: var(--bg-obsidian);
-      transition: background 0.4s ease, padding 0.4s ease;
-    }
-
-    #phone-scroller {
-      width: 100%;
-      min-height: 100vh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
       position: relative;
-      background-color: var(--bg-obsidian);
-    }
-
-    body.phone-mode {
       overflow: hidden;
-      height: 100vh;
-      background: radial-gradient(circle at 50% 15%, #291e06 0%, #050507 75%);
-    }
-
-    body.phone-mode #viewport-outer {
-      height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px 12px 76px;
-      background: transparent;
     }
-
-    body.phone-mode #phone-scroller {
-      width: 390px;
-      max-width: 100%;
-      height: 812px;
-      max-height: calc(100vh - 96px);
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: clip;
-      border-radius: 44px;
-      border: 8px solid #262630;
-      box-shadow: 0 36px 96px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(250, 204, 21, 0.25);
-      scrollbar-width: none;
-    }
-    body.phone-mode #phone-scroller::-webkit-scrollbar { display: none; }
-
-    .phone-notch {
-      display: none;
-      width: 118px;
-      height: 22px;
-      background: #000;
-      border-radius: 0 0 15px 15px;
-      margin: 0 auto;
-      position: sticky;
-      top: 0;
-      z-index: 95;
-    }
-
-    body.phone-mode .desktop-only { display: none !important; }
-    body.phone-mode .mobile-only { display: flex !important; }
-    body.phone-mode .phone-notch { display: block !important; }
-    body.phone-mode .hero-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
-    body.phone-mode .hero-h1 { font-size: 25px !important; line-height: 1.08 !important; }
-    body.phone-mode .hero-sub { font-size: 12px !important; line-height: 1.45 !important; }
-    body.phone-mode #hero-stage-box { height: 320px !important; }
-    body.phone-mode #hero-sticky { height: 100% !important; align-items: flex-start !important; padding-top: 68px !important; }
-    body.phone-mode .two-col-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
 
     /* ============================================================
        AMBIENT STAGE BACKLIGHTS & MARIGOLD EMBERS
@@ -122,24 +77,23 @@
       position: absolute;
       border-radius: 9999px;
       filter: blur(100px);
-      opacity: 0.32;
-      will-change: transform;
+      opacity: 0.28;
     }
 
     .orb-gold {
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.28), rgba(245, 158, 11, 0.04) 70%);
-      top: -8%;
-      right: 10%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.26), rgba(245, 158, 11, 0.04) 70%);
+      top: -10%;
+      right: 8%;
     }
 
     .orb-amber {
-      width: 440px;
-      height: 440px;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.03) 70%);
-      bottom: 5%;
-      left: 8%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2), rgba(180, 83, 9, 0.03) 70%);
+      bottom: 4%;
+      left: 6%;
     }
 
     .ember-dot {
@@ -147,115 +101,22 @@
       border-radius: 9999px;
       background: radial-gradient(circle, #fef08a 0%, #facc15 65%, transparent 100%);
       opacity: 0;
-      animation: emberRise var(--dur, 12s) linear infinite;
+      animation: emberRise var(--dur, 13s) linear infinite;
       animation-delay: var(--delay, 0s);
     }
 
     @keyframes emberRise {
-      0% { transform: translateY(105vh) scale(0.6); opacity: 0; }
-      18% { opacity: 0.55; }
-      82% { opacity: 0.35; }
-      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+      0% { transform: translate3d(0, 105vh, 0) scale(0.6); opacity: 0; }
+      18% { opacity: 0.5; }
+      82% { opacity: 0.3; }
+      100% { transform: translate3d(0, -10vh, 0) scale(1.05); opacity: 0; }
     }
 
     .glass-card {
       background: var(--bg-glass);
       border: 1px solid var(--border-glass);
       backdrop-filter: blur(18px);
-    }
-
-    canvas.seq-canvas,
-    video.seq-video {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* ============================================================
-       ACT 1: PINNED HERO RUNWAY (HEIGHT SET DYNAMICALLY FROM clips.json)
-    ============================================================ */
-    #hero-runway {
-      min-height: 200vh;
-      position: relative;
-      z-index: 10;
-    }
-
-    #hero-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .hero-text-zone {
-      position: relative;
-      z-index: 25;
-      background: radial-gradient(circle at 25% 50%, rgba(11, 11, 13, 0.92) 65%, rgba(11, 11, 13, 0) 100%);
-    }
-
-    #hero-stage-box {
-      position: relative;
-      width: 100%;
-      height: 490px;
-      border-radius: 30px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.08), rgba(15, 15, 19, 0.88) 75%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #hero-phone-device {
-      position: relative;
-      width: 232px;
-      height: 446px;
-      border-radius: 36px;
-      border: 6px solid #272730;
-      background: #0d0d11;
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(250, 204, 21, 0.32);
-      overflow: hidden;
-      opacity: 0;
-      transform: scale(0.86);
-      z-index: 15;
-    }
-
-    .hero-phone-pill {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 66px;
-      height: 14px;
-      border-radius: 999px;
-      background: #000;
-      z-index: 20;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .scatter-card {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #16161c;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.82);
-      will-change: transform, opacity;
-      cursor: pointer;
-      user-select: none;
-      z-index: 22;
-    }
-
-    .scatter-card:hover {
-      border-color: #facc15;
-      z-index: 40 !important;
+      -webkit-backdrop-filter: blur(18px);
     }
 
     @keyframes pulseLiveDot {
@@ -267,128 +128,233 @@
     }
 
     /* ============================================================
-       ACT 2: CAMERAMAN'S LONG SHOT & SHUTTER CAPTURE
+       PHONE FRAME (CENTRED ON LAPTOP, FULL-BLEED ON PHONE)
     ============================================================ */
-    @keyframes opticalBreathing {
-      0%, 100% { transform: scale(1.04) translate(0px, 0px); }
-      33% { transform: scale(1.08) translate(-6px, -3px); }
-      66% { transform: scale(1.05) translate(5px, 2px); }
-    }
-    .lens-live-pan {
-      animation: opticalBreathing 9s ease-in-out infinite;
-    }
-
-    .is-captured .lens-live-pan {
-      animation-play-state: paused;
-      transform: scale(1.01) !important;
-      transition: transform 0.65s var(--spring);
+    .app-phone-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0d0d11;
+      overflow: hidden;
     }
 
-    .focus-reticle {
-      transition: all 0.55s var(--spring);
-    }
-    .is-captured .focus-reticle {
-      border-color: #facc15 !important;
-      box-shadow: 0 0 32px rgba(250, 204, 21, 0.65);
-      transform: translate(-50%, -50%) scale(0.92) !important;
+    .app-phone-pill {
+      display: none;
     }
 
-    #shutter-flash {
-      position: absolute;
-      inset: 0;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 30;
+    @media (min-width: 768px) {
+      .app-phone-shell {
+        width: min(390px, 44svh);
+        height: min(780px, calc(100svh - 104px));
+        border-radius: 44px;
+        border: 7px solid #262630;
+        box-shadow: 0 34px 90px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(250, 204, 21, 0.24);
+      }
+
+      .app-phone-pill {
+        display: block;
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        width: 78px;
+        height: 18px;
+        border-radius: 999px;
+        background: #000;
+        z-index: 22;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
     }
-    @keyframes flashBang {
-      0% { opacity: 0.96; }
-      100% { opacity: 0; }
-    }
-    .flash-active {
-      animation: flashBang 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    video.reel-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0d0d11;
     }
 
     /* ============================================================
-       ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS
+       SLIDE 1: HERO (TITLE ONLY + 7 SCATTERED CARDS -> PHONE -> HUB.MP4)
     ============================================================ */
-    .fn-chapter-runway {
-      min-height: 200vh;
-      position: relative;
-      z-index: 10;
-    }
-
-    .fn-chapter-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .fn-phone-mockup {
-      position: relative;
-      width: 320px;
-      height: 78vh;
-      max-height: 640px;
-      min-height: 410px;
-      border-radius: 44px;
-      border: 7px solid #262630;
-      background: #0d0d11;
-      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(250, 204, 21, 0.22);
-      overflow: hidden;
-      will-change: transform, opacity;
-      flex-shrink: 0;
-    }
-
-    .fn-header-block {
-      will-change: transform, opacity;
-    }
-
-    .fn-step-item {
-      padding: 12px 16px;
+    .hero-scatter-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 104px;
+      padding: 5px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(18, 18, 24, 0.55);
-      opacity: 0.36;
-      transform: translate3d(0, 0, 0);
-      transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
-    }
-
-    .fn-step-item.is-active {
+      background: #16161c;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      z-index: 25;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform: translate3d(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px)), 0) rotate(var(--srot, 0deg)) scale(1);
       opacity: 1;
-      border-color: rgba(250, 204, 21, 0.55);
-      background: rgba(250, 204, 21, 0.1);
+      transition: transform 1.2s var(--spring), opacity 0.45s ease 0.78s;
     }
 
-    .fn-step-item.is-active .fn-step-dot {
-      background-color: #facc15;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    @media (min-width: 768px) {
+      .hero-scatter-card {
+        width: 126px;
+        padding: 6px;
+      }
     }
 
-    .h-strip-viewport {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(16, 16, 22, 0.72);
+    #slide-hero.is-assembled .hero-scatter-card {
+      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.28);
+      opacity: 0;
     }
 
-    .h-strip-track {
+    #hero-phone-wrap {
+      transform: scale(0.92);
+      opacity: 0.55;
+      transition: transform 1.05s var(--spring), opacity 0.8s ease;
+    }
+
+    #slide-hero.is-assembled #hero-phone-wrap {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* ============================================================
+       OPENING & CLOSING BLACK SLIDES (SEQUENTIAL BULLET REVEALS)
+    ============================================================ */
+    .black-story-slide {
+      background: radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.08) 0%, #060608 62%, #040406 100%);
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .black-story-slide.is-visible {
+      opacity: 1;
+    }
+
+    .story-bullet-item {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.5s ease, transform 0.55s var(--spring);
+      transition-delay: var(--step-delay, 0ms);
+    }
+
+    .black-story-slide.is-visible .story-bullet-item {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .closing-swipe-hint {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.5s ease 1.45s, transform 0.5s var(--spring) 1.45s;
+    }
+
+    .black-story-slide.is-visible .closing-swipe-hint {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ============================================================
+       GUIDE BUBBLE (DOCKED RIGHT HALF-CIRCLE, 40% OPACITY, BLURRED)
+    ============================================================ */
+    .guide-bubble {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translate3d(0, -50%, 0);
+      width: 146px;
+      min-height: 152px;
+      padding: 18px 14px 18px 24px;
+      border-radius: 999px 0 0 999px;
+      background: rgba(14, 14, 19, 0.4);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(250, 204, 21, 0.32);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.32);
+      border-left: 1px solid rgba(250, 204, 21, 0.32);
+      box-shadow: -12px 12px 36px rgba(0, 0, 0, 0.45);
+      z-index: 30;
       display: flex;
-      width: 300%;
-      will-change: transform;
+      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
     }
 
-    .h-strip-panel {
-      width: 33.3333%;
-      padding: 18px 20px;
-      flex-shrink: 0;
+    @media (min-width: 768px) {
+      .guide-bubble {
+        width: 176px;
+        min-height: 176px;
+        padding: 20px 18px 20px 28px;
+      }
     }
 
-    .findme-scan-line {
+
+    /* Keep the guide bubble low in the right corner so it never covers titles (Claude fix) */
+    .guide-bubble[data-static-hint] { top: auto; bottom: 96px; transform: none; }
+    @media (max-width: 767px) { .guide-bubble { top: auto; bottom: 110px; transform: none; min-height: 120px; } }
+
+    .guide-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #facc15;
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: pulseLiveDot 0.9s infinite;
+    }
+
+    /* ============================================================
+       TEMPLATES SLIDE (SIDE-BY-SIDE DUAL PHONES)
+    ============================================================ */
+    .tpl-phone-card {
+      position: relative;
+      width: min(43vw, 240px);
+      height: min(56svh, 460px);
+      border-radius: 30px;
+      border: 5px solid #262630;
+      background: #0d0d11;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .tpl-phone-card {
+        width: min(260px, 31svh);
+        height: min(520px, 60svh);
+        border-radius: 38px;
+        border-width: 6px;
+      }
+    }
+
+    /* ============================================================
+       BURIED FEED SLIDE (AUTO-ANIMATED VIA INTERSECTIONOBSERVER)
+    ============================================================ */
+    .feed-stage-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.55s ease, transform 0.65s var(--spring);
+    }
+
+    .feed-stage-layer.is-active {
+      opacity: 1;
+    }
+
+    .feed-stream-track {
+      transform: translate3d(0, -190px, 0);
+      transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    #slide-buried-feed.phase-bury .feed-stream-track {
+      transform: translate3d(0, 175px, 0);
+    }
+
+    /* ============================================================
+       FIND ME APP SLIDE (AUTO-ANIMATED VIA INTERSECTIONOBSERVER)
+    ============================================================ */
+    .findme-scan-bar {
       position: absolute;
       left: 6%;
       right: 6%;
@@ -396,2687 +362,1245 @@
       height: 2px;
       background: linear-gradient(90deg, transparent, #facc15, #ffffff, #facc15, transparent);
       box-shadow: 0 0 14px #facc15;
-      will-change: transform, opacity;
-      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
     }
 
-    .findme-tile {
-      opacity: 0;
-      transform: scale(0.86);
-      transition: opacity 0.35s var(--spring), transform 0.35s var(--spring);
-      will-change: transform, opacity;
+    #slide-findme-app.is-scanning .findme-scan-bar {
+      animation: scanSweep 1.6s ease-in-out 1 forwards;
     }
-    .findme-tile.is-shown {
+
+    @keyframes scanSweep {
+      0% { opacity: 1; transform: translate3d(0, 0, 0); }
+      85% { opacity: 1; transform: translate3d(0, 108px, 0); }
+      100% { opacity: 0; transform: translate3d(0, 114px, 0); }
+    }
+
+    .findme-grid-tile {
+      opacity: 0;
+      transform: scale(0.84);
+      transition: opacity 0.42s ease, transform 0.48s var(--spring);
+      transition-delay: var(--tile-delay, 0ms);
+    }
+
+    #slide-findme-app.is-matched .findme-grid-tile {
       opacity: 1;
       transform: scale(1);
     }
 
     /* ============================================================
-       FULL-SCREEN EDGE-TO-EDGE REEL-CAPTION APP MODE
-       ON SCREENS <= 760px OR WHEN PHONE PREVIEW TOGGLE IS ACTIVE
-    ============================================================ */
-    @media (max-width: 760px) {
-      .fn-chapter-sticky {
-        padding: 0 !important;
-        align-items: stretch !important;
-      }
-
-      .fn-chapter-layout {
-        position: relative !important;
-        display: block !important;
-        width: 100% !important;
-        height: 100% !important;
-        padding: 0 !important;
-      }
-
-      .fn-phone-col {
-        position: absolute !important;
-        inset: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
-        display: block !important;
-      }
-
-      .fn-phone-mockup {
-        width: 100% !important;
-        height: 100% !important;
-        max-height: none !important;
-        min-height: 0 !important;
-        border-radius: 0 !important;
-        border: 0 !important;
-        box-shadow: none !important;
-      }
-
-      .fn-phone-mockup .hero-phone-pill {
-        display: none !important;
-      }
-
-      #ch3-phone {
-        padding: 76px 20px 185px !important;
-        justify-content: center !important;
-        gap: 14px !important;
-      }
-
-      .fn-overlay-col {
-        position: absolute !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        z-index: 25 !important;
-        padding: 56px 18px 72px !important;
-        background: linear-gradient(to top, rgba(6, 6, 9, 0.96) 0%, rgba(6, 6, 9, 0.82) 55%, rgba(6, 6, 9, 0) 100%) !important;
-        pointer-events: none;
-      }
-
-      .fn-header-block {
-        text-align: left !important;
-        margin-bottom: 10px !important;
-      }
-
-      .fn-header-block h2 {
-        font-size: 24px !important;
-        line-height: 1.1 !important;
-      }
-
-      .fn-header-block p {
-        font-size: 12.5px !important;
-        line-height: 1.38 !important;
-        color: #d4d4d8 !important;
-      }
-
-      .fn-labels-col {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 6px !important;
-        width: 100% !important;
-      }
-
-      .fn-step-item {
-        flex: 1 !important;
-        padding: 7px 10px !important;
-        border-radius: 999px !important;
-        text-align: center !important;
-        min-width: 0 !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-
-      .fn-step-item.is-active {
-        background: rgba(250, 204, 21, 0.22) !important;
-      }
-
-      .fn-step-item .fn-step-desc,
-      .fn-step-item .fn-step-dot {
-        display: none !important;
-      }
-
-      .fn-step-item .fn-step-title {
-        font-size: 11px !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-      }
-
-      .h-strip-viewport {
-        margin-bottom: 8px !important;
-        background: rgba(255, 255, 255, 0.07) !important;
-      }
-      .h-strip-panel {
-        padding: 10px 14px !important;
-      }
-      .h-strip-panel h3 {
-        font-size: 14px !important;
-      }
-      .h-strip-panel p {
-        display: none !important;
-      }
-    }
-
-    body.phone-mode .fn-chapter-sticky {
-      height: 100% !important;
-      padding: 0 !important;
-      align-items: stretch !important;
-    }
-
-    body.phone-mode .fn-chapter-layout {
-      position: relative !important;
-      display: block !important;
-      width: 100% !important;
-      height: 100% !important;
-      padding: 0 !important;
-    }
-
-    body.phone-mode .fn-phone-col {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      display: block !important;
-    }
-
-    body.phone-mode .fn-phone-mockup {
-      width: 100% !important;
-      height: 100% !important;
-      max-height: none !important;
-      min-height: 0 !important;
-      border-radius: 0 !important;
-      border: 0 !important;
-      box-shadow: none !important;
-    }
-
-    body.phone-mode .fn-phone-mockup .hero-phone-pill {
-      display: none !important;
-    }
-
-    body.phone-mode #ch3-phone {
-      padding: 68px 16px 175px !important;
-      justify-content: center !important;
-      gap: 10px !important;
-    }
-
-    body.phone-mode .fn-overlay-col {
-      position: absolute !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      z-index: 25 !important;
-      padding: 48px 16px 24px !important;
-      background: linear-gradient(to top, rgba(6, 6, 9, 0.96) 0%, rgba(6, 6, 9, 0.84) 55%, rgba(6, 6, 9, 0) 100%) !important;
-      pointer-events: none;
-    }
-
-    body.phone-mode .fn-header-block {
-      text-align: left !important;
-      margin-bottom: 8px !important;
-    }
-
-    body.phone-mode .fn-header-block h2 {
-      font-size: 21px !important;
-      line-height: 1.1 !important;
-    }
-
-    body.phone-mode .fn-header-block p {
-      font-size: 11.5px !important;
-      line-height: 1.35 !important;
-      color: #d4d4d8 !important;
-    }
-
-    body.phone-mode .fn-labels-col {
-      display: flex !important;
-      flex-direction: row !important;
-      gap: 5px !important;
-      width: 100% !important;
-    }
-
-    body.phone-mode .fn-step-item {
-      flex: 1 !important;
-      padding: 6px 8px !important;
-      border-radius: 999px !important;
-      text-align: center !important;
-      min-width: 0 !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-    }
-
-    body.phone-mode .fn-step-item.is-active {
-      background: rgba(250, 204, 21, 0.22) !important;
-    }
-
-    body.phone-mode .fn-step-item .fn-step-desc,
-    body.phone-mode .fn-step-item .fn-step-dot {
-      display: none !important;
-    }
-
-    body.phone-mode .fn-step-item .fn-step-title {
-      font-size: 10px !important;
-      white-space: nowrap !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-    }
-
-    body.phone-mode .h-strip-viewport {
-      margin-bottom: 6px !important;
-    }
-    body.phone-mode .h-strip-panel {
-      padding: 8px 12px !important;
-    }
-    body.phone-mode .h-strip-panel h3 {
-      font-size: 13px !important;
-    }
-    body.phone-mode .h-strip-panel p {
-      display: none !important;
-    }
-
-    /* ============================================================
-       FLOATING BOTTOM-RIGHT DOCK: "HOLD TO PLAY" + "FUNCTIONS"
-    ============================================================ */
-    #bottom-right-dock {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    #hold-play-btn {
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-
-    #hold-play-btn.is-playing {
-      background-color: #facc15 !important;
-      color: #0b0b0d !important;
-      border-color: #facc15 !important;
-    }
-
-    #fn-menu-container {
-      position: relative;
-      display: none;
-      opacity: 0;
-      transform: translate3d(0, 10px, 0);
-      pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s var(--spring);
-    }
-
-    #fn-menu-container.is-visible {
-      display: block;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      pointer-events: auto;
-    }
-
-    #fn-menu-popover {
-      position: absolute;
-      bottom: calc(100% + 10px);
-      right: 0;
-      width: 268px;
-      border-radius: 20px;
-      background: rgba(16, 16, 22, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(22px);
-      padding: 8px;
-      opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.96);
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s var(--spring);
-    }
-
-    #fn-menu-container.is-open #fn-menu-popover {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      pointer-events: auto;
-    }
-
-    @media (max-width: 760px) {
-      #fn-menu-popover {
-        position: fixed !important;
-        left: 12px !important;
-        right: 12px !important;
-        bottom: 68px !important;
-        width: auto !important;
-        border-radius: 24px !important;
-        padding: 12px !important;
-        transform: translate3d(0, 24px, 0) !important;
-      }
-      #fn-menu-container.is-open #fn-menu-popover {
-        transform: translate3d(0, 0, 0) !important;
-      }
-    }
-
-    body.phone-mode #fn-menu-popover {
-      position: fixed !important;
-      left: 16px !important;
-      right: 16px !important;
-      bottom: 72px !important;
-      width: auto !important;
-      border-radius: 24px !important;
-    }
-
-    .fn-menu-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      text-align: left;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: #d4d4d8;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .fn-menu-row:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
-    }
-
-    .fn-menu-row.is-current {
-      background: rgba(250, 204, 21, 0.14);
-      color: #facc15;
-      font-weight: 600;
-    }
-
-    .fn-prog-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.22);
-      flex-shrink: 0;
-      transition: background-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .fn-menu-row.is-done .fn-prog-dot {
-      background: #10b981;
-    }
-
-    .fn-menu-row.is-current .fn-prog-dot {
-      background: #facc15;
-      transform: scale(1.25);
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
-    }
-
-    /* ============================================================
-       KINDLE-STYLE PINNED SCROLL STORY SECTIONS
-    ============================================================ */
-    .kindle-story-runway {
-      min-height: 220vh;
-      position: relative;
-      z-index: 10;
-    }
-
-    .kindle-story-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 48px 24px;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .kindle-line {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: clamp(28px, 3.8vw, 40px);
-      line-height: 1.24;
-      letter-spacing: -0.025em;
-      color: #ffffff;
-      opacity: 0;
-      transform: translate3d(0, 22px, 0);
-      will-change: transform, opacity;
-      transition: opacity 0.22s ease, transform 0.28s var(--spring);
-    }
-
-    .kindle-line.is-active {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-
-    .kindle-line.is-past {
-      opacity: 0.28;
-      transform: translate3d(0, 0, 0);
-    }
-
-    .kindle-line.is-future {
-      opacity: 0;
-      transform: translate3d(0, 22px, 0);
-    }
-
-    body.phone-mode .kindle-story-sticky {
-      height: 100% !important;
-      padding: 44px 20px !important;
-    }
-    body.phone-mode .kindle-line {
-      font-size: 28px !important;
-      line-height: 1.22 !important;
-    }
-
-    .tpl-phone-shell {
-      position: relative;
-      width: 214px;
-      height: 400px;
-      border-radius: 36px;
-      border: 6px solid #262630;
-      background: #0d0d11;
-      box-shadow: 0 28px 76px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
-
-    @media (max-width: 760px) {
-      .tpl-phone-shell {
-        width: 148px !important;
-        height: 270px !important;
-        border-radius: 26px !important;
-        border-width: 4px !important;
-      }
-    }
-
-    body.phone-mode .tpl-phone-shell {
-      width: 142px !important;
-      height: 256px !important;
-      border-radius: 24px !important;
-      border-width: 4px !important;
-    }
-
-    /* ============================================================
-       PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
-    ============================================================ */
-    #feed-bury-runway {
-      min-height: 260vh;
-      position: relative;
-      z-index: 10;
-    }
-
-    #feed-bury-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 48px 20px 28px;
-      overflow: hidden;
-    }
-
-    body.phone-mode #feed-bury-sticky {
-      height: 100% !important;
-      padding: 44px 16px 20px !important;
-    }
-
-    .feed-phone-frame {
-      position: relative;
-      width: 300px;
-      height: 520px;
-      max-height: 66vh;
-      border-radius: 40px;
-      border: 6px solid #262630;
-      background: #111116;
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92);
-      overflow: hidden;
-      will-change: transform, opacity;
-    }
-
-    body.phone-mode .feed-phone-frame {
-      width: 266px !important;
-      height: 440px !important;
-      border-radius: 34px !important;
-      border-width: 5px !important;
-    }
-
-    .feed-layer {
-      position: absolute;
-      inset: 0;
-      will-change: transform, opacity;
-    }
-
-    .feed-scroll-stream {
-      will-change: transform;
-    }
-
-    .grey-post-card {
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      padding: 12px;
-    }
-
-    @keyframes heartFloatUp {
-      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
-      50% { transform: translate(-50%, -115%) scale(1.25); opacity: 1; }
-      100% { transform: translate(-50%, -195%) scale(0.95); opacity: 0; }
-    }
-    .burst-heart {
-      position: fixed;
-      pointer-events: none;
-      z-index: 99;
-      font-size: 26px;
-      animation: heartFloatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* ============================================================
-       PREFERS-REDUCED-MOTION ACCESSIBILITY OVERRIDES
+       REDUCED MOTION OVERRIDES (NO TYPING, NO FLY-IN, FINAL STATE)
     ============================================================ */
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
       .ember-dot,
-      .lens-live-pan,
-      .live-pulse {
+      .live-pulse,
+      .guide-cursor {
         animation: none !important;
       }
 
-      #hold-play-btn {
+      .hero-scatter-card {
         display: none !important;
       }
 
-      #hero-runway,
-      .fn-chapter-runway,
-      .kindle-story-runway,
-      #feed-bury-runway {
-        height: auto !important;
-        min-height: 0 !important;
-        padding-top: 3rem;
-        padding-bottom: 3rem;
+      #hero-phone-wrap {
+        transform: scale(1) !important;
+        opacity: 1 !important;
+        transition: none !important;
       }
 
-      #hero-sticky,
-      .fn-chapter-sticky,
-      .kindle-story-sticky,
-      #feed-bury-sticky {
-        position: relative !important;
-        height: auto !important;
-      }
-
-      .fn-phone-mockup,
-      .fn-header-block {
+      .black-story-slide,
+      .story-bullet-item,
+      .closing-swipe-hint,
+      .findme-grid-tile,
+      .feed-stage-layer,
+      .feed-stream-track {
         opacity: 1 !important;
         transform: none !important;
+        transition: none !important;
       }
 
-      .kindle-line {
-        opacity: 1 !important;
-        transform: none !important;
-      }
-
-      .h-strip-track {
-        width: 100% !important;
-        flex-direction: column !important;
-        transform: none !important;
-      }
-
-      .h-strip-panel {
-        width: 100% !important;
+      .findme-scan-bar {
+        display: none !important;
       }
     }
-
-    /* Mobile hero: title only, big phone */
-    @media (max-width: 760px) {
-      #hero-sticky { align-items: stretch !important; padding-top: 74px !important; padding-bottom: 14px !important; }
-      .hero-grid { display: flex !important; flex-direction: column !important; height: 100% !important; gap: 12px !important; }
-      .hero-text-zone { background: none !important; }
-      .hero-text-zone > *:not(#hero-title) { display: none !important; }
-      .hero-h1 { font-size: 26px !important; line-height: 1.1 !important; }
-      .hero-grid > div:last-child { flex: 1 1 auto !important; min-height: 0 !important; }
-      #hero-stage-box { height: 100% !important; border-radius: 24px !important; }
-      #hero-phone-device { height: calc(100% - 20px) !important; width: auto !important; aspect-ratio: 232 / 446; max-width: 86% !important; border-radius: 34px !important; }
-    }
-    body.phone-mode #hero-sticky { align-items: stretch !important; padding-top: 74px !important; padding-bottom: 14px !important; }
-    body.phone-mode .hero-grid { display: flex !important; flex-direction: column !important; height: 100% !important; gap: 12px !important; }
-    body.phone-mode .hero-text-zone { background: none !important; }
-    body.phone-mode .hero-text-zone > *:not(#hero-title) { display: none !important; }
-    body.phone-mode .hero-h1 { font-size: 26px !important; line-height: 1.1 !important; }
-    body.phone-mode .hero-grid > div:last-child { flex: 1 1 auto !important; min-height: 0 !important; }
-    body.phone-mode #hero-stage-box { height: 100% !important; border-radius: 24px !important; }
-    body.phone-mode #hero-phone-device { height: calc(100% - 20px) !important; width: auto !important; aspect-ratio: 232 / 446; max-width: 86% !important; border-radius: 34px !important; }
   </style>
 </head>
 <body>
 
   <!-- Living Ambient Backlight & Floating Embers -->
   <div id="ambient-stage" aria-hidden="true">
-    <div id="orb-1" class="stage-orb orb-gold"></div>
-    <div id="orb-2" class="stage-orb orb-amber"></div>
+    <div class="stage-orb orb-gold"></div>
+    <div class="stage-orb orb-amber"></div>
     <div id="ember-field"></div>
   </div>
 
-  <div id="viewport-outer">
-    <div id="phone-scroller">
-      <!-- Realistic Phone Notch (Shown in Phone View) -->
-      <div class="phone-notch" aria-hidden="true"></div>
+  <!-- ============================================================
+       FIXED TOP GLASS NAVBAR (KEPT EXACTLY AS ORIGINAL)
+  ============================================================ -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#slide-hero" class="flex items-center gap-2.5">
+        <div class="flex items-center font-display font-extrabold text-2xl leading-none tracking-tighter select-none">
+          <span class="text-white">P</span>
+          <span class="relative text-[#facc15] -ml-0.5">
+            G
+            <span class="absolute top-[46%] left-[24%] w-1.5 h-1.5 rounded-full bg-white"></span>
+          </span>
+        </div>
+        <span class="font-display font-bold text-xs sm:text-sm tracking-[0.1em] text-white">
+          PIC <span class="text-[#facc15]">GRADES</span>
+        </span>
+      </a>
 
-      <!-- ============================================================
-           TOP GLASS NAVBAR
-      ============================================================ -->
-      <header class="sticky top-0 z-40 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-          <a href="#hero-runway" class="flex items-center gap-2.5">
-            <div class="flex items-center font-display font-extrabold text-2xl leading-none tracking-tighter select-none">
-              <span class="text-white">P</span>
-              <span class="relative text-[#facc15] -ml-0.5">
-                G
-                <span class="absolute top-[46%] left-[24%] w-1.5 h-1.5 rounded-full bg-white"></span>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
+        <a href="#slide-hero" class="hover:text-white transition-colors">The Living Hub</a>
+        <a href="#slide-hub-open" class="hover:text-white transition-colors">Functions</a>
+        <a href="#slide-templates" class="hover:text-white transition-colors">Templates</a>
+        <a href="#slide-live-demo" class="hover:text-white transition-colors">Live Wedding</a>
+        <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold px-4 py-2 rounded-full transition-transform active:scale-95 cursor-pointer">
+          Make your wedding app
+        </button>
+      </nav>
+
+      <div class="flex md:hidden items-center gap-2">
+        <button onclick="location.href='/app/'" class="bg-[#facc15] text-[#0b0b0d] font-semibold text-xs px-3.5 py-2 rounded-full cursor-pointer">
+          Make your wedding app
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="reels-container">
+
+    <!-- ============================================================
+         SLIDE 1: HERO (TITLE ONLY + 7 SCATTERED CARDS -> PHONE -> HUB.MP4)
+    ============================================================ -->
+    <section id="slide-hero" class="reel-slide pt-16 px-4 sm:px-8" data-video-id="vid-hub">
+      <div class="w-full max-w-6xl mx-auto h-full flex flex-col md:flex-row items-center justify-center gap-3 md:gap-10 py-3 md:py-0">
+        
+        <div class="w-full md:w-5/12 text-center md:text-left shrink-0 z-20">
+          <h1 class="font-display font-extrabold text-[26px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-white">
+            Every memory scattered. Now alive on your own domain.
+          </h1>
+        </div>
+
+        <div class="relative flex-1 md:flex-none md:w-7/12 w-full min-h-0 flex items-center justify-center">
+          <div id="hero-phone-wrap" class="app-phone-shell !h-full md:!h-[min(760px,calc(100svh-104px))] !w-auto md:!w-[min(380px,43svh)] aspect-[9/19.5] max-w-full rounded-[34px] md:rounded-[44px] border-[5px] md:border-[7px] border-[#262630] shadow-[0_30px_80px_rgba(0,0,0,0.92)]">
+            <div class="app-phone-pill"></div>
+            <video
+              id="vid-hub"
+              class="reel-video"
+              muted
+              playsinline
+              preload="metadata"
+              poster="media/hub-poster.jpg"
+              data-src="media/hub.mp4"
+              data-cues="hub"
+            ></video>
+
+            <div class="absolute bottom-3 inset-x-3 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
+              <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
+              <span class="text-emerald-400">● Live Hub</span>
+            </div>
+
+            <!-- Guide Bubble inside phone frame on desktop, right edge on mobile -->
+            <aside class="guide-bubble" aria-live="polite">
+              <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+              <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+                <span class="guide-typed"></span><span class="guide-cursor"></span>
+              </p>
+            </aside>
+          </div>
+
+          <!-- 7 Scattered Cards Layer -->
+          <div id="hero-scatter-layer" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FUNCTION 1: ROOT MOMENT & GALLERIES (OPENING / APP / CLOSING)
+    ============================================================ -->
+    <!-- 1A. OPENING -->
+    <section id="slide-hub-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>01 / 04 · ROOT MOMENT &amp; GALLERIES</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          This is Root Moment. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Every event gets its own gallery.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>You decide who sees what.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>It all lives in your wedding hub.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="guide-bubble" data-static-hint="Swipe up to explore your wedding hub">
+        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+          <span class="guide-typed">Swipe up to explore your wedding hub</span>
+        </p>
+      </aside>
+    </section>
+
+    <!-- 1B. APP VIDEO -->
+    <section id="slide-galleries-app" class="reel-slide md:pt-16" data-video-id="vid-galleries">
+      <div class="app-phone-shell">
+        <div class="app-phone-pill"></div>
+        <video
+          id="vid-galleries"
+          class="reel-video"
+          muted
+          playsinline
+          preload="metadata"
+          poster="media/galleries-poster.jpg"
+          data-src="media/galleries.mp4"
+          data-cues="galleries"
+        ></video>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 1C. CLOSING -->
+    <section id="slide-galleries-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Root Moment &amp; Galleries
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          What you just saw
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Galleries for every event.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Privacy you control.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>One hub for the whole wedding.</span>
+          </li>
+        </ul>
+
+        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Edits &amp; Reels ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FUNCTION 2: EDITS & REELS (OPENING / APP / CLOSING)
+    ============================================================ -->
+    <!-- 2A. OPENING -->
+    <section id="slide-reels-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>02 / 04 · EDITS &amp; REELS</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          These are Edits &amp; Reels. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Pick a template.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Your photos, set to the beat.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Share in one tap.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="guide-bubble" data-static-hint="Swipe up to see how you edit">
+        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+          <span class="guide-typed">Swipe up to see how you edit</span>
+        </p>
+      </aside>
+    </section>
+
+    <!-- 2B. APP VIDEO -->
+    <section id="slide-reels-app" class="reel-slide md:pt-16" data-video-id="vid-reels">
+      <div class="app-phone-shell">
+        <div class="app-phone-pill"></div>
+        <video
+          id="vid-reels"
+          class="reel-video"
+          muted
+          playsinline
+          preload="metadata"
+          poster="media/reels-poster.jpg"
+          data-src="media/reels.mp4"
+          data-cues="reels"
+        ></video>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2C. CLOSING -->
+    <section id="slide-reels-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Edits &amp; Reels
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          What you just saw
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Templates for every event.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Reels made in seconds.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Instagram and WhatsApp ready.</span>
+          </li>
+        </ul>
+
+        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Post &amp; Carousel ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FUNCTION 3: POST & CAROUSEL (OPENING / APP / CLOSING)
+    ============================================================ -->
+    <!-- 3A. OPENING -->
+    <section id="slide-posts-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>03 / 04 · POST &amp; CAROUSEL</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          This is Post &amp; Carousel. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Choose your photos.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Layouts, flowers and drawings.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Albums in minutes.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="guide-bubble" data-static-hint="Swipe up to build posts and albums">
+        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+          <span class="guide-typed">Swipe up to build posts and albums</span>
+        </p>
+      </aside>
+    </section>
+
+    <!-- 3B. APP VIDEO -->
+    <section id="slide-posts-app" class="reel-slide md:pt-16" data-video-id="vid-posts">
+      <div class="app-phone-shell">
+        <div class="app-phone-pill"></div>
+        <video
+          id="vid-posts"
+          class="reel-video"
+          muted
+          playsinline
+          preload="metadata"
+          poster="media/posts-poster.jpg"
+          data-src="media/posts.mp4"
+          data-cues="posts"
+        ></video>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3C. CLOSING -->
+    <section id="slide-posts-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Post &amp; Carousel
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          What you just saw
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Posts ready to share.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Whole albums, styled.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Saved to Root Moment.</span>
+          </li>
+        </ul>
+
+        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Find Me ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FUNCTION 4: FIND ME (OPENING / APP / CLOSING)
+    ============================================================ -->
+    <!-- 4A. OPENING -->
+    <section id="slide-findme-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>04 / 04 · FIND ME</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          This is Find Me. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Take one selfie.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>We look through every photo.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Only your photos come back.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="guide-bubble" data-static-hint="Swipe up to match your wedding photos">
+        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+          <span class="guide-typed">Swipe up to match your wedding photos</span>
+        </p>
+      </aside>
+    </section>
+
+    <!-- 4B. FIND ME INTERACTIVE APP SCREEN -->
+    <section id="slide-findme-app" class="reel-slide md:pt-16">
+      <div class="app-phone-shell p-5 pt-20 md:pt-11 flex flex-col justify-between bg-[#101015]">
+        <div class="app-phone-pill"></div>
+
+        <div class="flex items-center justify-between text-[11px] font-mono-hud px-1">
+          <span class="text-[#facc15] font-bold">FIND ME</span>
+          <span id="findme-status-text" class="text-zinc-300">READY TO SCAN</span>
+        </div>
+
+        <div class="relative mx-auto my-2 w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
+          <img
+            src="media/stills/hub-couple.webp"
+            alt="Guest selfie inside round camera frame"
+            class="w-full h-full rounded-full object-cover"
+          />
+          <div class="findme-scan-bar"></div>
+        </div>
+
+        <div class="space-y-2 pb-2">
+          <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+            <span class="text-[#facc15] font-semibold">Your photos</span>
+            <span class="text-zinc-400">Anika &amp; Rohan</span>
+          </div>
+          <div id="findme-3x3-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <aside class="guide-bubble" data-static-hint="One selfie finds every photo of you">
+          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+            <span class="guide-typed">One selfie finds every photo of you</span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4C. CLOSING -->
+    <section id="slide-findme-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Find Me
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          What you just saw
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>One selfie.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Every photo of you.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>No scrolling through thousands.</span>
+          </li>
+        </ul>
+
+        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Templates ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE: TEMPLATES (BOTH VIDEOS SIDE BY SIDE + SHORT LINE)
+    ============================================================ -->
+    <section id="slide-templates" class="reel-slide pt-16 px-4 sm:px-8 bg-[#0a0a0d]" data-video-id="vid-tpl-silk,vid-tpl-haveli">
+      <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center gap-5 sm:gap-7 text-center">
+        <div class="space-y-1.5">
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white">
+            A designed template, not a folder of photos.
+          </h2>
+          <p class="text-xs sm:text-sm font-mono-hud text-[#facc15]">
+            Light &amp; Dark · your wedding colours
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 sm:gap-10">
+          <div class="flex flex-col items-center gap-2">
+            <div class="tpl-phone-card">
+              <video
+                id="vid-tpl-silk"
+                class="reel-video"
+                muted
+                playsinline
+                preload="metadata"
+                poster="media/template-silk-rope-poster.jpg"
+                data-src="media/template-silk-rope.mp4"
+              ></video>
+            </div>
+            <span class="text-[11px] font-mono-hud text-zinc-300">Silk Rope</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <div class="tpl-phone-card">
+              <video
+                id="vid-tpl-haveli"
+                class="reel-video"
+                muted
+                playsinline
+                preload="metadata"
+                poster="media/template-haveli-arch-poster.jpg"
+                data-src="media/template-haveli-arch.mp4"
+              ></video>
+            </div>
+            <span class="text-[11px] font-mono-hud text-zinc-300">Haveli Arch</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE: BURIED IN ALGORITHMIC FEEDS (AUTO-PLAYS IN VIEW)
+    ============================================================ -->
+    <section id="slide-buried-feed" class="reel-slide pt-16 px-4 sm:px-8 bg-[#09090c]">
+      <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5">
+        <div class="text-center max-w-2xl mx-auto space-y-1">
+          <div id="feed-bury-kicker" class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+            01 · ON SOCIAL FEEDS
+          </div>
+          <h2 id="feed-bury-headline" class="font-display font-extrabold text-[22px] sm:text-[34px] leading-[1.15] tracking-tight text-white">
+            Your wedding post appears for a moment.
+          </h2>
+        </div>
+
+        <div class="relative w-[280px] sm:w-[310px] h-[440px] sm:h-[510px] rounded-[38px] border-[6px] border-[#262630] bg-[#111116] shadow-[0_32px_84px_rgba(0,0,0,0.92)] overflow-hidden">
+          <div class="app-phone-pill"></div>
+
+          <!-- Stage 1: Generic feed burying the wedding post -->
+          <div id="feed-layer-stream" class="feed-stage-layer is-active p-3.5 pt-8 bg-[#121218]">
+            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
+              <div class="w-20 h-3 rounded-full bg-white/15"></div>
+              <div id="feed-refresh-badge" class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono-hud text-zinc-400">
+                FEED
+              </div>
+            </div>
+
+            <div class="relative h-[370px] sm:h-[430px] overflow-hidden">
+              <div class="feed-stream-track space-y-2.5">
+                <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                    <span class="w-24 h-2.5 rounded bg-white/15"></span>
+                  </div>
+                  <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+                </div>
+
+                <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                    <span class="w-20 h-2.5 rounded bg-white/15"></span>
+                  </div>
+                  <div class="h-20 rounded-xl bg-white/[0.05]"></div>
+                </div>
+
+                <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                    <span class="w-28 h-2.5 rounded bg-white/15"></span>
+                  </div>
+                  <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+                </div>
+
+                <!-- Anika & Rohan Wedding Post -->
+                <div class="rounded-2xl border border-[#facc15]/45 bg-[#191922] p-2.5 space-y-2 shadow-lg">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-[#facc15] text-[#0b0b0d] font-bold text-[10px] flex items-center justify-center">AR</span>
+                      <span class="text-[11px] font-semibold text-white">Anika &amp; Rohan</span>
+                    </div>
+                    <span class="text-[9px] font-mono-hud text-[#facc15]">Wedding</span>
+                  </div>
+                  <div class="h-40 rounded-xl overflow-hidden">
+                    <img src="media/stills/hub-couple.webp" alt="Anika and Rohan wedding post" class="w-full h-full object-cover" />
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                    <span class="w-24 h-2.5 rounded bg-white/15"></span>
+                  </div>
+                  <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 2: Search bar failing to surface the reel -->
+          <div id="feed-layer-search" class="feed-stage-layer p-3.5 pt-8 bg-[#101016]">
+            <div class="px-3 py-2 rounded-full bg-white/[0.07] border border-white/15 flex items-center gap-2 text-xs text-white mb-3">
+              <span class="text-zinc-400">⌕</span>
+              <span id="feed-search-typed" class="font-mono-hud text-[11px] text-[#facc15]"></span>
+              <span class="w-0.5 h-3.5 bg-[#facc15] live-pulse"></span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-lg bg-white/[0.06] shrink-0"></div>
+                <div class="space-y-1.5 flex-1">
+                  <div class="w-3/4 h-2.5 rounded bg-white/15"></div>
+                  <div class="w-1/2 h-2 rounded bg-white/10"></div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-lg bg-white/[0.06] shrink-0"></div>
+                <div class="space-y-1.5 flex-1">
+                  <div class="w-2/3 h-2.5 rounded bg-white/15"></div>
+                  <div class="w-2/5 h-2 rounded bg-white/10"></div>
+                </div>
+              </div>
+              <div class="py-6 text-center text-[11px] font-mono-hud text-zinc-500">
+                No matching wedding reel found
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 3: Cut to PicGrades Hub pinned first -->
+          <div id="feed-layer-hub" class="feed-stage-layer bg-[#0b0b0d]">
+            <img src="media/stills/hub-cover.webp" alt="PicGrades Hub pinned first" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/45"></div>
+            <div class="absolute top-8 left-3 right-3 flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[10px]">
+                PICGRADES HUB
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-black/70 text-emerald-400 font-mono-hud text-[9px]">
+                ● PINNED FIRST
               </span>
             </div>
-            <span class="font-display font-bold text-xs sm:text-sm tracking-[0.1em] text-white">
-              PIC <span class="text-[#facc15]">GRADES</span>
-            </span>
-          </a>
-
-          <nav class="desktop-only hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
-            <a href="#hero-runway" class="hover:text-white transition-colors">The Living Hub</a>
-            <a href="#capture-story" class="hover:text-white transition-colors">Capture Story</a>
-            <a href="#chapter-0" class="hover:text-white transition-colors">Functions</a>
-            <a href="#story-templates" class="hover:text-white transition-colors">Templates</a>
-            <a href="#story-demo" class="hover:text-white transition-colors">Live Wedding</a>
-            <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold px-4 py-2 rounded-full transition-transform active:scale-95 cursor-pointer">
-              Make your wedding app
-            </button>
-          </nav>
-
-          <div class="mobile-only flex md:hidden items-center gap-2">
-            <button onclick="location.href='/app/'" class="bg-[#facc15] text-[#0b0b0d] font-semibold text-xs px-3.5 py-2 rounded-full">
-              Make your wedding app
-            </button>
+            <div class="absolute bottom-4 left-4 right-4 text-left">
+              <div class="font-display font-bold text-base text-white">Anika &amp; Rohan</div>
+              <div class="text-xs text-[#facc15] font-medium">Here, it never leaves the top.</div>
+            </div>
           </div>
+
         </div>
-      </header>
+      </div>
+    </section>
 
-      <!-- ============================================================
-           ACT 1: PINNED HERO — SCATTERED CARDS -> PHONE -> HUB-SCROLL
-      ============================================================ -->
-      <section id="hero-runway">
-        <div id="hero-sticky" class="max-w-7xl mx-auto px-5 sm:px-8">
-          <div class="hero-grid w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            
-            <div class="lg:col-span-5 hero-text-zone space-y-4 sm:space-y-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-card text-[10px] sm:text-[11px] font-semibold tracking-wider text-[#facc15]">
-                <span class="w-2 h-2 rounded-full bg-[#facc15] live-pulse"></span>
-                <span>YOUR WEDDING · YOUR OWN SOCIAL OS</span>
-              </div>
+    <!-- ============================================================
+         SLIDE: LIVE WEDDING DEMO
+    ============================================================ -->
+    <section id="slide-live-demo" class="reel-slide pt-16 px-4 sm:px-8 bg-[#0b0b0d]">
+      <div class="max-w-3xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5 text-center">
+        <div class="space-y-1.5">
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white">
+            Step inside a live wedding right now.
+          </h2>
+          <p class="text-sm sm:text-base text-[#9898a2]">
+            Real moments. Real reels.
+          </p>
+        </div>
 
-              <h1 id="hero-title" class="hero-h1 font-display font-extrabold text-[32px] sm:text-[44px] lg:text-[48px] leading-[1.06] tracking-[-0.03em] text-white"></h1>
-
-              <p id="hero-subtitle" class="hero-sub text-[#9898a2] text-[14px] sm:text-[15.5px] leading-[1.6]"></p>
-
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold text-xs sm:text-sm px-5 sm:px-6 py-3 sm:py-3.5 rounded-full shadow-[0_10px_30px_rgba(250,204,21,0.28)] transition-transform active:scale-95 cursor-pointer">
-                  Make your wedding app
-                </button>
-                <button onclick="scrollThroughHero()" class="glass-card hover:bg-white/10 text-white font-medium text-xs sm:text-sm px-5 py-3 sm:py-3.5 rounded-full transition-colors cursor-pointer">
-                  Scroll to Assemble →
-                </button>
-              </div>
-
-              <div class="pt-2 space-y-2 max-w-md">
-                <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono-hud">
-                  <div id="hero-phase-0" class="px-2 py-1.5 rounded-lg border border-[#facc15] bg-[#facc15]/15 text-[#facc15] font-semibold truncate">
-                    01 · Scattered
-                  </div>
-                  <div id="hero-phase-1" class="px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-[#9898a2] truncate">
-                    02 · Converging
-                  </div>
-                  <div id="hero-phase-2" class="px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-[#9898a2] truncate">
-                    03 · Live Hub
-                  </div>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div id="hero-progress-bar" class="h-full bg-[#facc15] w-[5%]"></div>
-                </div>
-              </div>
+        <div class="w-full max-w-2xl space-y-2">
+          <div id="live-demo-frame" class="relative h-[320px] sm:h-[390px] rounded-[26px] overflow-hidden border border-white/15 bg-[#121217] flex flex-col shadow-2xl">
+            <div class="h-9 px-4 bg-[#18181f] border-b border-white/10 flex items-center justify-between text-[11px] font-mono-hud text-zinc-300 shrink-0">
+              <span class="truncate">https://picgrades-os.vercel.app/g/fqymthkbv3zk</span>
+              <span class="text-[#facc15] shrink-0 ml-2">Sample wedding · Anika &amp; Rohan</span>
             </div>
 
-            <div class="lg:col-span-7">
-              <div id="hero-stage-box">
-                <div id="hero-phone-device">
-                  <div class="hero-phone-pill"></div>
-                  <canvas id="canvas-hub-scroll" class="seq-canvas"></canvas>
-                  <video id="video-hub-scroll" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-                  <div class="absolute bottom-2.5 inset-x-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[9px] font-mono-hud text-white">
-                    <span id="hero-phone-label" class="text-[#facc15] font-semibold"></span>
-                    <span class="text-emerald-400">● Live Hub</span>
-                  </div>
-                </div>
-
-                <div id="scatter-cards-layer" class="absolute inset-0"></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           ACT 2: THE CAMERAMAN'S LONG SHOT & SHUTTER CAPTURE
-      ============================================================ -->
-      <section id="capture-story" class="relative z-10 min-h-screen flex items-center py-12 sm:py-16 px-5 sm:px-8 border-t border-white/[0.07]">
-        <div class="max-w-7xl mx-auto w-full">
-          <div class="two-col-grid grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            <div class="lg:col-span-5 space-y-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-card text-[11px] font-mono-hud font-semibold text-[#facc15]">
-                <span>ACT 02 · THE UNSEEN FRAME</span>
-              </div>
-
-              <h2 id="capture-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.07] text-white"></h2>
-
-              <p id="capture-body" class="text-[#9898a2] text-sm sm:text-base leading-relaxed"></p>
-
-              <div class="pt-1 flex flex-wrap items-center gap-3">
-                <button id="act2-snap-btn" onclick="triggerShutterCapture()" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full flex items-center gap-2 shadow-[0_10px_30px_rgba(250,204,21,0.28)] transition-transform active:scale-95 cursor-pointer">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#0b0b0d]"></span>
-                  <span id="act2-snap-label">SNAP SHUTTER</span>
+            <div id="live-demo-poster" class="relative flex-1 flex items-center justify-center p-5 text-center overflow-hidden">
+              <img
+                src="media/stills/hub-sangeet.webp"
+                alt="Sample wedding · Anika & Rohan"
+                class="absolute inset-0 w-full h-full object-cover opacity-45"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/55 to-transparent"></div>
+              <div class="relative z-10 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="loadLiveWeddingIframe()" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg cursor-pointer transition-transform active:scale-95">
+                  ▶ Load Live App Preview
                 </button>
-                <a href="#chapter-0" class="glass-card hover:bg-white/10 text-white font-medium text-xs sm:text-sm px-5 py-3.5 rounded-full transition-colors">
-                  Explore Functions ↓
+                <a href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer" class="glass-card hover:bg-white/10 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-colors">
+                  Open in New Tab ↗
                 </a>
               </div>
             </div>
-
-            <div class="lg:col-span-7">
-              <div id="camera-viewfinder" ondblclick="burstHeart(event)" class="rounded-[30px] p-3 sm:p-4 glass-card shadow-[0_28px_80px_rgba(0,0,0,0.85)]">
-                <div class="relative h-[330px] sm:h-[430px] rounded-[22px] overflow-hidden select-none bg-[#121216]">
-                  <div id="shutter-flash"></div>
-
-                  <img
-                    id="capture-img"
-                    src=""
-                    alt="Cameraman long shot"
-                    class="lens-live-pan w-full h-full object-cover"
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/45 pointer-events-none"></div>
-
-                  <div class="absolute inset-3 sm:inset-4 pointer-events-none flex flex-col justify-between">
-                    <div class="flex items-center justify-between font-mono-hud text-[10px] sm:text-[11px] text-white/90">
-                      <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10">
-                        <span class="w-2 h-2 rounded-full bg-red-500 live-pulse"></span>
-                        <span id="cam-status-text">VIEWFINDER · RAW</span>
-                      </div>
-                      <div class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[#facc15]">
-                        LONG SHOT
-                      </div>
-                    </div>
-
-                    <div class="focus-reticle absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-28 sm:w-48 sm:h-36 border border-white/70 rounded-2xl flex items-center justify-center">
-                      <div class="w-2 h-2 rounded-full bg-[#facc15]"></div>
-                      <span id="focus-tag" class="absolute -bottom-6 px-2.5 py-0.5 rounded bg-black/80 text-[10px] font-mono-hud text-white whitespace-nowrap"></span>
-                    </div>
-
-                    <div class="flex items-end justify-between pointer-events-auto">
-                      <div class="space-y-1">
-                        <div class="font-mono-hud text-[10px] text-zinc-300">-2 · · 1 · · 0 · · 1 · · +2 EV</div>
-                        <div id="capture-quote" class="text-xs sm:text-sm font-medium text-white max-w-xs drop-shadow"></div>
-                      </div>
-
-                      <button onclick="triggerShutterCapture()" aria-label="Snap Shutter" class="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-white/95 p-1 flex items-center justify-center bg-black/45 backdrop-blur-md hover:border-[#facc15] transition-all active:scale-90 cursor-pointer shadow-xl">
-                        <span id="shutter-inner" class="w-full h-full rounded-full bg-[#facc15] group-hover:bg-white transition-colors flex items-center justify-center text-[11px] font-extrabold text-[#0b0b0d]">
-                          SNAP
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
           </div>
+          <p class="text-[11px] text-[#9898a2] text-right pr-2">Sample wedding · Anika &amp; Rohan</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ============================================================
-           ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS
-      ============================================================ -->
-      <div id="functions-chapters-wrapper">
+    <!-- ============================================================
+         SLIDE: FINAL CALL-TO-ACTION + FOOTER
+    ============================================================ -->
+    <section id="slide-final-cta" class="reel-slide black-story-slide pt-16 px-6 justify-between pb-6">
+      <div class="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto text-center space-y-7">
+        <div class="space-y-3">
+          <h2 class="story-bullet-item font-display font-extrabold text-[34px] sm:text-[52px] leading-[1.08] tracking-tight text-white" style="--step-delay: 120ms;">
+            Your wedding.
+          </h2>
+          <h2 class="story-bullet-item font-display font-extrabold text-[34px] sm:text-[52px] leading-[1.08] tracking-tight text-[#facc15]" style="--step-delay: 360ms;">
+            Your own living social hub.
+          </h2>
+          <p class="story-bullet-item text-base sm:text-xl text-zinc-300 pt-1" style="--step-delay: 620ms;">
+            Your memories never leave your Google Drive.
+          </p>
+        </div>
 
-        <!-- CHAPTER 1: ROOT MOMENT & GALLERIES -->
-        <section id="chapter-0" class="fn-chapter-runway border-t border-white/[0.07]">
-          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              <div class="fn-overlay-col md:col-span-5 space-y-5">
-                <div id="ch0-header" class="fn-header-block space-y-2.5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
-                    <span>01 / 04 · FUNCTION CHAPTER</span>
-                  </div>
-                  <h2 id="ch0-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]"></h2>
-                  <p id="ch0-desc" class="text-[#9898a2] text-sm sm:text-base leading-relaxed"></p>
-                </div>
-
-                <div id="ch0-labels" class="fn-labels-col space-y-2.5"></div>
-              </div>
-
-              <div class="fn-phone-col md:col-span-7 flex justify-center">
-                <div id="ch0-phone" class="fn-phone-mockup">
-                  <div class="hero-phone-pill"></div>
-                  <canvas id="canvas-galleries" class="seq-canvas"></canvas>
-                  <video id="video-galleries" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- CHAPTER 2: EDITS & REELS -->
-        <section id="chapter-1" class="fn-chapter-runway border-t border-white/[0.07]">
-          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              <div class="fn-overlay-col md:col-span-5 space-y-5">
-                <div id="ch1-header" class="fn-header-block space-y-2.5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
-                    <span>02 / 04 · FUNCTION CHAPTER</span>
-                  </div>
-                  <h2 id="ch1-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]"></h2>
-                  <p id="ch1-desc" class="text-[#9898a2] text-sm sm:text-base leading-relaxed"></p>
-                </div>
-
-                <div id="ch1-labels" class="fn-labels-col space-y-2.5"></div>
-              </div>
-
-              <div class="fn-phone-col md:col-span-7 flex justify-center">
-                <div id="ch1-phone" class="fn-phone-mockup">
-                  <div class="hero-phone-pill"></div>
-                  <canvas id="canvas-reel-editor" class="seq-canvas"></canvas>
-                  <video id="video-reel-editor" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- CHAPTER 3: POST & CAROUSEL (Horizontal Strip) -->
-        <section id="chapter-2" class="fn-chapter-runway border-t border-white/[0.07]">
-          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              <div class="fn-overlay-col md:col-span-5 space-y-5">
-                <div id="ch2-header" class="fn-header-block space-y-2.5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
-                    <span>03 / 04 · HORIZONTAL FLOW</span>
-                  </div>
-                  <h2 id="ch2-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]"></h2>
-                  <p id="ch2-desc" class="text-[#9898a2] text-sm sm:text-base leading-relaxed"></p>
-                </div>
-
-                <div class="space-y-2.5 w-full">
-                  <div class="h-strip-viewport">
-                    <div id="ch2-h-track" class="h-strip-track"></div>
-                  </div>
-                  <div id="ch2-labels" class="fn-labels-col flex gap-2"></div>
-                </div>
-              </div>
-
-              <div class="fn-phone-col md:col-span-7 flex justify-center">
-                <div id="ch2-phone" class="fn-phone-mockup">
-                  <div class="hero-phone-pill"></div>
-                  <canvas id="canvas-post-album-editor" class="seq-canvas"></canvas>
-                  <video id="video-post-album-editor" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- CHAPTER 4: FIND ME -->
-        <section id="chapter-3" class="fn-chapter-runway border-t border-white/[0.07]">
-          <div class="fn-chapter-sticky max-w-7xl mx-auto px-5 sm:px-8">
-            <div class="fn-chapter-layout w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              <div class="fn-overlay-col md:col-span-5 space-y-5">
-                <div id="ch3-header" class="fn-header-block space-y-2.5">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[10px] sm:text-[11px] font-mono-hud font-semibold text-[#facc15]">
-                    <span>04 / 04 · FUNCTION CHAPTER</span>
-                  </div>
-                  <h2 id="ch3-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-[1.06]"></h2>
-                  <p id="ch3-desc" class="text-[#9898a2] text-sm sm:text-base leading-relaxed"></p>
-                </div>
-
-                <div id="ch3-labels" class="fn-labels-col space-y-2.5"></div>
-              </div>
-
-              <div class="fn-phone-col md:col-span-7 flex justify-center">
-                <div id="ch3-phone" class="fn-phone-mockup p-4 pt-8 flex flex-col justify-between bg-[#101015]">
-                  <div class="hero-phone-pill"></div>
-
-                  <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
-                    <span class="text-[#facc15] font-bold">FIND ME</span>
-                    <span id="ch3-scan-status" class="text-zinc-300">READY TO SCAN</span>
-                  </div>
-
-                  <div class="relative mx-auto my-2 w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
-                    <img id="ch3-selfie-img" src="" alt="Guest selfie inside round camera frame" class="w-full h-full rounded-full object-cover" />
-                    <div id="ch3-scan-line" class="findme-scan-line"></div>
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
-                      <span class="text-[#facc15] font-semibold">Your photos</span>
-                      <span id="ch3-subject-label" class="text-zinc-400"></span>
-                    </div>
-                    <div id="ch3-3x3-grid" class="grid grid-cols-3 gap-1.5"></div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
+        <div class="story-bullet-item pt-2" style="--step-delay: 860ms;">
+          <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-[0_12px_32px_rgba(250,204,21,0.3)] transition-transform active:scale-95 cursor-pointer">
+            Make your wedding app
+          </button>
+        </div>
       </div>
 
-      <!-- ============================================================
-           KINDLE-STYLE PINNED SCROLL STORY — TEMPLATES
-      ============================================================ -->
-      <section id="story-templates" class="kindle-story-runway border-t border-white/[0.07] bg-[#0a0a0d]">
-        <div class="kindle-story-sticky max-w-5xl mx-auto">
-          <div id="story-templates-lines" class="max-w-3xl mx-auto space-y-3 mb-6"></div>
-
-          <div class="grid grid-cols-2 gap-4 sm:gap-10 justify-items-center max-w-xl mx-auto">
-            <div class="flex flex-col items-center gap-2">
-              <div class="tpl-phone-shell">
-                <div class="hero-phone-pill"></div>
-                <canvas id="canvas-tpl-silk-rope" class="seq-canvas"></canvas>
-                <video id="video-tpl-silk-rope" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-              </div>
-              <span id="tpl-left-label" class="text-[11px] font-mono-hud text-zinc-300"></span>
-            </div>
-
-            <div class="flex flex-col items-center gap-2">
-              <div class="tpl-phone-shell">
-                <div class="hero-phone-pill"></div>
-                <canvas id="canvas-tpl-haveli-arch" class="seq-canvas"></canvas>
-                <video id="video-tpl-haveli-arch" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
-              </div>
-              <span id="tpl-right-label" class="text-[11px] font-mono-hud text-zinc-300"></span>
-            </div>
-          </div>
+      <footer class="w-full max-w-7xl mx-auto pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#9898a2]">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm text-[#facc15]">PG</span>
+          <span class="font-display font-bold text-white tracking-wider">PIC GRADES</span>
+          <span>· Sample wedding · Anika &amp; Rohan</span>
         </div>
-      </section>
+        <div>Your memories. Your Google Drive.</div>
+      </footer>
+    </section>
 
-      <!-- ============================================================
-           PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
-      ============================================================ -->
-      <section id="feed-bury-runway" class="border-t border-white/[0.07] bg-[#09090c]">
-        <div id="feed-bury-sticky" class="max-w-4xl mx-auto">
-          
-          <div class="text-center max-w-2xl mx-auto mb-5 space-y-1.5">
-            <div id="feed-bury-kicker" class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]"></div>
-            <h2 id="feed-bury-headline" class="font-display font-extrabold text-[26px] sm:text-[38px] leading-[1.15] tracking-tight text-white"></h2>
-          </div>
-
-          <div class="feed-phone-frame">
-            <div class="hero-phone-pill"></div>
-
-            <!-- STAGE 1 & 2: Fake Generic Grey Social Feed -->
-            <div id="feed-stage-stream" class="feed-layer p-3.5 pt-8 bg-[#121218]">
-              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
-                <div class="w-20 h-3 rounded-full bg-white/15"></div>
-                <div id="feed-refresh-pill" class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono-hud text-zinc-400">
-                  FEED
-                </div>
-              </div>
-
-              <div class="relative h-[430px] overflow-hidden">
-                <div id="feed-scroll-track" class="feed-scroll-stream space-y-2.5">
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-24 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-24 rounded-xl bg-white/[0.06]"></div>
-                  </div>
-
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-20 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-20 rounded-xl bg-white/[0.05]"></div>
-                  </div>
-
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-28 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-24 rounded-xl bg-white/[0.06]"></div>
-                  </div>
-
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-16 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-20 rounded-xl bg-white/[0.05]"></div>
-                  </div>
-
-                  <!-- THE ANIKA & ROHAN WEDDING POST -->
-                  <div id="feed-wedding-post" class="rounded-2xl border border-[#facc15]/45 bg-[#191922] p-2.5 space-y-2 shadow-lg">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#facc15] text-[#0b0b0d] font-bold text-[10px] flex items-center justify-center">AR</span>
-                        <span id="feed-post-author" class="text-[11px] font-semibold text-white"></span>
-                      </div>
-                      <span class="text-[9px] font-mono-hud text-[#facc15]">Wedding</span>
-                    </div>
-                    <div class="h-44 rounded-xl overflow-hidden">
-                      <img id="feed-wedding-img" src="" alt="Anika and Rohan wedding post" class="w-full h-full object-cover" />
-                    </div>
-                  </div>
-
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-24 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-24 rounded-xl bg-white/[0.06]"></div>
-                  </div>
-
-                  <div class="grey-post-card space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-6 h-6 rounded-full bg-white/10"></span>
-                      <span class="w-20 h-2.5 rounded bg-white/15"></span>
-                    </div>
-                    <div class="h-24 rounded-xl bg-white/[0.05]"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- STAGE 3: Search Bar typing "our wedding reel…" -->
-            <div id="feed-stage-search" class="feed-layer p-3.5 pt-8 bg-[#101016] opacity-0 pointer-events-none">
-              <div class="px-3 py-2 rounded-full bg-white/[0.07] border border-white/15 flex items-center gap-2 text-xs text-white mb-3">
-                <span class="text-zinc-400">⌕</span>
-                <span id="feed-search-typed" class="font-mono-hud text-[11px] text-[#facc15]"></span>
-                <span class="w-0.5 h-3.5 bg-[#facc15] live-pulse"></span>
-              </div>
-
-              <div class="relative h-[400px] overflow-hidden">
-                <div id="feed-search-results" class="space-y-2.5">
-                  <div class="grey-post-card flex items-center gap-2.5">
-                    <div class="w-12 h-12 rounded-lg bg-white/[0.06] shrink-0"></div>
-                    <div class="space-y-1.5 flex-1">
-                      <div class="w-3/4 h-2.5 rounded bg-white/15"></div>
-                      <div class="w-1/2 h-2 rounded bg-white/10"></div>
-                    </div>
-                  </div>
-                  <div class="grey-post-card flex items-center gap-2.5">
-                    <div class="w-12 h-12 rounded-lg bg-white/[0.06] shrink-0"></div>
-                    <div class="space-y-1.5 flex-1">
-                      <div class="w-2/3 h-2.5 rounded bg-white/15"></div>
-                      <div class="w-2/5 h-2 rounded bg-white/10"></div>
-                    </div>
-                  </div>
-                  <div class="grey-post-card flex items-center gap-2.5">
-                    <div class="w-12 h-12 rounded-lg bg-white/[0.06] shrink-0"></div>
-                    <div class="space-y-1.5 flex-1">
-                      <div class="w-4/5 h-2.5 rounded bg-white/15"></div>
-                      <div class="w-1/3 h-2 rounded bg-white/10"></div>
-                    </div>
-                  </div>
-                  <div class="grey-post-card flex items-center gap-2.5">
-                    <div class="w-12 h-12 rounded-lg bg-white/[0.06] shrink-0"></div>
-                    <div class="space-y-1.5 flex-1">
-                      <div class="w-3/5 h-2.5 rounded bg-white/15"></div>
-                      <div class="w-1/2 h-2 rounded bg-white/10"></div>
-                    </div>
-                  </div>
-                  <div class="py-4 text-center text-[11px] font-mono-hud text-zinc-500">
-                    No matching wedding reel found
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- STAGE 4: Cut to PicGrades Hub -->
-            <div id="feed-stage-hub" class="feed-layer bg-[#0b0b0d] opacity-0 pointer-events-none">
-              <img id="feed-hub-top-img" src="" alt="PicGrades Hub top view" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/45"></div>
-              <div class="absolute top-8 left-3 right-3 flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[10px]">
-                  PICGRADES HUB
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-black/70 text-emerald-400 font-mono-hud text-[9px]">
-                  ● PINNED FIRST
-                </span>
-              </div>
-              <div class="absolute bottom-4 left-4 right-4 text-left">
-                <div id="feed-hub-couple" class="font-display font-bold text-base text-white"></div>
-                <div class="text-xs text-[#facc15] font-medium">Here, it never leaves the top.</div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           KINDLE-STYLE SCROLL STORY — OWNERSHIP & GOOGLE DRIVE
-      ============================================================ -->
-      <section id="story-ownership" class="kindle-story-runway border-t border-white/[0.07] bg-[#0b0b0d]">
-        <div class="kindle-story-sticky max-w-4xl mx-auto">
-          <div id="story-ownership-lines" class="space-y-5"></div>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           KINDLE-STYLE SCROLL STORY — LIVE WEDDING DEMO
-      ============================================================ -->
-      <section id="story-demo" class="kindle-story-runway border-t border-white/[0.07] bg-[#09090c]">
-        <div class="kindle-story-sticky max-w-5xl mx-auto">
-          <div id="story-demo-lines" class="max-w-3xl mx-auto space-y-3 mb-6"></div>
-
-          <div class="w-full max-w-2xl mx-auto space-y-2">
-            <div id="live-demo-frame" class="relative h-[300px] sm:h-[360px] rounded-[26px] overflow-hidden border border-white/15 bg-[#121217] flex flex-col">
-              <div class="h-9 px-4 bg-[#18181f] border-b border-white/10 flex items-center justify-between text-[11px] font-mono-hud text-zinc-300 shrink-0">
-                <span id="demo-url-text" class="truncate"></span>
-                <span class="text-[#facc15] shrink-0 ml-2">Sample wedding · Anika &amp; Rohan</span>
-              </div>
-
-              <div id="live-demo-poster" class="relative flex-1 flex items-center justify-center p-5 text-center overflow-hidden">
-                <img id="demo-poster-img" src="" alt="Live Wedding Preview" class="absolute inset-0 w-full h-full object-cover opacity-40" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/60 to-transparent"></div>
-                <div class="relative z-10 flex flex-wrap items-center justify-center gap-3">
-                  <button onclick="loadLiveWeddingIframe()" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg cursor-pointer">
-                    ▶ Load Live App Preview
-                  </button>
-                  <a id="demo-external-link" href="" target="_blank" rel="noopener noreferrer" class="glass-card hover:bg-white/10 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-colors">
-                    Open in New Tab ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-            <p id="demo-sample-note" class="text-[11px] text-[#9898a2] text-right pr-2"></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           KINDLE-STYLE SCROLL STORY — CLOSING CTA + FOOTER
-      ============================================================ -->
-      <section id="story-cta" class="kindle-story-runway border-t border-white/[0.07] bg-[#0b0b0d]">
-        <div class="kindle-story-sticky max-w-4xl mx-auto justify-between py-12">
-          <div class="flex-1 flex flex-col items-center justify-center space-y-8">
-            <div id="story-cta-lines" class="space-y-4"></div>
-
-            <div>
-              <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-8 py-4 rounded-full shadow-[0_12px_32px_rgba(250,204,21,0.3)] transition-transform active:scale-95 cursor-pointer">
-                Make your wedding app
-              </button>
-            </div>
-          </div>
-
-          <footer class="w-full pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9898a2]">
-            <div class="flex items-center gap-2">
-              <span class="font-display font-extrabold text-sm text-[#facc15]">PG</span>
-              <span class="font-display font-bold text-white tracking-wider">PIC GRADES</span>
-              <span>· Living Wedding OS</span>
-            </div>
-            <div>© 2026 PicGrades · Your memories. Your Google Drive.</div>
-          </footer>
-        </div>
-      </section>
-
-    </div>
-  </div>
-
-  <!-- ============================================================
-       FLOATING BOTTOM-LEFT CONTROL DOCK (Replay Intro + Phone View)
-  ============================================================ -->
-  <div class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 p-1.5 rounded-full bg-[#141418]/90 border border-white/15 backdrop-blur-xl shadow-2xl">
-    <button onclick="replayIntro()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold text-xs transition-transform active:scale-95 cursor-pointer">
-      <span>↻</span>
-      <span>Replay Intro</span>
-    </button>
-    <button onclick="toggleViewportFrame()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white font-medium text-xs transition-colors cursor-pointer">
-      <span id="vp-icon">📱</span>
-      <span id="vp-label">Phone View</span>
-    </button>
-  </div>
-
-  <!-- ============================================================
-       FLOATING BOTTOM-RIGHT DOCK: "HOLD TO PLAY" + "FUNCTIONS"
-  ============================================================ -->
-  <div id="bottom-right-dock">
-    <button
-      id="hold-play-btn"
-      type="button"
-      class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-white/20 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-colors cursor-pointer"
-    >
-      <span>▶</span>
-      <span>Hold to play</span>
-    </button>
-
-    <div id="fn-menu-container">
-      <div id="fn-menu-popover" role="menu" aria-label="Function Chapters">
-        <div class="px-3 py-1.5 text-[10px] font-mono-hud uppercase tracking-wider text-[#9898a2] border-b border-white/[0.07] mb-1">
-          Jump to Function
-        </div>
-        <div id="fn-menu-rows"></div>
-      </div>
-
-      <button
-        id="fn-menu-btn"
-        type="button"
-        onclick="toggleFunctionsMenu()"
-        aria-expanded="false"
-        class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-[#facc15]/45 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-transform active:scale-95 cursor-pointer"
-      >
-        <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
-        <span>Functions</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="pg-toast" class="fixed top-20 right-4 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-[#141418] border border-[#facc15]/45 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
-    <span id="pg-toast-msg">Notification</span>
-  </div>
+  </main>
 
   <script>
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     /* ============================================================
-       REUSABLE SECTION CONFIGURATION BLOCKS
-       Frame counts and video fallbacks are loaded dynamically from home-seq/clips.json.
+       GUIDE BUBBLE CUES (SECONDS -> TEXT)
     ============================================================ */
-    const FPS = 24;
-    const CROSSFADE_FRAMES = 8;
-
-    const DEFAULT_CLIPS_MANIFEST = {
-      'hub-scroll': [{ frames: 120 }],
-      'galleries': [{ frames: 30 }, { frames: 30 }, { frames: 30 }],
-      'reel-editor': [{ frames: 50 }, { frames: 50 }, { frames: 50 }],
-      'post-album-editor': [{ frames: 50 }, { frames: 49 }, { frames: 49 }],
-      'template-silk-rope': [{ frames: 90 }],
-      'template-haveli-arch': [{ frames: 60 }]
-    };
-
-    const PAGE_DATA = {
-      subjectName: 'Anika & Rohan',
-      liveDemoUrl: 'https://picgrades-os.vercel.app/g/fqymthkbv3zk',
-
-      hero: {
-        title: 'Every memory scattered. Now alive on your own domain.',
-        subtitlePrefix: 'Wedding photos sit trapped across WhatsApp, Instagram, YouTube, Google Drive, Pinterest, phones, and hard drives. Scroll to pull them into ',
-        subtitleSuffix: "'s wedding hub—a living social home backed by your own Google Drive.",
-        sequence: { canvasId: 'canvas-hub-scroll', videoId: 'video-hub-scroll', folder: 'hub-scroll', poster: 'home-seq/hub-scroll/c1/001.webp' },
-        scatterSources: [
-          { source: 'Instagram', tagColor: 'bg-pink-500/90 text-white', label: 'Story', img: 'home-seq/galleries/c1/006.webp', sx: -190, sy: -130, srot: -14, sscale: 0.96 },
-          { source: 'WhatsApp', tagColor: 'bg-emerald-500/90 text-black', label: 'Chat', img: 'home-seq/galleries/c1/010.webp', sx: 185, sy: -135, srot: 13, sscale: 0.94 },
-          { source: 'Google Drive', tagColor: 'bg-blue-500/90 text-white', label: 'Folder', img: 'home-seq/galleries/c1/012.webp', sx: 8, sy: -155, srot: -6, sscale: 1.0 },
-          { source: 'Hard Drive', tagColor: 'bg-zinc-700 text-amber-300', label: 'RAW', img: 'home-seq/galleries/c2/004.webp', sx: -210, sy: 30, srot: 11, sscale: 0.95 },
-          { source: 'YouTube', tagColor: 'bg-red-600 text-white', label: 'Film', img: 'home-seq/galleries/c2/012.webp', sx: 200, sy: 40, srot: -12, sscale: 0.96 },
-          { source: 'Phone', tagColor: 'bg-amber-400 text-black', label: 'Camera Roll', img: 'home-seq/galleries/c3/004.webp', sx: -105, sy: 145, srot: -9, sscale: 0.92 },
-          { source: 'Pinterest', tagColor: 'bg-rose-600 text-white', label: 'Board', img: 'home-seq/galleries/c3/014.webp', sx: 110, sy: 140, srot: 15, sscale: 0.93 }
-        ]
-      },
-
-      capture: {
-        title: 'A cameraman catches a moment most guests never find.',
-        body: 'Amidst the celebration, a photographer captures one quiet glance between Anika & Rohan. On normal galleries or social feeds, that frame gets buried in a massive folder and is never revisited. Snap it straight into your hub—so it lives forever as a Moment, a Reel, and a memory everyone experiences.',
-        image: 'home-seq/galleries/c1/012.webp',
-        focusLabel: '[ LOCKING ON ANIKA & ROHAN ]',
-        quote: '"One quiet second between Anika & Rohan before the crowd rushes in..."'
-      },
-
-      functionChapters: [
-        {
-          id: 'chapter-0',
-          title: 'Root Moment & Galleries',
-          description: "Every celebration chapter stays pinned at the top of Anika & Rohan's hub—never buried in a feed.",
-          sequence: { canvasId: 'canvas-galleries', videoId: 'video-galleries', folder: 'galleries', poster: 'home-seq/galleries/c1/001.webp' },
-          steps: [
-            { title: 'Event story rings', desc: 'Tap Haldi, Sangeet, or Mandap moments at the top of the hub.' },
-            { title: 'Curated ceremony galleries', desc: 'Browse full-resolution albums organized by each wedding ritual.' },
-            { title: 'Live guest reactions', desc: 'Family and friends react and revisit memories on your own domain.' }
-          ]
-        },
-        {
-          id: 'chapter-1',
-          title: 'Edits & Reels',
-          description: 'Turn favorite wedding photos and clips into vertical reels right inside your hub.',
-          sequence: { canvasId: 'canvas-reel-editor', videoId: 'video-reel-editor', folder: 'reel-editor', poster: 'home-seq/reel-editor/c1/001.webp' },
-          steps: [
-            { title: 'Pick a template', desc: 'Choose a wedding reel layout built for vertical storytelling.' },
-            { title: 'Tap to the beat', desc: 'Sync clips and transitions cleanly with your wedding soundtrack.' },
-            { title: 'Share to Instagram & WhatsApp', desc: 'Publish to your hub and share directly with guests anywhere.' }
-          ]
-        },
-        {
-          id: 'chapter-2',
-          title: 'Post & Carousel',
-          description: 'Compose multi-photo posts, build curated albums, and pin highlights to your Root Moment.',
-          sequence: { canvasId: 'canvas-post-album-editor', videoId: 'video-post-album-editor', folder: 'post-album-editor', poster: 'home-seq/post-album-editor/c1/001.webp' },
-          horizontalPanels: [
-            { badge: 'STEP 01 · POST', heading: 'Create a photo carousel', text: 'Combine favorite frames from a ceremony into a clean swipeable post with captions and family notes.' },
-            { badge: 'STEP 02 · ALBUM', heading: 'Group into an Album', text: 'Organize couple portraits, family blessings, and candid moments into structured collections guests love browsing.' },
-            { badge: 'STEP 03 · PUBLISH', heading: 'Post to Root Moment', text: "Send the finished story straight into Anika & Rohan's Root Moment so everyone sees it the moment they open the hub." }
-          ],
-          steps: [
-            { title: 'Post', desc: '' },
-            { title: 'Album', desc: '' },
-            { title: 'Post to Root Moment', desc: '' }
-          ]
-        },
-        {
-          id: 'chapter-3',
-          title: 'Find Me',
-          description: 'Every guest takes one quick selfie and immediately sees their own photos from your Google Drive.',
-          sequence: null,
-          fallbackSeconds: 4.5,
-          selfieFrame: 'home-seq/hub-scroll/c1/010.webp',
-          gridFrames: [
-            'home-seq/galleries/c1/006.webp',
-            'home-seq/galleries/c1/010.webp',
-            'home-seq/galleries/c1/014.webp',
-            'home-seq/galleries/c2/004.webp',
-            'home-seq/galleries/c2/012.webp',
-            'home-seq/galleries/c2/020.webp',
-            'home-seq/galleries/c3/004.webp',
-            'home-seq/galleries/c3/014.webp',
-            'home-seq/galleries/c3/022.webp'
-          ],
-          steps: [
-            { title: 'One guest selfie', desc: 'Open Find Me inside the hub and snap a quick selfie.' },
-            { title: 'Instant face match', desc: 'Scans across every event folder connected to Google Drive.' },
-            { title: 'Your personal gallery', desc: 'Every photo you appear in gathers into one personal view.' }
-          ]
-        }
+    const GUIDE_CUES = {
+      hub: [
+        { time: 0, text: 'Pick a chapter of the day' },
+        { time: 1.5, text: 'Your wedding opens like a film' },
+        { time: 3, text: 'Haldi, Mehendi, Sangeet…' },
+        { time: 9, text: 'Every event keeps its own chapter' },
+        { time: 12, text: 'Couple portraits, family, decor' }
       ],
-
-      templatesSection: {
-        sectionId: 'story-templates',
-        linesContainerId: 'story-templates-lines',
-        lines: [
-          'A designed template, not a folder of photos.',
-          '14 templates · Light & Dark · your colours.'
-        ],
-        leftTemplate: {
-          label: 'Silk Rope Theme',
-          sequence: { canvasId: 'canvas-tpl-silk-rope', videoId: 'video-tpl-silk-rope', folder: 'template-silk-rope', poster: 'home-seq/template-silk-rope/c1/001.webp' }
-        },
-        rightTemplate: {
-          label: 'Haveli Arch Theme',
-          sequence: { canvasId: 'canvas-tpl-haveli-arch', videoId: 'video-tpl-haveli-arch', folder: 'template-haveli-arch', poster: 'home-seq/template-haveli-arch/c1/001.webp' }
-        }
-      },
-
-      feedBuryScene: {
-        sectionId: 'feed-bury-runway',
-        durationSeconds: 5.5,
-        weddingPostImg: 'home-seq/hub-scroll/c1/030.webp',
-        hubTopImg: 'home-seq/hub-scroll/c1/001.webp',
-        searchQuery: 'our wedding reel…',
-        finalLine: 'Here, it never leaves the top.'
-      },
-
-      kindleStories: [
-        {
-          sectionId: 'story-ownership',
-          linesContainerId: 'story-ownership-lines',
-          secondsPerLine: 1.25,
-          lines: [
-            'Your memories never leave your Google Drive.',
-            'No storage tax. No compression.',
-            'Your own domain. Your own privacy controls.'
-          ]
-        },
-        {
-          sectionId: 'story-demo',
-          linesContainerId: 'story-demo-lines',
-          secondsPerLine: 1.35,
-          lines: [
-            'Step inside a live wedding right now.',
-            'Real moments. Real reels.'
-          ],
-          posterImg: 'home-seq/galleries/c3/004.webp',
-          sampleNote: 'Sample images'
-        },
-        {
-          sectionId: 'story-cta',
-          linesContainerId: 'story-cta-lines',
-          secondsPerLine: 1.25,
-          lines: [
-            'Your wedding.',
-            'Your own living social hub.',
-            'Free for 30 days. Connects to your Google Drive in minutes.'
-          ]
-        }
+      galleries: [
+        { time: 0, text: 'Choose who can see your photos' },
+        { time: 2, text: 'Your wedding dashboard' },
+        { time: 3, text: 'Every event, its own gallery' },
+        { time: 5, text: 'All galleries in one place' },
+        { time: 6, text: 'Back to your wedding hub' }
+      ],
+      reels: [
+        { time: 0, text: 'Pick a reel template' },
+        { time: 3, text: 'Sangeet, Reception, Mehendi…' },
+        { time: 6, text: 'Each one plays your own photos' },
+        { time: 10.5, text: 'Choose your photos' },
+        { time: 12, text: 'Your reel is made in seconds' },
+        { time: 13.5, text: 'Share to Instagram or WhatsApp' }
+      ],
+      posts: [
+        { time: 0, text: 'Pick photos for a post' },
+        { time: 1.5, text: 'Switch layouts in one tap' },
+        { time: 4.5, text: 'Add flowers and drawings' },
+        { time: 6, text: 'Build a whole album' },
+        { time: 10.5, text: 'Try album templates' },
+        { time: 15, text: 'Post it to Root Moment' }
       ]
     };
 
     /* ============================================================
-       1. MULTI-CLIP 24 FPS SEQUENCE + VIDEO FALLBACK PLAYER
-       - Supports clips array: [{ frames: N }, ...] -> c1/001.webp..
-       - Soft 8-frame crossfade between consecutive clips using globalAlpha
-       - Glide easing: shown += (target - shown) * 0.18 per rAF tick
-       - Video fallback when manifest entry has "video": "home-seq/<fn>.mp4"
+       7 SCATTERED HERO CARDS & FIND ME 3x3 STILLS
     ============================================================ */
-    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const HERO_SCATTER_ITEMS = [
+      { source: 'Instagram', badge: 'bg-pink-500/90 text-white', label: 'Haldi', img: 'media/stills/hub-haldi.webp', sx: -165, sy: -135, srot: -13 },
+      { source: 'WhatsApp', badge: 'bg-emerald-500/90 text-black', label: 'Mehendi', img: 'media/stills/hub-mehendi.webp', sx: 165, sy: -130, srot: 12 },
+      { source: 'Google Drive', badge: 'bg-blue-500/90 text-white', label: 'Chapters', img: 'media/stills/hub-chapters.webp', sx: 0, sy: -160, srot: -5 },
+      { source: 'Hard Drive', badge: 'bg-zinc-700 text-amber-300', label: 'Wedding', img: 'media/stills/hub-wedding.webp', sx: -180, sy: 25, srot: 10 },
+      { source: 'YouTube', badge: 'bg-red-600 text-white', label: 'Sangeet', img: 'media/stills/hub-sangeet.webp', sx: 175, sy: 30, srot: -11 },
+      { source: 'Phone', badge: 'bg-amber-400 text-black', label: 'Vidaai', img: 'media/stills/hub-vidaai.webp', sx: -105, sy: 145, srot: -8 },
+      { source: 'Pinterest', badge: 'bg-rose-600 text-white', label: 'Decor', img: 'media/stills/hub-decor.webp', sx: 105, sy: 145, srot: 14 }
+    ];
 
-    function pad3(n) {
-      return String(n).padStart(3, '0');
-    }
-
-    function clamp01(v) {
-      return Math.min(1, Math.max(0, v));
-    }
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-
-    class ClipSequencePlayer {
-      constructor({ canvasId, videoId, folder, poster, manifestEntry }) {
-        this.canvas = document.getElementById(canvasId);
-        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-        this.video = videoId ? document.getElementById(videoId) : null;
-        this.folder = folder;
-        this.poster = poster || '';
-        this.isVideo = Boolean(manifestEntry && typeof manifestEntry === 'object' && !Array.isArray(manifestEntry) && manifestEntry.video);
-
-        if (this.isVideo) {
-          this.videoSrc = manifestEntry.video;
-          this.clips = [];
-          this.totalFrames = Math.round((manifestEntry.duration || 6) * FPS);
-          this.setupVideoMode();
-          return;
-        }
-
-        const rawClips = Array.isArray(manifestEntry) && manifestEntry.length > 0
-          ? manifestEntry
-          : [{ frames: 90 }];
-
-        let runningStart = 0;
-        this.clips = rawClips.map((c, idx) => {
-          const count = Math.max(1, Number(c.frames) || 1);
-          const clipObj = {
-            index: idx,
-            subFolder: `c${idx + 1}`,
-            frames: count,
-            startGlobal: runningStart,
-            endGlobal: runningStart + count - 1,
-            images: new Array(count + 1)
-          };
-          runningStart += count;
-          return clipObj;
-        });
-
-        this.totalFrames = Math.max(1, runningStart);
-        this.midFrame = Math.max(0, Math.floor((this.totalFrames - 1) * 0.5));
-        this.targetFrame = REDUCED_MOTION ? this.midFrame : 0;
-        this.shownFrame = this.targetFrame;
-        this.lastRenderedRound = -1;
-        this.loadStarted = false;
-        this.queue = [];
-        this.activeDownloads = 0;
-
-        // Immediately load first frame (or middle frame for reduced motion) so canvas is never blank
-        const initialRef = this.globalToLocal(this.targetFrame);
-        this.requestFrameImage(initialRef.clipIndex, initialRef.localFrame, true);
-      }
-
-      setupVideoMode() {
-        if (this.canvas) this.canvas.classList.add('hidden');
-        if (this.video) {
-          this.video.classList.remove('hidden');
-          if (this.poster) this.video.poster = this.poster;
-          this.video.src = this.videoSrc;
-        }
-      }
-
-      setVideoPinned(isPinned) {
-        if (!this.isVideo || !this.video) return;
-        if (REDUCED_MOTION) {
-          this.video.pause();
-          return;
-        }
-        if (isPinned) {
-          if (this.video.paused) {
-            this.video.play().catch(() => {});
-          }
-        } else if (!this.video.paused) {
-          this.video.pause();
-        }
-      }
-
-      frameUrl(clipIndex, localFrame) {
-        const clip = this.clips[clipIndex];
-        return `home-seq/${this.folder}/${clip.subFolder}/${pad3(localFrame)}.webp`;
-      }
-
-      globalToLocal(globalIdx) {
-        const clamped = Math.min(this.totalFrames - 1, Math.max(0, Math.round(globalIdx)));
-        for (let i = 0; i < this.clips.length; i++) {
-          const c = this.clips[i];
-          if (clamped >= c.startGlobal && clamped <= c.endGlobal) {
-            return {
-              clipIndex: i,
-              localFrame: clamped - c.startGlobal + 1
-            };
-          }
-        }
-        const last = this.clips[this.clips.length - 1];
-        return { clipIndex: last.index, localFrame: last.frames };
-      }
-
-      getActiveClipIndex() {
-        if (this.isVideo) return 0;
-        return this.globalToLocal(this.shownFrame).clipIndex;
-      }
-
-      requestFrameImage(clipIndex, localFrame, highPriority = false) {
-        const clip = this.clips[clipIndex];
-        if (!clip || localFrame < 1 || localFrame > clip.frames) return;
-        const existing = clip.images[localFrame];
-        if (existing) return;
-
-        const img = new Image();
-        img.decoding = 'async';
-        clip.images[localFrame] = img;
-
-        const startLoad = () => {
-          this.activeDownloads++;
-          img.onload = () => {
-            this.activeDownloads = Math.max(0, this.activeDownloads - 1);
-            this.pumpQueue();
-            this.draw(this.shownFrame);
-          };
-          img.onerror = () => {
-            this.activeDownloads = Math.max(0, this.activeDownloads - 1);
-            this.pumpQueue();
-          };
-          img.src = this.frameUrl(clipIndex, localFrame);
-        };
-
-        if (highPriority) {
-          startLoad();
-        } else {
-          this.queue.push(startLoad);
-          this.pumpQueue();
-        }
-      }
-
-      pumpQueue() {
-        while (this.activeDownloads < 6 && this.queue.length > 0) {
-          const next = this.queue.shift();
-          next();
-        }
-      }
-
-      startProgressiveLoad() {
-        if (this.isVideo || this.loadStarted || REDUCED_MOTION) return;
-        this.loadStarted = true;
-
-        // 1. Load clip 1's first 24 frames immediately
-        const c0 = this.clips[0];
-        if (c0) {
-          const firstBatch = Math.min(24, c0.frames);
-          for (let f = 1; f <= firstBatch; f++) {
-            this.requestFrameImage(0, f, false);
-          }
-          // 2. Queue remaining frames of clip 1 in order
-          for (let f = firstBatch + 1; f <= c0.frames; f++) {
-            this.requestFrameImage(0, f, false);
-          }
-        }
-
-        // 3. Queue clips 2 and 3 in order, 6 concurrent downloads at a time
-        for (let ci = 1; ci < this.clips.length; ci++) {
-          const clip = this.clips[ci];
-          for (let f = 1; f <= clip.frames; f++) {
-            this.requestFrameImage(ci, f, false);
-          }
-        }
-      }
-
-      setProgress(progress) {
-        if (this.isVideo) return;
-        if (REDUCED_MOTION) {
-          this.targetFrame = this.midFrame;
-          return;
-        }
-        const p = clamp01(progress);
-        this.targetFrame = p * (this.totalFrames - 1);
-      }
-
-      snapToProgress(progress) {
-        this.setProgress(progress);
-        this.shownFrame = this.targetFrame;
-        this.draw(this.shownFrame);
-      }
-
-      tickGlide() {
-        if (this.isVideo) return false;
-        if (REDUCED_MOTION) {
-          if (this.lastRenderedRound !== this.midFrame) {
-            this.shownFrame = this.midFrame;
-            this.draw(this.midFrame);
-            this.lastRenderedRound = this.midFrame;
-            return true;
-          }
-          return false;
-        }
-
-        const diff = this.targetFrame - this.shownFrame;
-        if (Math.abs(diff) > 0.02) {
-          this.shownFrame += diff * 0.18;
-          const rounded = Math.round(this.shownFrame);
-          if (rounded !== this.lastRenderedRound) {
-            this.lastRenderedRound = rounded;
-            this.draw(rounded);
-          }
-          return true;
-        } else if (this.shownFrame !== this.targetFrame) {
-          this.shownFrame = this.targetFrame;
-          const rounded = Math.round(this.shownFrame);
-          if (rounded !== this.lastRenderedRound) {
-            this.lastRenderedRound = rounded;
-            this.draw(rounded);
-          }
-        }
-        return false;
-      }
-
-      findNearestLoadedImage(clipIndex, localFrame) {
-        const clip = this.clips[clipIndex];
-        if (!clip) return null;
-
-        const exact = clip.images[localFrame];
-        if (exact && exact.complete && exact.naturalWidth > 0) {
-          return exact;
-        }
-
-        // Search outward within the same clip first
-        for (let offset = 1; offset < clip.frames; offset++) {
-          const back = localFrame - offset;
-          if (back >= 1) {
-            const imgB = clip.images[back];
-            if (imgB && imgB.complete && imgB.naturalWidth > 0) return imgB;
-          }
-          const fwd = localFrame + offset;
-          if (fwd <= clip.frames) {
-            const imgF = clip.images[fwd];
-            if (imgF && imgF.complete && imgF.naturalWidth > 0) return imgF;
-          }
-        }
-
-        // Fallback across any loaded clip image so canvas is never blank
-        for (let ci = 0; ci < this.clips.length; ci++) {
-          const c = this.clips[ci];
-          for (let f = 1; f <= c.frames; f++) {
-            const cand = c.images[f];
-            if (cand && cand.complete && cand.naturalWidth > 0) return cand;
-          }
-        }
-        return null;
-      }
-
-      drawCoverImage(img, targetW, targetH, alpha = 1) {
-        if (!img || !img.complete || img.naturalWidth === 0) return;
-        const iw = img.naturalWidth;
-        const ih = img.naturalHeight;
-        const scale = Math.max(targetW / iw, targetH / ih);
-        const drawW = iw * scale;
-        const drawH = ih * scale;
-        const offsetX = (targetW - drawW) * 0.5;
-        const offsetY = (targetH - drawH) * 0.5;
-
-        this.ctx.save();
-        this.ctx.globalAlpha = alpha;
-        this.ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-        this.ctx.restore();
-      }
-
-      draw(globalFrameInput) {
-        if (this.isVideo || !this.canvas || !this.ctx) return;
-
-        const globalIdx = Math.min(this.totalFrames - 1, Math.max(0, Math.round(globalFrameInput)));
-        const { clipIndex, localFrame } = this.globalToLocal(globalIdx);
-        const clip = this.clips[clipIndex];
-
-        // Ensure requested frame is queued if not yet loaded
-        if (!clip.images[localFrame]) {
-          this.requestFrameImage(clipIndex, localFrame, true);
-        }
-
-        const primaryImg = this.findNearestLoadedImage(clipIndex, localFrame);
-        if (!primaryImg) return;
-
-        const rect = this.canvas.getBoundingClientRect();
-        const cssW = rect.width || this.canvas.clientWidth || 300;
-        const cssH = rect.height || this.canvas.clientHeight || 500;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.max(1, Math.round(cssW * dpr));
-        const targetH = Math.max(1, Math.round(cssH * dpr));
-
-        if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
-          this.canvas.width = targetW;
-          this.canvas.height = targetH;
-        }
-
-        this.ctx.clearRect(0, 0, targetW, targetH);
-
-        // Soft 8-frame crossfade between consecutive clips
-        const fadeLen = Math.min(CROSSFADE_FRAMES, Math.floor(clip.frames * 0.4));
-        if (clipIndex > 0 && fadeLen > 0 && localFrame <= fadeLen) {
-          const prevClipIdx = clipIndex - 1;
-          const prevClip = this.clips[prevClipIdx];
-          const prevLocal = Math.max(1, prevClip.frames - (fadeLen - localFrame));
-          const prevImg = this.findNearestLoadedImage(prevClipIdx, prevLocal);
-          const blend = localFrame / (fadeLen + 1);
-
-          if (prevImg) {
-            this.drawCoverImage(prevImg, targetW, targetH, 1);
-            this.drawCoverImage(primaryImg, targetW, targetH, blend);
-            return;
-          }
-        }
-
-        this.drawCoverImage(primaryImg, targetW, targetH, 1);
-      }
-    }
+    const FINDME_GRID_STILLS = [
+      'media/stills/galleries-grid.webp',
+      'media/stills/galleries-haldi.webp',
+      'media/stills/hub-couple.webp',
+      'media/stills/hub-haldi.webp',
+      'media/stills/hub-mehendi.webp',
+      'media/stills/hub-sangeet.webp',
+      'media/stills/reels-sangeet.webp',
+      'media/stills/reels-reception.webp',
+      'media/stills/posts-collage.webp'
+    ];
 
     /* ============================================================
-       2. GLOBAL STATE & DYNAMIC RUNWAY SIZING (1 SCREEN = 1 SECOND @ 24 FPS)
+       DOM POPULATION (EMBERS, HERO CARDS, FIND ME GRID)
     ============================================================ */
-    const players = {};
-    const runwaySequenceMap = [];
-    const scatterCardElements = [];
-    const kindleStoryControllers = [];
-    const chapterStepElements = {};
-    let seqObserver = null;
-
-    function getViewportMetrics() {
-      const phoneMode = document.body.classList.contains('phone-mode');
-      const scroller = document.getElementById('phone-scroller');
-      if (phoneMode && scroller) {
-        const rect = scroller.getBoundingClientRect();
-        return { top: rect.top, height: scroller.clientHeight || rect.height || 812 };
-      }
-      return { top: 0, height: window.innerHeight || 800 };
-    }
-
-    function applyRunwayHeight(el, totalFrames, extraSeconds = 0) {
-      if (!el || REDUCED_MOTION) return;
-      const playSeconds = totalFrames / FPS + extraSeconds;
-      const vp = getViewportMetrics();
-      if (document.body.classList.contains('phone-mode')) {
-        el.style.setProperty('height', `${Math.round((playSeconds + 1) * vp.height)}px`, 'important');
-      } else {
-        el.style.height = `${((playSeconds + 1) * 100).toFixed(1)}vh`;
-      }
-    }
-
-    function updateAllRunwayHeights() {
-      if (REDUCED_MOTION) return;
-
-      // Hero: first 25% cards converging, remaining 75% hub clip at 1 screen = 1 second
-      const heroPlayer = players[PAGE_DATA.hero.sequence.canvasId];
-      const heroEl = document.getElementById('hero-runway');
-      if (heroPlayer && heroEl) {
-        const heroTotalFrames = heroPlayer.totalFrames / 0.75;
-        applyRunwayHeight(heroEl, heroTotalFrames, 0);
-      }
-
-      // 4 Function Chapters
-      PAGE_DATA.functionChapters.forEach((ch) => {
-        const el = document.getElementById(ch.id);
-        if (!el) return;
-        if (ch.sequence && players[ch.sequence.canvasId]) {
-          applyRunwayHeight(el, players[ch.sequence.canvasId].totalFrames, 0);
-        } else {
-          applyRunwayHeight(el, Math.round((ch.fallbackSeconds || 4.5) * FPS), 0);
-        }
-      });
-
-      // Templates Section (uses max frame count of the two side-by-side templates)
-      const tplEl = document.getElementById(PAGE_DATA.templatesSection.sectionId);
-      const leftTpl = players[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
-      const rightTpl = players[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
-      if (tplEl && (leftTpl || rightTpl)) {
-        const maxFrames = Math.max(leftTpl ? leftTpl.totalFrames : 0, rightTpl ? rightTpl.totalFrames : 0);
-        applyRunwayHeight(tplEl, maxFrames, 0);
-      }
-
-      // Buried Feed Scene
-      const feedEl = document.getElementById(PAGE_DATA.feedBuryScene.sectionId);
-      if (feedEl) {
-        applyRunwayHeight(feedEl, Math.round(PAGE_DATA.feedBuryScene.durationSeconds * FPS), 0);
-      }
-
-      // Kindle Stories
-      PAGE_DATA.kindleStories.forEach((story) => {
-        const el = document.getElementById(story.sectionId);
-        if (!el) return;
-        const seconds = story.lines.length * (story.secondsPerLine || 1.25);
-        applyRunwayHeight(el, Math.round(seconds * FPS), 0);
-      });
-    }
-
-    function registerPlayer(seqConfig, runwayElementId, manifest) {
-      if (!seqConfig) return null;
-      const manifestEntry = manifest[seqConfig.folder];
-      const player = new ClipSequencePlayer({
-        ...seqConfig,
-        manifestEntry
-      });
-      players[seqConfig.canvasId] = player;
-      const el = document.getElementById(runwayElementId);
-      if (el) {
-        runwaySequenceMap.push({ el, player });
-      }
-      return player;
-    }
-
-    function setupSequenceObserver() {
-      if (seqObserver) seqObserver.disconnect();
-      const scroller = document.getElementById('phone-scroller');
-      const useCustomRoot = document.body.classList.contains('phone-mode');
-
-      seqObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              runwaySequenceMap.forEach((item) => {
-                if (item.el === entry.target) {
-                  item.player.startProgressiveLoad();
-                  item.player.draw(item.player.shownFrame);
-                }
-              });
-            }
-          });
-        },
-        {
-          root: useCustomRoot ? scroller : null,
-          rootMargin: '100% 0px 100% 0px',
-          threshold: 0.01
-        }
-      );
-
-      runwaySequenceMap.forEach(({ el }) => seqObserver.observe(el));
-    }
-
-    /* ============================================================
-       3. POPULATE DOM FROM PAGE_DATA CONFIG
-    ============================================================ */
-    function populatePageContent() {
-      // Ambient embers
+    function initStaticAssets() {
       const emberField = document.getElementById('ember-field');
       if (emberField && !REDUCED_MOTION) {
-        const emberSpecs = [
-          { left: '12%', size: 4, dur: '13s', delay: '0s' },
-          { left: '28%', size: 3, dur: '16s', delay: '3s' },
-          { left: '47%', size: 5, dur: '14s', delay: '6s' },
-          { left: '66%', size: 3, dur: '15s', delay: '2s' },
-          { left: '83%', size: 4, dur: '12s', delay: '5s' }
-        ];
-        emberSpecs.forEach((e) => {
+        [
+          { left: '14%', size: 4, dur: '14s', delay: '0s' },
+          { left: '34%', size: 3, dur: '16s', delay: '3s' },
+          { left: '58%', size: 4, dur: '13s', delay: '5s' },
+          { left: '82%', size: 3, dur: '15s', delay: '2s' }
+        ].forEach((e) => {
           const dot = document.createElement('span');
           dot.className = 'ember-dot';
           dot.style.left = e.left;
-          dot.style.width = e.size + 'px';
-          dot.style.height = e.size + 'px';
+          dot.style.width = `${e.size}px`;
+          dot.style.height = `${e.size}px`;
           dot.style.setProperty('--dur', e.dur);
           dot.style.setProperty('--delay', e.delay);
           emberField.appendChild(dot);
         });
       }
 
-      // Hero text & scattered cards
-      const heroTitle = document.getElementById('hero-title');
-      const heroSubtitle = document.getElementById('hero-subtitle');
-      const heroPhoneLabel = document.getElementById('hero-phone-label');
-      if (heroTitle) heroTitle.textContent = PAGE_DATA.hero.title;
-      if (heroSubtitle) {
-        heroSubtitle.textContent =
-          PAGE_DATA.hero.subtitlePrefix + PAGE_DATA.subjectName + PAGE_DATA.hero.subtitleSuffix;
-      }
-      if (heroPhoneLabel) heroPhoneLabel.textContent = PAGE_DATA.subjectName;
-
-      const scatterLayer = document.getElementById('scatter-cards-layer');
-      if (scatterLayer) {
-        scatterLayer.innerHTML = '';
-        PAGE_DATA.hero.scatterSources.forEach((item, index) => {
+      const scatterLayer = document.getElementById('hero-scatter-layer');
+      if (scatterLayer && !REDUCED_MOTION) {
+        const compact = window.innerWidth < 768;
+        const mult = compact ? 0.68 : 1;
+        HERO_SCATTER_ITEMS.forEach((item) => {
           const card = document.createElement('div');
-          card.className = 'scatter-card w-28 sm:w-32 p-1.5';
-          card.style.zIndex = String(22 + index);
+          card.className = 'hero-scatter-card';
+          card.style.setProperty('--sx', `${Math.round(item.sx * mult)}px`);
+          card.style.setProperty('--sy', `${Math.round(item.sy * mult)}px`);
+          card.style.setProperty('--srot', `${item.srot}deg`);
           card.innerHTML = `
-            <div class="relative h-24 sm:h-28 rounded-xl overflow-hidden bg-zinc-900">
-              <img src="${item.img}" alt="${item.source} memory" class="w-full h-full object-cover" loading="eager" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${item.tagColor}">${item.source}</span>
+            <div class="relative h-20 sm:h-24 rounded-xl overflow-hidden bg-zinc-900">
+              <img src="${item.img}" alt="${item.source} memory" class="w-full h-full object-cover" />
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[8px] font-bold ${item.badge}">${item.source}</span>
             </div>
-            <div class="pt-1.5 px-1 flex items-center justify-between text-[9px] font-mono-hud text-zinc-300">
+            <div class="pt-1 px-1 flex items-center justify-between text-[9px] font-mono-hud text-zinc-300">
               <span>${item.label}</span>
               <span class="text-[#facc15]">→ Hub</span>
             </div>
           `;
-          card.addEventListener('click', () => scrollThroughHero());
           scatterLayer.appendChild(card);
-          scatterCardElements.push({ el: card, data: item });
         });
       }
 
-      // Act 2: Capture Story
-      const captureTitle = document.getElementById('capture-title');
-      const captureBody = document.getElementById('capture-body');
-      const captureImg = document.getElementById('capture-img');
-      const focusTag = document.getElementById('focus-tag');
-      const captureQuote = document.getElementById('capture-quote');
-      if (captureTitle) captureTitle.textContent = PAGE_DATA.capture.title;
-      if (captureBody) captureBody.textContent = PAGE_DATA.capture.body;
-      if (captureImg) captureImg.src = PAGE_DATA.capture.image;
-      if (focusTag) focusTag.textContent = PAGE_DATA.capture.focusLabel;
-      if (captureQuote) captureQuote.textContent = PAGE_DATA.capture.quote;
-
-      // Act 3: Function Chapters & Floating Functions Menu
-      const fnMenuRows = document.getElementById('fn-menu-rows');
-      if (fnMenuRows) fnMenuRows.innerHTML = '';
-
-      PAGE_DATA.functionChapters.forEach((ch, chIdx) => {
-        const titleEl = document.getElementById(`ch${chIdx}-title`);
-        const descEl = document.getElementById(`ch${chIdx}-desc`);
-        const labelsEl = document.getElementById(`ch${chIdx}-labels`);
-
-        if (titleEl) titleEl.textContent = ch.title;
-        if (descEl) descEl.textContent = ch.description;
-
-        chapterStepElements[chIdx] = [];
-        if (labelsEl) {
-          labelsEl.innerHTML = '';
-          ch.steps.forEach((step, sIdx) => {
-            const stepDiv = document.createElement('div');
-            stepDiv.className = 'fn-step-item flex items-start gap-3' + (sIdx === 0 ? ' is-active' : '');
-            stepDiv.innerHTML = `
-              <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 mt-1.5 shrink-0"></span>
-              <div class="min-w-0 flex-1">
-                <div class="fn-step-title font-display font-bold text-xs sm:text-sm text-white">${step.title}</div>
-                ${step.desc ? `<p class="fn-step-desc text-xs text-[#9898a2] mt-0.5 leading-relaxed">${step.desc}</p>` : ''}
-              </div>
-            `;
-            labelsEl.appendChild(stepDiv);
-            chapterStepElements[chIdx].push(stepDiv);
-          });
-        }
-
-        if (chIdx === 2 && ch.horizontalPanels) {
-          const track = document.getElementById('ch2-h-track');
-          if (track) {
-            track.innerHTML = '';
-            ch.horizontalPanels.forEach((panel) => {
-              const pDiv = document.createElement('div');
-              pDiv.className = 'h-strip-panel space-y-1.5';
-              pDiv.innerHTML = `
-                <div class="text-[10px] font-mono-hud text-[#facc15] font-semibold">${panel.badge}</div>
-                <h3 class="font-display font-bold text-base sm:text-lg text-white">${panel.heading}</h3>
-                <p class="text-xs sm:text-sm text-[#9898a2] leading-relaxed">${panel.text}</p>
-              `;
-              track.appendChild(pDiv);
-            });
-          }
-        }
-
-        if (chIdx === 3) {
-          const selfieImg = document.getElementById('ch3-selfie-img');
-          const subjectLbl = document.getElementById('ch3-subject-label');
-          const gridEl = document.getElementById('ch3-3x3-grid');
-          if (selfieImg) selfieImg.src = ch.selfieFrame;
-          if (subjectLbl) subjectLbl.textContent = PAGE_DATA.subjectName;
-          if (gridEl) {
-            gridEl.innerHTML = '';
-            ch.gridFrames.forEach((src, gIdx) => {
-              const tile = document.createElement('div');
-              tile.className = 'findme-tile aspect-square rounded-lg overflow-hidden bg-zinc-900 border border-white/10' + (REDUCED_MOTION ? ' is-shown' : '');
-              tile.innerHTML = `<img src="${src}" alt="Matched wedding photo ${gIdx + 1}" class="w-full h-full object-cover" loading="lazy" />`;
-              gridEl.appendChild(tile);
-            });
-          }
-        }
-
-        if (fnMenuRows) {
-          const rowBtn = document.createElement('button');
-          rowBtn.type = 'button';
-          rowBtn.className = 'fn-menu-row';
-          rowBtn.dataset.chapterId = ch.id;
-          rowBtn.innerHTML = `
-            <span class="truncate">0${chIdx + 1} · ${ch.title}</span>
-            <span class="fn-prog-dot"></span>
-          `;
-          rowBtn.addEventListener('click', () => {
-            toggleFunctionsMenu(false);
-            scrollToElement(document.getElementById(ch.id));
-          });
-          fnMenuRows.appendChild(rowBtn);
-        }
-      });
-
-      // Templates Section Labels & Kindle Lines
-      const tplLeftLabel = document.getElementById('tpl-left-label');
-      const tplRightLabel = document.getElementById('tpl-right-label');
-      if (tplLeftLabel) tplLeftLabel.textContent = PAGE_DATA.templatesSection.leftTemplate.label;
-      if (tplRightLabel) tplRightLabel.textContent = PAGE_DATA.templatesSection.rightTemplate.label;
-
-      registerKindleStory(PAGE_DATA.templatesSection);
-      PAGE_DATA.kindleStories.forEach((story) => registerKindleStory(story));
-
-      // Buried Feed Scene Assets
-      const feedPostAuthor = document.getElementById('feed-post-author');
-      const feedWeddingImg = document.getElementById('feed-wedding-img');
-      const feedHubTopImg = document.getElementById('feed-hub-top-img');
-      const feedHubCouple = document.getElementById('feed-hub-couple');
-      if (feedPostAuthor) feedPostAuthor.textContent = PAGE_DATA.subjectName;
-      if (feedWeddingImg) feedWeddingImg.src = PAGE_DATA.feedBuryScene.weddingPostImg;
-      if (feedHubTopImg) feedHubTopImg.src = PAGE_DATA.feedBuryScene.hubTopImg;
-      if (feedHubCouple) feedHubCouple.textContent = PAGE_DATA.subjectName;
-
-      // Live Wedding Demo Section
-      const demoStory = PAGE_DATA.kindleStories.find((s) => s.sectionId === 'story-demo');
-      const demoUrlText = document.getElementById('demo-url-text');
-      const demoPosterImg = document.getElementById('demo-poster-img');
-      const demoExternalLink = document.getElementById('demo-external-link');
-      const demoSampleNote = document.getElementById('demo-sample-note');
-
-      if (demoUrlText) demoUrlText.textContent = PAGE_DATA.liveDemoUrl;
-      if (demoPosterImg && demoStory) demoPosterImg.src = demoStory.posterImg;
-      if (demoExternalLink) demoExternalLink.href = PAGE_DATA.liveDemoUrl;
-      if (demoSampleNote && demoStory) demoSampleNote.textContent = demoStory.sampleNote;
-    }
-
-    function registerKindleStory(storyConfig) {
-      const sectionEl = document.getElementById(storyConfig.sectionId);
-      const containerEl = document.getElementById(storyConfig.linesContainerId);
-      if (!sectionEl || !containerEl || !Array.isArray(storyConfig.lines)) return;
-
-      containerEl.innerHTML = '';
-      const lineEls = storyConfig.lines.map((text, idx) => {
-        const p = document.createElement('p');
-        p.className = 'kindle-line ' + (REDUCED_MOTION ? 'is-active' : idx === 0 ? 'is-active' : 'is-future');
-        p.textContent = text;
-        containerEl.appendChild(p);
-        return p;
-      });
-
-      kindleStoryControllers.push({
-        sectionEl,
-        lineEls
-      });
+      const findMeGrid = document.getElementById('findme-3x3-grid');
+      if (findMeGrid) {
+        FINDME_GRID_STILLS.forEach((src, idx) => {
+          const tile = document.createElement('div');
+          tile.className = 'findme-grid-tile aspect-square rounded-lg overflow-hidden bg-zinc-900 border border-white/10';
+          tile.style.setProperty('--tile-delay', `${550 + idx * 110}ms`);
+          tile.innerHTML = `<img src="${src}" alt="Matched wedding photo ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />`;
+          findMeGrid.appendChild(tile);
+        });
+      }
     }
 
     /* ============================================================
-       4. SCROLL PROGRESS & STAGE UPDATES (NO DEAD SCROLL)
+       GUIDE BUBBLE LETTER-BY-LETTER TYPING CONTROLLER
     ============================================================ */
-    function getRunwayState(el) {
-      if (!el) return { progress: 0, isPinned: false };
-      const vp = getViewportMetrics();
-      const rect = el.getBoundingClientRect();
-      const totalTravel = Math.max(1, rect.height - vp.height);
-      const scrolled = vp.top - rect.top;
-      const isPinned = rect.top <= vp.top + 2 && rect.bottom >= vp.top + vp.height - 2;
-      return {
-        progress: clamp01(scrolled / totalTravel),
-        isPinned
-      };
-    }
+    const guideControllers = new Map();
 
-    function updateHero(state) {
-      const { progress, isPinned } = state;
-      const stageBox = document.getElementById('hero-stage-box');
-      const phoneDevice = document.getElementById('hero-phone-device');
-      const progressBar = document.getElementById('hero-progress-bar');
-      const phase0 = document.getElementById('hero-phase-0');
-      const phase1 = document.getElementById('hero-phase-1');
-      const phase2 = document.getElementById('hero-phase-2');
+    function attachGuideBubble(videoEl) {
+      const cueKey = videoEl.dataset.cues;
+      if (!cueKey || !GUIDE_CUES[cueKey]) return;
 
-      const effectiveP = REDUCED_MOTION ? 1 : progress;
+      const slideEl = videoEl.closest('.reel-slide');
+      const typedEl = slideEl ? slideEl.querySelector('.guide-typed') : null;
+      if (!typedEl) return;
 
-      if (progressBar) {
-        const pct = Math.max(5, Math.round(effectiveP * 100));
-        progressBar.style.transformOrigin = 'left center';
-        progressBar.style.width = '100%';
-        progressBar.style.transform = `scaleX(${pct / 100})`;
-      }
-
-      // First 25% of hero runway: cards assemble into phone; remaining 75%: hub clip plays continuously
-      const activePhase = effectiveP < 0.13 ? 0 : effectiveP < 0.25 ? 1 : 2;
-      [phase0, phase1, phase2].forEach((pill, idx) => {
-        if (!pill) return;
-        if (idx === activePhase) {
-          pill.className = 'px-2 py-1.5 rounded-lg border border-[#facc15] bg-[#facc15]/15 text-[#facc15] font-semibold truncate';
-        } else {
-          pill.className = 'px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-[#9898a2] truncate';
-        }
-      });
-
-      const phoneReveal = easeOutCubic(clamp01(effectiveP / 0.22));
-      if (phoneDevice) {
-        phoneDevice.style.opacity = String(lerp(0.25, 1, phoneReveal));
-        phoneDevice.style.transform = `translate3d(0, 0, 0) scale(${lerp(0.86, 1, phoneReveal)})`;
-      }
-
-      const stageW = stageBox ? stageBox.clientWidth : 520;
-      const spreadScale = Math.min(1, Math.max(0.48, stageW / 540));
-      const gatherT = easeOutCubic(clamp01(effectiveP / 0.25));
-      const cardFade = 1 - clamp01((effectiveP - 0.18) / 0.07);
-
-      scatterCardElements.forEach(({ el, data }) => {
-        const tx = lerp(data.sx * spreadScale, 0, gatherT);
-        const ty = lerp(data.sy * spreadScale, 0, gatherT);
-        const rot = lerp(data.srot, 0, gatherT);
-        const sc = lerp(data.sscale, 0.35, gatherT);
-        el.style.opacity = String(cardFade);
-        el.style.pointerEvents = cardFade > 0.15 ? 'auto' : 'none';
-        el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
-      });
-
-      const hubPlayer = players[PAGE_DATA.hero.sequence.canvasId];
-      if (hubPlayer) {
-        hubPlayer.setVideoPinned(isPinned);
-        const seqP = clamp01((effectiveP - 0.25) / 0.75);
-        hubPlayer.setProgress(seqP);
-      }
-    }
-
-    function updateFunctionChapters() {
-      const menuContainer = document.getElementById('fn-menu-container');
-      const menuRows = document.querySelectorAll('.fn-menu-row');
-      let activeChapterIndex = -1;
-
-      PAGE_DATA.functionChapters.forEach((ch, chIdx) => {
-        const runwayEl = document.getElementById(ch.id);
-        if (!runwayEl) return;
-
-        const vp = getViewportMetrics();
-        const rect = runwayEl.getBoundingClientRect();
-        const inView = rect.top <= vp.top + vp.height * 0.45 && rect.bottom >= vp.top + vp.height * 0.45;
-        if (inView) activeChapterIndex = chIdx;
-
-        const state = getRunwayState(runwayEl);
-        const p = REDUCED_MOTION ? 0.5 : state.progress;
-
-        let stepIdx = Math.min(2, Math.floor(p * 3));
-
-        if (ch.sequence && players[ch.sequence.canvasId]) {
-          const player = players[ch.sequence.canvasId];
-          player.setVideoPinned(state.isPinned);
-          player.setProgress(p);
-          if (!player.isVideo && player.clips.length === 3) {
-            stepIdx = player.getActiveClipIndex();
-          }
-        }
-
-        const stepNodes = chapterStepElements[chIdx] || [];
-        stepNodes.forEach((node, idx) => {
-          node.classList.toggle('is-active', idx === stepIdx);
-        });
-
-        if (chIdx === 2) {
-          const track = document.getElementById('ch2-h-track');
-          if (track && !REDUCED_MOTION) {
-            track.style.transform = `translate3d(${-stepIdx * 33.3333}%, 0, 0)`;
-          }
-        }
-
-        if (chIdx === 3) {
-          const scanLine = document.getElementById('ch3-scan-line');
-          const scanStatus = document.getElementById('ch3-scan-status');
-          const tiles = document.querySelectorAll('#ch3-3x3-grid .findme-tile');
-
+      const cues = GUIDE_CUES[cueKey];
+      const state = {
+        activeCueIdx: -1,
+        typingTimer: null,
+        reset() {
+          clearInterval(this.typingTimer);
+          this.typingTimer = null;
+          this.activeCueIdx = -1;
+          typedEl.textContent = '';
+        },
+        typeText(fullText) {
+          clearInterval(this.typingTimer);
           if (REDUCED_MOTION) {
-            if (scanLine) scanLine.style.opacity = '0';
-            if (scanStatus) scanStatus.textContent = '9 PHOTOS MATCHED';
-            tiles.forEach((t) => t.classList.add('is-shown'));
+            typedEl.textContent = fullText;
+            return;
+          }
+          typedEl.textContent = '';
+          let charIdx = 0;
+          this.typingTimer = setInterval(() => {
+            charIdx += 1;
+            typedEl.textContent = fullText.slice(0, charIdx);
+            if (charIdx >= fullText.length) {
+              clearInterval(this.typingTimer);
+              this.typingTimer = null;
+            }
+          }, 26);
+        }
+      };
+
+      videoEl.addEventListener('timeupdate', () => {
+        const t = videoEl.currentTime || 0;
+        let matchedIdx = 0;
+        for (let i = 0; i < cues.length; i++) {
+          if (t >= cues[i].time) {
+            matchedIdx = i;
           } else {
-            const scanP = clamp01(p / 0.42);
-            if (scanLine) {
-              scanLine.style.opacity = p < 0.45 ? '1' : '0';
-              scanLine.style.transform = `translate3d(0, ${scanP * 116}px, 0)`;
-            }
-            if (scanStatus) {
-              if (p < 0.32) scanStatus.textContent = 'SCANNING DRIVE...';
-              else if (p < 0.65) scanStatus.textContent = 'MATCHING FACES...';
-              else scanStatus.textContent = '9 PHOTOS FOUND';
-            }
-            tiles.forEach((tile, tIdx) => {
-              const threshold = 0.25 + (tIdx / tiles.length) * 0.62;
-              tile.classList.toggle('is-shown', p >= threshold);
-            });
+            break;
           }
         }
-
-        const rowBtn = menuRows[chIdx];
-        if (rowBtn) {
-          const isCurrent = activeChapterIndex === chIdx;
-          const isDone = rect.bottom < vp.top + vp.height * 0.45;
-          rowBtn.classList.toggle('is-current', isCurrent);
-          rowBtn.classList.toggle('is-done', !isCurrent && isDone);
+        if (matchedIdx !== state.activeCueIdx) {
+          state.activeCueIdx = matchedIdx;
+          state.typeText(cues[matchedIdx].text);
         }
       });
 
-      if (menuContainer) {
-        menuContainer.classList.toggle('is-visible', activeChapterIndex !== -1);
-        if (activeChapterIndex === -1) {
-          menuContainer.classList.remove('is-open');
-          const btn = document.getElementById('fn-menu-btn');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
+      guideControllers.set(videoEl.id, state);
+    }
+
+    /* ============================================================
+       LAZY VIDEO SOURCE LOADER (ONLY CURRENT & NEXT SLIDE LOAD)
+    ============================================================ */
+    const slides = Array.from(document.querySelectorAll('.reel-slide'));
+
+    function ensureVideoLoaded(videoEl) {
+      if (!videoEl) return;
+      if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+        videoEl.src = videoEl.dataset.src;
+        videoEl.load();
+      }
+    }
+
+    function loadSlideAndNextVideos(slideIndex) {
+      [slideIndex, slideIndex + 1].forEach((idx) => {
+        const targetSlide = slides[idx];
+        if (!targetSlide) return;
+        targetSlide.querySelectorAll('video[data-src]').forEach(ensureVideoLoaded);
+      });
+    }
+
+    function playSlideVideos(slideEl) {
+      slideEl.querySelectorAll('video').forEach((vid) => {
+        ensureVideoLoaded(vid);
+        vid.loop = true;
+        if (!REDUCED_MOTION) {
+          vid.play().catch(() => {});
         }
-      }
+      });
     }
 
-    function updateTemplatesSection() {
-      const sec = document.getElementById(PAGE_DATA.templatesSection.sectionId);
-      if (!sec) return;
-      const state = getRunwayState(sec);
-      const p = REDUCED_MOTION ? 0.5 : state.progress;
-      const leftPlayer = players[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
-      const rightPlayer = players[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
-      if (leftPlayer) {
-        leftPlayer.setVideoPinned(state.isPinned);
-        leftPlayer.setProgress(p);
-      }
-      if (rightPlayer) {
-        rightPlayer.setVideoPinned(state.isPinned);
-        rightPlayer.setProgress(p);
-      }
+    function pauseAndRewindSlideVideos(slideEl) {
+      slideEl.querySelectorAll('video').forEach((vid) => {
+        vid.pause();
+        try {
+          vid.currentTime = 0;
+        } catch (_e) {}
+        const ctrl = guideControllers.get(vid.id);
+        if (ctrl) ctrl.reset();
+      });
     }
 
-    function updateKindleStories() {
-      kindleStoryControllers.forEach(({ sectionEl, lineEls }) => {
-        if (REDUCED_MOTION) {
-          lineEls.forEach((el) => {
-            el.classList.remove('is-future', 'is-past');
-            el.classList.add('is-active');
+    /* ============================================================
+       SLIDE-SPECIFIC INTERSECTION ANIMATIONS (HERO, BURIED FEED, FIND ME)
+    ============================================================ */
+    let heroAssembleTimer = null;
+    let feedTimers = [];
+    let findMeTimer = null;
+
+    function triggerHeroSlide(isActive) {
+      const heroSlide = document.getElementById('slide-hero');
+      const hubVideo = document.getElementById('vid-hub');
+      if (!heroSlide || !hubVideo) return;
+
+      clearTimeout(heroAssembleTimer);
+
+      if (!isActive) {
+        heroSlide.classList.remove('is-assembled');
+        pauseAndRewindSlideVideos(heroSlide);
+        return;
+      }
+
+      ensureVideoLoaded(hubVideo);
+      if (REDUCED_MOTION) {
+        heroSlide.classList.add('is-assembled');
+        return;
+      }
+
+      // Fly 7 cards into the phone over 1.2s, then start hub.mp4
+      requestAnimationFrame(() => {
+        heroSlide.classList.add('is-assembled');
+      });
+
+      heroAssembleTimer = setTimeout(() => {
+        hubVideo.loop = true;
+        hubVideo.play().catch(() => {});
+      }, 1200);
+    }
+
+    function triggerBuriedFeedSlide(isActive) {
+      const slide = document.getElementById('slide-buried-feed');
+      const streamLayer = document.getElementById('feed-layer-stream');
+      const searchLayer = document.getElementById('feed-layer-search');
+      const hubLayer = document.getElementById('feed-layer-hub');
+      const kicker = document.getElementById('feed-bury-kicker');
+      const headline = document.getElementById('feed-bury-headline');
+      const badge = document.getElementById('feed-refresh-badge');
+      const typed = document.getElementById('feed-search-typed');
+
+      feedTimers.forEach((t) => clearTimeout(t));
+      feedTimers = [];
+
+      if (!slide) return;
+
+      if (REDUCED_MOTION) {
+        streamLayer.classList.remove('is-active');
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.add('is-active');
+        kicker.textContent = 'ON PICGRADES';
+        headline.textContent = 'Here, it never leaves the top.';
+        return;
+      }
+
+      if (!isActive) {
+        slide.classList.remove('phase-bury');
+        streamLayer.classList.add('is-active');
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.remove('is-active');
+        kicker.textContent = '01 · ON SOCIAL FEEDS';
+        headline.textContent = 'Your wedding post appears for a moment.';
+        badge.textContent = 'FEED';
+        typed.textContent = '';
+        return;
+      }
+
+      // 1. Bury wedding post under refreshing feed
+      feedTimers.push(setTimeout(() => {
+        slide.classList.add('phase-bury');
+        kicker.textContent = '02 · REFRESHING FASTER';
+        headline.textContent = 'New posts refresh and bury it out of sight.';
+        badge.textContent = '↻ NEW POSTS';
+      }, 450));
+
+      // 2. Switch to search bar typing "our wedding reel…"
+      feedTimers.push(setTimeout(() => {
+        streamLayer.classList.remove('is-active');
+        searchLayer.classList.add('is-active');
+        kicker.textContent = '03 · LOST IN SEARCH';
+        headline.textContent = 'Guests search for it later—and never find it.';
+
+        const query = 'our wedding reel…';
+        let i = 0;
+        const typeInt = setInterval(() => {
+          i += 1;
+          typed.textContent = query.slice(0, i);
+          if (i >= query.length) clearInterval(typeInt);
+        }, 70);
+        feedTimers.push(typeInt);
+      }, 2650));
+
+      // 3. Cut to PicGrades Hub pinned at top
+      feedTimers.push(setTimeout(() => {
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.add('is-active');
+        kicker.textContent = '04 · ON PICGRADES';
+        headline.textContent = 'Here, it never leaves the top.';
+      }, 4650));
+    }
+
+    function triggerFindMeSlide(isActive) {
+      const slide = document.getElementById('slide-findme-app');
+      const status = document.getElementById('findme-status-text');
+      if (!slide) return;
+
+      clearTimeout(findMeTimer);
+
+      if (REDUCED_MOTION) {
+        slide.classList.add('is-matched');
+        if (status) status.textContent = 'PHOTOS MATCHED';
+        return;
+      }
+
+      if (!isActive) {
+        slide.classList.remove('is-scanning', 'is-matched');
+        if (status) status.textContent = 'READY TO SCAN';
+        return;
+      }
+
+      slide.classList.add('is-scanning');
+      if (status) status.textContent = 'SCANNING DRIVE...';
+
+      findMeTimer = setTimeout(() => {
+        slide.classList.add('is-matched');
+        if (status) status.textContent = 'YOUR PHOTOS FOUND';
+      }, 650);
+    }
+
+    /* ============================================================
+       MAIN INTERSECTIONOBSERVER (>= 60% VISIBLE TO PLAY)
+    ============================================================ */
+    function initSlideObserver() {
+      document.querySelectorAll('video[data-cues]').forEach(attachGuideBubble);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const slide = entry.target;
+            const slideIdx = slides.indexOf(slide);
+            const isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.6;
+
+            if (isVisible) {
+              loadSlideAndNextVideos(slideIdx);
+            }
+
+            if (slide.id === 'slide-hero') {
+              triggerHeroSlide(isVisible);
+              return;
+            }
+
+            if (slide.id === 'slide-buried-feed') {
+              triggerBuriedFeedSlide(isVisible);
+              return;
+            }
+
+            if (slide.id === 'slide-findme-app') {
+              triggerFindMeSlide(isVisible);
+              return;
+            }
+
+            if (slide.classList.contains('black-story-slide')) {
+              slide.classList.toggle('is-visible', isVisible);
+            }
+
+            if (slide.dataset.videoId) {
+              if (isVisible) {
+                playSlideVideos(slide);
+              } else {
+                pauseAndRewindSlideVideos(slide);
+              }
+            }
           });
-          return;
+        },
+        {
+          threshold: [0, 0.25, 0.6, 0.9]
         }
+      );
 
-        const { progress } = getRunwayState(sectionEl);
-        const count = lineEls.length;
-        const activeIdx = Math.min(count - 1, Math.floor(progress * count));
-
-        lineEls.forEach((el, idx) => {
-          el.classList.remove('is-active', 'is-past', 'is-future');
-          if (idx < activeIdx) {
-            el.classList.add('is-past');
-          } else if (idx === activeIdx) {
-            el.classList.add('is-active');
-          } else {
-            el.classList.add('is-future');
-          }
-        });
-      });
-    }
-
-    function updateFeedBuryScene() {
-      const runway = document.getElementById(PAGE_DATA.feedBuryScene.sectionId);
-      if (!runway) return;
-
-      const kickerEl = document.getElementById('feed-bury-kicker');
-      const headlineEl = document.getElementById('feed-bury-headline');
-      const stageStream = document.getElementById('feed-stage-stream');
-      const scrollTrack = document.getElementById('feed-scroll-track');
-      const refreshPill = document.getElementById('feed-refresh-pill');
-      const stageSearch = document.getElementById('feed-stage-search');
-      const searchTyped = document.getElementById('feed-search-typed');
-      const searchResults = document.getElementById('feed-search-results');
-      const stageHub = document.getElementById('feed-stage-hub');
-
-      const p = REDUCED_MOTION ? 0.92 : getRunwayState(runway).progress;
-      const query = PAGE_DATA.feedBuryScene.searchQuery;
-
-      if (p < 0.46) {
-        const buryT = clamp01(p / 0.46);
-        const accelT = Math.pow(buryT, 1.85);
-        const startY = -430;
-        const endY = 260;
-        const currentY = lerp(startY, endY, accelT);
-
-        if (kickerEl) kickerEl.textContent = buryT < 0.35 ? '01 · ON SOCIAL FEEDS' : '02 · REFRESHING FASTER';
-        if (headlineEl) {
-          headlineEl.textContent =
-            buryT < 0.35
-              ? 'Your wedding post appears for a moment.'
-              : 'New posts refresh and bury it out of sight.';
-        }
-        if (refreshPill) {
-          refreshPill.textContent = buryT < 0.25 ? 'FEED' : `↻ +${Math.round(accelT * 48)} NEW POSTS`;
-        }
-
-        if (stageStream) {
-          stageStream.style.opacity = '1';
-          stageStream.style.transform = 'translate3d(0, 0, 0)';
-        }
-        if (scrollTrack) {
-          scrollTrack.style.transform = `translate3d(0, ${currentY.toFixed(1)}px, 0)`;
-        }
-        if (stageSearch) stageSearch.style.opacity = '0';
-        if (stageHub) stageHub.style.opacity = '0';
-      } else if (p < 0.76) {
-        const searchT = clamp01((p - 0.46) / 0.30);
-        const typeT = clamp01(searchT / 0.48);
-        const charCount = Math.round(typeT * query.length);
-        const resultsScrollY = -clamp01((searchT - 0.3) / 0.7) * 140;
-
-        if (kickerEl) kickerEl.textContent = '03 · LOST IN SEARCH';
-        if (headlineEl) headlineEl.textContent = 'Guests search for it later—and never find it.';
-
-        if (stageStream) stageStream.style.opacity = '0';
-        if (stageSearch) {
-          stageSearch.style.opacity = '1';
-          stageSearch.style.transform = 'translate3d(0, 0, 0)';
-        }
-        if (searchTyped) searchTyped.textContent = query.slice(0, charCount);
-        if (searchResults) {
-          searchResults.style.transform = `translate3d(0, ${resultsScrollY.toFixed(1)}px, 0)`;
-        }
-        if (stageHub) stageHub.style.opacity = '0';
-      } else {
-        const hubT = easeOutCubic(clamp01((p - 0.76) / 0.14));
-
-        if (kickerEl) kickerEl.textContent = '04 · ON PICGRADES';
-        if (headlineEl) headlineEl.textContent = PAGE_DATA.feedBuryScene.finalLine;
-
-        if (stageStream) stageStream.style.opacity = '0';
-        if (stageSearch) stageSearch.style.opacity = String(1 - hubT);
-        if (stageHub) {
-          stageHub.style.opacity = String(hubT);
-          stageHub.style.transform = `scale(${lerp(1.04, 1, hubT).toFixed(3)})`;
-        }
-      }
-    }
-
-    function updateAmbientOrbs() {
-      if (REDUCED_MOTION) return;
-      const scroller = document.getElementById('phone-scroller');
-      const scrollY = document.body.classList.contains('phone-mode') && scroller
-        ? scroller.scrollTop
-        : window.scrollY || 0;
-      const orb1 = document.getElementById('orb-1');
-      const orb2 = document.getElementById('orb-2');
-      const shift = Math.sin(scrollY * 0.0015) * 28;
-      if (orb1) orb1.style.transform = `translate3d(${shift.toFixed(1)}px, ${(shift * 0.6).toFixed(1)}px, 0)`;
-      if (orb2) orb2.style.transform = `translate3d(${(-shift).toFixed(1)}px, ${(-shift * 0.5).toFixed(1)}px, 0)`;
+      slides.forEach((s) => observer.observe(s));
     }
 
     /* ============================================================
-       5. SINGLE REQUESTANIMATIONFRAME LOOP (SCROLL + GLIDE + HOLD-TO-PLAY)
+       LIVE WEDDING DEMO IFRAME LOADER
     ============================================================ */
-    let needsScrollSync = true;
-    let isHoldPlaying = false;
-    let lastRafTime = performance.now();
-
-    function syncScrollDrivenStates() {
-      updateHero(getRunwayState(document.getElementById('hero-runway')));
-      updateFunctionChapters();
-      updateTemplatesSection();
-      updateKindleStories();
-      updateFeedBuryScene();
-      updateAmbientOrbs();
-    }
-
-    function renderLoop(now) {
-      const dt = Math.min(0.1, Math.max(0, (now - lastRafTime) / 1000));
-      lastRafTime = now;
-
-      // Auto-scroll at exactly 1 screen per second while "Hold to play" is pressed
-      if (isHoldPlaying && !REDUCED_MOTION) {
-        const vp = getViewportMetrics();
-        const deltaPx = vp.height * dt;
-        const scroller = document.getElementById('phone-scroller');
-        if (document.body.classList.contains('phone-mode') && scroller) {
-          scroller.scrollTop += deltaPx;
-        } else {
-          window.scrollBy(0, deltaPx);
-        }
-        needsScrollSync = true;
-      }
-
-      if (needsScrollSync) {
-        needsScrollSync = false;
-        syncScrollDrivenStates();
-      }
-
-      // Glide every sequence player smoothly toward its target frame
-      const allPlayers = Object.values(players);
-      for (let i = 0; i < allPlayers.length; i++) {
-        allPlayers[i].tickGlide();
-      }
-
-      requestAnimationFrame(renderLoop);
-    }
-
-    function requestRender() {
-      needsScrollSync = true;
-    }
-
-    window.addEventListener('scroll', requestRender, { passive: true });
-    window.addEventListener('resize', () => {
-      updateAllRunwayHeights();
-      Object.values(players).forEach((p) => p.draw(p.shownFrame));
-      requestRender();
-    }, { passive: true });
-
-    const phoneScrollerEl = document.getElementById('phone-scroller');
-    if (phoneScrollerEl) {
-      phoneScrollerEl.addEventListener('scroll', requestRender, { passive: true });
-    }
-
-    /* ============================================================
-       6. "HOLD TO PLAY" BUTTON (1 SCREEN / SEC AUTO-SCROLL)
-    ============================================================ */
-    function setupHoldToPlay() {
-      const btn = document.getElementById('hold-play-btn');
-      if (!btn || REDUCED_MOTION) return;
-
-      let pressTimer = null;
-
-      const startHold = (e) => {
-        if (e.button !== undefined && e.button !== 0) return;
-        clearTimeout(pressTimer);
-        // Require a brief hold (120ms) so a single tap does nothing
-        pressTimer = setTimeout(() => {
-          isHoldPlaying = true;
-          btn.classList.add('is-playing');
-        }, 120);
-      };
-
-      const stopHold = () => {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-        if (isHoldPlaying) {
-          isHoldPlaying = false;
-          btn.classList.remove('is-playing');
-        }
-      };
-
-      btn.addEventListener('pointerdown', startHold);
-      btn.addEventListener('pointerup', stopHold);
-      btn.addEventListener('pointerleave', stopHold);
-      btn.addEventListener('pointercancel', stopHold);
-      window.addEventListener('blur', stopHold);
-    }
-
-    /* ============================================================
-       7. INTERACTIVE CONTROLS & HELPERS
-    ============================================================ */
-    function scrollToOffset(targetY) {
-      const scroller = document.getElementById('phone-scroller');
-      const behavior = REDUCED_MOTION ? 'auto' : 'smooth';
-      if (document.body.classList.contains('phone-mode') && scroller) {
-        scroller.scrollTo({ top: Math.max(0, targetY), behavior });
-      } else {
-        window.scrollTo({ top: Math.max(0, targetY), behavior });
-      }
-    }
-
-    function scrollToElement(el) {
-      if (!el) return;
-      const scroller = document.getElementById('phone-scroller');
-      if (document.body.classList.contains('phone-mode') && scroller) {
-        const sRect = scroller.getBoundingClientRect();
-        const eRect = el.getBoundingClientRect();
-        const targetTop = scroller.scrollTop + (eRect.top - sRect.top);
-        scrollToOffset(targetTop);
-      } else {
-        const targetTop = window.scrollY + el.getBoundingClientRect().top;
-        scrollToOffset(targetTop);
-      }
-    }
-
-    function scrollThroughHero() {
-      const heroRunway = document.getElementById('hero-runway');
-      if (!heroRunway) return;
-      const vp = getViewportMetrics();
-      const scroller = document.getElementById('phone-scroller');
-      const baseScroll = document.body.classList.contains('phone-mode') && scroller
-        ? scroller.scrollTop
-        : window.scrollY;
-      const heroTop = baseScroll + (heroRunway.getBoundingClientRect().top - vp.top);
-      const travel = Math.max(0, heroRunway.offsetHeight - vp.height);
-      scrollToOffset(heroTop + travel * 0.96);
-    }
-
-    function replayIntro() {
-      scrollToOffset(0);
-      showToast('Replaying living hub assembly...');
-    }
-
-    function triggerShutterCapture() {
-      const viewfinder = document.getElementById('camera-viewfinder');
-      const flash = document.getElementById('shutter-flash');
-      const statusText = document.getElementById('cam-status-text');
-      const snapLabel = document.getElementById('act2-snap-label');
-      const shutterInner = document.getElementById('shutter-inner');
-
-      if (flash) {
-        flash.classList.remove('flash-active');
-        void flash.offsetWidth;
-        flash.classList.add('flash-active');
-      }
-
-      if (viewfinder) viewfinder.classList.add('is-captured');
-      if (statusText) statusText.textContent = 'PINNED TO HUB · SAVED';
-      if (snapLabel) snapLabel.textContent = 'PINNED TO HUB ✓';
-      if (shutterInner) shutterInner.textContent = '✓';
-
-      showToast(`Pinned to ${PAGE_DATA.subjectName}'s Root Moment!`);
-    }
-
-    function burstHeart(e) {
-      const heart = document.createElement('div');
-      heart.className = 'burst-heart';
-      heart.textContent = '💛';
-      heart.style.left = (e.clientX || window.innerWidth / 2) + 'px';
-      heart.style.top = (e.clientY || window.innerHeight / 2) + 'px';
-      document.body.appendChild(heart);
-      setTimeout(() => heart.remove(), 950);
-    }
-
     function loadLiveWeddingIframe() {
       const frameBox = document.getElementById('live-demo-frame');
       const poster = document.getElementById('live-demo-poster');
       if (!frameBox || !poster) return;
 
       const iframe = document.createElement('iframe');
-      iframe.src = PAGE_DATA.liveDemoUrl;
-      iframe.title = `${PAGE_DATA.subjectName} Live Wedding Hub`;
+      iframe.src = 'https://picgrades-os.vercel.app/g/fqymthkbv3zk';
+      iframe.title = 'Sample wedding · Anika & Rohan Live Wedding Hub';
       iframe.className = 'w-full flex-1 border-0 bg-[#0b0b0d]';
       iframe.setAttribute('loading', 'eager');
       iframe.setAttribute('allow', 'autoplay; fullscreen');
 
       poster.remove();
       frameBox.appendChild(iframe);
-      showToast(`Loaded ${PAGE_DATA.subjectName}'s live wedding app`);
     }
 
-    function toggleViewportFrame() {
-      const isPhone = document.body.classList.toggle('phone-mode');
-      const vpIcon = document.getElementById('vp-icon');
-      const vpLabel = document.getElementById('vp-label');
-
-      if (vpIcon) vpIcon.textContent = isPhone ? '🖥️' : '📱';
-      if (vpLabel) vpLabel.textContent = isPhone ? 'Desktop View' : 'Phone View';
-
-      updateAllRunwayHeights();
-      setupSequenceObserver();
-
-      setTimeout(() => {
-        Object.values(players).forEach((p) => p.draw(p.shownFrame));
-        requestRender();
-      }, 60);
-
-      showToast(isPhone ? 'Switched to Phone View (390×812)' : 'Switched to Desktop View');
-    }
-
-    function toggleFunctionsMenu(forceState) {
-      const container = document.getElementById('fn-menu-container');
-      const btn = document.getElementById('fn-menu-btn');
-      if (!container) return;
-
-      const nextOpen = typeof forceState === 'boolean' ? forceState : !container.classList.contains('is-open');
-      container.classList.toggle('is-open', nextOpen);
-      if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
-    }
-
-    document.addEventListener('click', (e) => {
-      const container = document.getElementById('fn-menu-container');
-      if (container && container.classList.contains('is-open') && !container.contains(e.target)) {
-        toggleFunctionsMenu(false);
-      }
-    });
-
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('pg-toast');
-      const msgEl = document.getElementById('pg-toast-msg');
-      if (!toast || !msgEl) return;
-
-      msgEl.textContent = message;
-      toast.classList.remove('opacity-0', '-translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', '-translate-y-2');
-      }, 2800);
-    }
-
-    /* ============================================================
-       8. BOOTSTRAP: FETCH home-seq/clips.json AND INITIALIZE
-    ============================================================ */
-    async function boot() {
-      populatePageContent();
-      setupHoldToPlay();
-
-      let manifest = DEFAULT_CLIPS_MANIFEST;
-      try {
-        const res = await fetch('home-seq/clips.json', { cache: 'no-cache' });
-        if (res.ok) {
-          const parsed = await res.json();
-          if (parsed && typeof parsed === 'object') {
-            manifest = { ...DEFAULT_CLIPS_MANIFEST, ...parsed };
-          }
-        }
-      } catch (_err) {
-        // Fallback to DEFAULT_CLIPS_MANIFEST if clips.json is unavailable
-      }
-
-      registerPlayer(PAGE_DATA.hero.sequence, 'hero-runway', manifest);
-      PAGE_DATA.functionChapters.forEach((ch) => {
-        if (ch.sequence) {
-          registerPlayer(ch.sequence, ch.id, manifest);
-        }
-      });
-      registerPlayer(PAGE_DATA.templatesSection.leftTemplate.sequence, PAGE_DATA.templatesSection.sectionId, manifest);
-      registerPlayer(PAGE_DATA.templatesSection.rightTemplate.sequence, PAGE_DATA.templatesSection.sectionId, manifest);
-
-      updateAllRunwayHeights();
-      setupSequenceObserver();
-      syncScrollDrivenStates();
-
-      Object.values(players).forEach((p) => p.snapToProgress(p.targetFrame / Math.max(1, p.totalFrames - 1)));
-      lastRafTime = performance.now();
-      requestAnimationFrame(renderLoop);
-    }
-
-    boot();
+    initStaticAssets();
+    initSlideObserver();
   </script>
 </body>
 </html>
