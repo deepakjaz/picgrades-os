@@ -1,0 +1,50 @@
+{
+ "hub-scroll": [
+  {
+   "frames": 346
+  }
+ ],
+ "galleries": [
+  {
+   "frames": 63
+  },
+  {
+   "frames": 63
+  },
+  {
+   "frames": 62
+  }
+ ],
+ "post-album-editor": [
+  {
+   "frames": 144
+  },
+  {
+   "frames": 144
+  },
+  {
+   "frames": 144
+  }
+ ],
+ "reel-editor": [
+  {
+   "frames": 144
+  },
+  {
+   "frames": 144
+  },
+  {
+   "frames": 144
+  }
+ ],
+ "template-haveli-arch": [
+  {
+   "frames": 151
+  }
+ ],
+ "template-silk-rope": [
+  {
+   "frames": 332
+  }
+ ]
+}

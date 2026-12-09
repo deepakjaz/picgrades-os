@@ -104,7 +104,6 @@
     body.phone-mode .hero-h1 { font-size: 25px !important; line-height: 1.08 !important; }
     body.phone-mode .hero-sub { font-size: 12px !important; line-height: 1.45 !important; }
     body.phone-mode #hero-stage-box { height: 320px !important; }
-    body.phone-mode #hero-runway { height: 600vh !important; }
     body.phone-mode #hero-sticky { height: 100% !important; align-items: flex-start !important; padding-top: 68px !important; }
     body.phone-mode .two-col-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
 
@@ -165,17 +164,19 @@
       backdrop-filter: blur(18px);
     }
 
-    canvas.seq-canvas {
+    canvas.seq-canvas,
+    video.seq-video {
       display: block;
       width: 100%;
       height: 100%;
+      object-fit: cover;
     }
 
     /* ============================================================
-       ACT 1: PINNED HERO RUNWAY (340vh)
+       ACT 1: PINNED HERO RUNWAY (HEIGHT SET DYNAMICALLY FROM clips.json)
     ============================================================ */
     #hero-runway {
-      height: 650vh;
+      min-height: 200vh;
       position: relative;
       z-index: 10;
     }
@@ -309,10 +310,10 @@
     }
 
     /* ============================================================
-       ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS (250vh EACH)
+       ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS
     ============================================================ */
     .fn-chapter-runway {
-      height: 800vh;
+      min-height: 200vh;
       position: relative;
       z-index: 10;
     }
@@ -411,7 +412,7 @@
     }
 
     /* ============================================================
-       REQUIREMENT A: FULL-SCREEN EDGE-TO-EDGE REEL-CAPTION APP MODE
+       FULL-SCREEN EDGE-TO-EDGE REEL-CAPTION APP MODE
        ON SCREENS <= 760px OR WHEN PHONE PREVIEW TOGGLE IS ACTIVE
     ============================================================ */
     @media (max-width: 760px) {
@@ -428,7 +429,6 @@
         padding: 0 !important;
       }
 
-      /* Full-screen edge-to-edge canvas / Find Me stage, zero mockup border */
       .fn-phone-col {
         position: absolute !important;
         inset: 0 !important;
@@ -451,14 +451,12 @@
         display: none !important;
       }
 
-      /* Find Me full-screen padding adjustment */
       #ch3-phone {
         padding: 76px 20px 185px !important;
         justify-content: center !important;
         gap: 14px !important;
       }
 
-      /* Soft dark gradient overlay at the bottom like a reel caption */
       .fn-overlay-col {
         position: absolute !important;
         left: 0 !important;
@@ -533,7 +531,6 @@
       }
     }
 
-    /* Same edge-to-edge reel-caption mode inside the desktop Phone View preview frame */
     body.phone-mode .fn-chapter-sticky {
       height: 100% !important;
       padding: 0 !important;
@@ -649,20 +646,41 @@
     }
 
     /* ============================================================
-       FLOATING "FUNCTIONS" COLLAPSE MENU
+       FLOATING BOTTOM-RIGHT DOCK: "HOLD TO PLAY" + "FUNCTIONS"
     ============================================================ */
-    #fn-menu-container {
+    #bottom-right-dock {
       position: fixed;
       bottom: 16px;
       right: 16px;
       z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #hold-play-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #hold-play-btn.is-playing {
+      background-color: #facc15 !important;
+      color: #0b0b0d !important;
+      border-color: #facc15 !important;
+    }
+
+    #fn-menu-container {
+      position: relative;
+      display: none;
       opacity: 0;
-      transform: translate3d(0, 14px, 0);
+      transform: translate3d(0, 10px, 0);
       pointer-events: none;
       transition: opacity 0.28s ease, transform 0.28s var(--spring);
     }
 
     #fn-menu-container.is-visible {
+      display: block;
       opacity: 1;
       transform: translate3d(0, 0, 0);
       pointer-events: auto;
@@ -765,11 +783,10 @@
     }
 
     /* ============================================================
-       REQUIREMENT B: KINDLE-STYLE PINNED SCROLL STORY SECTIONS
-       (BIG CENTERED TEXT 28–40px, LINE-BY-LINE REVEAL, ACTIVE BRIGHT / PAST DIM)
+       KINDLE-STYLE PINNED SCROLL STORY SECTIONS
     ============================================================ */
     .kindle-story-runway {
-      height: 420vh;
+      min-height: 220vh;
       position: relative;
       z-index: 10;
     }
@@ -783,7 +800,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 72px 24px;
+      padding: 48px 24px;
       text-align: center;
       overflow: hidden;
     }
@@ -818,14 +835,13 @@
 
     body.phone-mode .kindle-story-sticky {
       height: 100% !important;
-      padding: 56px 20px !important;
+      padding: 44px 20px !important;
     }
     body.phone-mode .kindle-line {
       font-size: 28px !important;
       line-height: 1.22 !important;
     }
 
-    /* Templates Showcase embedded cleanly inside its Kindle chapter */
     .tpl-phone-shell {
       position: relative;
       width: 214px;
@@ -854,10 +870,10 @@
     }
 
     /* ============================================================
-       REQUIREMENT C: PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
+       PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
     ============================================================ */
     #feed-bury-runway {
-      height: 650vh;
+      min-height: 260vh;
       position: relative;
       z-index: 10;
     }
@@ -871,13 +887,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 68px 20px 28px;
+      padding: 48px 20px 28px;
       overflow: hidden;
     }
 
     body.phone-mode #feed-bury-sticky {
       height: 100% !important;
-      padding: 54px 16px 20px !important;
+      padding: 44px 16px 20px !important;
     }
 
     .feed-phone-frame {
@@ -940,13 +956,18 @@
         animation: none !important;
       }
 
+      #hold-play-btn {
+        display: none !important;
+      }
+
       #hero-runway,
       .fn-chapter-runway,
       .kindle-story-runway,
       #feed-bury-runway {
         height: auto !important;
-        padding-top: 3.5rem;
-        padding-bottom: 3.5rem;
+        min-height: 0 !important;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
       }
 
       #hero-sticky,
@@ -979,7 +1000,7 @@
       }
     }
 
-    /* Mobile hero: title only, big phone (Claude fix) */
+    /* Mobile hero: title only, big phone */
     @media (max-width: 760px) {
       #hero-sticky { align-items: stretch !important; padding-top: 74px !important; padding-bottom: 14px !important; }
       .hero-grid { display: flex !important; flex-direction: column !important; height: 100% !important; gap: 12px !important; }
@@ -1052,7 +1073,7 @@
       </header>
 
       <!-- ============================================================
-           ACT 1: PINNED HERO (340vh) — SCATTERED CARDS -> PHONE -> HUB-SCROLL
+           ACT 1: PINNED HERO — SCATTERED CARDS -> PHONE -> HUB-SCROLL
       ============================================================ -->
       <section id="hero-runway">
         <div id="hero-sticky" class="max-w-7xl mx-auto px-5 sm:px-8">
@@ -1090,7 +1111,7 @@
                   </div>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div id="hero-progress-bar" class="h-full bg-[#facc15] w-[5%] transition-all duration-75"></div>
+                  <div id="hero-progress-bar" class="h-full bg-[#facc15] w-[5%]"></div>
                 </div>
               </div>
             </div>
@@ -1100,6 +1121,7 @@
                 <div id="hero-phone-device">
                   <div class="hero-phone-pill"></div>
                   <canvas id="canvas-hub-scroll" class="seq-canvas"></canvas>
+                  <video id="video-hub-scroll" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
                   <div class="absolute bottom-2.5 inset-x-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[9px] font-mono-hud text-white">
                     <span id="hero-phone-label" class="text-[#facc15] font-semibold"></span>
                     <span class="text-emerald-400">● Live Hub</span>
@@ -1117,7 +1139,7 @@
       <!-- ============================================================
            ACT 2: THE CAMERAMAN'S LONG SHOT & SHUTTER CAPTURE
       ============================================================ -->
-      <section id="capture-story" class="relative z-10 min-h-screen flex items-center py-20 sm:py-28 px-5 sm:px-8 border-t border-white/[0.07]">
+      <section id="capture-story" class="relative z-10 min-h-screen flex items-center py-12 sm:py-16 px-5 sm:px-8 border-t border-white/[0.07]">
         <div class="max-w-7xl mx-auto w-full">
           <div class="two-col-grid grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
@@ -1193,7 +1215,6 @@
 
       <!-- ============================================================
            ACT 3: 4 APPLE-STYLE PINNED FUNCTION CHAPTERS
-           (Full-screen edge-to-edge reel caption on <= 760px; Phone mockup on desktop)
       ============================================================ -->
       <div id="functions-chapters-wrapper">
 
@@ -1218,6 +1239,7 @@
                 <div id="ch0-phone" class="fn-phone-mockup">
                   <div class="hero-phone-pill"></div>
                   <canvas id="canvas-galleries" class="seq-canvas"></canvas>
+                  <video id="video-galleries" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
                 </div>
               </div>
 
@@ -1246,6 +1268,7 @@
                 <div id="ch1-phone" class="fn-phone-mockup">
                   <div class="hero-phone-pill"></div>
                   <canvas id="canvas-reel-editor" class="seq-canvas"></canvas>
+                  <video id="video-reel-editor" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
                 </div>
               </div>
 
@@ -1279,6 +1302,7 @@
                 <div id="ch2-phone" class="fn-phone-mockup">
                   <div class="hero-phone-pill"></div>
                   <canvas id="canvas-post-album-editor" class="seq-canvas"></canvas>
+                  <video id="video-post-album-editor" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
                 </div>
               </div>
 
@@ -1334,9 +1358,9 @@
       </div>
 
       <!-- ============================================================
-           REQUIREMENT B: KINDLE-STYLE PINNED SCROLL STORY — TEMPLATES
+           KINDLE-STYLE PINNED SCROLL STORY — TEMPLATES
       ============================================================ -->
-      <section id="story-templates" class="kindle-story-runway border-t border-white/[0.07] bg-[#0a0a0d]" style="height: 650vh;">
+      <section id="story-templates" class="kindle-story-runway border-t border-white/[0.07] bg-[#0a0a0d]">
         <div class="kindle-story-sticky max-w-5xl mx-auto">
           <div id="story-templates-lines" class="max-w-3xl mx-auto space-y-3 mb-6"></div>
 
@@ -1345,6 +1369,7 @@
               <div class="tpl-phone-shell">
                 <div class="hero-phone-pill"></div>
                 <canvas id="canvas-tpl-silk-rope" class="seq-canvas"></canvas>
+                <video id="video-tpl-silk-rope" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
               </div>
               <span id="tpl-left-label" class="text-[11px] font-mono-hud text-zinc-300"></span>
             </div>
@@ -1353,6 +1378,7 @@
               <div class="tpl-phone-shell">
                 <div class="hero-phone-pill"></div>
                 <canvas id="canvas-tpl-haveli-arch" class="seq-canvas"></canvas>
+                <video id="video-tpl-haveli-arch" class="seq-video hidden" muted playsinline loop preload="metadata"></video>
               </div>
               <span id="tpl-right-label" class="text-[11px] font-mono-hud text-zinc-300"></span>
             </div>
@@ -1361,18 +1387,16 @@
       </section>
 
       <!-- ============================================================
-           REQUIREMENT C: PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
+           PINNED "BURIED IN ALGORITHMIC FEEDS" SCENE
       ============================================================ -->
       <section id="feed-bury-runway" class="border-t border-white/[0.07] bg-[#09090c]">
         <div id="feed-bury-sticky" class="max-w-4xl mx-auto">
           
-          <!-- Step Caption Header above Phone -->
           <div class="text-center max-w-2xl mx-auto mb-5 space-y-1.5">
             <div id="feed-bury-kicker" class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]"></div>
             <h2 id="feed-bury-headline" class="font-display font-extrabold text-[26px] sm:text-[38px] leading-[1.15] tracking-tight text-white"></h2>
           </div>
 
-          <!-- Phone-Sized Fake Social Feed -> Search -> Cut to PicGrades Hub -->
           <div class="feed-phone-frame">
             <div class="hero-phone-pill"></div>
 
@@ -1387,7 +1411,6 @@
 
               <div class="relative h-[430px] overflow-hidden">
                 <div id="feed-scroll-track" class="feed-scroll-stream space-y-2.5">
-                  <!-- Pushed-in newer generic grey posts -->
                   <div class="grey-post-card space-y-2">
                     <div class="flex items-center gap-2">
                       <span class="w-6 h-6 rounded-full bg-white/10"></span>
@@ -1420,7 +1443,7 @@
                     <div class="h-20 rounded-xl bg-white/[0.05]"></div>
                   </div>
 
-                  <!-- THE ANIKA & ROHAN WEDDING POST (home-seq/hub-scroll/030.webp) -->
+                  <!-- THE ANIKA & ROHAN WEDDING POST -->
                   <div id="feed-wedding-post" class="rounded-2xl border border-[#facc15]/45 bg-[#191922] p-2.5 space-y-2 shadow-lg">
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2">
@@ -1434,7 +1457,6 @@
                     </div>
                   </div>
 
-                  <!-- Trailing grey posts -->
                   <div class="grey-post-card space-y-2">
                     <div class="flex items-center gap-2">
                       <span class="w-6 h-6 rounded-full bg-white/10"></span>
@@ -1454,7 +1476,7 @@
               </div>
             </div>
 
-            <!-- STAGE 3: Search Bar typing "our wedding reel…" with empty/irrelevant results -->
+            <!-- STAGE 3: Search Bar typing "our wedding reel…" -->
             <div id="feed-stage-search" class="feed-layer p-3.5 pt-8 bg-[#101016] opacity-0 pointer-events-none">
               <div class="px-3 py-2 rounded-full bg-white/[0.07] border border-white/15 flex items-center gap-2 text-xs text-white mb-3">
                 <span class="text-zinc-400">⌕</span>
@@ -1499,7 +1521,7 @@
               </div>
             </div>
 
-            <!-- STAGE 4: Cut to PicGrades Hub (home-seq/hub-scroll/001.webp) -->
+            <!-- STAGE 4: Cut to PicGrades Hub -->
             <div id="feed-stage-hub" class="feed-layer bg-[#0b0b0d] opacity-0 pointer-events-none">
               <img id="feed-hub-top-img" src="" alt="PicGrades Hub top view" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/45"></div>
@@ -1522,7 +1544,7 @@
       </section>
 
       <!-- ============================================================
-           REQUIREMENT B: KINDLE-STYLE SCROLL STORY — OWNERSHIP & GOOGLE DRIVE
+           KINDLE-STYLE SCROLL STORY — OWNERSHIP & GOOGLE DRIVE
       ============================================================ -->
       <section id="story-ownership" class="kindle-story-runway border-t border-white/[0.07] bg-[#0b0b0d]">
         <div class="kindle-story-sticky max-w-4xl mx-auto">
@@ -1531,9 +1553,9 @@
       </section>
 
       <!-- ============================================================
-           REQUIREMENT B: KINDLE-STYLE SCROLL STORY — LIVE WEDDING DEMO
+           KINDLE-STYLE SCROLL STORY — LIVE WEDDING DEMO
       ============================================================ -->
-      <section id="story-demo" class="kindle-story-runway border-t border-white/[0.07] bg-[#09090c]" style="height: 380vh;">
+      <section id="story-demo" class="kindle-story-runway border-t border-white/[0.07] bg-[#09090c]">
         <div class="kindle-story-sticky max-w-5xl mx-auto">
           <div id="story-demo-lines" class="max-w-3xl mx-auto space-y-3 mb-6"></div>
 
@@ -1563,10 +1585,10 @@
       </section>
 
       <!-- ============================================================
-           REQUIREMENT B: KINDLE-STYLE SCROLL STORY — CLOSING CTA + FOOTER
+           KINDLE-STYLE SCROLL STORY — CLOSING CTA + FOOTER
       ============================================================ -->
       <section id="story-cta" class="kindle-story-runway border-t border-white/[0.07] bg-[#0b0b0d]">
-        <div class="kindle-story-sticky max-w-4xl mx-auto justify-between py-20">
+        <div class="kindle-story-sticky max-w-4xl mx-auto justify-between py-12">
           <div class="flex-1 flex flex-col items-center justify-center space-y-8">
             <div id="story-cta-lines" class="space-y-4"></div>
 
@@ -1606,26 +1628,37 @@
   </div>
 
   <!-- ============================================================
-       FLOATING BOTTOM-RIGHT "FUNCTIONS" MENU (VISIBLE ONLY IN 4 CHAPTERS)
+       FLOATING BOTTOM-RIGHT DOCK: "HOLD TO PLAY" + "FUNCTIONS"
   ============================================================ -->
-  <div id="fn-menu-container">
-    <div id="fn-menu-popover" role="menu" aria-label="Function Chapters">
-      <div class="px-3 py-1.5 text-[10px] font-mono-hud uppercase tracking-wider text-[#9898a2] border-b border-white/[0.07] mb-1">
-        Jump to Function
-      </div>
-      <div id="fn-menu-rows"></div>
-    </div>
-
+  <div id="bottom-right-dock">
     <button
-      id="fn-menu-btn"
+      id="hold-play-btn"
       type="button"
-      onclick="toggleFunctionsMenu()"
-      aria-expanded="false"
-      class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-[#facc15]/45 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-transform active:scale-95 cursor-pointer"
+      class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-white/20 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-colors cursor-pointer"
     >
-      <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
-      <span>Functions</span>
+      <span>▶</span>
+      <span>Hold to play</span>
     </button>
+
+    <div id="fn-menu-container">
+      <div id="fn-menu-popover" role="menu" aria-label="Function Chapters">
+        <div class="px-3 py-1.5 text-[10px] font-mono-hud uppercase tracking-wider text-[#9898a2] border-b border-white/[0.07] mb-1">
+          Jump to Function
+        </div>
+        <div id="fn-menu-rows"></div>
+      </div>
+
+      <button
+        id="fn-menu-btn"
+        type="button"
+        onclick="toggleFunctionsMenu()"
+        aria-expanded="false"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141418]/95 hover:bg-[#1e1e26] border border-[#facc15]/45 text-white font-semibold text-xs shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-transform active:scale-95 cursor-pointer"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
+        <span>Functions</span>
+      </button>
+    </div>
   </div>
 
   <!-- Toast Notification -->
@@ -1636,9 +1669,21 @@
 
   <script>
     /* ============================================================
-       REQUIREMENT D: REUSABLE SECTION CONFIGURATION BLOCKS
-       Change only this data object to adapt the entire page to a new domain/audience.
+       REUSABLE SECTION CONFIGURATION BLOCKS
+       Frame counts and video fallbacks are loaded dynamically from home-seq/clips.json.
     ============================================================ */
+    const FPS = 24;
+    const CROSSFADE_FRAMES = 8;
+
+    const DEFAULT_CLIPS_MANIFEST = {
+      'hub-scroll': [{ frames: 120 }],
+      'galleries': [{ frames: 30 }, { frames: 30 }, { frames: 30 }],
+      'reel-editor': [{ frames: 50 }, { frames: 50 }, { frames: 50 }],
+      'post-album-editor': [{ frames: 50 }, { frames: 49 }, { frames: 49 }],
+      'template-silk-rope': [{ frames: 90 }],
+      'template-haveli-arch': [{ frames: 60 }]
+    };
+
     const PAGE_DATA = {
       subjectName: 'Anika & Rohan',
       liveDemoUrl: 'https://picgrades-os.vercel.app/g/fqymthkbv3zk',
@@ -1647,22 +1692,22 @@
         title: 'Every memory scattered. Now alive on your own domain.',
         subtitlePrefix: 'Wedding photos sit trapped across WhatsApp, Instagram, YouTube, Google Drive, Pinterest, phones, and hard drives. Scroll to pull them into ',
         subtitleSuffix: "'s wedding hub—a living social home backed by your own Google Drive.",
-        sequence: { canvasId: 'canvas-hub-scroll', folder: 'hub-scroll', totalFrames: 120 },
+        sequence: { canvasId: 'canvas-hub-scroll', videoId: 'video-hub-scroll', folder: 'hub-scroll', poster: 'home-seq/hub-scroll/c1/001.webp' },
         scatterSources: [
-          { source: 'Instagram', tagColor: 'bg-pink-500/90 text-white', label: 'Story', img: 'home-seq/galleries/006.webp', sx: -190, sy: -130, srot: -14, sscale: 0.96 },
-          { source: 'WhatsApp', tagColor: 'bg-emerald-500/90 text-black', label: 'Chat', img: 'home-seq/galleries/010.webp', sx: 185, sy: -135, srot: 13, sscale: 0.94 },
-          { source: 'Google Drive', tagColor: 'bg-blue-500/90 text-white', label: 'Folder', img: 'home-seq/galleries/012.webp', sx: 8, sy: -155, srot: -6, sscale: 1.0 },
-          { source: 'Hard Drive', tagColor: 'bg-zinc-700 text-amber-300', label: 'RAW', img: 'home-seq/galleries/028.webp', sx: -210, sy: 30, srot: 11, sscale: 0.95 },
-          { source: 'YouTube', tagColor: 'bg-red-600 text-white', label: 'Film', img: 'home-seq/galleries/035.webp', sx: 200, sy: 40, srot: -12, sscale: 0.96 },
-          { source: 'Phone', tagColor: 'bg-amber-400 text-black', label: 'Camera Roll', img: 'home-seq/galleries/046.webp', sx: -105, sy: 145, srot: -9, sscale: 0.92 },
-          { source: 'Pinterest', tagColor: 'bg-rose-600 text-white', label: 'Board', img: 'home-seq/galleries/066.webp', sx: 110, sy: 140, srot: 15, sscale: 0.93 }
+          { source: 'Instagram', tagColor: 'bg-pink-500/90 text-white', label: 'Story', img: 'home-seq/galleries/c1/006.webp', sx: -190, sy: -130, srot: -14, sscale: 0.96 },
+          { source: 'WhatsApp', tagColor: 'bg-emerald-500/90 text-black', label: 'Chat', img: 'home-seq/galleries/c1/010.webp', sx: 185, sy: -135, srot: 13, sscale: 0.94 },
+          { source: 'Google Drive', tagColor: 'bg-blue-500/90 text-white', label: 'Folder', img: 'home-seq/galleries/c1/012.webp', sx: 8, sy: -155, srot: -6, sscale: 1.0 },
+          { source: 'Hard Drive', tagColor: 'bg-zinc-700 text-amber-300', label: 'RAW', img: 'home-seq/galleries/c2/004.webp', sx: -210, sy: 30, srot: 11, sscale: 0.95 },
+          { source: 'YouTube', tagColor: 'bg-red-600 text-white', label: 'Film', img: 'home-seq/galleries/c2/012.webp', sx: 200, sy: 40, srot: -12, sscale: 0.96 },
+          { source: 'Phone', tagColor: 'bg-amber-400 text-black', label: 'Camera Roll', img: 'home-seq/galleries/c3/004.webp', sx: -105, sy: 145, srot: -9, sscale: 0.92 },
+          { source: 'Pinterest', tagColor: 'bg-rose-600 text-white', label: 'Board', img: 'home-seq/galleries/c3/014.webp', sx: 110, sy: 140, srot: 15, sscale: 0.93 }
         ]
       },
 
       capture: {
         title: 'A cameraman catches a moment most guests never find.',
         body: 'Amidst the celebration, a photographer captures one quiet glance between Anika & Rohan. On normal galleries or social feeds, that frame gets buried in a massive folder and is never revisited. Snap it straight into your hub—so it lives forever as a Moment, a Reel, and a memory everyone experiences.',
-        image: 'home-seq/galleries/012.webp',
+        image: 'home-seq/galleries/c1/012.webp',
         focusLabel: '[ LOCKING ON ANIKA & ROHAN ]',
         quote: '"One quiet second between Anika & Rohan before the crowd rushes in..."'
       },
@@ -1672,7 +1717,7 @@
           id: 'chapter-0',
           title: 'Root Moment & Galleries',
           description: "Every celebration chapter stays pinned at the top of Anika & Rohan's hub—never buried in a feed.",
-          sequence: { canvasId: 'canvas-galleries', folder: 'galleries', totalFrames: 90 },
+          sequence: { canvasId: 'canvas-galleries', videoId: 'video-galleries', folder: 'galleries', poster: 'home-seq/galleries/c1/001.webp' },
           steps: [
             { title: 'Event story rings', desc: 'Tap Haldi, Sangeet, or Mandap moments at the top of the hub.' },
             { title: 'Curated ceremony galleries', desc: 'Browse full-resolution albums organized by each wedding ritual.' },
@@ -1683,7 +1728,7 @@
           id: 'chapter-1',
           title: 'Edits & Reels',
           description: 'Turn favorite wedding photos and clips into vertical reels right inside your hub.',
-          sequence: { canvasId: 'canvas-reel-editor', folder: 'reel-editor', totalFrames: 150 },
+          sequence: { canvasId: 'canvas-reel-editor', videoId: 'video-reel-editor', folder: 'reel-editor', poster: 'home-seq/reel-editor/c1/001.webp' },
           steps: [
             { title: 'Pick a template', desc: 'Choose a wedding reel layout built for vertical storytelling.' },
             { title: 'Tap to the beat', desc: 'Sync clips and transitions cleanly with your wedding soundtrack.' },
@@ -1694,7 +1739,7 @@
           id: 'chapter-2',
           title: 'Post & Carousel',
           description: 'Compose multi-photo posts, build curated albums, and pin highlights to your Root Moment.',
-          sequence: { canvasId: 'canvas-post-album-editor', folder: 'post-album-editor', totalFrames: 148 },
+          sequence: { canvasId: 'canvas-post-album-editor', videoId: 'video-post-album-editor', folder: 'post-album-editor', poster: 'home-seq/post-album-editor/c1/001.webp' },
           horizontalPanels: [
             { badge: 'STEP 01 · POST', heading: 'Create a photo carousel', text: 'Combine favorite frames from a ceremony into a clean swipeable post with captions and family notes.' },
             { badge: 'STEP 02 · ALBUM', heading: 'Group into an Album', text: 'Organize couple portraits, family blessings, and candid moments into structured collections guests love browsing.' },
@@ -1711,17 +1756,18 @@
           title: 'Find Me',
           description: 'Every guest takes one quick selfie and immediately sees their own photos from your Google Drive.',
           sequence: null,
-          selfieFrame: 'home-seq/hub-scroll/010.webp',
+          fallbackSeconds: 4.5,
+          selfieFrame: 'home-seq/hub-scroll/c1/010.webp',
           gridFrames: [
-            'home-seq/galleries/006.webp',
-            'home-seq/galleries/010.webp',
-            'home-seq/galleries/014.webp',
-            'home-seq/galleries/028.webp',
-            'home-seq/galleries/035.webp',
-            'home-seq/galleries/046.webp',
-            'home-seq/galleries/055.webp',
-            'home-seq/galleries/066.webp',
-            'home-seq/galleries/080.webp'
+            'home-seq/galleries/c1/006.webp',
+            'home-seq/galleries/c1/010.webp',
+            'home-seq/galleries/c1/014.webp',
+            'home-seq/galleries/c2/004.webp',
+            'home-seq/galleries/c2/012.webp',
+            'home-seq/galleries/c2/020.webp',
+            'home-seq/galleries/c3/004.webp',
+            'home-seq/galleries/c3/014.webp',
+            'home-seq/galleries/c3/022.webp'
           ],
           steps: [
             { title: 'One guest selfie', desc: 'Open Find Me inside the hub and snap a quick selfie.' },
@@ -1740,18 +1786,19 @@
         ],
         leftTemplate: {
           label: 'Silk Rope Theme',
-          sequence: { canvasId: 'canvas-tpl-silk-rope', folder: 'template-silk-rope', totalFrames: 90 }
+          sequence: { canvasId: 'canvas-tpl-silk-rope', videoId: 'video-tpl-silk-rope', folder: 'template-silk-rope', poster: 'home-seq/template-silk-rope/c1/001.webp' }
         },
         rightTemplate: {
           label: 'Haveli Arch Theme',
-          sequence: { canvasId: 'canvas-tpl-haveli-arch', folder: 'template-haveli-arch', totalFrames: 60 }
+          sequence: { canvasId: 'canvas-tpl-haveli-arch', videoId: 'video-tpl-haveli-arch', folder: 'template-haveli-arch', poster: 'home-seq/template-haveli-arch/c1/001.webp' }
         }
       },
 
       feedBuryScene: {
         sectionId: 'feed-bury-runway',
-        weddingPostImg: 'home-seq/hub-scroll/030.webp',
-        hubTopImg: 'home-seq/hub-scroll/001.webp',
+        durationSeconds: 5.5,
+        weddingPostImg: 'home-seq/hub-scroll/c1/030.webp',
+        hubTopImg: 'home-seq/hub-scroll/c1/001.webp',
         searchQuery: 'our wedding reel…',
         finalLine: 'Here, it never leaves the top.'
       },
@@ -1760,6 +1807,7 @@
         {
           sectionId: 'story-ownership',
           linesContainerId: 'story-ownership-lines',
+          secondsPerLine: 1.25,
           lines: [
             'Your memories never leave your Google Drive.',
             'No storage tax. No compression.',
@@ -1769,16 +1817,18 @@
         {
           sectionId: 'story-demo',
           linesContainerId: 'story-demo-lines',
+          secondsPerLine: 1.35,
           lines: [
             'Step inside a live wedding right now.',
             'Real moments. Real reels.'
           ],
-          posterImg: 'home-seq/galleries/055.webp',
+          posterImg: 'home-seq/galleries/c3/004.webp',
           sampleNote: 'Sample images'
         },
         {
           sectionId: 'story-cta',
           linesContainerId: 'story-cta-lines',
+          secondsPerLine: 1.25,
           lines: [
             'Your wedding.',
             'Your own living social hub.',
@@ -1789,178 +1839,17 @@
     };
 
     /* ============================================================
-       1. CANVAS SEQUENCE ENGINE (LAZY-LOADED WITHIN 1 VIEWPORT)
+       1. MULTI-CLIP 24 FPS SEQUENCE + VIDEO FALLBACK PLAYER
+       - Supports clips array: [{ frames: N }, ...] -> c1/001.webp..
+       - Soft 8-frame crossfade between consecutive clips using globalAlpha
+       - Glide easing: shown += (target - shown) * 0.18 per rAF tick
+       - Video fallback when manifest entry has "video": "home-seq/<fn>.mp4"
     ============================================================ */
     const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function pad3(n) {
       return String(n).padStart(3, '0');
     }
-
-    class FrameSequence {
-      constructor({ canvasId, folder, totalFrames }) {
-        this.canvas = document.getElementById(canvasId);
-        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
-        this.folder = folder;
-        this.totalFrames = totalFrames;
-        this.images = new Array(totalFrames + 1);
-        this.currentIndex = REDUCED_MOTION ? Math.max(1, Math.round(totalFrames / 2)) : 1;
-        this.restLoaded = false;
-
-        this.loadFrame(this.currentIndex, true);
-      }
-
-      frameUrl(idx) {
-        return `home-seq/${this.folder}/${pad3(idx)}.webp`;
-      }
-
-      loadFrame(idx, drawWhenReady = false) {
-        if (idx < 1 || idx > this.totalFrames) return;
-        if (this.images[idx]) {
-          if (drawWhenReady && this.images[idx].complete && this.images[idx].naturalWidth > 0) {
-            this.draw(idx);
-          }
-          return;
-        }
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = this.frameUrl(idx);
-        img.onload = () => {
-          if (drawWhenReady || this.currentIndex === idx) {
-            this.draw(idx);
-          }
-        };
-        this.images[idx] = img;
-      }
-
-      preloadRemaining() {
-        if (this.restLoaded || REDUCED_MOTION) return;
-        this.restLoaded = true;
-        for (let i = 1; i <= this.totalFrames; i++) {
-          if (!this.images[i]) {
-            this.loadFrame(i, false);
-          }
-        }
-      }
-
-      setProgress(progress) {
-        if (REDUCED_MOTION) {
-          const mid = Math.max(1, Math.round(this.totalFrames / 2));
-          this.currentIndex = mid;
-          this.loadFrame(mid, true);
-          return;
-        }
-        const clamped = Math.min(1, Math.max(0, progress));
-        const targetIdx = Math.min(this.totalFrames, Math.max(1, Math.round(1 + clamped * (this.totalFrames - 1))));
-        this.currentIndex = targetIdx;
-        this.draw(targetIdx);
-      }
-
-      draw(idx) {
-        if (!this.canvas || !this.ctx) return;
-
-        let img = this.images[idx];
-        if (!img || !img.complete || img.naturalWidth === 0) {
-          this.loadFrame(idx, true);
-          let bestDist = Infinity;
-          for (let i = 1; i <= this.totalFrames; i++) {
-            const candidate = this.images[i];
-            if (candidate && candidate.complete && candidate.naturalWidth > 0) {
-              const d = Math.abs(i - idx);
-              if (d < bestDist) {
-                bestDist = d;
-                img = candidate;
-              }
-            }
-          }
-          if (!img || !img.complete || img.naturalWidth === 0) return;
-        }
-
-        const rect = this.canvas.getBoundingClientRect();
-        const cssW = rect.width || this.canvas.clientWidth || 300;
-        const cssH = rect.height || this.canvas.clientHeight || 500;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const targetW = Math.max(1, Math.round(cssW * dpr));
-        const targetH = Math.max(1, Math.round(cssH * dpr));
-
-        if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
-          this.canvas.width = targetW;
-          this.canvas.height = targetH;
-        }
-
-        const iw = img.naturalWidth;
-        const ih = img.naturalHeight;
-        const scale = Math.max(targetW / iw, targetH / ih);
-        const drawW = iw * scale;
-        const drawH = ih * scale;
-        const offsetX = (targetW - drawW) * 0.5;
-        const offsetY = (targetH - drawH) * 0.5;
-
-        this.ctx.clearRect(0, 0, targetW, targetH);
-        this.ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-      }
-    }
-
-    /* ============================================================
-       2. INITIALIZE SEQUENCES & LAZY VIEWPORT LOADING
-    ============================================================ */
-    const sequences = {};
-    const sequenceRunwayMap = [];
-
-    function registerSequence(seqConfig, runwayElementId) {
-      if (!seqConfig) return null;
-      const seq = new FrameSequence(seqConfig);
-      sequences[seqConfig.canvasId] = seq;
-      const el = document.getElementById(runwayElementId);
-      if (el) {
-        sequenceRunwayMap.push({ el, seq });
-      }
-      return seq;
-    }
-
-    registerSequence(PAGE_DATA.hero.sequence, 'hero-runway');
-    PAGE_DATA.functionChapters.forEach((ch) => {
-      if (ch.sequence) {
-        registerSequence(ch.sequence, ch.id);
-      }
-    });
-    registerSequence(PAGE_DATA.templatesSection.leftTemplate.sequence, PAGE_DATA.templatesSection.sectionId);
-    registerSequence(PAGE_DATA.templatesSection.rightTemplate.sequence, PAGE_DATA.templatesSection.sectionId);
-
-    function setupSequenceObserver() {
-      const scroller = document.getElementById('phone-scroller');
-      const useCustomRoot = document.body.classList.contains('phone-mode');
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const found = sequenceRunwayMap.find((item) => item.el === entry.target);
-              if (found) {
-                found.seq.preloadRemaining();
-                found.seq.draw(found.seq.currentIndex);
-              }
-            }
-          });
-        },
-        {
-          root: useCustomRoot ? scroller : null,
-          rootMargin: '100% 0px 100% 0px',
-          threshold: 0.01
-        }
-      );
-
-      sequenceRunwayMap.forEach(({ el }) => observer.observe(el));
-      return observer;
-    }
-
-    let seqObserver = setupSequenceObserver();
-
-    /* ============================================================
-       3. POPULATE DOM FROM PAGE_DATA CONFIG
-    ============================================================ */
-    const scatterCardElements = [];
-    const kindleStoryControllers = [];
-    const chapterStepElements = {};
 
     function clamp01(v) {
       return Math.min(1, Math.max(0, v));
@@ -1974,6 +1863,440 @@
       return 1 - Math.pow(1 - t, 3);
     }
 
+    class ClipSequencePlayer {
+      constructor({ canvasId, videoId, folder, poster, manifestEntry }) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.video = videoId ? document.getElementById(videoId) : null;
+        this.folder = folder;
+        this.poster = poster || '';
+        this.isVideo = Boolean(manifestEntry && typeof manifestEntry === 'object' && !Array.isArray(manifestEntry) && manifestEntry.video);
+
+        if (this.isVideo) {
+          this.videoSrc = manifestEntry.video;
+          this.clips = [];
+          this.totalFrames = Math.round((manifestEntry.duration || 6) * FPS);
+          this.setupVideoMode();
+          return;
+        }
+
+        const rawClips = Array.isArray(manifestEntry) && manifestEntry.length > 0
+          ? manifestEntry
+          : [{ frames: 90 }];
+
+        let runningStart = 0;
+        this.clips = rawClips.map((c, idx) => {
+          const count = Math.max(1, Number(c.frames) || 1);
+          const clipObj = {
+            index: idx,
+            subFolder: `c${idx + 1}`,
+            frames: count,
+            startGlobal: runningStart,
+            endGlobal: runningStart + count - 1,
+            images: new Array(count + 1)
+          };
+          runningStart += count;
+          return clipObj;
+        });
+
+        this.totalFrames = Math.max(1, runningStart);
+        this.midFrame = Math.max(0, Math.floor((this.totalFrames - 1) * 0.5));
+        this.targetFrame = REDUCED_MOTION ? this.midFrame : 0;
+        this.shownFrame = this.targetFrame;
+        this.lastRenderedRound = -1;
+        this.loadStarted = false;
+        this.queue = [];
+        this.activeDownloads = 0;
+
+        // Immediately load first frame (or middle frame for reduced motion) so canvas is never blank
+        const initialRef = this.globalToLocal(this.targetFrame);
+        this.requestFrameImage(initialRef.clipIndex, initialRef.localFrame, true);
+      }
+
+      setupVideoMode() {
+        if (this.canvas) this.canvas.classList.add('hidden');
+        if (this.video) {
+          this.video.classList.remove('hidden');
+          if (this.poster) this.video.poster = this.poster;
+          this.video.src = this.videoSrc;
+        }
+      }
+
+      setVideoPinned(isPinned) {
+        if (!this.isVideo || !this.video) return;
+        if (REDUCED_MOTION) {
+          this.video.pause();
+          return;
+        }
+        if (isPinned) {
+          if (this.video.paused) {
+            this.video.play().catch(() => {});
+          }
+        } else if (!this.video.paused) {
+          this.video.pause();
+        }
+      }
+
+      frameUrl(clipIndex, localFrame) {
+        const clip = this.clips[clipIndex];
+        return `home-seq/${this.folder}/${clip.subFolder}/${pad3(localFrame)}.webp`;
+      }
+
+      globalToLocal(globalIdx) {
+        const clamped = Math.min(this.totalFrames - 1, Math.max(0, Math.round(globalIdx)));
+        for (let i = 0; i < this.clips.length; i++) {
+          const c = this.clips[i];
+          if (clamped >= c.startGlobal && clamped <= c.endGlobal) {
+            return {
+              clipIndex: i,
+              localFrame: clamped - c.startGlobal + 1
+            };
+          }
+        }
+        const last = this.clips[this.clips.length - 1];
+        return { clipIndex: last.index, localFrame: last.frames };
+      }
+
+      getActiveClipIndex() {
+        if (this.isVideo) return 0;
+        return this.globalToLocal(this.shownFrame).clipIndex;
+      }
+
+      requestFrameImage(clipIndex, localFrame, highPriority = false) {
+        const clip = this.clips[clipIndex];
+        if (!clip || localFrame < 1 || localFrame > clip.frames) return;
+        const existing = clip.images[localFrame];
+        if (existing) return;
+
+        const img = new Image();
+        img.decoding = 'async';
+        clip.images[localFrame] = img;
+
+        const startLoad = () => {
+          this.activeDownloads++;
+          img.onload = () => {
+            this.activeDownloads = Math.max(0, this.activeDownloads - 1);
+            this.pumpQueue();
+            this.draw(this.shownFrame);
+          };
+          img.onerror = () => {
+            this.activeDownloads = Math.max(0, this.activeDownloads - 1);
+            this.pumpQueue();
+          };
+          img.src = this.frameUrl(clipIndex, localFrame);
+        };
+
+        if (highPriority) {
+          startLoad();
+        } else {
+          this.queue.push(startLoad);
+          this.pumpQueue();
+        }
+      }
+
+      pumpQueue() {
+        while (this.activeDownloads < 6 && this.queue.length > 0) {
+          const next = this.queue.shift();
+          next();
+        }
+      }
+
+      startProgressiveLoad() {
+        if (this.isVideo || this.loadStarted || REDUCED_MOTION) return;
+        this.loadStarted = true;
+
+        // 1. Load clip 1's first 24 frames immediately
+        const c0 = this.clips[0];
+        if (c0) {
+          const firstBatch = Math.min(24, c0.frames);
+          for (let f = 1; f <= firstBatch; f++) {
+            this.requestFrameImage(0, f, false);
+          }
+          // 2. Queue remaining frames of clip 1 in order
+          for (let f = firstBatch + 1; f <= c0.frames; f++) {
+            this.requestFrameImage(0, f, false);
+          }
+        }
+
+        // 3. Queue clips 2 and 3 in order, 6 concurrent downloads at a time
+        for (let ci = 1; ci < this.clips.length; ci++) {
+          const clip = this.clips[ci];
+          for (let f = 1; f <= clip.frames; f++) {
+            this.requestFrameImage(ci, f, false);
+          }
+        }
+      }
+
+      setProgress(progress) {
+        if (this.isVideo) return;
+        if (REDUCED_MOTION) {
+          this.targetFrame = this.midFrame;
+          return;
+        }
+        const p = clamp01(progress);
+        this.targetFrame = p * (this.totalFrames - 1);
+      }
+
+      snapToProgress(progress) {
+        this.setProgress(progress);
+        this.shownFrame = this.targetFrame;
+        this.draw(this.shownFrame);
+      }
+
+      tickGlide() {
+        if (this.isVideo) return false;
+        if (REDUCED_MOTION) {
+          if (this.lastRenderedRound !== this.midFrame) {
+            this.shownFrame = this.midFrame;
+            this.draw(this.midFrame);
+            this.lastRenderedRound = this.midFrame;
+            return true;
+          }
+          return false;
+        }
+
+        const diff = this.targetFrame - this.shownFrame;
+        if (Math.abs(diff) > 0.02) {
+          this.shownFrame += diff * 0.18;
+          const rounded = Math.round(this.shownFrame);
+          if (rounded !== this.lastRenderedRound) {
+            this.lastRenderedRound = rounded;
+            this.draw(rounded);
+          }
+          return true;
+        } else if (this.shownFrame !== this.targetFrame) {
+          this.shownFrame = this.targetFrame;
+          const rounded = Math.round(this.shownFrame);
+          if (rounded !== this.lastRenderedRound) {
+            this.lastRenderedRound = rounded;
+            this.draw(rounded);
+          }
+        }
+        return false;
+      }
+
+      findNearestLoadedImage(clipIndex, localFrame) {
+        const clip = this.clips[clipIndex];
+        if (!clip) return null;
+
+        const exact = clip.images[localFrame];
+        if (exact && exact.complete && exact.naturalWidth > 0) {
+          return exact;
+        }
+
+        // Search outward within the same clip first
+        for (let offset = 1; offset < clip.frames; offset++) {
+          const back = localFrame - offset;
+          if (back >= 1) {
+            const imgB = clip.images[back];
+            if (imgB && imgB.complete && imgB.naturalWidth > 0) return imgB;
+          }
+          const fwd = localFrame + offset;
+          if (fwd <= clip.frames) {
+            const imgF = clip.images[fwd];
+            if (imgF && imgF.complete && imgF.naturalWidth > 0) return imgF;
+          }
+        }
+
+        // Fallback across any loaded clip image so canvas is never blank
+        for (let ci = 0; ci < this.clips.length; ci++) {
+          const c = this.clips[ci];
+          for (let f = 1; f <= c.frames; f++) {
+            const cand = c.images[f];
+            if (cand && cand.complete && cand.naturalWidth > 0) return cand;
+          }
+        }
+        return null;
+      }
+
+      drawCoverImage(img, targetW, targetH, alpha = 1) {
+        if (!img || !img.complete || img.naturalWidth === 0) return;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const scale = Math.max(targetW / iw, targetH / ih);
+        const drawW = iw * scale;
+        const drawH = ih * scale;
+        const offsetX = (targetW - drawW) * 0.5;
+        const offsetY = (targetH - drawH) * 0.5;
+
+        this.ctx.save();
+        this.ctx.globalAlpha = alpha;
+        this.ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        this.ctx.restore();
+      }
+
+      draw(globalFrameInput) {
+        if (this.isVideo || !this.canvas || !this.ctx) return;
+
+        const globalIdx = Math.min(this.totalFrames - 1, Math.max(0, Math.round(globalFrameInput)));
+        const { clipIndex, localFrame } = this.globalToLocal(globalIdx);
+        const clip = this.clips[clipIndex];
+
+        // Ensure requested frame is queued if not yet loaded
+        if (!clip.images[localFrame]) {
+          this.requestFrameImage(clipIndex, localFrame, true);
+        }
+
+        const primaryImg = this.findNearestLoadedImage(clipIndex, localFrame);
+        if (!primaryImg) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const cssW = rect.width || this.canvas.clientWidth || 300;
+        const cssH = rect.height || this.canvas.clientHeight || 500;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(1, Math.round(cssW * dpr));
+        const targetH = Math.max(1, Math.round(cssH * dpr));
+
+        if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+          this.canvas.width = targetW;
+          this.canvas.height = targetH;
+        }
+
+        this.ctx.clearRect(0, 0, targetW, targetH);
+
+        // Soft 8-frame crossfade between consecutive clips
+        const fadeLen = Math.min(CROSSFADE_FRAMES, Math.floor(clip.frames * 0.4));
+        if (clipIndex > 0 && fadeLen > 0 && localFrame <= fadeLen) {
+          const prevClipIdx = clipIndex - 1;
+          const prevClip = this.clips[prevClipIdx];
+          const prevLocal = Math.max(1, prevClip.frames - (fadeLen - localFrame));
+          const prevImg = this.findNearestLoadedImage(prevClipIdx, prevLocal);
+          const blend = localFrame / (fadeLen + 1);
+
+          if (prevImg) {
+            this.drawCoverImage(prevImg, targetW, targetH, 1);
+            this.drawCoverImage(primaryImg, targetW, targetH, blend);
+            return;
+          }
+        }
+
+        this.drawCoverImage(primaryImg, targetW, targetH, 1);
+      }
+    }
+
+    /* ============================================================
+       2. GLOBAL STATE & DYNAMIC RUNWAY SIZING (1 SCREEN = 1 SECOND @ 24 FPS)
+    ============================================================ */
+    const players = {};
+    const runwaySequenceMap = [];
+    const scatterCardElements = [];
+    const kindleStoryControllers = [];
+    const chapterStepElements = {};
+    let seqObserver = null;
+
+    function getViewportMetrics() {
+      const phoneMode = document.body.classList.contains('phone-mode');
+      const scroller = document.getElementById('phone-scroller');
+      if (phoneMode && scroller) {
+        const rect = scroller.getBoundingClientRect();
+        return { top: rect.top, height: scroller.clientHeight || rect.height || 812 };
+      }
+      return { top: 0, height: window.innerHeight || 800 };
+    }
+
+    function applyRunwayHeight(el, totalFrames, extraSeconds = 0) {
+      if (!el || REDUCED_MOTION) return;
+      const playSeconds = totalFrames / FPS + extraSeconds;
+      const vp = getViewportMetrics();
+      if (document.body.classList.contains('phone-mode')) {
+        el.style.setProperty('height', `${Math.round((playSeconds + 1) * vp.height)}px`, 'important');
+      } else {
+        el.style.height = `${((playSeconds + 1) * 100).toFixed(1)}vh`;
+      }
+    }
+
+    function updateAllRunwayHeights() {
+      if (REDUCED_MOTION) return;
+
+      // Hero: first 25% cards converging, remaining 75% hub clip at 1 screen = 1 second
+      const heroPlayer = players[PAGE_DATA.hero.sequence.canvasId];
+      const heroEl = document.getElementById('hero-runway');
+      if (heroPlayer && heroEl) {
+        const heroTotalFrames = heroPlayer.totalFrames / 0.75;
+        applyRunwayHeight(heroEl, heroTotalFrames, 0);
+      }
+
+      // 4 Function Chapters
+      PAGE_DATA.functionChapters.forEach((ch) => {
+        const el = document.getElementById(ch.id);
+        if (!el) return;
+        if (ch.sequence && players[ch.sequence.canvasId]) {
+          applyRunwayHeight(el, players[ch.sequence.canvasId].totalFrames, 0);
+        } else {
+          applyRunwayHeight(el, Math.round((ch.fallbackSeconds || 4.5) * FPS), 0);
+        }
+      });
+
+      // Templates Section (uses max frame count of the two side-by-side templates)
+      const tplEl = document.getElementById(PAGE_DATA.templatesSection.sectionId);
+      const leftTpl = players[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
+      const rightTpl = players[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
+      if (tplEl && (leftTpl || rightTpl)) {
+        const maxFrames = Math.max(leftTpl ? leftTpl.totalFrames : 0, rightTpl ? rightTpl.totalFrames : 0);
+        applyRunwayHeight(tplEl, maxFrames, 0);
+      }
+
+      // Buried Feed Scene
+      const feedEl = document.getElementById(PAGE_DATA.feedBuryScene.sectionId);
+      if (feedEl) {
+        applyRunwayHeight(feedEl, Math.round(PAGE_DATA.feedBuryScene.durationSeconds * FPS), 0);
+      }
+
+      // Kindle Stories
+      PAGE_DATA.kindleStories.forEach((story) => {
+        const el = document.getElementById(story.sectionId);
+        if (!el) return;
+        const seconds = story.lines.length * (story.secondsPerLine || 1.25);
+        applyRunwayHeight(el, Math.round(seconds * FPS), 0);
+      });
+    }
+
+    function registerPlayer(seqConfig, runwayElementId, manifest) {
+      if (!seqConfig) return null;
+      const manifestEntry = manifest[seqConfig.folder];
+      const player = new ClipSequencePlayer({
+        ...seqConfig,
+        manifestEntry
+      });
+      players[seqConfig.canvasId] = player;
+      const el = document.getElementById(runwayElementId);
+      if (el) {
+        runwaySequenceMap.push({ el, player });
+      }
+      return player;
+    }
+
+    function setupSequenceObserver() {
+      if (seqObserver) seqObserver.disconnect();
+      const scroller = document.getElementById('phone-scroller');
+      const useCustomRoot = document.body.classList.contains('phone-mode');
+
+      seqObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runwaySequenceMap.forEach((item) => {
+                if (item.el === entry.target) {
+                  item.player.startProgressiveLoad();
+                  item.player.draw(item.player.shownFrame);
+                }
+              });
+            }
+          });
+        },
+        {
+          root: useCustomRoot ? scroller : null,
+          rootMargin: '100% 0px 100% 0px',
+          threshold: 0.01
+        }
+      );
+
+      runwaySequenceMap.forEach(({ el }) => seqObserver.observe(el));
+    }
+
+    /* ============================================================
+       3. POPULATE DOM FROM PAGE_DATA CONFIG
+    ============================================================ */
     function populatePageContent() {
       // Ambient embers
       const emberField = document.getElementById('ember-field');
@@ -2073,7 +2396,6 @@
           });
         }
 
-        // Chapter 2 Horizontal Strip
         if (chIdx === 2 && ch.horizontalPanels) {
           const track = document.getElementById('ch2-h-track');
           if (track) {
@@ -2091,7 +2413,6 @@
           }
         }
 
-        // Chapter 3 Find Me Setup
         if (chIdx === 3) {
           const selfieImg = document.getElementById('ch3-selfie-img');
           const subjectLbl = document.getElementById('ch3-subject-label');
@@ -2109,7 +2430,6 @@
           }
         }
 
-        // Floating Functions Menu Row
         if (fnMenuRows) {
           const rowBtn = document.createElement('button');
           rowBtn.type = 'button';
@@ -2180,28 +2500,23 @@
     }
 
     /* ============================================================
-       4. SCROLL PROGRESS & STAGE UPDATES (TRANSFORM & OPACITY ONLY)
+       4. SCROLL PROGRESS & STAGE UPDATES (NO DEAD SCROLL)
     ============================================================ */
-    function getViewportMetrics() {
-      const phoneMode = document.body.classList.contains('phone-mode');
-      const scroller = document.getElementById('phone-scroller');
-      if (phoneMode && scroller) {
-        const rect = scroller.getBoundingClientRect();
-        return { top: rect.top, height: scroller.clientHeight || rect.height || 812 };
-      }
-      return { top: 0, height: window.innerHeight || 800 };
-    }
-
-    function getRunwayProgress(el) {
-      if (!el) return 0;
+    function getRunwayState(el) {
+      if (!el) return { progress: 0, isPinned: false };
       const vp = getViewportMetrics();
       const rect = el.getBoundingClientRect();
       const totalTravel = Math.max(1, rect.height - vp.height);
       const scrolled = vp.top - rect.top;
-      return clamp01(scrolled / totalTravel);
+      const isPinned = rect.top <= vp.top + 2 && rect.bottom >= vp.top + vp.height - 2;
+      return {
+        progress: clamp01(scrolled / totalTravel),
+        isPinned
+      };
     }
 
-    function updateHero(progress) {
+    function updateHero(state) {
+      const { progress, isPinned } = state;
       const stageBox = document.getElementById('hero-stage-box');
       const phoneDevice = document.getElementById('hero-phone-device');
       const progressBar = document.getElementById('hero-progress-bar');
@@ -2218,7 +2533,8 @@
         progressBar.style.transform = `scaleX(${pct / 100})`;
       }
 
-      const activePhase = effectiveP < 0.34 ? 0 : effectiveP < 0.72 ? 1 : 2;
+      // First 25% of hero runway: cards assemble into phone; remaining 75%: hub clip plays continuously
+      const activePhase = effectiveP < 0.13 ? 0 : effectiveP < 0.25 ? 1 : 2;
       [phase0, phase1, phase2].forEach((pill, idx) => {
         if (!pill) return;
         if (idx === activePhase) {
@@ -2228,18 +2544,16 @@
         }
       });
 
-      // Phone reveals as cards converge (0.18 -> 0.52)
-      const phoneReveal = easeOutCubic(clamp01((effectiveP - 0.16) / 0.36));
+      const phoneReveal = easeOutCubic(clamp01(effectiveP / 0.22));
       if (phoneDevice) {
-        phoneDevice.style.opacity = String(phoneReveal);
+        phoneDevice.style.opacity = String(lerp(0.25, 1, phoneReveal));
         phoneDevice.style.transform = `translate3d(0, 0, 0) scale(${lerp(0.86, 1, phoneReveal)})`;
       }
 
-      // Scattered cards converge into the phone center (0.0 -> 0.56)
       const stageW = stageBox ? stageBox.clientWidth : 520;
       const spreadScale = Math.min(1, Math.max(0.48, stageW / 540));
-      const gatherT = easeOutCubic(clamp01(effectiveP / 0.56));
-      const cardFade = 1 - clamp01((effectiveP - 0.44) / 0.16);
+      const gatherT = easeOutCubic(clamp01(effectiveP / 0.25));
+      const cardFade = 1 - clamp01((effectiveP - 0.18) / 0.07);
 
       scatterCardElements.forEach(({ el, data }) => {
         const tx = lerp(data.sx * spreadScale, 0, gatherT);
@@ -2251,11 +2565,11 @@
         el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
       });
 
-      // Drive hub-scroll sequence once phone is assembled (0.48 -> 1.0)
-      const hubSeq = sequences[PAGE_DATA.hero.sequence.canvasId];
-      if (hubSeq) {
-        const seqP = clamp01((effectiveP - 0.48) / 0.52);
-        hubSeq.setProgress(seqP);
+      const hubPlayer = players[PAGE_DATA.hero.sequence.canvasId];
+      if (hubPlayer) {
+        hubPlayer.setVideoPinned(isPinned);
+        const seqP = clamp01((effectiveP - 0.25) / 0.75);
+        hubPlayer.setProgress(seqP);
       }
     }
 
@@ -2273,30 +2587,32 @@
         const inView = rect.top <= vp.top + vp.height * 0.45 && rect.bottom >= vp.top + vp.height * 0.45;
         if (inView) activeChapterIndex = chIdx;
 
-        const p = REDUCED_MOTION ? 0.5 : getRunwayProgress(runwayEl);
+        const state = getRunwayState(runwayEl);
+        const p = REDUCED_MOTION ? 0.5 : state.progress;
 
-        // Drive canvas frame sequence if present
-        if (ch.sequence && sequences[ch.sequence.canvasId]) {
-          sequences[ch.sequence.canvasId].setProgress(p);
+        let stepIdx = Math.min(2, Math.floor(p * 3));
+
+        if (ch.sequence && players[ch.sequence.canvasId]) {
+          const player = players[ch.sequence.canvasId];
+          player.setVideoPinned(state.isPinned);
+          player.setProgress(p);
+          if (!player.isVideo && player.clips.length === 3) {
+            stepIdx = player.getActiveClipIndex();
+          }
         }
 
-        // Highlight active step pill (0, 1, 2)
-        const stepIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
         const stepNodes = chapterStepElements[chIdx] || [];
         stepNodes.forEach((node, idx) => {
           node.classList.toggle('is-active', idx === stepIdx);
         });
 
-        // Chapter 2 horizontal strip slide
         if (chIdx === 2) {
           const track = document.getElementById('ch2-h-track');
           if (track && !REDUCED_MOTION) {
-            const slideIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-            track.style.transform = `translate3d(${-slideIdx * 33.3333}%, 0, 0)`;
+            track.style.transform = `translate3d(${-stepIdx * 33.3333}%, 0, 0)`;
           }
         }
 
-        // Chapter 3 Find Me laser scan & 3x3 grid reveal
         if (chIdx === 3) {
           const scanLine = document.getElementById('ch3-scan-line');
           const scanStatus = document.getElementById('ch3-scan-status');
@@ -2324,7 +2640,6 @@
           }
         }
 
-        // Update floating Functions menu row status
         const rowBtn = menuRows[chIdx];
         if (rowBtn) {
           const isCurrent = activeChapterIndex === chIdx;
@@ -2347,11 +2662,18 @@
     function updateTemplatesSection() {
       const sec = document.getElementById(PAGE_DATA.templatesSection.sectionId);
       if (!sec) return;
-      const p = REDUCED_MOTION ? 0.5 : getRunwayProgress(sec);
-      const leftSeq = sequences[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
-      const rightSeq = sequences[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
-      if (leftSeq) leftSeq.setProgress(p);
-      if (rightSeq) rightSeq.setProgress(p);
+      const state = getRunwayState(sec);
+      const p = REDUCED_MOTION ? 0.5 : state.progress;
+      const leftPlayer = players[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
+      const rightPlayer = players[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
+      if (leftPlayer) {
+        leftPlayer.setVideoPinned(state.isPinned);
+        leftPlayer.setProgress(p);
+      }
+      if (rightPlayer) {
+        rightPlayer.setVideoPinned(state.isPinned);
+        rightPlayer.setProgress(p);
+      }
     }
 
     function updateKindleStories() {
@@ -2364,9 +2686,9 @@
           return;
         }
 
-        const p = getRunwayProgress(sectionEl);
+        const { progress } = getRunwayState(sectionEl);
         const count = lineEls.length;
-        const activeIdx = Math.min(count - 1, Math.floor(p * count));
+        const activeIdx = Math.min(count - 1, Math.floor(progress * count));
 
         lineEls.forEach((el, idx) => {
           el.classList.remove('is-active', 'is-past', 'is-future');
@@ -2395,15 +2717,14 @@
       const searchResults = document.getElementById('feed-search-results');
       const stageHub = document.getElementById('feed-stage-hub');
 
-      const p = REDUCED_MOTION ? 0.92 : getRunwayProgress(runway);
+      const p = REDUCED_MOTION ? 0.92 : getRunwayState(runway).progress;
       const query = PAGE_DATA.feedBuryScene.searchQuery;
 
       if (p < 0.46) {
-        // Stage 1 & 2: Wedding post starts visible, then newer grey posts accelerate downward & bury it
         const buryT = clamp01(p / 0.46);
         const accelT = Math.pow(buryT, 1.85);
-        const startY = -430; // brings #feed-wedding-post into view initially
-        const endY = 260; // pushes wedding post completely off the bottom
+        const startY = -430;
+        const endY = 260;
         const currentY = lerp(startY, endY, accelT);
 
         if (kickerEl) kickerEl.textContent = buryT < 0.35 ? '01 · ON SOCIAL FEEDS' : '02 · REFRESHING FASTER';
@@ -2427,7 +2748,6 @@
         if (stageSearch) stageSearch.style.opacity = '0';
         if (stageHub) stageHub.style.opacity = '0';
       } else if (p < 0.76) {
-        // Stage 3: Search bar types "our wedding reel…" and scrolls empty/irrelevant results
         const searchT = clamp01((p - 0.46) / 0.30);
         const typeT = clamp01(searchT / 0.48);
         const charCount = Math.round(typeT * query.length);
@@ -2447,7 +2767,6 @@
         }
         if (stageHub) stageHub.style.opacity = '0';
       } else {
-        // Stage 4: Cut to PicGrades Hub top frame
         const hubT = easeOutCubic(clamp01((p - 0.76) / 0.14));
 
         if (kickerEl) kickerEl.textContent = '04 · ON PICGRADES';
@@ -2476,31 +2795,60 @@
     }
 
     /* ============================================================
-       5. SINGLE REQUESTANIMATIONFRAME LOOP & PASSIVE LISTENERS
+       5. SINGLE REQUESTANIMATIONFRAME LOOP (SCROLL + GLIDE + HOLD-TO-PLAY)
     ============================================================ */
-    let needsRender = true;
+    let needsScrollSync = true;
+    let isHoldPlaying = false;
+    let lastRafTime = performance.now();
 
-    function renderFrame() {
-      if (needsRender) {
-        needsRender = false;
-        const heroP = getRunwayProgress(document.getElementById('hero-runway'));
-        updateHero(heroP);
-        updateFunctionChapters();
-        updateTemplatesSection();
-        updateKindleStories();
-        updateFeedBuryScene();
-        updateAmbientOrbs();
+    function syncScrollDrivenStates() {
+      updateHero(getRunwayState(document.getElementById('hero-runway')));
+      updateFunctionChapters();
+      updateTemplatesSection();
+      updateKindleStories();
+      updateFeedBuryScene();
+      updateAmbientOrbs();
+    }
+
+    function renderLoop(now) {
+      const dt = Math.min(0.1, Math.max(0, (now - lastRafTime) / 1000));
+      lastRafTime = now;
+
+      // Auto-scroll at exactly 1 screen per second while "Hold to play" is pressed
+      if (isHoldPlaying && !REDUCED_MOTION) {
+        const vp = getViewportMetrics();
+        const deltaPx = vp.height * dt;
+        const scroller = document.getElementById('phone-scroller');
+        if (document.body.classList.contains('phone-mode') && scroller) {
+          scroller.scrollTop += deltaPx;
+        } else {
+          window.scrollBy(0, deltaPx);
+        }
+        needsScrollSync = true;
       }
-      requestAnimationFrame(renderFrame);
+
+      if (needsScrollSync) {
+        needsScrollSync = false;
+        syncScrollDrivenStates();
+      }
+
+      // Glide every sequence player smoothly toward its target frame
+      const allPlayers = Object.values(players);
+      for (let i = 0; i < allPlayers.length; i++) {
+        allPlayers[i].tickGlide();
+      }
+
+      requestAnimationFrame(renderLoop);
     }
 
     function requestRender() {
-      needsRender = true;
+      needsScrollSync = true;
     }
 
     window.addEventListener('scroll', requestRender, { passive: true });
     window.addEventListener('resize', () => {
-      Object.values(sequences).forEach((seq) => seq.draw(seq.currentIndex));
+      updateAllRunwayHeights();
+      Object.values(players).forEach((p) => p.draw(p.shownFrame));
       requestRender();
     }, { passive: true });
 
@@ -2510,7 +2858,42 @@
     }
 
     /* ============================================================
-       6. INTERACTIVE CONTROLS & HELPERS
+       6. "HOLD TO PLAY" BUTTON (1 SCREEN / SEC AUTO-SCROLL)
+    ============================================================ */
+    function setupHoldToPlay() {
+      const btn = document.getElementById('hold-play-btn');
+      if (!btn || REDUCED_MOTION) return;
+
+      let pressTimer = null;
+
+      const startHold = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        clearTimeout(pressTimer);
+        // Require a brief hold (120ms) so a single tap does nothing
+        pressTimer = setTimeout(() => {
+          isHoldPlaying = true;
+          btn.classList.add('is-playing');
+        }, 120);
+      };
+
+      const stopHold = () => {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        if (isHoldPlaying) {
+          isHoldPlaying = false;
+          btn.classList.remove('is-playing');
+        }
+      };
+
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+      window.addEventListener('blur', stopHold);
+    }
+
+    /* ============================================================
+       7. INTERACTIVE CONTROLS & HELPERS
     ============================================================ */
     function scrollToOffset(targetY) {
       const scroller = document.getElementById('phone-scroller');
@@ -2554,7 +2937,6 @@
       showToast('Replaying living hub assembly...');
     }
 
-    let isCaptured = false;
     function triggerShutterCapture() {
       const viewfinder = document.getElementById('camera-viewfinder');
       const flash = document.getElementById('shutter-flash');
@@ -2568,7 +2950,6 @@
         flash.classList.add('flash-active');
       }
 
-      isCaptured = true;
       if (viewfinder) viewfinder.classList.add('is-captured');
       if (statusText) statusText.textContent = 'PINNED TO HUB · SAVED';
       if (snapLabel) snapLabel.textContent = 'PINNED TO HUB ✓';
@@ -2612,11 +2993,11 @@
       if (vpIcon) vpIcon.textContent = isPhone ? '🖥️' : '📱';
       if (vpLabel) vpLabel.textContent = isPhone ? 'Desktop View' : 'Phone View';
 
-      if (seqObserver) seqObserver.disconnect();
-      seqObserver = setupSequenceObserver();
+      updateAllRunwayHeights();
+      setupSequenceObserver();
 
       setTimeout(() => {
-        Object.values(sequences).forEach((seq) => seq.draw(seq.currentIndex));
+        Object.values(players).forEach((p) => p.draw(p.shownFrame));
         requestRender();
       }, 60);
 
@@ -2657,9 +3038,45 @@
       }, 2800);
     }
 
-    // Boot
-    populatePageContent();
-    requestAnimationFrame(renderFrame);
+    /* ============================================================
+       8. BOOTSTRAP: FETCH home-seq/clips.json AND INITIALIZE
+    ============================================================ */
+    async function boot() {
+      populatePageContent();
+      setupHoldToPlay();
+
+      let manifest = DEFAULT_CLIPS_MANIFEST;
+      try {
+        const res = await fetch('home-seq/clips.json', { cache: 'no-cache' });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (parsed && typeof parsed === 'object') {
+            manifest = { ...DEFAULT_CLIPS_MANIFEST, ...parsed };
+          }
+        }
+      } catch (_err) {
+        // Fallback to DEFAULT_CLIPS_MANIFEST if clips.json is unavailable
+      }
+
+      registerPlayer(PAGE_DATA.hero.sequence, 'hero-runway', manifest);
+      PAGE_DATA.functionChapters.forEach((ch) => {
+        if (ch.sequence) {
+          registerPlayer(ch.sequence, ch.id, manifest);
+        }
+      });
+      registerPlayer(PAGE_DATA.templatesSection.leftTemplate.sequence, PAGE_DATA.templatesSection.sectionId, manifest);
+      registerPlayer(PAGE_DATA.templatesSection.rightTemplate.sequence, PAGE_DATA.templatesSection.sectionId, manifest);
+
+      updateAllRunwayHeights();
+      setupSequenceObserver();
+      syncScrollDrivenStates();
+
+      Object.values(players).forEach((p) => p.snapToProgress(p.targetFrame / Math.max(1, p.totalFrames - 1)));
+      lastRafTime = performance.now();
+      requestAnimationFrame(renderLoop);
+    }
+
+    boot();
   </script>
 </body>
 </html>
