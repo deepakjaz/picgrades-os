@@ -1837,4 +1837,809 @@
       }
 
       draw(idx) {
-        if (!
+        if (!this.canvas || !this.ctx) return;
+
+        let img = this.images[idx];
+        if (!img || !img.complete || img.naturalWidth === 0) {
+          this.loadFrame(idx, true);
+          let bestDist = Infinity;
+          for (let i = 1; i <= this.totalFrames; i++) {
+            const candidate = this.images[i];
+            if (candidate && candidate.complete && candidate.naturalWidth > 0) {
+              const d = Math.abs(i - idx);
+              if (d < bestDist) {
+                bestDist = d;
+                img = candidate;
+              }
+            }
+          }
+          if (!img || !img.complete || img.naturalWidth === 0) return;
+        }
+
+        const rect = this.canvas.getBoundingClientRect();
+        const cssW = rect.width || this.canvas.clientWidth || 300;
+        const cssH = rect.height || this.canvas.clientHeight || 500;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const targetW = Math.max(1, Math.round(cssW * dpr));
+        const targetH = Math.max(1, Math.round(cssH * dpr));
+
+        if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+          this.canvas.width = targetW;
+          this.canvas.height = targetH;
+        }
+
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const scale = Math.max(targetW / iw, targetH / ih);
+        const drawW = iw * scale;
+        const drawH = ih * scale;
+        const offsetX = (targetW - drawW) * 0.5;
+        const offsetY = (targetH - drawH) * 0.5;
+
+        this.ctx.clearRect(0, 0, targetW, targetH);
+        this.ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+    }
+
+    /* ============================================================
+       2. INITIALIZE SEQUENCES & LAZY VIEWPORT LOADING
+    ============================================================ */
+    const sequences = {};
+    const sequenceRunwayMap = [];
+
+    function registerSequence(seqConfig, runwayElementId) {
+      if (!seqConfig) return null;
+      const seq = new FrameSequence(seqConfig);
+      sequences[seqConfig.canvasId] = seq;
+      const el = document.getElementById(runwayElementId);
+      if (el) {
+        sequenceRunwayMap.push({ el, seq });
+      }
+      return seq;
+    }
+
+    registerSequence(PAGE_DATA.hero.sequence, 'hero-runway');
+    PAGE_DATA.functionChapters.forEach((ch) => {
+      if (ch.sequence) {
+        registerSequence(ch.sequence, ch.id);
+      }
+    });
+    registerSequence(PAGE_DATA.templatesSection.leftTemplate.sequence, PAGE_DATA.templatesSection.sectionId);
+    registerSequence(PAGE_DATA.templatesSection.rightTemplate.sequence, PAGE_DATA.templatesSection.sectionId);
+
+    function setupSequenceObserver() {
+      const scroller = document.getElementById('phone-scroller');
+      const useCustomRoot = document.body.classList.contains('phone-mode');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const found = sequenceRunwayMap.find((item) => item.el === entry.target);
+              if (found) {
+                found.seq.preloadRemaining();
+                found.seq.draw(found.seq.currentIndex);
+              }
+            }
+          });
+        },
+        {
+          root: useCustomRoot ? scroller : null,
+          rootMargin: '100% 0px 100% 0px',
+          threshold: 0.01
+        }
+      );
+
+      sequenceRunwayMap.forEach(({ el }) => observer.observe(el));
+      return observer;
+    }
+
+    let seqObserver = setupSequenceObserver();
+
+    /* ============================================================
+       3. POPULATE DOM FROM PAGE_DATA CONFIG
+    ============================================================ */
+    const scatterCardElements = [];
+    const kindleStoryControllers = [];
+    const chapterStepElements = {};
+
+    function clamp01(v) {
+      return Math.min(1, Math.max(0, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function populatePageContent() {
+      // Ambient embers
+      const emberField = document.getElementById('ember-field');
+      if (emberField && !REDUCED_MOTION) {
+        const emberSpecs = [
+          { left: '12%', size: 4, dur: '13s', delay: '0s' },
+          { left: '28%', size: 3, dur: '16s', delay: '3s' },
+          { left: '47%', size: 5, dur: '14s', delay: '6s' },
+          { left: '66%', size: 3, dur: '15s', delay: '2s' },
+          { left: '83%', size: 4, dur: '12s', delay: '5s' }
+        ];
+        emberSpecs.forEach((e) => {
+          const dot = document.createElement('span');
+          dot.className = 'ember-dot';
+          dot.style.left = e.left;
+          dot.style.width = e.size + 'px';
+          dot.style.height = e.size + 'px';
+          dot.style.setProperty('--dur', e.dur);
+          dot.style.setProperty('--delay', e.delay);
+          emberField.appendChild(dot);
+        });
+      }
+
+      // Hero text & scattered cards
+      const heroTitle = document.getElementById('hero-title');
+      const heroSubtitle = document.getElementById('hero-subtitle');
+      const heroPhoneLabel = document.getElementById('hero-phone-label');
+      if (heroTitle) heroTitle.textContent = PAGE_DATA.hero.title;
+      if (heroSubtitle) {
+        heroSubtitle.textContent =
+          PAGE_DATA.hero.subtitlePrefix + PAGE_DATA.subjectName + PAGE_DATA.hero.subtitleSuffix;
+      }
+      if (heroPhoneLabel) heroPhoneLabel.textContent = PAGE_DATA.subjectName;
+
+      const scatterLayer = document.getElementById('scatter-cards-layer');
+      if (scatterLayer) {
+        scatterLayer.innerHTML = '';
+        PAGE_DATA.hero.scatterSources.forEach((item, index) => {
+          const card = document.createElement('div');
+          card.className = 'scatter-card w-28 sm:w-32 p-1.5';
+          card.style.zIndex = String(22 + index);
+          card.innerHTML = `
+            <div class="relative h-24 sm:h-28 rounded-xl overflow-hidden bg-zinc-900">
+              <img src="${item.img}" alt="${item.source} memory" class="w-full h-full object-cover" loading="eager" />
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${item.tagColor}">${item.source}</span>
+            </div>
+            <div class="pt-1.5 px-1 flex items-center justify-between text-[9px] font-mono-hud text-zinc-300">
+              <span>${item.label}</span>
+              <span class="text-[#facc15]">→ Hub</span>
+            </div>
+          `;
+          card.addEventListener('click', () => scrollThroughHero());
+          scatterLayer.appendChild(card);
+          scatterCardElements.push({ el: card, data: item });
+        });
+      }
+
+      // Act 2: Capture Story
+      const captureTitle = document.getElementById('capture-title');
+      const captureBody = document.getElementById('capture-body');
+      const captureImg = document.getElementById('capture-img');
+      const focusTag = document.getElementById('focus-tag');
+      const captureQuote = document.getElementById('capture-quote');
+      if (captureTitle) captureTitle.textContent = PAGE_DATA.capture.title;
+      if (captureBody) captureBody.textContent = PAGE_DATA.capture.body;
+      if (captureImg) captureImg.src = PAGE_DATA.capture.image;
+      if (focusTag) focusTag.textContent = PAGE_DATA.capture.focusLabel;
+      if (captureQuote) captureQuote.textContent = PAGE_DATA.capture.quote;
+
+      // Act 3: Function Chapters & Floating Functions Menu
+      const fnMenuRows = document.getElementById('fn-menu-rows');
+      if (fnMenuRows) fnMenuRows.innerHTML = '';
+
+      PAGE_DATA.functionChapters.forEach((ch, chIdx) => {
+        const titleEl = document.getElementById(`ch${chIdx}-title`);
+        const descEl = document.getElementById(`ch${chIdx}-desc`);
+        const labelsEl = document.getElementById(`ch${chIdx}-labels`);
+
+        if (titleEl) titleEl.textContent = ch.title;
+        if (descEl) descEl.textContent = ch.description;
+
+        chapterStepElements[chIdx] = [];
+        if (labelsEl) {
+          labelsEl.innerHTML = '';
+          ch.steps.forEach((step, sIdx) => {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'fn-step-item flex items-start gap-3' + (sIdx === 0 ? ' is-active' : '');
+            stepDiv.innerHTML = `
+              <span class="fn-step-dot w-2 h-2 rounded-full bg-white/30 mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="fn-step-title font-display font-bold text-xs sm:text-sm text-white">${step.title}</div>
+                ${step.desc ? `<p class="fn-step-desc text-xs text-[#9898a2] mt-0.5 leading-relaxed">${step.desc}</p>` : ''}
+              </div>
+            `;
+            labelsEl.appendChild(stepDiv);
+            chapterStepElements[chIdx].push(stepDiv);
+          });
+        }
+
+        // Chapter 2 Horizontal Strip
+        if (chIdx === 2 && ch.horizontalPanels) {
+          const track = document.getElementById('ch2-h-track');
+          if (track) {
+            track.innerHTML = '';
+            ch.horizontalPanels.forEach((panel) => {
+              const pDiv = document.createElement('div');
+              pDiv.className = 'h-strip-panel space-y-1.5';
+              pDiv.innerHTML = `
+                <div class="text-[10px] font-mono-hud text-[#facc15] font-semibold">${panel.badge}</div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white">${panel.heading}</h3>
+                <p class="text-xs sm:text-sm text-[#9898a2] leading-relaxed">${panel.text}</p>
+              `;
+              track.appendChild(pDiv);
+            });
+          }
+        }
+
+        // Chapter 3 Find Me Setup
+        if (chIdx === 3) {
+          const selfieImg = document.getElementById('ch3-selfie-img');
+          const subjectLbl = document.getElementById('ch3-subject-label');
+          const gridEl = document.getElementById('ch3-3x3-grid');
+          if (selfieImg) selfieImg.src = ch.selfieFrame;
+          if (subjectLbl) subjectLbl.textContent = PAGE_DATA.subjectName;
+          if (gridEl) {
+            gridEl.innerHTML = '';
+            ch.gridFrames.forEach((src, gIdx) => {
+              const tile = document.createElement('div');
+              tile.className = 'findme-tile aspect-square rounded-lg overflow-hidden bg-zinc-900 border border-white/10' + (REDUCED_MOTION ? ' is-shown' : '');
+              tile.innerHTML = `<img src="${src}" alt="Matched wedding photo ${gIdx + 1}" class="w-full h-full object-cover" loading="lazy" />`;
+              gridEl.appendChild(tile);
+            });
+          }
+        }
+
+        // Floating Functions Menu Row
+        if (fnMenuRows) {
+          const rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'fn-menu-row';
+          rowBtn.dataset.chapterId = ch.id;
+          rowBtn.innerHTML = `
+            <span class="truncate">0${chIdx + 1} · ${ch.title}</span>
+            <span class="fn-prog-dot"></span>
+          `;
+          rowBtn.addEventListener('click', () => {
+            toggleFunctionsMenu(false);
+            scrollToElement(document.getElementById(ch.id));
+          });
+          fnMenuRows.appendChild(rowBtn);
+        }
+      });
+
+      // Templates Section Labels & Kindle Lines
+      const tplLeftLabel = document.getElementById('tpl-left-label');
+      const tplRightLabel = document.getElementById('tpl-right-label');
+      if (tplLeftLabel) tplLeftLabel.textContent = PAGE_DATA.templatesSection.leftTemplate.label;
+      if (tplRightLabel) tplRightLabel.textContent = PAGE_DATA.templatesSection.rightTemplate.label;
+
+      registerKindleStory(PAGE_DATA.templatesSection);
+      PAGE_DATA.kindleStories.forEach((story) => registerKindleStory(story));
+
+      // Buried Feed Scene Assets
+      const feedPostAuthor = document.getElementById('feed-post-author');
+      const feedWeddingImg = document.getElementById('feed-wedding-img');
+      const feedHubTopImg = document.getElementById('feed-hub-top-img');
+      const feedHubCouple = document.getElementById('feed-hub-couple');
+      if (feedPostAuthor) feedPostAuthor.textContent = PAGE_DATA.subjectName;
+      if (feedWeddingImg) feedWeddingImg.src = PAGE_DATA.feedBuryScene.weddingPostImg;
+      if (feedHubTopImg) feedHubTopImg.src = PAGE_DATA.feedBuryScene.hubTopImg;
+      if (feedHubCouple) feedHubCouple.textContent = PAGE_DATA.subjectName;
+
+      // Live Wedding Demo Section
+      const demoStory = PAGE_DATA.kindleStories.find((s) => s.sectionId === 'story-demo');
+      const demoUrlText = document.getElementById('demo-url-text');
+      const demoPosterImg = document.getElementById('demo-poster-img');
+      const demoExternalLink = document.getElementById('demo-external-link');
+      const demoSampleNote = document.getElementById('demo-sample-note');
+
+      if (demoUrlText) demoUrlText.textContent = PAGE_DATA.liveDemoUrl;
+      if (demoPosterImg && demoStory) demoPosterImg.src = demoStory.posterImg;
+      if (demoExternalLink) demoExternalLink.href = PAGE_DATA.liveDemoUrl;
+      if (demoSampleNote && demoStory) demoSampleNote.textContent = demoStory.sampleNote;
+    }
+
+    function registerKindleStory(storyConfig) {
+      const sectionEl = document.getElementById(storyConfig.sectionId);
+      const containerEl = document.getElementById(storyConfig.linesContainerId);
+      if (!sectionEl || !containerEl || !Array.isArray(storyConfig.lines)) return;
+
+      containerEl.innerHTML = '';
+      const lineEls = storyConfig.lines.map((text, idx) => {
+        const p = document.createElement('p');
+        p.className = 'kindle-line ' + (REDUCED_MOTION ? 'is-active' : idx === 0 ? 'is-active' : 'is-future');
+        p.textContent = text;
+        containerEl.appendChild(p);
+        return p;
+      });
+
+      kindleStoryControllers.push({
+        sectionEl,
+        lineEls
+      });
+    }
+
+    /* ============================================================
+       4. SCROLL PROGRESS & STAGE UPDATES (TRANSFORM & OPACITY ONLY)
+    ============================================================ */
+    function getViewportMetrics() {
+      const phoneMode = document.body.classList.contains('phone-mode');
+      const scroller = document.getElementById('phone-scroller');
+      if (phoneMode && scroller) {
+        const rect = scroller.getBoundingClientRect();
+        return { top: rect.top, height: scroller.clientHeight || rect.height || 812 };
+      }
+      return { top: 0, height: window.innerHeight || 800 };
+    }
+
+    function getRunwayProgress(el) {
+      if (!el) return 0;
+      const vp = getViewportMetrics();
+      const rect = el.getBoundingClientRect();
+      const totalTravel = Math.max(1, rect.height - vp.height);
+      const scrolled = vp.top - rect.top;
+      return clamp01(scrolled / totalTravel);
+    }
+
+    function updateHero(progress) {
+      const stageBox = document.getElementById('hero-stage-box');
+      const phoneDevice = document.getElementById('hero-phone-device');
+      const progressBar = document.getElementById('hero-progress-bar');
+      const phase0 = document.getElementById('hero-phase-0');
+      const phase1 = document.getElementById('hero-phase-1');
+      const phase2 = document.getElementById('hero-phase-2');
+
+      const effectiveP = REDUCED_MOTION ? 1 : progress;
+
+      if (progressBar) {
+        const pct = Math.max(5, Math.round(effectiveP * 100));
+        progressBar.style.transformOrigin = 'left center';
+        progressBar.style.width = '100%';
+        progressBar.style.transform = `scaleX(${pct / 100})`;
+      }
+
+      const activePhase = effectiveP < 0.34 ? 0 : effectiveP < 0.72 ? 1 : 2;
+      [phase0, phase1, phase2].forEach((pill, idx) => {
+        if (!pill) return;
+        if (idx === activePhase) {
+          pill.className = 'px-2 py-1.5 rounded-lg border border-[#facc15] bg-[#facc15]/15 text-[#facc15] font-semibold truncate';
+        } else {
+          pill.className = 'px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-[#9898a2] truncate';
+        }
+      });
+
+      // Phone reveals as cards converge (0.18 -> 0.52)
+      const phoneReveal = easeOutCubic(clamp01((effectiveP - 0.16) / 0.36));
+      if (phoneDevice) {
+        phoneDevice.style.opacity = String(phoneReveal);
+        phoneDevice.style.transform = `translate3d(0, 0, 0) scale(${lerp(0.86, 1, phoneReveal)})`;
+      }
+
+      // Scattered cards converge into the phone center (0.0 -> 0.56)
+      const stageW = stageBox ? stageBox.clientWidth : 520;
+      const spreadScale = Math.min(1, Math.max(0.48, stageW / 540));
+      const gatherT = easeOutCubic(clamp01(effectiveP / 0.56));
+      const cardFade = 1 - clamp01((effectiveP - 0.44) / 0.16);
+
+      scatterCardElements.forEach(({ el, data }) => {
+        const tx = lerp(data.sx * spreadScale, 0, gatherT);
+        const ty = lerp(data.sy * spreadScale, 0, gatherT);
+        const rot = lerp(data.srot, 0, gatherT);
+        const sc = lerp(data.sscale, 0.35, gatherT);
+        el.style.opacity = String(cardFade);
+        el.style.pointerEvents = cardFade > 0.15 ? 'auto' : 'none';
+        el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px), 0) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      });
+
+      // Drive hub-scroll sequence once phone is assembled (0.48 -> 1.0)
+      const hubSeq = sequences[PAGE_DATA.hero.sequence.canvasId];
+      if (hubSeq) {
+        const seqP = clamp01((effectiveP - 0.48) / 0.52);
+        hubSeq.setProgress(seqP);
+      }
+    }
+
+    function updateFunctionChapters() {
+      const menuContainer = document.getElementById('fn-menu-container');
+      const menuRows = document.querySelectorAll('.fn-menu-row');
+      let activeChapterIndex = -1;
+
+      PAGE_DATA.functionChapters.forEach((ch, chIdx) => {
+        const runwayEl = document.getElementById(ch.id);
+        if (!runwayEl) return;
+
+        const vp = getViewportMetrics();
+        const rect = runwayEl.getBoundingClientRect();
+        const inView = rect.top <= vp.top + vp.height * 0.45 && rect.bottom >= vp.top + vp.height * 0.45;
+        if (inView) activeChapterIndex = chIdx;
+
+        const p = REDUCED_MOTION ? 0.5 : getRunwayProgress(runwayEl);
+
+        // Drive canvas frame sequence if present
+        if (ch.sequence && sequences[ch.sequence.canvasId]) {
+          sequences[ch.sequence.canvasId].setProgress(p);
+        }
+
+        // Highlight active step pill (0, 1, 2)
+        const stepIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+        const stepNodes = chapterStepElements[chIdx] || [];
+        stepNodes.forEach((node, idx) => {
+          node.classList.toggle('is-active', idx === stepIdx);
+        });
+
+        // Chapter 2 horizontal strip slide
+        if (chIdx === 2) {
+          const track = document.getElementById('ch2-h-track');
+          if (track && !REDUCED_MOTION) {
+            const slideIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+            track.style.transform = `translate3d(${-slideIdx * 33.3333}%, 0, 0)`;
+          }
+        }
+
+        // Chapter 3 Find Me laser scan & 3x3 grid reveal
+        if (chIdx === 3) {
+          const scanLine = document.getElementById('ch3-scan-line');
+          const scanStatus = document.getElementById('ch3-scan-status');
+          const tiles = document.querySelectorAll('#ch3-3x3-grid .findme-tile');
+
+          if (REDUCED_MOTION) {
+            if (scanLine) scanLine.style.opacity = '0';
+            if (scanStatus) scanStatus.textContent = '9 PHOTOS MATCHED';
+            tiles.forEach((t) => t.classList.add('is-shown'));
+          } else {
+            const scanP = clamp01(p / 0.42);
+            if (scanLine) {
+              scanLine.style.opacity = p < 0.45 ? '1' : '0';
+              scanLine.style.transform = `translate3d(0, ${scanP * 116}px, 0)`;
+            }
+            if (scanStatus) {
+              if (p < 0.32) scanStatus.textContent = 'SCANNING DRIVE...';
+              else if (p < 0.65) scanStatus.textContent = 'MATCHING FACES...';
+              else scanStatus.textContent = '9 PHOTOS FOUND';
+            }
+            tiles.forEach((tile, tIdx) => {
+              const threshold = 0.25 + (tIdx / tiles.length) * 0.62;
+              tile.classList.toggle('is-shown', p >= threshold);
+            });
+          }
+        }
+
+        // Update floating Functions menu row status
+        const rowBtn = menuRows[chIdx];
+        if (rowBtn) {
+          const isCurrent = activeChapterIndex === chIdx;
+          const isDone = rect.bottom < vp.top + vp.height * 0.45;
+          rowBtn.classList.toggle('is-current', isCurrent);
+          rowBtn.classList.toggle('is-done', !isCurrent && isDone);
+        }
+      });
+
+      if (menuContainer) {
+        menuContainer.classList.toggle('is-visible', activeChapterIndex !== -1);
+        if (activeChapterIndex === -1) {
+          menuContainer.classList.remove('is-open');
+          const btn = document.getElementById('fn-menu-btn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+      }
+    }
+
+    function updateTemplatesSection() {
+      const sec = document.getElementById(PAGE_DATA.templatesSection.sectionId);
+      if (!sec) return;
+      const p = REDUCED_MOTION ? 0.5 : getRunwayProgress(sec);
+      const leftSeq = sequences[PAGE_DATA.templatesSection.leftTemplate.sequence.canvasId];
+      const rightSeq = sequences[PAGE_DATA.templatesSection.rightTemplate.sequence.canvasId];
+      if (leftSeq) leftSeq.setProgress(p);
+      if (rightSeq) rightSeq.setProgress(p);
+    }
+
+    function updateKindleStories() {
+      kindleStoryControllers.forEach(({ sectionEl, lineEls }) => {
+        if (REDUCED_MOTION) {
+          lineEls.forEach((el) => {
+            el.classList.remove('is-future', 'is-past');
+            el.classList.add('is-active');
+          });
+          return;
+        }
+
+        const p = getRunwayProgress(sectionEl);
+        const count = lineEls.length;
+        const activeIdx = Math.min(count - 1, Math.floor(p * count));
+
+        lineEls.forEach((el, idx) => {
+          el.classList.remove('is-active', 'is-past', 'is-future');
+          if (idx < activeIdx) {
+            el.classList.add('is-past');
+          } else if (idx === activeIdx) {
+            el.classList.add('is-active');
+          } else {
+            el.classList.add('is-future');
+          }
+        });
+      });
+    }
+
+    function updateFeedBuryScene() {
+      const runway = document.getElementById(PAGE_DATA.feedBuryScene.sectionId);
+      if (!runway) return;
+
+      const kickerEl = document.getElementById('feed-bury-kicker');
+      const headlineEl = document.getElementById('feed-bury-headline');
+      const stageStream = document.getElementById('feed-stage-stream');
+      const scrollTrack = document.getElementById('feed-scroll-track');
+      const refreshPill = document.getElementById('feed-refresh-pill');
+      const stageSearch = document.getElementById('feed-stage-search');
+      const searchTyped = document.getElementById('feed-search-typed');
+      const searchResults = document.getElementById('feed-search-results');
+      const stageHub = document.getElementById('feed-stage-hub');
+
+      const p = REDUCED_MOTION ? 0.92 : getRunwayProgress(runway);
+      const query = PAGE_DATA.feedBuryScene.searchQuery;
+
+      if (p < 0.46) {
+        // Stage 1 & 2: Wedding post starts visible, then newer grey posts accelerate downward & bury it
+        const buryT = clamp01(p / 0.46);
+        const accelT = Math.pow(buryT, 1.85);
+        const startY = -430; // brings #feed-wedding-post into view initially
+        const endY = 260; // pushes wedding post completely off the bottom
+        const currentY = lerp(startY, endY, accelT);
+
+        if (kickerEl) kickerEl.textContent = buryT < 0.35 ? '01 · ON SOCIAL FEEDS' : '02 · REFRESHING FASTER';
+        if (headlineEl) {
+          headlineEl.textContent =
+            buryT < 0.35
+              ? 'Your wedding post appears for a moment.'
+              : 'New posts refresh and bury it out of sight.';
+        }
+        if (refreshPill) {
+          refreshPill.textContent = buryT < 0.25 ? 'FEED' : `↻ +${Math.round(accelT * 48)} NEW POSTS`;
+        }
+
+        if (stageStream) {
+          stageStream.style.opacity = '1';
+          stageStream.style.transform = 'translate3d(0, 0, 0)';
+        }
+        if (scrollTrack) {
+          scrollTrack.style.transform = `translate3d(0, ${currentY.toFixed(1)}px, 0)`;
+        }
+        if (stageSearch) stageSearch.style.opacity = '0';
+        if (stageHub) stageHub.style.opacity = '0';
+      } else if (p < 0.76) {
+        // Stage 3: Search bar types "our wedding reel…" and scrolls empty/irrelevant results
+        const searchT = clamp01((p - 0.46) / 0.30);
+        const typeT = clamp01(searchT / 0.48);
+        const charCount = Math.round(typeT * query.length);
+        const resultsScrollY = -clamp01((searchT - 0.3) / 0.7) * 140;
+
+        if (kickerEl) kickerEl.textContent = '03 · LOST IN SEARCH';
+        if (headlineEl) headlineEl.textContent = 'Guests search for it later—and never find it.';
+
+        if (stageStream) stageStream.style.opacity = '0';
+        if (stageSearch) {
+          stageSearch.style.opacity = '1';
+          stageSearch.style.transform = 'translate3d(0, 0, 0)';
+        }
+        if (searchTyped) searchTyped.textContent = query.slice(0, charCount);
+        if (searchResults) {
+          searchResults.style.transform = `translate3d(0, ${resultsScrollY.toFixed(1)}px, 0)`;
+        }
+        if (stageHub) stageHub.style.opacity = '0';
+      } else {
+        // Stage 4: Cut to PicGrades Hub top frame
+        const hubT = easeOutCubic(clamp01((p - 0.76) / 0.14));
+
+        if (kickerEl) kickerEl.textContent = '04 · ON PICGRADES';
+        if (headlineEl) headlineEl.textContent = PAGE_DATA.feedBuryScene.finalLine;
+
+        if (stageStream) stageStream.style.opacity = '0';
+        if (stageSearch) stageSearch.style.opacity = String(1 - hubT);
+        if (stageHub) {
+          stageHub.style.opacity = String(hubT);
+          stageHub.style.transform = `scale(${lerp(1.04, 1, hubT).toFixed(3)})`;
+        }
+      }
+    }
+
+    function updateAmbientOrbs() {
+      if (REDUCED_MOTION) return;
+      const scroller = document.getElementById('phone-scroller');
+      const scrollY = document.body.classList.contains('phone-mode') && scroller
+        ? scroller.scrollTop
+        : window.scrollY || 0;
+      const orb1 = document.getElementById('orb-1');
+      const orb2 = document.getElementById('orb-2');
+      const shift = Math.sin(scrollY * 0.0015) * 28;
+      if (orb1) orb1.style.transform = `translate3d(${shift.toFixed(1)}px, ${(shift * 0.6).toFixed(1)}px, 0)`;
+      if (orb2) orb2.style.transform = `translate3d(${(-shift).toFixed(1)}px, ${(-shift * 0.5).toFixed(1)}px, 0)`;
+    }
+
+    /* ============================================================
+       5. SINGLE REQUESTANIMATIONFRAME LOOP & PASSIVE LISTENERS
+    ============================================================ */
+    let needsRender = true;
+
+    function renderFrame() {
+      if (needsRender) {
+        needsRender = false;
+        const heroP = getRunwayProgress(document.getElementById('hero-runway'));
+        updateHero(heroP);
+        updateFunctionChapters();
+        updateTemplatesSection();
+        updateKindleStories();
+        updateFeedBuryScene();
+        updateAmbientOrbs();
+      }
+      requestAnimationFrame(renderFrame);
+    }
+
+    function requestRender() {
+      needsRender = true;
+    }
+
+    window.addEventListener('scroll', requestRender, { passive: true });
+    window.addEventListener('resize', () => {
+      Object.values(sequences).forEach((seq) => seq.draw(seq.currentIndex));
+      requestRender();
+    }, { passive: true });
+
+    const phoneScrollerEl = document.getElementById('phone-scroller');
+    if (phoneScrollerEl) {
+      phoneScrollerEl.addEventListener('scroll', requestRender, { passive: true });
+    }
+
+    /* ============================================================
+       6. INTERACTIVE CONTROLS & HELPERS
+    ============================================================ */
+    function scrollToOffset(targetY) {
+      const scroller = document.getElementById('phone-scroller');
+      const behavior = REDUCED_MOTION ? 'auto' : 'smooth';
+      if (document.body.classList.contains('phone-mode') && scroller) {
+        scroller.scrollTo({ top: Math.max(0, targetY), behavior });
+      } else {
+        window.scrollTo({ top: Math.max(0, targetY), behavior });
+      }
+    }
+
+    function scrollToElement(el) {
+      if (!el) return;
+      const scroller = document.getElementById('phone-scroller');
+      if (document.body.classList.contains('phone-mode') && scroller) {
+        const sRect = scroller.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const targetTop = scroller.scrollTop + (eRect.top - sRect.top);
+        scrollToOffset(targetTop);
+      } else {
+        const targetTop = window.scrollY + el.getBoundingClientRect().top;
+        scrollToOffset(targetTop);
+      }
+    }
+
+    function scrollThroughHero() {
+      const heroRunway = document.getElementById('hero-runway');
+      if (!heroRunway) return;
+      const vp = getViewportMetrics();
+      const scroller = document.getElementById('phone-scroller');
+      const baseScroll = document.body.classList.contains('phone-mode') && scroller
+        ? scroller.scrollTop
+        : window.scrollY;
+      const heroTop = baseScroll + (heroRunway.getBoundingClientRect().top - vp.top);
+      const travel = Math.max(0, heroRunway.offsetHeight - vp.height);
+      scrollToOffset(heroTop + travel * 0.96);
+    }
+
+    function replayIntro() {
+      scrollToOffset(0);
+      showToast('Replaying living hub assembly...');
+    }
+
+    let isCaptured = false;
+    function triggerShutterCapture() {
+      const viewfinder = document.getElementById('camera-viewfinder');
+      const flash = document.getElementById('shutter-flash');
+      const statusText = document.getElementById('cam-status-text');
+      const snapLabel = document.getElementById('act2-snap-label');
+      const shutterInner = document.getElementById('shutter-inner');
+
+      if (flash) {
+        flash.classList.remove('flash-active');
+        void flash.offsetWidth;
+        flash.classList.add('flash-active');
+      }
+
+      isCaptured = true;
+      if (viewfinder) viewfinder.classList.add('is-captured');
+      if (statusText) statusText.textContent = 'PINNED TO HUB · SAVED';
+      if (snapLabel) snapLabel.textContent = 'PINNED TO HUB ✓';
+      if (shutterInner) shutterInner.textContent = '✓';
+
+      showToast(`Pinned to ${PAGE_DATA.subjectName}'s Root Moment!`);
+    }
+
+    function burstHeart(e) {
+      const heart = document.createElement('div');
+      heart.className = 'burst-heart';
+      heart.textContent = '💛';
+      heart.style.left = (e.clientX || window.innerWidth / 2) + 'px';
+      heart.style.top = (e.clientY || window.innerHeight / 2) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 950);
+    }
+
+    function loadLiveWeddingIframe() {
+      const frameBox = document.getElementById('live-demo-frame');
+      const poster = document.getElementById('live-demo-poster');
+      if (!frameBox || !poster) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = PAGE_DATA.liveDemoUrl;
+      iframe.title = `${PAGE_DATA.subjectName} Live Wedding Hub`;
+      iframe.className = 'w-full flex-1 border-0 bg-[#0b0b0d]';
+      iframe.setAttribute('loading', 'eager');
+      iframe.setAttribute('allow', 'autoplay; fullscreen');
+
+      poster.remove();
+      frameBox.appendChild(iframe);
+      showToast(`Loaded ${PAGE_DATA.subjectName}'s live wedding app`);
+    }
+
+    function toggleViewportFrame() {
+      const isPhone = document.body.classList.toggle('phone-mode');
+      const vpIcon = document.getElementById('vp-icon');
+      const vpLabel = document.getElementById('vp-label');
+
+      if (vpIcon) vpIcon.textContent = isPhone ? '🖥️' : '📱';
+      if (vpLabel) vpLabel.textContent = isPhone ? 'Desktop View' : 'Phone View';
+
+      if (seqObserver) seqObserver.disconnect();
+      seqObserver = setupSequenceObserver();
+
+      setTimeout(() => {
+        Object.values(sequences).forEach((seq) => seq.draw(seq.currentIndex));
+        requestRender();
+      }, 60);
+
+      showToast(isPhone ? 'Switched to Phone View (390×812)' : 'Switched to Desktop View');
+    }
+
+    function toggleFunctionsMenu(forceState) {
+      const container = document.getElementById('fn-menu-container');
+      const btn = document.getElementById('fn-menu-btn');
+      if (!container) return;
+
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !container.classList.contains('is-open');
+      container.classList.toggle('is-open', nextOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('fn-menu-container');
+      if (container && container.classList.contains('is-open') && !container.contains(e.target)) {
+        toggleFunctionsMenu(false);
+      }
+    });
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('pg-toast');
+      const msgEl = document.getElementById('pg-toast-msg');
+      if (!toast || !msgEl) return;
+
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    // Boot
+    populatePageContent();
+    requestAnimationFrame(renderFrame);
+  </script>
+</body>
+</html>
