@@ -79,7 +79,7 @@ const srv = http.createServer((req, res) => {
     document.documentElement.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
   });
-  await pg.waitForTimeout(350);
+  await pg.waitForTimeout(700);
   const returned = await pg.evaluate(() => {
     const section = document.getElementById('intro-collect');
     const cards = Array.from(section.querySelectorAll('.intro-scatter-card'));
