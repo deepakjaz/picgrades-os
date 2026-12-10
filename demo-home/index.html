@@ -32,6 +32,10 @@
       background-color: var(--bg-obsidian);
     }
 
+    html.intro-snap-proximity {
+      scroll-snap-type: y proximity;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -60,6 +64,87 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+    }
+
+    /* ============================================================
+       SCROLL-DRIVEN INTRO COLLECT SECTION (220VH, FREE INTERNAL SCROLL)
+    ============================================================ */
+    #intro-collect {
+      height: 220vh;
+      width: 100%;
+      scroll-snap-align: start;
+      position: relative;
+    }
+
+    #intro-sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    #intro-phone-frame {
+      position: relative;
+      width: min(230px, 54vw);
+      height: min(440px, 52svh);
+      border-radius: 34px;
+      border: 5px solid #262630;
+      background: #0d0d11;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(250, 204, 21, 0.22);
+      z-index: 12;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      #intro-phone-frame {
+        width: min(290px, 34svh);
+        height: min(560px, 60svh);
+        border-radius: 42px;
+        border-width: 6px;
+      }
+    }
+
+    #intro-phone-glow {
+      position: absolute;
+      inset: -18px;
+      border-radius: 48px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.55) 0%, rgba(245, 158, 11, 0.2) 55%, transparent 75%);
+      filter: blur(22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      will-change: opacity, transform;
+      transform: scale(0.92);
+    }
+
+    .intro-scatter-card {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 100px;
+      padding: 5px;
+      border-radius: 16px;
+      background: #16161c;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      z-index: 25;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform: translate3d(-50%, -50%, 0);
+    }
+
+    @media (min-width: 768px) {
+      .intro-scatter-card {
+        width: 124px;
+        padding: 6px;
+      }
     }
 
     /* ============================================================
@@ -128,7 +213,7 @@
     }
 
     /* ============================================================
-       PHONE STAGE + FRAME + GUIDE BUBBLE (NEVER COVERS VIDEO)
+       PHONE STAGE + FRAME + GUIDE BUBBLE + SWIPE-UP PROMPT
     ============================================================ */
     .phone-stage-wrap {
       position: relative;
@@ -143,8 +228,8 @@
 
     .app-phone-shell {
       position: relative;
-      width: min(92vw, calc((100svh - 134px - env(safe-area-inset-bottom, 0px)) * 0.5));
-      height: calc(100svh - 134px - env(safe-area-inset-bottom, 0px));
+      width: min(92vw, calc((100svh - 158px - env(safe-area-inset-bottom, 0px)) * 0.5));
+      height: calc(100svh - 158px - env(safe-area-inset-bottom, 0px));
       border-radius: 30px;
       border: 4px solid #262630;
       background: #0d0d11;
@@ -167,8 +252,8 @@
       }
 
       .app-phone-shell {
-        width: min(390px, 44svh);
-        height: min(780px, calc(100svh - 104px));
+        width: min(370px, 42svh);
+        height: min(740px, calc(100svh - 144px));
         border-radius: 44px;
         border: 7px solid #262630;
         box-shadow: 0 34px 90px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(250, 204, 21, 0.24);
@@ -197,13 +282,11 @@
       background: #0d0d11;
     }
 
-    /* Guide Bubble:
-       - Mobile: slim pill (<= 60% screen width, 1 line, 12-13px) sitting BELOW video above safe area
-       - Laptop: half-circle attached to the phone mockup's right edge from OUTSIDE, vertically centred */
+    /* Guide Bubble */
     .guide-bubble {
       position: relative;
       max-width: 60vw;
-      height: 36px;
+      height: 34px;
       padding: 0 14px;
       border-radius: 999px;
       background: rgba(14, 14, 19, 0.55);
@@ -267,7 +350,48 @@
       }
     }
 
-    /* Opening slides hint pill docked bottom-center on mobile, right-edge half-circle on desktop */
+    /* Swipe Up Prompt (below video on phone, under phone mockup on laptop) */
+    @keyframes gentleArrowBounce {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+
+    .swipe-next-prompt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+      color: rgba(250, 204, 21, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.4s ease;
+      flex-shrink: 0;
+      min-height: 18px;
+    }
+
+    .swipe-next-prompt.is-visible {
+      opacity: 1;
+    }
+
+    .swipe-next-arrow {
+      display: inline-block;
+      animation: gentleArrowBounce 1.25s ease-in-out infinite;
+    }
+
+    @media (min-width: 768px) {
+      .swipe-next-prompt {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        white-space: nowrap;
+      }
+    }
+
+    /* Opening slides hint pill */
     .open-hint-bubble {
       position: absolute;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
@@ -309,10 +433,11 @@
       }
     }
 
-    .guide-cursor {
+    .guide-cursor,
+    .type-cursor {
       display: inline-block;
       width: 2px;
-      height: 0.95em;
+      height: 0.92em;
       background: #facc15;
       margin-left: 2px;
       vertical-align: -1px;
@@ -320,58 +445,17 @@
     }
 
     /* ============================================================
-       SLIDE 1: HERO (TITLE ONLY + 7 SCATTERED CARDS -> PHONE -> HUB.MP4)
+       SLIDE 1: HERO (NO FLY-IN; HUB.MP4 PLAYS & LOOPS DIRECTLY)
     ============================================================ */
-    .hero-scatter-card {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 104px;
-      padding: 5px;
-      border-radius: 16px;
-      background: #16161c;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
-      z-index: 25;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transform: translate3d(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px)), 0) rotate(var(--srot, 0deg)) scale(1);
-      opacity: 1;
-      transition: transform 1.2s var(--spring), opacity 0.45s ease 0.78s;
-    }
-
-    @media (min-width: 768px) {
-      .hero-scatter-card {
-        width: 126px;
-        padding: 6px;
-      }
-    }
-
-    #slide-hero.is-assembled .hero-scatter-card {
-      transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.28);
-      opacity: 0;
-    }
-
-    #hero-phone-stage {
-      transform: scale(0.92);
-      opacity: 0.55;
-      transition: transform 1.05s var(--spring), opacity 0.8s ease;
-    }
-
-    #slide-hero.is-assembled #hero-phone-stage {
-      transform: scale(1);
-      opacity: 1;
-    }
-
     #hero-phone-wrap {
-      height: calc(100svh - 210px - env(safe-area-inset-bottom, 0px));
-      width: min(86vw, calc((100svh - 210px - env(safe-area-inset-bottom, 0px)) * 0.5));
+      height: calc(100svh - 228px - env(safe-area-inset-bottom, 0px));
+      width: min(86vw, calc((100svh - 228px - env(safe-area-inset-bottom, 0px)) * 0.5));
     }
 
     @media (min-width: 768px) {
       #hero-phone-wrap {
-        width: min(370px, 42svh);
-        height: min(740px, calc(100svh - 110px));
+        width: min(360px, 41svh);
+        height: min(720px, calc(100svh - 144px));
       }
     }
 
@@ -400,6 +484,18 @@
       transform: translate3d(0, 0, 0);
     }
 
+    /* Opening slides: bullets appear one by one AFTER typed title finishes */
+    .open-bullet-item {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.45s ease, transform 0.5s var(--spring);
+    }
+
+    .open-bullet-item.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
     .closing-swipe-hint {
       opacity: 0;
       transform: translate3d(0, 10px, 0);
@@ -409,6 +505,44 @@
     .black-story-slide.is-visible .closing-swipe-hint {
       opacity: 1;
       transform: translate3d(0, 0, 0);
+    }
+
+    /* ============================================================
+       SCROLL-TO-TOP ROUND BUTTON (BOTTOM-LEFT, NEVER COVERS VIDEO/BUBBLE)
+    ============================================================ */
+    #scroll-top-btn {
+      position: fixed;
+      left: 14px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 24, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      color: #facc15;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.25s ease, transform 0.25s var(--spring), background-color 0.2s ease;
+    }
+
+    #scroll-top-btn.is-shown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #scroll-top-btn:hover {
+      background: rgba(250, 204, 21, 0.2);
     }
 
     /* ============================================================
@@ -560,7 +694,7 @@
     }
 
     /* ============================================================
-       REDUCED MOTION OVERRIDES (NO TYPING, NO FLY-IN, FINAL STATE)
+       REDUCED MOTION OVERRIDES (NO TYPING, NO BOUNCE, CARDS IN PHONE)
     ============================================================ */
     @media (prefers-reduced-motion: reduce) {
       html,
@@ -570,22 +704,29 @@
 
       .ember-dot,
       .live-pulse,
-      .guide-cursor {
+      .guide-cursor,
+      .type-cursor,
+      .swipe-next-arrow {
         animation: none !important;
       }
 
-      .hero-scatter-card {
+      .type-cursor {
         display: none !important;
       }
 
-      #hero-phone-stage {
+      .intro-scatter-card {
+        transform: translate3d(-50%, -50%, 0) scale(0.28) !important;
+        opacity: 0 !important;
+      }
+
+      #intro-phone-glow {
+        opacity: 0.75 !important;
         transform: scale(1) !important;
-        opacity: 1 !important;
-        transition: none !important;
       }
 
       .black-story-slide,
       .story-bullet-item,
+      .open-bullet-item,
       .closing-swipe-hint,
       .findme-grid-tile,
       .feed-stage-layer,
@@ -615,7 +756,7 @@
   ============================================================ -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <a href="#slide-hero" class="flex items-center gap-2.5">
+      <a href="#intro-collect" class="flex items-center gap-2.5">
         <div class="flex items-center font-display font-extrabold text-2xl leading-none tracking-tighter select-none">
           <span class="text-white">P</span>
           <span class="relative text-[#facc15] -ml-0.5">
@@ -646,22 +787,64 @@
     </div>
   </header>
 
+  <!-- Scroll-to-Top Arrow (bottom-left, semi-transparent, only visible while scrolling up) -->
+  <button id="scroll-top-btn" type="button" aria-label="Scroll back to top" title="Back to top">
+    ↑
+  </button>
+
   <main id="reels-container">
+
+    <!-- ============================================================
+         0. SCROLL-DRIVEN INTRO COLLECT SECTION (220VH)
+    ============================================================ -->
+    <section id="intro-collect" aria-label="Collecting scattered memories">
+      <div id="intro-sticky-stage">
+        <h2
+          id="intro-collect-title"
+          class="font-display font-extrabold text-[26px] sm:text-[42px] lg:text-[48px] leading-[1.1] tracking-[-0.03em] text-white text-center mb-5 sm:mb-7 z-30 min-h-[1.25em]"
+        >
+          <span class="typed-target">Every memory scattered.</span><span class="type-cursor" style="display:none;"></span>
+        </h2>
+
+        <div class="relative flex items-center justify-center">
+          <div id="intro-phone-glow" aria-hidden="true"></div>
+          <div id="intro-phone-frame">
+            <div class="app-phone-pill"></div>
+            <img
+              src="media/hub-poster.jpg"
+              alt="PicGrades Wedding Hub Preview"
+              class="w-full h-full object-cover opacity-90"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30"></div>
+            <div class="absolute bottom-3 inset-x-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
+              <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
+              <span class="text-emerald-400">● Live Hub</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 Scattered Cards Layer -->
+        <div id="intro-scatter-layer" class="absolute inset-0 pointer-events-none"></div>
+      </div>
+    </section>
 
     <!-- ============================================================
          1. HERO: THE HUB (media/hub.mp4)
     ============================================================ -->
-    <section id="slide-hero" class="reel-slide pt-16 px-4 sm:px-8" data-video-id="vid-hub">
+    <section id="slide-hero" class="reel-slide pt-16 px-4 sm:px-8" data-video-id="vid-hub" data-next-label="Gallery Setup">
       <div class="w-full max-w-6xl mx-auto h-full flex flex-col md:flex-row items-center justify-between md:justify-center gap-2 md:gap-12 py-2 md:py-0">
         
         <div class="w-full md:w-5/12 text-center md:text-left shrink-0 z-20">
-          <h1 class="font-display font-extrabold text-[23px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-white">
-            Every memory scattered. Now alive on your own domain.
+          <h1
+            class="typewriter-heading font-display font-extrabold text-[23px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-white"
+            data-full-text="Every memory scattered. Now alive on your own domain."
+          >
+            <span class="typed-target">Every memory scattered. Now alive on your own domain.</span><span class="type-cursor" style="display:none;"></span>
           </h1>
         </div>
 
         <div class="relative flex-1 md:flex-none md:w-7/12 w-full min-h-0 flex items-center justify-center">
-          <div id="hero-phone-stage" class="relative flex flex-col md:flex-row items-center justify-between md:justify-center h-full md:h-auto gap-2 md:gap-0 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] md:pb-0">
+          <div id="hero-phone-stage" class="relative flex flex-col md:flex-row items-center justify-between md:justify-center h-full md:h-auto gap-1.5 md:gap-0 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] md:pb-0">
             <div id="hero-phone-wrap" class="app-phone-shell rounded-[32px] md:rounded-[44px] border-[4px] md:border-[7px] border-[#262630] shadow-[0_30px_80px_rgba(0,0,0,0.92)]">
               <div class="app-phone-pill"></div>
               <video
@@ -687,10 +870,12 @@
                 <span class="guide-typed"></span><span class="guide-cursor"></span>
               </p>
             </aside>
-          </div>
 
-          <!-- 7 Scattered Cards Layer -->
-          <div id="hero-scatter-layer" class="absolute inset-0 pointer-events-none"></div>
+            <div class="swipe-next-prompt" aria-hidden="true">
+              <span class="swipe-next-arrow">↑</span>
+              <span>Swipe up for Gallery Setup</span>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -700,26 +885,29 @@
          2. GALLERY SETUP: YOUR GALLERY, YOUR RULES (media/galleries.mp4)
     ============================================================ -->
     <!-- 2A. OPENING -->
-    <section id="slide-galleries-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-galleries-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
           <span>01 / 05 · GALLERY SETUP</span>
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          Your gallery, your rules. Let's take you there.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+          data-full-text="Your gallery, your rules. Let's take you there."
+        >
+          <span class="typed-target">Your gallery, your rules. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Choose who can see your photos.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Let guests add their own.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Pick a look that's yours.</span>
           </li>
@@ -733,7 +921,7 @@
     </section>
 
     <!-- 2B. APP VIDEO -->
-    <section id="slide-galleries-app" class="reel-slide md:pt-16" data-video-id="vid-galleries">
+    <section id="slide-galleries-app" class="reel-slide md:pt-16" data-video-id="vid-galleries" data-next-label="Templates">
       <div class="phone-stage-wrap">
         <div class="app-phone-shell">
           <div class="app-phone-pill"></div>
@@ -755,18 +943,26 @@
             <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Templates</span>
+        </div>
       </div>
     </section>
 
     <!-- 2C. CLOSING ("TRY IT YOURSELF") -->
-    <section id="slide-galleries-close" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-galleries-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
           Gallery Setup
         </div>
 
-        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
-          That's your gallery setup. Explore Anika &amp; Rohan's dashboard and rules live.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+          data-full-text="That's your gallery setup. Explore Anika & Rohan's dashboard and rules live."
+        >
+          <span class="typed-target">That's your gallery setup. Explore Anika &amp; Rohan's dashboard and rules live.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
@@ -818,26 +1014,29 @@
          4. FIND ME (OPENING / ANIMATED APP SLIDE / TRY IT CLOSING)
     ============================================================ -->
     <!-- 4A. OPENING -->
-    <section id="slide-findme-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-findme-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
           <span>02 / 05 · FIND ME</span>
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          This is Find Me. Let's take you there.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+          data-full-text="This is Find Me. Let's take you there."
+        >
+          <span class="typed-target">This is Find Me. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Take one selfie.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>We look through every photo.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Only your photos come back.</span>
           </li>
@@ -887,14 +1086,17 @@
     </section>
 
     <!-- 4C. CLOSING ("TRY IT YOURSELF") -->
-    <section id="slide-findme-close" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-findme-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
           Find Me
         </div>
 
-        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
-          That's Find Me. Search Anika &amp; Rohan's wedding photos in one selfie.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+          data-full-text="That's Find Me. Search Anika & Rohan's wedding photos in one selfie."
+        >
+          <span class="typed-target">That's Find Me. Search Anika &amp; Rohan's wedding photos in one selfie.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
@@ -919,26 +1121,29 @@
          5. POST & ALBUM (media/posts.mp4)
     ============================================================ -->
     <!-- 5A. OPENING -->
-    <section id="slide-posts-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-posts-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
           <span>03 / 05 · POST &amp; ALBUM</span>
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          This is Post &amp; Album. Let's take you there.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+          data-full-text="This is Post & Album. Let's take you there."
+        >
+          <span class="typed-target">This is Post &amp; Album. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Choose your photos.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Layouts, flowers and drawings.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Albums in minutes.</span>
           </li>
@@ -952,7 +1157,7 @@
     </section>
 
     <!-- 5B. APP VIDEO -->
-    <section id="slide-posts-app" class="reel-slide md:pt-16" data-video-id="vid-posts">
+    <section id="slide-posts-app" class="reel-slide md:pt-16" data-video-id="vid-posts" data-next-label="Edits & Reels">
       <div class="phone-stage-wrap">
         <div class="app-phone-shell">
           <div class="app-phone-pill"></div>
@@ -974,18 +1179,26 @@
             <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Edits &amp; Reels</span>
+        </div>
       </div>
     </section>
 
     <!-- 5C. CLOSING ("TRY IT YOURSELF") -->
-    <section id="slide-posts-close" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-posts-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
           Post &amp; Album
         </div>
 
-        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
-          That's Post &amp; Album. Style a collage or album with Anika &amp; Rohan's photos.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+          data-full-text="That's Post & Album. Style a collage or album with Anika & Rohan's photos."
+        >
+          <span class="typed-target">That's Post &amp; Album. Style a collage or album with Anika &amp; Rohan's photos.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
@@ -1010,26 +1223,29 @@
          6. EDITS & REELS (media/reels.mp4)
     ============================================================ -->
     <!-- 6A. OPENING -->
-    <section id="slide-reels-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-reels-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
           <span>04 / 05 · EDITS &amp; REELS</span>
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          These are Edits &amp; Reels. Let's take you there.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+          data-full-text="These are Edits & Reels. Let's take you there."
+        >
+          <span class="typed-target">These are Edits &amp; Reels. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Pick a template.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Your photos, set to the beat.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Share in one tap.</span>
           </li>
@@ -1043,7 +1259,7 @@
     </section>
 
     <!-- 6B. APP VIDEO -->
-    <section id="slide-reels-app" class="reel-slide md:pt-16" data-video-id="vid-reels">
+    <section id="slide-reels-app" class="reel-slide md:pt-16" data-video-id="vid-reels" data-next-label="Root Moment">
       <div class="phone-stage-wrap">
         <div class="app-phone-shell">
           <div class="app-phone-pill"></div>
@@ -1065,18 +1281,26 @@
             <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Root Moment</span>
+        </div>
       </div>
     </section>
 
     <!-- 6C. CLOSING ("TRY IT YOURSELF") -->
-    <section id="slide-reels-close" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-reels-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
           Edits &amp; Reels
         </div>
 
-        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
-          That's Reels. Make one with Anika &amp; Rohan's photos.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+          data-full-text="That's Reels. Make one with Anika & Rohan's photos."
+        >
+          <span class="typed-target">That's Reels. Make one with Anika &amp; Rohan's photos.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
@@ -1101,26 +1325,29 @@
          7. ADD A MOMENT / ROOT MOMENT (media/root-moment.mp4)
     ============================================================ -->
     <!-- 7A. OPENING -->
-    <section id="slide-moment-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-moment-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
           <span>05 / 05 · ADD A MOMENT</span>
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          This is Root Moment. Let's take you there.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+          data-full-text="This is Root Moment. Let's take you there."
+        >
+          <span class="typed-target">This is Root Moment. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>Guests open your Root Moment.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>They add photos from their phone.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+          <li class="open-bullet-item flex items-center gap-3">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
             <span>You approve before anyone sees.</span>
           </li>
@@ -1134,7 +1361,7 @@
     </section>
 
     <!-- 7B. APP VIDEO -->
-    <section id="slide-moment-app" class="reel-slide md:pt-16" data-video-id="vid-root-moment">
+    <section id="slide-moment-app" class="reel-slide md:pt-16" data-video-id="vid-root-moment" data-next-label="Why It Stays on Top">
       <div class="phone-stage-wrap">
         <div class="app-phone-shell">
           <div class="app-phone-pill"></div>
@@ -1156,18 +1383,26 @@
             <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Why It Stays on Top</span>
+        </div>
       </div>
     </section>
 
     <!-- 7C. CLOSING ("TRY IT YOURSELF") -->
-    <section id="slide-moment-close" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-moment-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
           Add a Moment · Root Moment
         </div>
 
-        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
-          That's Root Moment. Add a moment to Anika &amp; Rohan's wedding wall.
+        <h2
+          class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+          data-full-text="That's Root Moment. Add a moment to Anika & Rohan's wedding wall."
+        >
+          <span class="typed-target">That's Root Moment. Add a moment to Anika &amp; Rohan's wedding wall.</span><span class="type-cursor" style="display:none;"></span>
         </h2>
 
         <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
@@ -1468,16 +1703,16 @@
     ];
 
     /* ============================================================
-       7 SCATTERED HERO CARDS & FIND ME 3x3 STILLS
+       7 SCATTERED CARDS & FIND ME 3x3 STILLS
     ============================================================ */
-    const HERO_SCATTER_ITEMS = [
-      { source: 'Instagram', badge: 'bg-pink-500/90 text-white', label: 'Haldi', img: 'media/stills/hub-haldi.webp', sx: -165, sy: -135, srot: -13 },
-      { source: 'WhatsApp', badge: 'bg-emerald-500/90 text-black', label: 'Mehendi', img: 'media/stills/hub-mehendi.webp', sx: 165, sy: -130, srot: 12 },
-      { source: 'Google Drive', badge: 'bg-blue-500/90 text-white', label: 'Chapters', img: 'media/stills/hub-chapters.webp', sx: 0, sy: -160, srot: -5 },
-      { source: 'Hard Drive', badge: 'bg-zinc-700 text-amber-300', label: 'Wedding', img: 'media/stills/hub-wedding.webp', sx: -180, sy: 25, srot: 10 },
-      { source: 'YouTube', badge: 'bg-red-600 text-white', label: 'Sangeet', img: 'media/stills/hub-sangeet.webp', sx: 175, sy: 30, srot: -11 },
-      { source: 'Phone', badge: 'bg-amber-400 text-black', label: 'Vidaai', img: 'media/stills/hub-vidaai.webp', sx: -105, sy: 145, srot: -8 },
-      { source: 'Pinterest', badge: 'bg-rose-600 text-white', label: 'Decor', img: 'media/stills/hub-decor.webp', sx: 105, sy: 145, srot: 14 }
+    const INTRO_SCATTER_ITEMS = [
+      { source: 'Instagram', badge: 'bg-pink-500/90 text-white', label: 'Haldi', img: 'media/stills/hub-haldi.webp', sx: -220, sy: -155, srot: -14 },
+      { source: 'WhatsApp', badge: 'bg-emerald-500/90 text-black', label: 'Mehendi', img: 'media/stills/hub-mehendi.webp', sx: 220, sy: -150, srot: 13 },
+      { source: 'Google Drive', badge: 'bg-blue-500/90 text-white', label: 'Chapters', img: 'media/stills/hub-chapters.webp', sx: -265, sy: 10, srot: -9 },
+      { source: 'Hard Drive', badge: 'bg-zinc-700 text-amber-300', label: 'Wedding', img: 'media/stills/hub-wedding.webp', sx: 265, sy: 15, srot: 11 },
+      { source: 'YouTube', badge: 'bg-red-600 text-white', label: 'Sangeet', img: 'media/stills/hub-sangeet.webp', sx: -195, sy: 175, srot: 8 },
+      { source: 'Phone', badge: 'bg-amber-400 text-black', label: 'Vidaai', img: 'media/stills/hub-vidaai.webp', sx: 0, sy: 195, srot: -6 },
+      { source: 'Pinterest', badge: 'bg-rose-600 text-white', label: 'Decor', img: 'media/stills/hub-decor.webp', sx: 200, sy: 175, srot: 14 }
     ];
 
     const FINDME_GRID_STILLS = [
@@ -1493,8 +1728,53 @@
     ];
 
     /* ============================================================
-       DOM POPULATION (EMBERS, HERO CARDS, FIND ME GRID, TEMPLATES)
+       TYPEWRITER ENGINE (40MS/LETTER, BLINKING YELLOW CURSOR)
     ============================================================ */
+    const activeTypeTimers = new WeakMap();
+
+    function stopTyping(el) {
+      const existing = activeTypeTimers.get(el);
+      if (existing) {
+        clearInterval(existing);
+        activeTypeTimers.delete(el);
+      }
+    }
+
+    function typeHeadingElement(headingEl, fullText, onComplete) {
+      if (!headingEl) return;
+      stopTyping(headingEl);
+
+      const targetEl = headingEl.querySelector('.typed-target') || headingEl;
+      const cursorEl = headingEl.querySelector('.type-cursor');
+
+      if (REDUCED_MOTION) {
+        targetEl.textContent = fullText;
+        if (cursorEl) cursorEl.style.display = 'none';
+        if (onComplete) onComplete();
+        return;
+      }
+
+      targetEl.textContent = '';
+      if (cursorEl) cursorEl.style.display = 'inline-block';
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        idx += 1;
+        targetEl.textContent = fullText.slice(0, idx);
+        if (idx >= fullText.length) {
+          stopTyping(headingEl);
+          if (onComplete) onComplete();
+        }
+      }, 40);
+
+      activeTypeTimers.set(headingEl, timer);
+    }
+
+    /* ============================================================
+       DOM POPULATION (EMBERS, INTRO CARDS, FIND ME GRID, TEMPLATES)
+    ============================================================ */
+    const introCardNodes = [];
+
     function initStaticAssets() {
       const emberField = document.getElementById('ember-field');
       if (emberField && !REDUCED_MOTION) {
@@ -1515,16 +1795,25 @@
         });
       }
 
-      const scatterLayer = document.getElementById('hero-scatter-layer');
-      if (scatterLayer && !REDUCED_MOTION) {
+      const introScatterLayer = document.getElementById('intro-scatter-layer');
+      if (introScatterLayer) {
         const compact = window.innerWidth < 768;
-        const mult = compact ? 0.68 : 1;
-        HERO_SCATTER_ITEMS.forEach((item) => {
+        const multX = compact ? 0.52 : 1;
+        const multY = compact ? 0.86 : 1;
+
+        INTRO_SCATTER_ITEMS.forEach((item) => {
           const card = document.createElement('div');
-          card.className = 'hero-scatter-card';
-          card.style.setProperty('--sx', `${Math.round(item.sx * mult)}px`);
-          card.style.setProperty('--sy', `${Math.round(item.sy * mult)}px`);
-          card.style.setProperty('--srot', `${item.srot}deg`);
+          card.className = 'intro-scatter-card';
+          const startX = Math.round(item.sx * multX);
+          const startY = Math.round(item.sy * multY);
+          card.dataset.sx = String(startX);
+          card.dataset.sy = String(startY);
+          card.dataset.srot = String(item.srot);
+
+          if (!REDUCED_MOTION) {
+            card.style.transform = `translate3d(calc(-50% + ${startX}px), calc(-50% + ${startY}px), 0) rotate(${item.srot}deg) scale(1)`;
+          }
+
           card.innerHTML = `
             <div class="relative h-20 sm:h-24 rounded-xl overflow-hidden bg-zinc-900">
               <img src="${item.img}" alt="${item.source} memory" class="w-full h-full object-cover" />
@@ -1535,7 +1824,8 @@
               <span class="text-[#facc15]">→ Hub</span>
             </div>
           `;
-          scatterLayer.appendChild(card);
+          introScatterLayer.appendChild(card);
+          introCardNodes.push(card);
         });
       }
 
@@ -1582,6 +1872,130 @@
     }
 
     /* ============================================================
+       2. SCROLL-DRIVEN INTRO COLLECT + 3. SCROLL-TO-TOP BUTTON
+       (SINGLE RAF LOOP + PASSIVE SCROLL LISTENER, TRANSFORM & OPACITY ONLY)
+    ============================================================ */
+    let introTitleState = 'scattered'; // 'scattered' | 'alive'
+    let scrollTickPending = false;
+    let lastScrollY = window.scrollY || 0;
+
+    function updateIntroAndScrollUI() {
+      scrollTickPending = false;
+
+      const currentScrollY = window.scrollY || 0;
+      const deltaY = currentScrollY - lastScrollY;
+
+      // 3. Scroll-to-top button visibility: only while scrolling up (> 10px) and not at top
+      const scrollTopBtn = document.getElementById('scroll-top-btn');
+      if (scrollTopBtn) {
+        if (currentScrollY <= 12 || deltaY > 2) {
+          scrollTopBtn.classList.remove('is-shown');
+        } else if (deltaY < -10) {
+          scrollTopBtn.classList.add('is-shown');
+        }
+      }
+      lastScrollY = currentScrollY;
+
+      // Hide any active "Swipe up for [next function]" prompts as soon as the user scrolls
+      if (Math.abs(deltaY) > 2) {
+        document.querySelectorAll('.swipe-next-prompt.is-visible').forEach((el) => {
+          el.classList.remove('is-visible');
+        });
+      }
+
+      // 2. Scroll-driven intro collect section (0 -> 1)
+      const introSection = document.getElementById('intro-collect');
+      const introTitleEl = document.getElementById('intro-collect-title');
+      const introGlowEl = document.getElementById('intro-phone-glow');
+      if (!introSection || !introTitleEl || !introGlowEl) return;
+
+      const rect = introSection.getBoundingClientRect();
+      const scrollableDistance = Math.max(1, introSection.offsetHeight - window.innerHeight);
+      const rawProgress = -rect.top / scrollableDistance;
+      const progress = Math.min(1, Math.max(0, rawProgress));
+
+      // iPhone Safari / free scroll protection: switch snap to proximity while inside #intro-collect
+      const inIntroRange = rect.bottom > window.innerHeight * 0.65 && rect.top <= 4;
+      document.documentElement.classList.toggle('intro-snap-proximity', inIntroRange);
+
+      if (REDUCED_MOTION) {
+        if (progress >= 0.85 && introTitleState !== 'alive') {
+          introTitleState = 'alive';
+          typeHeadingElement(introTitleEl, 'Now alive in one app.');
+        } else if (progress < 0.85 && introTitleState !== 'scattered') {
+          introTitleState = 'scattered';
+          typeHeadingElement(introTitleEl, 'Every memory scattered.');
+        }
+        return;
+      }
+
+      // 0 -> 0.7: cards fly into the phone and shrink into it
+      const flyT = Math.min(1, Math.max(0, progress / 0.7));
+      const easedFly = 1 - Math.pow(1 - flyT, 2.2);
+      const cardScale = 1 - easedFly * 0.76; // 1 -> 0.24
+      const cardOpacity = flyT < 0.72 ? 1 : Math.max(0, 1 - (flyT - 0.72) / 0.28);
+
+      for (let i = 0; i < introCardNodes.length; i++) {
+        const card = introCardNodes[i];
+        const sx = Number(card.dataset.sx) || 0;
+        const sy = Number(card.dataset.sy) || 0;
+        const srot = Number(card.dataset.srot) || 0;
+        const cx = sx * (1 - easedFly);
+        const cy = sy * (1 - easedFly);
+        const crot = srot * (1 - easedFly);
+
+        card.style.transform = `translate3d(calc(-50% + ${cx.toFixed(1)}px), calc(-50% + ${cy.toFixed(1)}px), 0) rotate(${crot.toFixed(1)}deg) scale(${cardScale.toFixed(3)})`;
+        card.style.opacity = cardOpacity.toFixed(3);
+      }
+
+      // 0.7 -> 0.85: phone glows softly (and continues gently through 1.0 so no dead scroll)
+      let glowOpacity = 0;
+      let glowScale = 0.92;
+      if (progress >= 0.7 && progress <= 0.85) {
+        const gT = (progress - 0.7) / 0.15;
+        glowOpacity = gT * 0.95;
+        glowScale = 0.92 + gT * 0.12;
+      } else if (progress > 0.85) {
+        const tailT = (progress - 0.85) / 0.15;
+        glowOpacity = 0.95 - tailT * 0.25;
+        glowScale = 1.04 + tailT * 0.04;
+      }
+      introGlowEl.style.opacity = glowOpacity.toFixed(3);
+      introGlowEl.style.transform = `scale(${glowScale.toFixed(3)})`;
+
+      // 0.85 -> 1: title types "Now alive in one app." (and reverses back if scrolled above 0.85)
+      if (progress >= 0.85 && introTitleState !== 'alive') {
+        introTitleState = 'alive';
+        typeHeadingElement(introTitleEl, 'Now alive in one app.');
+      } else if (progress < 0.85 && introTitleState !== 'scattered') {
+        introTitleState = 'scattered';
+        typeHeadingElement(introTitleEl, 'Every memory scattered.');
+      }
+    }
+
+    function initScrollPipeline() {
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!scrollTickPending) {
+            scrollTickPending = true;
+            requestAnimationFrame(updateIntroAndScrollUI);
+          }
+        },
+        { passive: true }
+      );
+
+      const scrollTopBtn = document.getElementById('scroll-top-btn');
+      if (scrollTopBtn) {
+        scrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+        });
+      }
+
+      requestAnimationFrame(updateIntroAndScrollUI);
+    }
+
+    /* ============================================================
        TEMPLATES HORIZONTAL CAROUSEL (MAX 2 VIDEOS IN MEMORY AT ONCE)
     ============================================================ */
     let templatesSlideVisible = false;
@@ -1625,7 +2039,6 @@
       const counterEl = document.getElementById('tpl-counter');
       if (!tplRow) return;
 
-      // Update counter based on horizontal scroll position
       const cards = Array.from(tplRow.querySelectorAll('.tpl-carousel-card'));
       if (cards.length > 0 && counterEl) {
         const firstCardWidth = cards[0].offsetWidth || 1;
@@ -1638,7 +2051,6 @@
         return;
       }
 
-      // Keep at most 2 fully visible template videos loaded and playing
       const candidates = Array.from(fullyVisibleTplCards)
         .sort((a, b) => Number(a.dataset.tplIndex) - Number(b.dataset.tplIndex))
         .slice(0, 2);
@@ -1685,7 +2097,7 @@
     }
 
     /* ============================================================
-       GUIDE BUBBLE LETTER-BY-LETTER TYPING CONTROLLER
+       GUIDE BUBBLE + FIRST-END "SWIPE UP FOR [NEXT FUNCTION]" PROMPT
     ============================================================ */
     const guideControllers = new Map();
 
@@ -1695,17 +2107,29 @@
 
       const slideEl = videoEl.closest('.reel-slide');
       const typedEl = slideEl ? slideEl.querySelector('.guide-typed') : null;
+      const swipePromptEl = slideEl ? slideEl.querySelector('.swipe-next-prompt') : null;
       if (!typedEl) return;
 
       const cues = GUIDE_CUES[cueKey];
       const state = {
         activeCueIdx: -1,
         typingTimer: null,
+        firstEndShown: false,
+        prevTime: 0,
         reset() {
           clearInterval(this.typingTimer);
           this.typingTimer = null;
           this.activeCueIdx = -1;
+          this.prevTime = 0;
           typedEl.textContent = '';
+          if (swipePromptEl) swipePromptEl.classList.remove('is-visible');
+        },
+        triggerFirstEndPrompt() {
+          if (this.firstEndShown) return;
+          this.firstEndShown = true;
+          if (swipePromptEl) {
+            swipePromptEl.classList.add('is-visible');
+          }
         },
         typeText(fullText) {
           clearInterval(this.typingTimer);
@@ -1726,8 +2150,22 @@
         }
       };
 
+      videoEl.addEventListener('ended', () => {
+        state.triggerFirstEndPrompt();
+      });
+
       videoEl.addEventListener('timeupdate', () => {
         const t = videoEl.currentTime || 0;
+        const dur = videoEl.duration || 0;
+
+        // Detect first reach of video end (within 0.3s of duration or loop wrap)
+        if (!state.firstEndShown && dur > 0.5) {
+          if (dur - t <= 0.3 || (state.prevTime > dur - 0.6 && t < 0.3)) {
+            state.triggerFirstEndPrompt();
+          }
+        }
+        state.prevTime = t;
+
         let matchedIdx = 0;
         for (let i = 0; i < cues.length; i++) {
           if (t >= cues[i].time) {
@@ -1783,6 +2221,12 @@
         vid.loop = true;
         if (!REDUCED_MOTION) {
           vid.play().catch(() => {});
+        } else {
+          const ctrl = guideControllers.get(vid.id);
+          const cueKey = vid.dataset.cues;
+          if (ctrl && cueKey && GUIDE_CUES[cueKey]) {
+            ctrl.typeText(GUIDE_CUES[cueKey][0].text);
+          }
         }
       });
     }
@@ -1799,41 +2243,78 @@
     }
 
     /* ============================================================
+       OPENING & CLOSING SLIDE TYPING + SEQUENTIAL POINTS
+    ============================================================ */
+    let openBulletTimers = new WeakMap();
+
+    function handleOpeningSlide(slideEl, isVisible) {
+      slideEl.classList.toggle('is-visible', isVisible);
+      const heading = slideEl.querySelector('.typewriter-heading');
+      const bullets = Array.from(slideEl.querySelectorAll('.open-bullet-item'));
+
+      const existingTimers = openBulletTimers.get(slideEl) || [];
+      existingTimers.forEach((t) => clearTimeout(t));
+      openBulletTimers.delete(slideEl);
+
+      if (!isVisible) {
+        if (heading) stopTyping(heading);
+        bullets.forEach((b) => b.classList.remove('is-revealed'));
+        return;
+      }
+
+      if (REDUCED_MOTION) {
+        if (heading) typeHeadingElement(heading, heading.dataset.fullText || '');
+        bullets.forEach((b) => b.classList.add('is-revealed'));
+        return;
+      }
+
+      bullets.forEach((b) => b.classList.remove('is-revealed'));
+      if (heading) {
+        typeHeadingElement(heading, heading.dataset.fullText || '', () => {
+          const timers = bullets.map((bullet, idx) =>
+            setTimeout(() => {
+              bullet.classList.add('is-revealed');
+            }, 140 + idx * 320)
+          );
+          openBulletTimers.set(slideEl, timers);
+        });
+      }
+    }
+
+    function handleClosingSlide(slideEl, isVisible) {
+      slideEl.classList.toggle('is-visible', isVisible);
+      const heading = slideEl.querySelector('.typewriter-heading');
+      if (!heading) return;
+
+      if (!isVisible) {
+        stopTyping(heading);
+        return;
+      }
+
+      typeHeadingElement(heading, heading.dataset.fullText || '');
+    }
+
+    /* ============================================================
        SLIDE-SPECIFIC INTERSECTION ANIMATIONS (HERO, BURIED FEED, FIND ME)
     ============================================================ */
-    let heroAssembleTimer = null;
     let feedTimers = [];
     let findMeTimer = null;
 
     function triggerHeroSlide(isActive) {
       const heroSlide = document.getElementById('slide-hero');
-      const hubVideo = document.getElementById('vid-hub');
-      if (!heroSlide || !hubVideo) return;
-
-      clearTimeout(heroAssembleTimer);
+      const heading = heroSlide ? heroSlide.querySelector('.typewriter-heading') : null;
+      if (!heroSlide) return;
 
       if (!isActive) {
-        heroSlide.classList.remove('is-assembled');
+        if (heading) stopTyping(heading);
         pauseAndRewindSlideVideos(heroSlide);
         return;
       }
 
-      ensureVideoLoaded(hubVideo);
-      if (REDUCED_MOTION) {
-        heroSlide.classList.add('is-assembled');
-        const ctrl = guideControllers.get(hubVideo.id);
-        if (ctrl) ctrl.typeText(GUIDE_CUES.hub[0].text);
-        return;
+      if (heading) {
+        typeHeadingElement(heading, heading.dataset.fullText || '');
       }
-
-      requestAnimationFrame(() => {
-        heroSlide.classList.add('is-assembled');
-      });
-
-      heroAssembleTimer = setTimeout(() => {
-        hubVideo.loop = true;
-        hubVideo.play().catch(() => {});
-      }, 1200);
+      playSlideVideos(heroSlide);
     }
 
     function triggerBuriedFeedSlide(isActive) {
@@ -1969,6 +2450,16 @@
               return;
             }
 
+            if (slide.classList.contains('opening-story-slide')) {
+              handleOpeningSlide(slide, isVisible);
+              return;
+            }
+
+            if (slide.classList.contains('closing-story-slide')) {
+              handleClosingSlide(slide, isVisible);
+              return;
+            }
+
             if (slide.classList.contains('black-story-slide')) {
               slide.classList.toggle('is-visible', isVisible);
             }
@@ -1988,6 +2479,20 @@
       );
 
       slides.forEach((s) => observer.observe(s));
+
+      // Preload first video (hero hub.mp4) when intro section is in view so only current + next load
+      const introEl = document.getElementById('intro-collect');
+      if (introEl) {
+        const introObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries[0] && entries[0].isIntersecting) {
+              manageSlideVideoLoading(-1); // loads index 0 (slide-hero) only
+            }
+          },
+          { threshold: 0.1 }
+        );
+        introObserver.observe(introEl);
+      }
     }
 
     /* ============================================================
@@ -2010,6 +2515,7 @@
     }
 
     initStaticAssets();
+    initScrollPipeline();
     initTemplatesCarouselObserver();
     initSlideObserver();
   </script>
