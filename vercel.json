@@ -29,7 +29,7 @@
       "missing": [
         {
           "type": "host",
-          "value": "(.*\\.vercel\\.app|localhost|(www\\.)?picgrades\\.com)"
+          "value": "(.*\\.vercel\\.app|localhost|(www\\.)?picgrades\\.(com|in))"
         }
       ],
       "destination": "/app/w.html"
