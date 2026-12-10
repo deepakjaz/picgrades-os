@@ -2279,6 +2279,8 @@ function getGallery_(p) {
   if (g && g.status === 'Draft' && !privileged_(g, p)) return { ok: false, draft: true, title: g.title, error: 'This wedding is being prepared. Please come back soon.' };
   if (!openTo_(g, p)) return { ok: false, error: 'This gallery is not available.' };
   var m = loadManifest_(g), sum = gallerySummary_(g);
+  m.title = g.title || m.title || '';
+  m.eventDate = g.eventDate || m.eventDate || '';
   m.status = g.status === 'Draft' ? 'Draft' : 'Published';   // step 62b
   m.galleryId = g.galleryId;
   if (!privileged_(g, p)) m.timeGroups = []; // step 80: group thumbnails and keys are Control Panel data, never guest data
