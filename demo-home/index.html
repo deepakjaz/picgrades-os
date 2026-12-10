@@ -5,7 +5,7 @@
   <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PicGrades — Your Wedding. Your Own Social Hub.</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tw.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -739,6 +739,19 @@
       .findme-scan-bar {
         display: none !important;
       }
+    }
+
+    /* Reels-style swipe-up hint: chevrons rising + the slide peeks up (Claude) */
+    @keyframes pgChevRise { 0% { transform: translate3d(0,10px,0); opacity: 0; } 35% { opacity: 1; } 100% { transform: translate3d(0,-12px,0); opacity: 0; } }
+    @keyframes pgPeekUp { 0%, 55%, 100% { transform: translate3d(0,0,0); } 70% { transform: translate3d(0,-26px,0); } 82% { transform: translate3d(0,-4px,0); } }
+    .swipe-next-prompt.is-visible { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.35); }
+    .swipe-next-arrow { position: relative; width: 14px; height: 20px; font-size: 0; animation: none !important; }
+    .swipe-next-arrow::before, .swipe-next-arrow::after { content: ''; position: absolute; left: 3px; width: 8px; height: 8px; border-left: 2px solid #facc15; border-top: 2px solid #facc15; transform: rotate(45deg); animation: pgChevRise 1.3s ease-out infinite; }
+    .swipe-next-arrow::before { top: 8px; }
+    .swipe-next-arrow::after { top: 2px; animation-delay: 0.25s; }
+    div:has(> .swipe-next-prompt.is-visible) { animation: pgPeekUp 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      div:has(> .swipe-next-prompt.is-visible), .swipe-next-arrow::before, .swipe-next-arrow::after { animation: none; opacity: 1; }
     }
   </style>
 </head>
