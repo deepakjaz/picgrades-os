@@ -28,6 +28,8 @@ const row = DB.Galleries.slice(1).map(r => Object.fromEntries(headers.map((h, i)
 const manifest = JSON.parse(DRIVE.files[row.manifestFileId].content);
 delete manifest.title;
 delete manifest.eventDate;
+assert(!Object.prototype.hasOwnProperty.call(manifest, 'title') && !Object.prototype.hasOwnProperty.call(manifest, 'eventDate'),
+  'fixture manifest has no couple title or event date');
 DRIVE.files[row.manifestFileId].content = JSON.stringify(manifest);
 
 const result = call('getGallery', { g: made.galleryId });
