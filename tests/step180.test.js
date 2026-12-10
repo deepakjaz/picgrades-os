@@ -4,7 +4,7 @@ let fails = 0;
 const assert = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } else console.log('ok  ', m); };
 function login(email) {
   call('requestCode', { email });
-  const code = /code: (\\d{6})/.exec(mail[mail.length - 1].subject)[1];
+  const code = /code: (\d{6})/.exec(mail[mail.length - 1].subject)[1];
   return call('verifyCode', { email, code }).token;
 }
 
