@@ -72,7 +72,7 @@ const srv = http.createServer((req, res) => {
   await shot(pg, '3-sent'); await pg.context().close();
 
   pg = await open('/app/admin.html', admin, 1280); await pg.waitForTimeout(1500);
-  await pg.click('nav.dock button[data-go="queue"]'); await pg.waitForSelector('#qEnq .qitem');
+  await pg.click('[data-tab=orders]:visible'); await pg.waitForSelector('#qEnq .qitem');   // step 176: editing requests are in the Orders tab
   const q = await pg.locator('#qEnq').innerText();
   check(/Nina Kapoor · AI \+ Human · 650 photos · 150 free · ₹3,500/.test(q) && /NEW/.test(q) && /Tone: “Warm, natural skin tones”/.test(q) && /wedding: Nina & Raj/.test(q) && /May use these edits/.test(q) && /Style reference: https:\/\/instagram.com\/lens.and.light/.test(q), 'admin: choice, free photos, total, tone, style reference, permission, NEW');
   check(/^mailto:nina%40example.com\?subject=/.test(await pg.getAttribute('#qEnq a:has-text("Reply by email")', 'href')), '"Reply by email" writes to her with a ready text');

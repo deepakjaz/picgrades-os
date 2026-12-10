@@ -1,0 +1,30 @@
+// Step 176: Admin Visitors tab — adminJourney sums the "Home Journey" tab (admins only).
+global.__autoOpen = false;
+const { call, DB } = require('./gas_mock');
+let fails = 0;
+const assert = (c, m) => { if (!c) { fails++; console.error('FAIL', m); } else console.log('ok  ', m); };
+const row = (table, obj) => { const head = DB[table][0]; DB[table].push(head.map(k => obj[k] === undefined ? '' : obj[k])); };
+const tokenFor = (email, role) => {
+  row('Users', { email, name: role, companyName: 'PicGrades', role, profession: 'Photographer', status: 'Active', joinedAt: '2026-12-01 10:00:00' });
+  const token = 'STEP176-' + role;
+  row('Sessions', { token, email, type: 'session', codeHash: '', createdAt: '2026-12-01 10:00:00', expiresAt: '2030-01-01 00:00:00', used: 0 });
+  return token;
+};
+const admin = tokenFor('admin176@example.com', 'admin'), client = tokenFor('client176@example.com', 'client');
+let r = call('adminJourney', { token: admin, days: 7 });
+assert(r.ok && r.totals.visits === 0 && r.byDay.length === 7, 'no visits yet: empty summary with 7 days');
+const v = (id, extra) => call('homeJourney', { data: Object.assign({ visitId: id, visitorId: 'p-' + id, device: 'phone', slides: 'slide-hero,slide-galleries-app', furthestSlide: 'slide-galleries-app', seconds: 30 }, extra) });
+v('a1', { utm_source: 'instagram', utm_campaign: 'dec', utm_content: 'reel1', city: 'Surat', demoClicks: 1, coupleSignup: 1, slides: 'slide-hero,slide-galleries-app,slide-templates,slide-final-cta', furthestSlide: 'slide-final-cta' });
+v('a2', { utm_source: 'instagram', utm_campaign: 'dec', utm_content: 'reel1', whatsapp: 1 });
+v('a3', { clickId: 'google', device: 'laptop', seconds: 90 });
+r = call('adminJourney', { token: admin, days: 7 });
+assert(r.ok && r.totals.visits === 3 && r.totals.visitors === 3 && r.totals.avgSeconds === 50, 'totals: 3 visits, 3 people, average 50 s');
+const f = {}; r.funnel.forEach(x => { f[x.step] = x.n; });
+assert(f['Visited'] === 3 && f['Saw a function'] === 3 && f['Saw templates'] === 1 && f['Reached the end'] === 1 && f['Tapped demo'] === 1 && f['Tapped sign-up'] === 1 && f['WhatsApp / Instagram'] === 1, 'funnel counts each step');
+const ig = r.bySource.find(s => s.source === 'instagram' && s.ad === 'reel1');
+assert(ig && ig.visits === 2 && ig.signups === 1 && ig.demo === 1 && ig.whatsapp === 1, 'which ads work: instagram reel1');
+assert(r.bySource.some(s => s.source === 'google'), 'a Google click without tags shows as google');
+assert(r.byCity[0].city === 'Surat' && r.byDevice.phone === 2 && r.byDevice.laptop === 1, 'cities and phone vs laptop');
+assert(r.recent.length === 3 && r.dropOff.length >= 1, 'recent visits and where people stop');
+assert(call('adminJourney', { token: client, days: 7 }).ok === false, 'a client cannot read visitors');
+if (fails) { console.error(fails + ' failed'); process.exit(1); } console.log('all ok');

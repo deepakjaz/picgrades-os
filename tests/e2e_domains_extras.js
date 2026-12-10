@@ -51,7 +51,7 @@ const srv = http.createServer((req, res) => {
 
   // ---- PicGrades marks it paid ----
   pg = await open('/app/admin.html', admin, 1280); await pg.waitForTimeout(1500);
-  await pg.click('nav.dock button[data-go="queue"]'); await pg.waitForSelector('#qWed .qitem');
+  await pg.click('[data-tab=galleries]:visible');   // step 176: Galleries tab await pg.waitForSelector('#qWed .qitem');
   await pg.click('#qWed .qitem:has-text("Nina & Raj") button:has-text("Mark paid")'); await pg.waitForTimeout(1200);
   check(/Paid ✓/.test(await pg.locator('#qWed .qitem:has-text("Nina & Raj")').innerText()), 'admin: Mark paid → Paid ✓');
   await pg.context().close();
@@ -72,7 +72,7 @@ const srv = http.createServer((req, res) => {
 
   // ---- admin marks it live; the address opens the wedding ----
   pg = await open('/app/admin.html', admin, 1280); await pg.waitForTimeout(1500);
-  await pg.click('nav.dock button[data-go="queue"]'); await pg.waitForSelector('#qDom .qitem');
+  await pg.click('[data-tab=galleries]:visible');   // step 176: Galleries tab await pg.waitForSelector('#qDom .qitem');
   check(/ninaandraj\.com · they have it · one wedding/.test(await pg.locator('#qDom').innerText()) && /NEW/.test(await pg.locator('#qDom').innerText()), 'admin: Own domains lists ninaandraj.com, NEW');
   await shot(pg, '5-admin-domains');
   await pg.click('#qDom button:has-text("Mark live")'); await pg.waitForTimeout(1200);
