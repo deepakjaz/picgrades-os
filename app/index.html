@@ -24,6 +24,10 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .gold{color:var(--gold)}
 .btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:13px 20px;font-weight:600;cursor:pointer;min-height:48px}
 .btn:disabled{opacity:.6;cursor:wait}
+.pg-spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:pgSpin .8s linear infinite}
+@keyframes pgSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pg-spin{animation:none}}
+.pg-wait{margin:0;font-size:13px;color:var(--muted,#9a9a9a)}
 .ghost{background:transparent;color:var(--text);border:1px solid #3A3A40;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
@@ -204,6 +208,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="suWebsite">Website</label><input id="suWebsite" name="website" tabindex="-1" autocomplete="off"></div>
         <p id="suErr" class="err hidden" role="alert"></p>
         <button id="suBtn" class="btn" type="submit">Create account &amp; send code</button>
+        <p id="suWait" class="pg-wait hidden" role="status" aria-live="polite"></p>
         <p class="signup-privacy"><a href="/privacy.html" target="_blank" rel="noopener">Read our Privacy &amp; Consent</a></p>
       </form>
       <form id="loginForm" style="display:flex;flex-direction:column;gap:14px" novalidate>
@@ -211,6 +216,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
         <div id="step2" class="hidden"><p id="sentMsg" class="muted" style="margin:0 0 10px;font-size:14px"></p><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:6px;font-size:20px"></div>
         <p id="loginErr" class="err hidden" role="alert"></p>
         <button id="loginBtn" class="btn" type="submit">Send login code</button>
+        <p id="loginWait" class="pg-wait hidden" role="status" aria-live="polite"></p>
         <button id="backBtn" class="ghost hidden" type="button" style="border-radius:12px">Use another email</button>
       </form>
       </div>
@@ -439,8 +445,9 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   function api(action, body) {
     var payload = Object.assign({ action: action, token: state.token }, body || {});
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json(); }, function () { throw new Error('We could not reach PicGrades. Check your internet and try again.'); })
       .then(function (res) {
+        if (!res || typeof res !== 'object') throw new Error('PicGrades did not answer properly. Please try again.');
         if (res.code === 'AUTH') { logoutLocal(); throw new Error(res.error); }
         if (!res.ok) throw new Error(res.error || 'Something went wrong.');
         return res;
@@ -460,6 +467,15 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
   function toast(msg) { $('toast').textContent = msg; show('toast', !!msg); }
   function err(id, msg) { $(id).textContent = msg || ''; show(id, !!msg); }
+  // step 177: while the backend works (it can take 10-30 s when it wakes up), the button shows it is busy,
+  // a note says it can take a while, and after 45 s the person is told what to do instead of waiting forever.
+  function waiting(btn, label, noteId, slowMsg) {
+    var old = btn.innerHTML, note = noteId && $(noteId), done = false;
+    btn.disabled = true; btn.innerHTML = '<span class="pg-spin" aria-hidden="true"></span>' + label;
+    var t1 = setTimeout(function () { if (!done && note) { note.textContent = 'Still working — this can take up to 30 seconds. Please keep this page open.'; show(noteId, true); } }, 8000);
+    var t2 = setTimeout(function () { if (done) return; if (note) { note.textContent = slowMsg; show(noteId, true); } btn.disabled = false; btn.innerHTML = old; }, 45000);
+    return function (newLabel) { done = true; clearTimeout(t1); clearTimeout(t2); btn.disabled = false; btn.innerHTML = newLabel || old; if (note) { note.textContent = ''; show(noteId, false); } };
+  }
 
   // ---- views ----
   var DASH_PAGES = ['home', 'weddings', 'orders', 'billing', 'profile'];
@@ -523,7 +539,9 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   var loginStep = 1;
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); err('loginErr', '');
-    var btn = $('loginBtn'); btn.disabled = true;
+    var btn = $('loginBtn');
+    if (btn.disabled) return;
+    var stop = waiting(btn, loginStep === 1 ? 'Sending your code…' : 'Logging in…', 'loginWait', 'Taking longer than usual. Please check your internet and tap the button again.');
     var email = $('email').value.trim();
     var p = loginStep === 1 ? api('requestCode', { email: email }) : api('verifyCode', { email: email, code: $('code').value.trim() });
     p.then(function (res) {
@@ -533,7 +551,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       } else {
         state.token = res.token; save('pg_token', res.token); resetLogin(); refresh().then(function () { var to = state.afterLogin || 'dash'; state.afterLogin = ''; go(to === 'wedding' && state.weddings && state.weddings.length ? 'dash' : to); });
       }
-    }).catch(function (x) { err('loginErr', x.message); }).then(function () { btn.disabled = false; });
+    }).catch(function (x) { err('loginErr', x.message); }).then(function () { stop(loginStep === 2 ? 'Log in' : 'Send login code'); });
   });
   $('backBtn').addEventListener('click', resetLogin);
   function resetLogin() { loginStep = 1; show('step2', false); show('backBtn', false); $('email').readOnly = false; $('code').value = ''; $('loginBtn').textContent = 'Send login code'; err('loginErr', ''); }
@@ -557,7 +575,9 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   if (/[?&]invite=/.test(location.search)) { show('suInviteBox', true); $('suInvite').value = decodeURIComponent((/[?&]invite=([^&]+)/.exec(location.search) || [])[1] || ''); }
   $('signupForm').addEventListener('submit', function (e) {
     e.preventDefault(); err('suErr', '');
-    var kind = document.querySelector('#signupForm input[name=kind]:checked').value, btn = $('suBtn'); btn.disabled = true;
+    var kind = document.querySelector('#signupForm input[name=kind]:checked').value, btn = $('suBtn');
+    if (btn.disabled) return;
+    var stop = waiting(btn, 'Creating your account…', 'suWait', 'Taking longer than usual. If an email with a 6-digit code arrives, tap Log in and enter it — or tap the button to try again.');
     var email = $('suEmail').value.trim();
     // step 119: invite code (when PicGrades asks for one), a hidden field only bots fill, and how long the form took
     api('signUp', { kind: kind, name: $('suName').value.trim(), studio: $('suStudio').value.trim(), email: email, phone: $('suPhone').value.trim(),
@@ -565,7 +585,7 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
       state.afterLogin = 'wedding';   // a new account goes straight to "Create your wedding gallery"
       tab(false); $('email').value = email; loginStep = 2; $('sentMsg').textContent = res.message; show('step2', true); show('backBtn', true);
       $('email').readOnly = true; $('loginBtn').textContent = 'Log in'; $('code').focus();
-    }).catch(function (x) { if (/invite code/i.test(x.message)) { show('suInviteBox', true); $('suInvite').focus(); } err('suErr', x.message); }).then(function () { btn.disabled = false; });
+    }).catch(function (x) { if (/invite code/i.test(x.message)) { show('suInviteBox', true); $('suInvite').focus(); } err('suErr', x.message); }).then(function () { stop(); });
   });
   if (/[?&#]signup\b/.test(location.search + location.hash)) tab(true);   // the wedding app's ☰ menu links here
   (function () {   // step 68: the hub's "couple / photographer" doorway chooses this for them
@@ -1124,7 +1144,17 @@ legend{font-size:13px;font-weight:600;margin-bottom:8px;padding:0}
   // ---- start ----
   if (!API) { document.body.insertAdjacentHTML('afterbegin', '<p class="err" style="padding:12px">Missing apiUrl in config.js</p>'); }
   state.token = load('pg_token');
-  if (state.token) { refresh().then(function () { go(state.page || 'home', { replace: true }); }).catch(function () { go('login', { replace: true }); }); } else { go('login', { replace: true }); }
+  if (state.token) {
+    refresh().then(function () {
+      go(state.page || 'home', { replace: true });
+      // step 177: someone already logged in who taps "We are the couple / I am a photographer" lands on their dashboard, not the sign-up form
+      if (/[?&#]signup\b/.test(location.search + location.hash)) toast('You are already logged in as ' + ((state.data && state.data.user && (state.data.user.name || state.data.user.email)) || 'your account') + '. Make a new wedding gallery from your dashboard.');
+    }).catch(function (x) {
+      $('who').textContent = ''; show('logoutBtn', false);
+      go('login', { replace: true });
+      if (state.token) err('loginErr', (x && x.message) || 'We could not open your account. Please log in again.');
+    });
+  } else { go('login', { replace: true }); }
 })();
 </script>
 </body>
