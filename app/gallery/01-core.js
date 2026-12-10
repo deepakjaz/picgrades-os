@@ -718,12 +718,15 @@ document.getElementById('mkQuickCurlBtn').addEventListener('click', () => { nav.
     if (!(window.PGStoryPicks && PGStoryPicks.saving())) GALLERY.story = res.gallery.story || {};
     GALLERY.photographer = res.gallery.photographer; GALLERY.studio = (res.gallery.photographer && res.gallery.photographer.name) || res.gallery.studio;   // step 155: the name set in Settings › Photographer wins after a reload too
     GALLERY.credit = res.gallery.credit;
+    const titleChanged = (GALLERY.title || '') !== (res.gallery.title || '');
+    GALLERY.title = res.gallery.title || ''; GALLERY.eventDate = res.gallery.eventDate || '';
+    if (titleChanged) pgMonogram();
     GALLERY.theme = res.gallery.theme || ''; GALLERY.layout = res.gallery.layout || ''; GALLERY.features = res.gallery.features || {}; GALLERY.pages = res.gallery.pages || {}; GALLERY.custom = res.gallery.custom || { blocks: [] };
     if (!GALLERY.demo) { if ((GALLERY.logoUrl || '') !== (res.gallery.logoUrl || '')) { GALLERY.logoUrl = res.gallery.logoUrl || ''; pgMonogram(); } }   // step 99d: a new logo reaches returning guests
     if (!GALLERY.demo && JSON.stringify(GALLERY.films || []) !== JSON.stringify(res.gallery.films || [])) { GALLERY.films = res.gallery.films || []; if (window.PGLayout) setTimeout(() => PGLayout.refresh(), 0); }   // step 111: new films reach returning guests
     if (window.PGHeader) PGHeader.apply();   // step 99d: header choices may have changed
     if (!GALLERY.demo) GALLERY.canvas = res.gallery.canvas || null;   // step 98b: was never refreshed, so the Hub fell back to the plain one
-    if (lookChanged) pgRenderHub();   // theme, layout and switches follow the Hub (14–16)
+    if (lookChanged || titleChanged) pgRenderHub();   // theme, layout, switches and the couple's name follow the Hub
     const newPosts = JSON.stringify(res.gallery.guestPosts || []) !== JSON.stringify(GALLERY.guestPosts || []);
     GALLERY.guestPosts = res.gallery.guestPosts || [];
     if (newPosts && !document.getElementById('view-moments').classList.contains('active')) { ROOT_SET = buildRootSet(); renderMoments(); }
