@@ -900,6 +900,9 @@
     .swipe-next-prompt.is-visible ~ .pg-tryit { display: inline-flex; }
     @media (min-width: 768px) { .pg-tryit { position: absolute; top: calc(100% + 48px); left: 50%; transform: translateX(-50%); } }
     @media (min-width: 1024px) { .swipe-next-prompt.is-visible ~ .pg-tryit { display: none; } }
+
+    #intro-collect { position: relative; }
+    .pg-intro-stop { position: absolute; left: 0; width: 1px; height: 100vh; scroll-snap-align: start; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -957,6 +960,8 @@
      0. SCROLL-DRIVEN INTRO COLLECT SECTION (220VH)
 ============================================================ -->
 <section id="intro-collect" aria-label="Collecting scattered memories">
+  <!-- step 178: one snap stop at the end of the intro, so the next swipe goes to the hub like any other slide -->
+  <span class="pg-intro-stop" style="top:calc(100% - 100vh)" aria-hidden="true"></span>
   <div id="intro-sticky-stage">
     <h2
       id="intro-collect-title"
@@ -2286,8 +2291,8 @@
       const progress = Math.min(1, Math.max(0, rawProgress));
 
       // iPhone Safari / free scroll protection: switch snap to proximity while inside #intro-collect
-      const inIntroRange = rect.bottom > window.innerHeight * 0.65 && rect.top <= 4;
-      document.documentElement.classList.toggle('intro-snap-proximity', inIntroRange);
+      // step 178: no switching snap modes mid-scroll any more (switching made a bounce when leaving the intro).
+      // The intro is taller than the screen, so phones already scroll freely inside it and snap to the hub after it.
 
       if (REDUCED_MOTION) {
         if (progress >= 0.85 && introTitleState !== 'alive') {
