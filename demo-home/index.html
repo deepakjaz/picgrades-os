@@ -128,14 +128,29 @@
     }
 
     /* ============================================================
-       PHONE FRAME (CENTRED ON LAPTOP, FULL-BLEED ON PHONE)
+       PHONE STAGE + FRAME + GUIDE BUBBLE (NEVER COVERS VIDEO)
     ============================================================ */
-    .app-phone-shell {
+    .phone-stage-wrap {
       position: relative;
       width: 100%;
       height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);
+    }
+
+    .app-phone-shell {
+      position: relative;
+      width: min(92vw, calc((100svh - 134px - env(safe-area-inset-bottom, 0px)) * 0.5));
+      height: calc(100svh - 134px - env(safe-area-inset-bottom, 0px));
+      border-radius: 30px;
+      border: 4px solid #262630;
       background: #0d0d11;
       overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(250, 204, 21, 0.18);
+      flex-shrink: 0;
     }
 
     .app-phone-pill {
@@ -143,6 +158,14 @@
     }
 
     @media (min-width: 768px) {
+      .phone-stage-wrap {
+        width: auto;
+        height: auto;
+        padding: 0;
+        flex-direction: row;
+        justify-content: center;
+      }
+
       .app-phone-shell {
         width: min(390px, 44svh);
         height: min(780px, calc(100svh - 104px));
@@ -172,6 +195,128 @@
       height: 100%;
       object-fit: cover;
       background: #0d0d11;
+    }
+
+    /* Guide Bubble:
+       - Mobile: slim pill (<= 60% screen width, 1 line, 12-13px) sitting BELOW video above safe area
+       - Laptop: half-circle attached to the phone mockup's right edge from OUTSIDE, vertically centred */
+    .guide-bubble {
+      position: relative;
+      max-width: 60vw;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(14, 14, 19, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .guide-bubble-tag {
+      display: none;
+    }
+
+    .guide-bubble-text {
+      font-size: 12.5px;
+      line-height: 1.2;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    @media (min-width: 768px) {
+      .guide-bubble {
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translate3d(0, -50%, 0);
+        width: 176px;
+        max-width: none;
+        height: auto;
+        min-height: 176px;
+        padding: 20px 26px 20px 18px;
+        border-radius: 0 999px 999px 0;
+        background: rgba(14, 14, 19, 0.42);
+        border-left: 0;
+        box-shadow: 12px 12px 36px rgba(0, 0, 0, 0.45);
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      .guide-bubble-tag {
+        display: block;
+      }
+
+      .guide-bubble-text {
+        font-size: 13px;
+        line-height: 1.38;
+        white-space: normal;
+        overflow: visible;
+      }
+    }
+
+    /* Opening slides hint pill docked bottom-center on mobile, right-edge half-circle on desktop */
+    .open-hint-bubble {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      max-width: 60vw;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(14, 14, 19, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @media (min-width: 768px) {
+      .open-hint-bubble {
+        left: auto;
+        right: 0;
+        bottom: auto;
+        top: 50%;
+        transform: translate3d(0, -50%, 0);
+        width: 176px;
+        max-width: none;
+        height: auto;
+        min-height: 176px;
+        padding: 20px 18px 20px 28px;
+        border-radius: 999px 0 0 999px;
+        background: rgba(14, 14, 19, 0.42);
+        border-right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .guide-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.95em;
+      background: #facc15;
+      margin-left: 2px;
+      vertical-align: -1px;
+      animation: pulseLiveDot 0.9s infinite;
     }
 
     /* ============================================================
@@ -207,15 +352,27 @@
       opacity: 0;
     }
 
-    #hero-phone-wrap {
+    #hero-phone-stage {
       transform: scale(0.92);
       opacity: 0.55;
       transition: transform 1.05s var(--spring), opacity 0.8s ease;
     }
 
-    #slide-hero.is-assembled #hero-phone-wrap {
+    #slide-hero.is-assembled #hero-phone-stage {
       transform: scale(1);
       opacity: 1;
+    }
+
+    #hero-phone-wrap {
+      height: calc(100svh - 210px - env(safe-area-inset-bottom, 0px));
+      width: min(86vw, calc((100svh - 210px - env(safe-area-inset-bottom, 0px)) * 0.5));
+    }
+
+    @media (min-width: 768px) {
+      #hero-phone-wrap {
+        width: min(370px, 42svh);
+        height: min(740px, calc(100svh - 110px));
+      }
     }
 
     /* ============================================================
@@ -246,7 +403,7 @@
     .closing-swipe-hint {
       opacity: 0;
       transform: translate3d(0, 10px, 0);
-      transition: opacity 0.5s ease 1.45s, transform 0.5s var(--spring) 1.45s;
+      transition: opacity 0.5s ease 0.85s, transform 0.5s var(--spring) 0.85s;
     }
 
     .black-story-slide.is-visible .closing-swipe-hint {
@@ -255,76 +412,90 @@
     }
 
     /* ============================================================
-       GUIDE BUBBLE (DOCKED RIGHT HALF-CIRCLE, 40% OPACITY, BLURRED)
+       TEMPLATES CAROUSEL (2 VISIBLE AT ONCE, X-MANDATORY SNAP, LAZY)
     ============================================================ */
-    .guide-bubble {
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translate3d(0, -50%, 0);
-      width: 146px;
-      min-height: 152px;
-      padding: 18px 14px 18px 24px;
-      border-radius: 999px 0 0 999px;
-      background: rgba(14, 14, 19, 0.4);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(250, 204, 21, 0.32);
-      border-bottom: 1px solid rgba(250, 204, 21, 0.32);
-      border-left: 1px solid rgba(250, 204, 21, 0.32);
-      box-shadow: -12px 12px 36px rgba(0, 0, 0, 0.45);
-      z-index: 30;
+    .tpl-carousel-viewport {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      pointer-events: none;
-      user-select: none;
+      gap: 14px;
+      padding: 4px 16px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tpl-carousel-viewport::-webkit-scrollbar {
+      display: none;
     }
 
     @media (min-width: 768px) {
-      .guide-bubble {
-        width: 176px;
-        min-height: 176px;
-        padding: 20px 18px 20px 28px;
+      .tpl-carousel-viewport {
+        gap: 24px;
+        padding: 4px 24px;
       }
     }
 
-
-    /* Keep the guide bubble low in the right corner so it never covers titles (Claude fix) */
-    .guide-bubble[data-static-hint] { top: auto; bottom: 96px; transform: none; }
-    @media (max-width: 767px) { .guide-bubble { top: auto; bottom: 110px; transform: none; min-height: 120px; } }
-
-    .guide-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1em;
-      background: #facc15;
-      margin-left: 2px;
-      vertical-align: -2px;
-      animation: pulseLiveDot 0.9s infinite;
+    .tpl-carousel-card {
+      flex: 0 0 calc(50% - 7px);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
-    /* ============================================================
-       TEMPLATES SLIDE (SIDE-BY-SIDE DUAL PHONES)
-    ============================================================ */
-    .tpl-phone-card {
+    @media (min-width: 768px) {
+      .tpl-carousel-card {
+        flex: 0 0 calc(50% - 12px);
+      }
+    }
+
+    .tpl-card-frame {
       position: relative;
-      width: min(43vw, 240px);
-      height: min(56svh, 460px);
-      border-radius: 30px;
-      border: 5px solid #262630;
+      width: 100%;
+      aspect-ratio: 9 / 17.5;
+      max-height: 55svh;
+      border-radius: 26px;
+      border: 4px solid #262630;
       background: #0d0d11;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.11);
       overflow: hidden;
     }
 
     @media (min-width: 768px) {
-      .tpl-phone-card {
-        width: min(260px, 31svh);
-        height: min(520px, 60svh);
-        border-radius: 38px;
+      .tpl-card-frame {
+        border-radius: 34px;
         border-width: 6px;
+        max-height: 58svh;
       }
+    }
+
+    .tpl-poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease;
+    }
+
+    .tpl-card-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .tpl-carousel-card.is-playing .tpl-card-video {
+      opacity: 1;
     }
 
     /* ============================================================
@@ -392,7 +563,8 @@
        REDUCED MOTION OVERRIDES (NO TYPING, NO FLY-IN, FINAL STATE)
     ============================================================ */
     @media (prefers-reduced-motion: reduce) {
-      html {
+      html,
+      .tpl-carousel-viewport {
         scroll-behavior: auto;
       }
 
@@ -406,7 +578,7 @@
         display: none !important;
       }
 
-      #hero-phone-wrap {
+      #hero-phone-stage {
         transform: scale(1) !important;
         opacity: 1 !important;
         transition: none !important;
@@ -439,7 +611,7 @@
   </div>
 
   <!-- ============================================================
-       FIXED TOP GLASS NAVBAR (KEPT EXACTLY AS ORIGINAL)
+       FIXED TOP GLASS NAVBAR
   ============================================================ -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
@@ -458,7 +630,7 @@
 
       <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
         <a href="#slide-hero" class="hover:text-white transition-colors">The Living Hub</a>
-        <a href="#slide-hub-open" class="hover:text-white transition-colors">Functions</a>
+        <a href="#slide-galleries-open" class="hover:text-white transition-colors">Functions</a>
         <a href="#slide-templates" class="hover:text-white transition-colors">Templates</a>
         <a href="#slide-live-demo" class="hover:text-white transition-colors">Live Wedding</a>
         <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold px-4 py-2 rounded-full transition-transform active:scale-95 cursor-pointer">
@@ -477,40 +649,41 @@
   <main id="reels-container">
 
     <!-- ============================================================
-         SLIDE 1: HERO (TITLE ONLY + 7 SCATTERED CARDS -> PHONE -> HUB.MP4)
+         1. HERO: THE HUB (media/hub.mp4)
     ============================================================ -->
     <section id="slide-hero" class="reel-slide pt-16 px-4 sm:px-8" data-video-id="vid-hub">
-      <div class="w-full max-w-6xl mx-auto h-full flex flex-col md:flex-row items-center justify-center gap-3 md:gap-10 py-3 md:py-0">
+      <div class="w-full max-w-6xl mx-auto h-full flex flex-col md:flex-row items-center justify-between md:justify-center gap-2 md:gap-12 py-2 md:py-0">
         
         <div class="w-full md:w-5/12 text-center md:text-left shrink-0 z-20">
-          <h1 class="font-display font-extrabold text-[26px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-white">
+          <h1 class="font-display font-extrabold text-[23px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.03em] text-white">
             Every memory scattered. Now alive on your own domain.
           </h1>
         </div>
 
         <div class="relative flex-1 md:flex-none md:w-7/12 w-full min-h-0 flex items-center justify-center">
-          <div id="hero-phone-wrap" class="app-phone-shell !h-full md:!h-[min(760px,calc(100svh-104px))] !w-auto md:!w-[min(380px,43svh)] aspect-[9/19.5] max-w-full rounded-[34px] md:rounded-[44px] border-[5px] md:border-[7px] border-[#262630] shadow-[0_30px_80px_rgba(0,0,0,0.92)]">
-            <div class="app-phone-pill"></div>
-            <video
-              id="vid-hub"
-              class="reel-video"
-              muted
-              playsinline
-              preload="metadata"
-              poster="media/hub-poster.jpg"
-              data-src="media/hub.mp4"
-              data-cues="hub"
-            ></video>
+          <div id="hero-phone-stage" class="relative flex flex-col md:flex-row items-center justify-between md:justify-center h-full md:h-auto gap-2 md:gap-0 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] md:pb-0">
+            <div id="hero-phone-wrap" class="app-phone-shell rounded-[32px] md:rounded-[44px] border-[4px] md:border-[7px] border-[#262630] shadow-[0_30px_80px_rgba(0,0,0,0.92)]">
+              <div class="app-phone-pill"></div>
+              <video
+                id="vid-hub"
+                class="reel-video"
+                muted
+                playsinline
+                preload="metadata"
+                poster="media/hub-poster.jpg"
+                data-src="media/hub.mp4"
+                data-cues="hub"
+              ></video>
 
-            <div class="absolute bottom-3 inset-x-3 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
-              <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
-              <span class="text-emerald-400">● Live Hub</span>
+              <div class="absolute bottom-2.5 inset-x-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
+                <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
+                <span class="text-emerald-400">● Live Hub</span>
+              </div>
             </div>
 
-            <!-- Guide Bubble inside phone frame on desktop, right edge on mobile -->
             <aside class="guide-bubble" aria-live="polite">
-              <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
-              <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+              <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+              <p class="guide-bubble-text">
                 <span class="guide-typed"></span><span class="guide-cursor"></span>
               </p>
             </aside>
@@ -524,295 +697,131 @@
     </section>
 
     <!-- ============================================================
-         FUNCTION 1: ROOT MOMENT & GALLERIES (OPENING / APP / CLOSING)
-    ============================================================ -->
-    <!-- 1A. OPENING -->
-    <section id="slide-hub-open" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
-          <span>01 / 04 · ROOT MOMENT &amp; GALLERIES</span>
-        </div>
-
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          This is Root Moment. Let's take you there.
-        </h2>
-
-        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Every event gets its own gallery.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>You decide who sees what.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>It all lives in your wedding hub.</span>
-          </li>
-        </ul>
-      </div>
-
-      <aside class="guide-bubble" data-static-hint="Swipe up to explore your wedding hub">
-        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
-        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-          <span class="guide-typed">Swipe up to explore your wedding hub</span>
-        </p>
-      </aside>
-    </section>
-
-    <!-- 1B. APP VIDEO -->
-    <section id="slide-galleries-app" class="reel-slide md:pt-16" data-video-id="vid-galleries">
-      <div class="app-phone-shell">
-        <div class="app-phone-pill"></div>
-        <video
-          id="vid-galleries"
-          class="reel-video"
-          muted
-          playsinline
-          preload="metadata"
-          poster="media/galleries-poster.jpg"
-          data-src="media/galleries.mp4"
-          data-cues="galleries"
-        ></video>
-
-        <aside class="guide-bubble" aria-live="polite">
-          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
-          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-            <span class="guide-typed"></span><span class="guide-cursor"></span>
-          </p>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 1C. CLOSING -->
-    <section id="slide-galleries-close" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
-        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
-          Root Moment &amp; Galleries
-        </div>
-
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          What you just saw
-        </h2>
-
-        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Galleries for every event.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Privacy you control.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>One hub for the whole wedding.</span>
-          </li>
-        </ul>
-
-        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
-          Swipe up for Edits &amp; Reels ↑
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         FUNCTION 2: EDITS & REELS (OPENING / APP / CLOSING)
+         2. GALLERY SETUP: YOUR GALLERY, YOUR RULES (media/galleries.mp4)
     ============================================================ -->
     <!-- 2A. OPENING -->
-    <section id="slide-reels-open" class="reel-slide black-story-slide pt-16 px-6">
+    <section id="slide-galleries-open" class="reel-slide black-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
-          <span>02 / 04 · EDITS &amp; REELS</span>
+          <span>01 / 05 · GALLERY SETUP</span>
         </div>
 
         <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          These are Edits &amp; Reels. Let's take you there.
+          Your gallery, your rules. Let's take you there.
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
           <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Pick a template.</span>
+            <span>Choose who can see your photos.</span>
           </li>
           <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Your photos, set to the beat.</span>
+            <span>Let guests add their own.</span>
           </li>
           <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Share in one tap.</span>
+            <span>Pick a look that's yours.</span>
           </li>
         </ul>
       </div>
 
-      <aside class="guide-bubble" data-static-hint="Swipe up to see how you edit">
-        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
-        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-          <span class="guide-typed">Swipe up to see how you edit</span>
-        </p>
+      <aside class="open-hint-bubble">
+        <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="guide-bubble-text">Swipe up to set your rules</p>
       </aside>
     </section>
 
     <!-- 2B. APP VIDEO -->
-    <section id="slide-reels-app" class="reel-slide md:pt-16" data-video-id="vid-reels">
-      <div class="app-phone-shell">
-        <div class="app-phone-pill"></div>
-        <video
-          id="vid-reels"
-          class="reel-video"
-          muted
-          playsinline
-          preload="metadata"
-          poster="media/reels-poster.jpg"
-          data-src="media/reels.mp4"
-          data-cues="reels"
-        ></video>
+    <section id="slide-galleries-app" class="reel-slide md:pt-16" data-video-id="vid-galleries">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-galleries"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="media/galleries-poster.jpg"
+            data-src="media/galleries.mp4"
+            data-cues="galleries"
+          ></video>
+        </div>
 
         <aside class="guide-bubble" aria-live="polite">
-          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
-          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
             <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
       </div>
     </section>
 
-    <!-- 2C. CLOSING -->
-    <section id="slide-reels-close" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <!-- 2C. CLOSING ("TRY IT YOURSELF") -->
+    <section id="slide-galleries-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
-          Edits &amp; Reels
+          Gallery Setup
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          What you just saw
+        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
+          That's your gallery setup. Explore Anika &amp; Rohan's dashboard and rules live.
         </h2>
 
-        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Templates for every event.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Reels made in seconds.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Instagram and WhatsApp ready.</span>
-          </li>
-        </ul>
+        <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+          <a
+            href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+          >
+            <span>Try it in the sample wedding</span>
+            <span>↗</span>
+          </a>
+        </div>
 
-        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
-          Swipe up for Post &amp; Carousel ↑
+        <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Templates ↑
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         FUNCTION 3: POST & CAROUSEL (OPENING / APP / CLOSING)
+         3. TEMPLATES: HORIZONTAL SWIPE CAROUSEL (2 VISIBLE, 19 TOTAL)
     ============================================================ -->
-    <!-- 3A. OPENING -->
-    <section id="slide-posts-open" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
-          <span>03 / 04 · POST &amp; CAROUSEL</span>
-        </div>
-
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          This is Post &amp; Carousel. Let's take you there.
-        </h2>
-
-        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Choose your photos.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Layouts, flowers and drawings.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Albums in minutes.</span>
-          </li>
-        </ul>
-      </div>
-
-      <aside class="guide-bubble" data-static-hint="Swipe up to build posts and albums">
-        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
-        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-          <span class="guide-typed">Swipe up to build posts and albums</span>
-        </p>
-      </aside>
-    </section>
-
-    <!-- 3B. APP VIDEO -->
-    <section id="slide-posts-app" class="reel-slide md:pt-16" data-video-id="vid-posts">
-      <div class="app-phone-shell">
-        <div class="app-phone-pill"></div>
-        <video
-          id="vid-posts"
-          class="reel-video"
-          muted
-          playsinline
-          preload="metadata"
-          poster="media/posts-poster.jpg"
-          data-src="media/posts.mp4"
-          data-cues="posts"
-        ></video>
-
-        <aside class="guide-bubble" aria-live="polite">
-          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
-          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-            <span class="guide-typed"></span><span class="guide-cursor"></span>
+    <section id="slide-templates" class="reel-slide pt-16 px-2 sm:px-6 bg-[#0a0a0d]">
+      <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center gap-3 sm:gap-5 text-center">
+        <div class="space-y-1 px-4">
+          <h2 class="font-display font-extrabold text-[22px] sm:text-4xl tracking-tight text-white">
+            A designed template, not a folder of photos.
+          </h2>
+          <p class="text-xs sm:text-sm font-mono-hud text-[#facc15]">
+            19 templates · Light &amp; Dark · your wedding colours
           </p>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 3C. CLOSING -->
-    <section id="slide-posts-close" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
-        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
-          Post &amp; Carousel
         </div>
 
-        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          What you just saw
-        </h2>
+        <!-- Horizontal x-mandatory snap row -->
+        <div id="tpl-carousel-row" class="tpl-carousel-viewport" aria-label="Wedding Templates Carousel"></div>
 
-        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Posts ready to share.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Whole albums, styled.</span>
-          </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
-            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Saved to Root Moment.</span>
-          </li>
-        </ul>
-
-        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
-          Swipe up for Find Me ↑
+        <!-- Counter + Swipe Hint -->
+        <div class="flex items-center justify-center gap-4 text-xs font-mono-hud text-zinc-300">
+          <span id="tpl-counter" class="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[#facc15]">
+            1 / 19
+          </span>
+          <span class="text-zinc-400">Swipe →</span>
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         FUNCTION 4: FIND ME (OPENING / APP / CLOSING)
+         4. FIND ME (OPENING / ANIMATED APP SLIDE / TRY IT CLOSING)
     ============================================================ -->
     <!-- 4A. OPENING -->
     <section id="slide-findme-open" class="reel-slide black-story-slide pt-16 px-6">
       <div class="max-w-xl mx-auto w-full space-y-7 text-left">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
-          <span>04 / 04 · FIND ME</span>
+          <span>02 / 05 · FIND ME</span>
         </div>
 
         <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
@@ -835,132 +844,352 @@
         </ul>
       </div>
 
-      <aside class="guide-bubble" data-static-hint="Swipe up to match your wedding photos">
-        <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
-        <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-          <span class="guide-typed">Swipe up to match your wedding photos</span>
-        </p>
+      <aside class="open-hint-bubble">
+        <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="guide-bubble-text">Swipe up to match your photos</p>
       </aside>
     </section>
 
-    <!-- 4B. FIND ME INTERACTIVE APP SCREEN -->
+    <!-- 4B. FIND ME ANIMATED APP SLIDE -->
     <section id="slide-findme-app" class="reel-slide md:pt-16">
-      <div class="app-phone-shell p-5 pt-20 md:pt-11 flex flex-col justify-between bg-[#101015]">
-        <div class="app-phone-pill"></div>
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell p-4 pt-5 md:pt-11 flex flex-col justify-between bg-[#101015]">
+          <div class="app-phone-pill"></div>
 
-        <div class="flex items-center justify-between text-[11px] font-mono-hud px-1">
-          <span class="text-[#facc15] font-bold">FIND ME</span>
-          <span id="findme-status-text" class="text-zinc-300">READY TO SCAN</span>
-        </div>
-
-        <div class="relative mx-auto my-2 w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
-          <img
-            src="media/stills/hub-couple.webp"
-            alt="Guest selfie inside round camera frame"
-            class="w-full h-full rounded-full object-cover"
-          />
-          <div class="findme-scan-bar"></div>
-        </div>
-
-        <div class="space-y-2 pb-2">
-          <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
-            <span class="text-[#facc15] font-semibold">Your photos</span>
-            <span class="text-zinc-400">Anika &amp; Rohan</span>
+          <div class="flex items-center justify-between text-[11px] font-mono-hud px-1">
+            <span class="text-[#facc15] font-bold">FIND ME</span>
+            <span id="findme-status-text" class="text-zinc-300">READY TO SCAN</span>
           </div>
-          <div id="findme-3x3-grid" class="grid grid-cols-3 gap-1.5"></div>
+
+          <div class="relative mx-auto my-1 w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
+            <img
+              src="media/stills/hub-couple.webp"
+              alt="Guest selfie inside round camera frame"
+              class="w-full h-full rounded-full object-cover"
+            />
+            <div class="findme-scan-bar"></div>
+          </div>
+
+          <div class="space-y-1.5 pb-1">
+            <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+              <span class="text-[#facc15] font-semibold">Your photos</span>
+              <span class="text-zinc-400">Anika &amp; Rohan</span>
+            </div>
+            <div id="findme-3x3-grid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
         </div>
 
-        <aside class="guide-bubble" data-static-hint="One selfie finds every photo of you">
-          <div class="text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
-          <p class="text-[12px] sm:text-[13px] font-medium leading-snug text-white">
-            <span class="guide-typed">One selfie finds every photo of you</span>
+        <aside class="guide-bubble">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">One selfie finds every photo of you</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4C. CLOSING ("TRY IT YOURSELF") -->
+    <section id="slide-findme-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Find Me
+        </div>
+
+        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
+          That's Find Me. Search Anika &amp; Rohan's wedding photos in one selfie.
+        </h2>
+
+        <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+          <a
+            href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+          >
+            <span>Try it in the sample wedding</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Post &amp; Album ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. POST & ALBUM (media/posts.mp4)
+    ============================================================ -->
+    <!-- 5A. OPENING -->
+    <section id="slide-posts-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>03 / 05 · POST &amp; ALBUM</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          This is Post &amp; Album. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Choose your photos.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Layouts, flowers and drawings.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Albums in minutes.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="open-hint-bubble">
+        <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="guide-bubble-text">Swipe up to build posts &amp; albums</p>
+      </aside>
+    </section>
+
+    <!-- 5B. APP VIDEO -->
+    <section id="slide-posts-app" class="reel-slide md:pt-16" data-video-id="vid-posts">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-posts"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="media/posts-poster.jpg"
+            data-src="media/posts.mp4"
+            data-cues="posts"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
         </aside>
       </div>
     </section>
 
-    <!-- 4C. CLOSING -->
-    <section id="slide-findme-close" class="reel-slide black-story-slide pt-16 px-6">
-      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <!-- 5C. CLOSING ("TRY IT YOURSELF") -->
+    <section id="slide-posts-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-6 text-left">
         <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
-          Find Me
+          Post &amp; Album
+        </div>
+
+        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
+          That's Post &amp; Album. Style a collage or album with Anika &amp; Rohan's photos.
+        </h2>
+
+        <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+          <a
+            href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+          >
+            <span>Try it in the sample wedding</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Edits &amp; Reels ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. EDITS & REELS (media/reels.mp4)
+    ============================================================ -->
+    <!-- 6A. OPENING -->
+    <section id="slide-reels-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>04 / 05 · EDITS &amp; REELS</span>
         </div>
 
         <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
-          What you just saw
+          These are Edits &amp; Reels. Let's take you there.
         </h2>
 
         <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 240ms;">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>One selfie.</span>
+            <span>Pick a template.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 600ms;">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>Every photo of you.</span>
+            <span>Your photos, set to the beat.</span>
           </li>
-          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 960ms;">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
             <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
-            <span>No scrolling through thousands.</span>
+            <span>Share in one tap.</span>
           </li>
         </ul>
-
-        <div class="closing-swipe-hint pt-4 text-sm font-mono-hud text-[#facc15]">
-          Swipe up for Templates ↑
-        </div>
       </div>
+
+      <aside class="open-hint-bubble">
+        <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="guide-bubble-text">Swipe up to see how you edit</p>
+      </aside>
     </section>
 
-    <!-- ============================================================
-         SLIDE: TEMPLATES (BOTH VIDEOS SIDE BY SIDE + SHORT LINE)
-    ============================================================ -->
-    <section id="slide-templates" class="reel-slide pt-16 px-4 sm:px-8 bg-[#0a0a0d]" data-video-id="vid-tpl-silk,vid-tpl-haveli">
-      <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center gap-5 sm:gap-7 text-center">
-        <div class="space-y-1.5">
-          <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white">
-            A designed template, not a folder of photos.
-          </h2>
-          <p class="text-xs sm:text-sm font-mono-hud text-[#facc15]">
-            Light &amp; Dark · your wedding colours
+    <!-- 6B. APP VIDEO -->
+    <section id="slide-reels-app" class="reel-slide md:pt-16" data-video-id="vid-reels">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-reels"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="media/reels-poster.jpg"
+            data-src="media/reels.mp4"
+            data-cues="reels"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
           </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 6C. CLOSING ("TRY IT YOURSELF") -->
+    <section id="slide-reels-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Edits &amp; Reels
         </div>
 
-        <div class="flex items-center justify-center gap-4 sm:gap-10">
-          <div class="flex flex-col items-center gap-2">
-            <div class="tpl-phone-card">
-              <video
-                id="vid-tpl-silk"
-                class="reel-video"
-                muted
-                playsinline
-                preload="metadata"
-                poster="media/template-silk-rope-poster.jpg"
-                data-src="media/template-silk-rope.mp4"
-              ></video>
-            </div>
-            <span class="text-[11px] font-mono-hud text-zinc-300">Silk Rope</span>
-          </div>
+        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
+          That's Reels. Make one with Anika &amp; Rohan's photos.
+        </h2>
 
-          <div class="flex flex-col items-center gap-2">
-            <div class="tpl-phone-card">
-              <video
-                id="vid-tpl-haveli"
-                class="reel-video"
-                muted
-                playsinline
-                preload="metadata"
-                poster="media/template-haveli-arch-poster.jpg"
-                data-src="media/template-haveli-arch.mp4"
-              ></video>
-            </div>
-            <span class="text-[11px] font-mono-hud text-zinc-300">Haveli Arch</span>
-          </div>
+        <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+          <a
+            href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+          >
+            <span>Try it in the sample wedding</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+          Swipe up for Add a Moment ↑
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         SLIDE: BURIED IN ALGORITHMIC FEEDS (AUTO-PLAYS IN VIEW)
+         7. ADD A MOMENT / ROOT MOMENT (media/root-moment.mp4)
+    ============================================================ -->
+    <!-- 7A. OPENING -->
+    <section id="slide-moment-open" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+          <span>05 / 05 · ADD A MOMENT</span>
+        </div>
+
+        <h2 class="font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white">
+          This is Root Moment. Let's take you there.
+        </h2>
+
+        <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 260ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>Guests open your Root Moment.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 640ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>They add photos from their phone.</span>
+          </li>
+          <li class="story-bullet-item flex items-center gap-3" style="--step-delay: 1020ms;">
+            <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+            <span>You approve before anyone sees.</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="open-hint-bubble">
+        <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+        <p class="guide-bubble-text">Swipe up to see guests add moments</p>
+      </aside>
+    </section>
+
+    <!-- 7B. APP VIDEO -->
+    <section id="slide-moment-app" class="reel-slide md:pt-16" data-video-id="vid-root-moment">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-root-moment"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="media/root-moment-poster.jpg"
+            data-src="media/root-moment.mp4"
+            data-cues="rootMoment"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 7C. CLOSING ("TRY IT YOURSELF") -->
+    <section id="slide-moment-close" class="reel-slide black-story-slide pt-16 px-6">
+      <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+        <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+          Add a Moment · Root Moment
+        </div>
+
+        <h2 class="story-bullet-item font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white" style="--step-delay: 140ms;">
+          That's Root Moment. Add a moment to Anika &amp; Rohan's wedding wall.
+        </h2>
+
+        <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+          <a
+            href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+          >
+            <span>Try it in the sample wedding</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+          Swipe up to see why it stays on top ↑
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         8. BURIED IN ALGORITHMIC FEEDS (AUTO-PLAYS IN VIEW)
     ============================================================ -->
     <section id="slide-buried-feed" class="reel-slide pt-16 px-4 sm:px-8 bg-[#09090c]">
       <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5">
@@ -1088,7 +1317,7 @@
     </section>
 
     <!-- ============================================================
-         SLIDE: LIVE WEDDING DEMO
+         9. LIVE WEDDING DEMO
     ============================================================ -->
     <section id="slide-live-demo" class="reel-slide pt-16 px-4 sm:px-8 bg-[#0b0b0d]">
       <div class="max-w-3xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5 text-center">
@@ -1131,7 +1360,7 @@
     </section>
 
     <!-- ============================================================
-         SLIDE: FINAL CALL-TO-ACTION + FOOTER
+         10. FINAL CALL-TO-ACTION + FOOTER
     ============================================================ -->
     <section id="slide-final-cta" class="reel-slide black-story-slide pt-16 px-6 justify-between pb-6">
       <div class="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto text-center space-y-7">
@@ -1187,6 +1416,14 @@
         { time: 5, text: 'All galleries in one place' },
         { time: 6, text: 'Back to your wedding hub' }
       ],
+      posts: [
+        { time: 0, text: 'Pick photos for a post' },
+        { time: 1.5, text: 'Switch layouts in one tap' },
+        { time: 4.5, text: 'Add flowers and drawings' },
+        { time: 6, text: 'Build a whole album' },
+        { time: 10.5, text: 'Try album templates' },
+        { time: 15, text: 'Post it to Root Moment' }
+      ],
       reels: [
         { time: 0, text: 'Pick a reel template' },
         { time: 3, text: 'Sangeet, Reception, Mehendi…' },
@@ -1195,15 +1432,40 @@
         { time: 12, text: 'Your reel is made in seconds' },
         { time: 13.5, text: 'Share to Instagram or WhatsApp' }
       ],
-      posts: [
-        { time: 0, text: 'Pick photos for a post' },
-        { time: 1.5, text: 'Switch layouts in one tap' },
-        { time: 4.5, text: 'Add flowers and drawings' },
-        { time: 6, text: 'Build a whole album' },
-        { time: 10.5, text: 'Try album templates' },
-        { time: 15, text: 'Post it to Root Moment' }
+      rootMoment: [
+        { time: 0, text: 'Guests open Root Moment' },
+        { time: 2.5, text: 'Every moment, in one place' },
+        { time: 4.3, text: 'Tell us who you are' },
+        { time: 5, text: 'Pick photos from your phone' },
+        { time: 6.5, text: 'Add a caption and send' },
+        { time: 7.8, text: 'The couple approves, everyone sees it' }
       ]
     };
+
+    /* ============================================================
+       19 TEMPLATES (HORIZONTAL SWIPE CAROUSEL)
+    ============================================================ */
+    const TEMPLATES_LIST = [
+      { id: 'living-story', name: 'Living Story' },
+      { id: 'editorial-album', name: 'Editorial Album' },
+      { id: 'royal-fort', name: 'Royal Fort' },
+      { id: 'grand-ballroom', name: 'Grand Ballroom' },
+      { id: 'heritage-courtyard', name: 'Heritage Courtyard' },
+      { id: 'misty-tea-estate', name: 'Misty Tea Estate' },
+      { id: 'alabaster-gallery', name: 'Alabaster Gallery' },
+      { id: 'the-letter', name: 'The Letter' },
+      { id: 'window-light', name: 'Window Light' },
+      { id: 'the-album', name: 'The Album' },
+      { id: 'colour-splash', name: 'Colour Splash' },
+      { id: 'wedding-wheel', name: 'The Wedding Wheel' },
+      { id: 'touch-the-water', name: 'Touch the Water' },
+      { id: 'deck-of-moments', name: 'Deck of Moments' },
+      { id: 'atelier-scrapbook', name: 'Atelier Scrapbook' },
+      { id: 'nocturne-cinema', name: 'Nocturne Cinema' },
+      { id: 'quiet-portrait', name: 'Quiet Portrait' },
+      { id: 'night-gallery', name: 'Night Gallery' },
+      { id: 'horizon', name: 'Horizon' }
+    ];
 
     /* ============================================================
        7 SCATTERED HERO CARDS & FIND ME 3x3 STILLS
@@ -1231,7 +1493,7 @@
     ];
 
     /* ============================================================
-       DOM POPULATION (EMBERS, HERO CARDS, FIND ME GRID)
+       DOM POPULATION (EMBERS, HERO CARDS, FIND ME GRID, TEMPLATES)
     ============================================================ */
     function initStaticAssets() {
       const emberField = document.getElementById('ember-field');
@@ -1287,6 +1549,139 @@
           findMeGrid.appendChild(tile);
         });
       }
+
+      const tplRow = document.getElementById('tpl-carousel-row');
+      if (tplRow) {
+        TEMPLATES_LIST.forEach((tpl, idx) => {
+          const card = document.createElement('article');
+          card.className = 'tpl-carousel-card';
+          card.dataset.tplId = tpl.id;
+          card.dataset.tplIndex = String(idx + 1);
+          card.innerHTML = `
+            <div class="tpl-card-frame">
+              <img
+                src="media/templates/tpl-${tpl.id}-poster.jpg"
+                alt="${tpl.name} template preview"
+                loading="lazy"
+                class="tpl-poster-img"
+              />
+              <video
+                class="tpl-card-video"
+                muted
+                playsinline
+                loop
+                preload="none"
+                data-tpl-src="media/templates/tpl-${tpl.id}.mp4"
+              ></video>
+            </div>
+            <span class="text-xs sm:text-sm font-medium text-zinc-200 tracking-tight">${tpl.name}</span>
+          `;
+          tplRow.appendChild(card);
+        });
+      }
+    }
+
+    /* ============================================================
+       TEMPLATES HORIZONTAL CAROUSEL (MAX 2 VIDEOS IN MEMORY AT ONCE)
+    ============================================================ */
+    let templatesSlideVisible = false;
+    const fullyVisibleTplCards = new Set();
+    const activeTplVideoCards = new Set();
+
+    function unloadTemplateCardVideo(card) {
+      const video = card.querySelector('.tpl-card-video');
+      card.classList.remove('is-playing');
+      activeTplVideoCards.delete(card);
+      if (!video) return;
+      video.pause();
+      if (video.hasAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+
+    function loadTemplateCardVideo(card) {
+      if (REDUCED_MOTION) return;
+      const video = card.querySelector('.tpl-card-video');
+      if (!video || !video.dataset.tplSrc) return;
+
+      if (!video.getAttribute('src')) {
+        video.src = video.dataset.tplSrc;
+      }
+      video.muted = true;
+      video.playsInline = true;
+      video.loop = true;
+      activeTplVideoCards.add(card);
+
+      video.play()
+        .then(() => {
+          card.classList.add('is-playing');
+        })
+        .catch(() => {});
+    }
+
+    function syncTemplateVideos() {
+      const tplRow = document.getElementById('tpl-carousel-row');
+      const counterEl = document.getElementById('tpl-counter');
+      if (!tplRow) return;
+
+      // Update counter based on horizontal scroll position
+      const cards = Array.from(tplRow.querySelectorAll('.tpl-carousel-card'));
+      if (cards.length > 0 && counterEl) {
+        const firstCardWidth = cards[0].offsetWidth || 1;
+        const leftIdx = Math.min(cards.length - 1, Math.max(0, Math.round(tplRow.scrollLeft / firstCardWidth)));
+        counterEl.textContent = `${leftIdx + 1} / ${cards.length}`;
+      }
+
+      if (!templatesSlideVisible || REDUCED_MOTION) {
+        Array.from(activeTplVideoCards).forEach(unloadTemplateCardVideo);
+        return;
+      }
+
+      // Keep at most 2 fully visible template videos loaded and playing
+      const candidates = Array.from(fullyVisibleTplCards)
+        .sort((a, b) => Number(a.dataset.tplIndex) - Number(b.dataset.tplIndex))
+        .slice(0, 2);
+      const allowedSet = new Set(candidates);
+
+      Array.from(activeTplVideoCards).forEach((card) => {
+        if (!allowedSet.has(card)) {
+          unloadTemplateCardVideo(card);
+        }
+      });
+
+      candidates.forEach((card) => {
+        if (!activeTplVideoCards.has(card)) {
+          loadTemplateCardVideo(card);
+        }
+      });
+    }
+
+    function initTemplatesCarouselObserver() {
+      const tplRow = document.getElementById('tpl-carousel-row');
+      if (!tplRow) return;
+
+      const rowObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const card = entry.target;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.9) {
+              fullyVisibleTplCards.add(card);
+            } else {
+              fullyVisibleTplCards.delete(card);
+              unloadTemplateCardVideo(card);
+            }
+          });
+          syncTemplateVideos();
+        },
+        {
+          root: tplRow,
+          threshold: [0, 0.9, 1]
+        }
+      );
+
+      tplRow.querySelectorAll('.tpl-carousel-card').forEach((card) => rowObserver.observe(card));
+      tplRow.addEventListener('scroll', syncTemplateVideos, { passive: true });
     }
 
     /* ============================================================
@@ -1351,7 +1746,7 @@
     }
 
     /* ============================================================
-       LAZY VIDEO SOURCE LOADER (ONLY CURRENT & NEXT SLIDE LOAD)
+       LAZY VIDEO SOURCE LOADER (ONLY CURRENT & NEXT SLIDE MAY LOAD)
     ============================================================ */
     const slides = Array.from(document.querySelectorAll('.reel-slide'));
 
@@ -1363,16 +1758,27 @@
       }
     }
 
-    function loadSlideAndNextVideos(slideIndex) {
-      [slideIndex, slideIndex + 1].forEach((idx) => {
-        const targetSlide = slides[idx];
-        if (!targetSlide) return;
-        targetSlide.querySelectorAll('video[data-src]').forEach(ensureVideoLoaded);
+    function unloadVideoIfFar(videoEl) {
+      if (!videoEl || !videoEl.getAttribute('src')) return;
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+    }
+
+    function manageSlideVideoLoading(activeIndex) {
+      const allowedIndices = new Set([activeIndex, activeIndex + 1]);
+      slides.forEach((slide, idx) => {
+        const videos = slide.querySelectorAll('video[data-src]');
+        if (allowedIndices.has(idx)) {
+          videos.forEach(ensureVideoLoaded);
+        } else {
+          videos.forEach(unloadVideoIfFar);
+        }
       });
     }
 
     function playSlideVideos(slideEl) {
-      slideEl.querySelectorAll('video').forEach((vid) => {
+      slideEl.querySelectorAll('video[data-src]').forEach((vid) => {
         ensureVideoLoaded(vid);
         vid.loop = true;
         if (!REDUCED_MOTION) {
@@ -1382,7 +1788,7 @@
     }
 
     function pauseAndRewindSlideVideos(slideEl) {
-      slideEl.querySelectorAll('video').forEach((vid) => {
+      slideEl.querySelectorAll('video[data-src]').forEach((vid) => {
         vid.pause();
         try {
           vid.currentTime = 0;
@@ -1415,10 +1821,11 @@
       ensureVideoLoaded(hubVideo);
       if (REDUCED_MOTION) {
         heroSlide.classList.add('is-assembled');
+        const ctrl = guideControllers.get(hubVideo.id);
+        if (ctrl) ctrl.typeText(GUIDE_CUES.hub[0].text);
         return;
       }
 
-      // Fly 7 cards into the phone over 1.2s, then start hub.mp4
       requestAnimationFrame(() => {
         heroSlide.classList.add('is-assembled');
       });
@@ -1465,7 +1872,6 @@
         return;
       }
 
-      // 1. Bury wedding post under refreshing feed
       feedTimers.push(setTimeout(() => {
         slide.classList.add('phase-bury');
         kicker.textContent = '02 · REFRESHING FASTER';
@@ -1473,7 +1879,6 @@
         badge.textContent = '↻ NEW POSTS';
       }, 450));
 
-      // 2. Switch to search bar typing "our wedding reel…"
       feedTimers.push(setTimeout(() => {
         streamLayer.classList.remove('is-active');
         searchLayer.classList.add('is-active');
@@ -1490,7 +1895,6 @@
         feedTimers.push(typeInt);
       }, 2650));
 
-      // 3. Cut to PicGrades Hub pinned at top
       feedTimers.push(setTimeout(() => {
         searchLayer.classList.remove('is-active');
         hubLayer.classList.add('is-active');
@@ -1541,11 +1945,17 @@
             const isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.6;
 
             if (isVisible) {
-              loadSlideAndNextVideos(slideIdx);
+              manageSlideVideoLoading(slideIdx);
             }
 
             if (slide.id === 'slide-hero') {
               triggerHeroSlide(isVisible);
+              return;
+            }
+
+            if (slide.id === 'slide-templates') {
+              templatesSlideVisible = isVisible;
+              syncTemplateVideos();
               return;
             }
 
@@ -1600,6 +2010,7 @@
     }
 
     initStaticAssets();
+    initTemplatesCarouselObserver();
     initSlideObserver();
   </script>
 </body>
