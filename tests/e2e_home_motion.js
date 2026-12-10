@@ -31,15 +31,12 @@ const srv = http.createServer((req, res) => {
       noCursors: Array.from(document.querySelectorAll('.type-cursor, .guide-cursor')).every(el => getComputedStyle(el).display === 'none')
     };
   });
-  check(instantTitles.count > 0 && instantTitles.allFull && instantTitles.noCursors,
-    'opening titles and guide cursors show immediately, without typing');
+  const instantTitlesOk = instantTitles.count > 0 && instantTitles.allFull && instantTitles.noCursors;
 
-  check(await pg.locator('.pg-motion-btn, .pgg-card, .pg-intro-replay').count() === 0 &&
-    await pg.locator('html[data-motion]').count() === 0,
-    'Motion/Calm switch, first-time guide and replay button are absent');
-  check(await pg.locator('.pg-nav-start-short:visible').textContent() === 'Start free' &&
-    await pg.locator('.pg-nav-start-full:visible').count() === 0,
-    '390px top bar shows Start free');
+  const noMotionCalmGuide = await pg.locator('.pg-motion-btn, .pgg-card, .pg-intro-replay').count() === 0 &&
+    await pg.locator('html[data-motion]').count() === 0;
+  const startFreeOk = await pg.locator('.pg-nav-start-short:visible').textContent() === 'Start free' &&
+    await pg.locator('.pg-nav-start-full:visible').count() === 0;
 
   const initialCards = await pg.evaluate(() => {
     const cards = Array.from(document.querySelectorAll('#intro-collect .intro-scatter-card'));
@@ -49,7 +46,7 @@ const srv = http.createServer((req, res) => {
     });
     return { count: cards.length, unique: new Set(positions).size };
   });
-  check(initialCards.count >= 2 && initialCards.unique > 1, 'intro cards begin scattered');
+  const initialCardsOk = initialCards.count >= 2 && initialCards.unique > 1;
 
   await pg.mouse.wheel(0, 600);
   await pg.waitForTimeout(300);
@@ -58,8 +55,7 @@ const srv = http.createServer((req, res) => {
     held: document.documentElement.classList.contains('pg-intro-hold'),
     flying: document.getElementById('intro-collect').classList.contains('pg-intro-flying')
   }));
-  check(duringFly.held && duringFly.flying && duringFly.scrollY <= 1,
-    'first downward wheel gesture plays the fly-in and holds the page at the top');
+  const firstSwipeOk = duringFly.held && duringFly.flying && duringFly.scrollY <= 1;
 
   await pg.waitForTimeout(1250);
   const afterFly = await pg.evaluate(() => ({
@@ -67,13 +63,11 @@ const srv = http.createServer((req, res) => {
     held: document.documentElement.classList.contains('pg-intro-hold'),
     title: document.querySelector('#intro-collect-title .typed-target')?.textContent.trim()
   }));
-  check(!afterFly.held && afterFly.scrollY <= 1 && afterFly.title === 'Now alive in one app.',
-    'the 1.4-second fly-in ends at the top with the final intro title');
+  const flyInCompletionOk = !afterFly.held && afterFly.scrollY <= 1 && afterFly.title === 'Now alive in one app.';
 
   await pg.mouse.wheel(0, 650);
   await pg.waitForTimeout(650);
-  check(await pg.evaluate(() => window.scrollY > 10),
-    'second downward gesture scrolls to the next slide normally');
+  const secondSwipeOk = await pg.evaluate(() => window.scrollY > 10);
 
   await pg.evaluate(() => {
     document.documentElement.style.scrollBehavior = 'auto';
@@ -96,9 +90,8 @@ const srv = http.createServer((req, res) => {
       unique: new Set(positions).size
     };
   });
-  check(returned.atTop && !returned.flying && !returned.glowing &&
-    returned.title === 'Every memory scattered.' && returned.count >= 2 && returned.unique > 1,
-    'returning to the top re-scatters the intro cards');
+  const scatterResetOk = returned.atTop && !returned.flying && !returned.glowing &&
+    returned.title === 'Every memory scattered.' && returned.count >= 2 && returned.unique > 1;
 
   const videoControls = await pg.evaluate(() => {
     const videos = Array.from(document.querySelectorAll('video'));
@@ -110,13 +103,18 @@ const srv = http.createServer((req, res) => {
       allButtonsHaveTargets: buttons.every(button => button.dataset.pgVideoFor)
     };
   });
-  check(videoControls.videos > 0 && videoControls.buttons === videoControls.videos &&
-    videoControls.labelsValid && videoControls.allButtonsHaveTargets,
-    'every video has its own Pause/Play button');
+  const videoControlsOk = videoControls.videos > 0 && videoControls.buttons === videoControls.videos &&
+    videoControls.labelsValid && videoControls.allButtonsHaveTargets;
 
-  check(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
-    '390px phone: nothing is wider than the screen');
+  const widthOk = await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-  console.log('page errors:', JSON.stringify(errors)); check(errors.length === 0, 'no page errors');
+  console.log('page errors:', JSON.stringify(errors));
+  check(instantTitlesOk, '1/4 instant opening titles, with no typing or cursors');
+  check(firstSwipeOk && flyInCompletionOk && secondSwipeOk,
+    '2/4 first swipe holds during fly-in, then second swipe scrolls');
+  check(initialCardsOk && scatterResetOk,
+    '3/4 cards start scattered and re-scatter when returning to the top');
+  check(noMotionCalmGuide && startFreeOk && videoControlsOk && widthOk && errors.length === 0,
+    '4/4 no Motion/Calm/guide, Start free on 390px, Pause/Play on every video, no overflow or page errors');
   await ctx.close(); await b.close(); srv.close(); console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 });
