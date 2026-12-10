@@ -744,6 +744,8 @@ function homeJourney_(data) {
     var sheet = ss.getSheetByName('Home Journey');
     if (!sheet) {
       sheet = ss.insertSheet('Home Journey');
+      // a new tab has 26 columns; make room for all of ours first
+      if (sheet.getMaxColumns && sheet.getMaxColumns() < headers.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     } else if (sheet.getLastRow() === 0) {
       sheet.appendRow(headers);
@@ -782,6 +784,8 @@ function homeJourney_(data) {
       cleanNum(data.instagram)
     ];
 
+    if (sheet.getMaxColumns && sheet.getMaxColumns() < headers.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+    if (sheet.getLastColumn && sheet.getLastColumn() < headers.length) sheet.getRange(1, 1, 1, headers.length).setValues([headers]);   // new columns get their names
     var lastRow = sheet.getLastRow();
     if (lastRow > 200000) return { ok: false, error: 'Journey sheet full' };
     var foundRow = -1;
