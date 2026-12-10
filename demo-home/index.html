@@ -2848,5 +2848,22 @@
       });
     })();
   </script>
+
+  <script>
+    /* Play videos slower, like a movie, same loop (Claude). Targets: hub ~20s, gallery ~12s, posts/reels ~25s, Root Moment ~13s */
+    (function () {
+      var RATE = { 'hub.mp4': 0.72, 'galleries.mp4': 0.6, 'posts.mp4': 0.7, 'reels.mp4': 0.7, 'root-moment.mp4': 0.66 };
+      function rateFor(v) {
+        var src = v.currentSrc || v.getAttribute('src') || v.dataset.src || '';
+        for (var k in RATE) if (src.indexOf(k) !== -1) return RATE[k];
+        return src.indexOf('/templates/') !== -1 ? 0.75 : 1;
+      }
+      function apply(e) {
+        var v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+        var r = rateFor(v); if (v.playbackRate !== r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
+      }
+      ['play', 'loadedmetadata', 'playing', 'ratechange'].forEach(function (ev) { document.addEventListener(ev, apply, true); });
+    })();
+  </script>
 </body>
 </html>
