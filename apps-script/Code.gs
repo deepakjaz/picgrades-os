@@ -829,7 +829,8 @@ function adminJourney_(p) {
   dayKeys.forEach(function (k) { byDayMap[k] = { date: k, visits: 0, signups: 0 }; });
   empty.byDay = dayKeys.map(function (k) { return byDayMap[k]; });
   if (!sh || sh.getLastRow() < 2) return empty;
-  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 30).getValues();
+  var cols = Math.min(30, sh.getLastColumn());
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, cols).getValues().map(function (r) { while (r.length < 30) r.push(''); return r; });
   var n = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
   var s = function (v) { return String(v == null ? '' : v).replace(/^'/, '').trim(); };
   var list = [];
