@@ -3,7 +3,7 @@
 // (on the main app address nothing happens), or on /app/w.html?host=… for testing.
 (function () {
   var q = new URLSearchParams(location.search), host = (q.get('host') || location.hostname).toLowerCase();
-  var main = /(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.com$/.test(host) && !q.get('host');
+  var main = /(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.(com|in)$/.test(host) && !q.get('host');
   if (main) return;
   var path = q.get('path') || (location.pathname === '/app/w.html' ? '' : location.pathname);
   var say = function (t) { var m = document.getElementById('wMsg'); if (m) m.textContent = t; };
