@@ -22,7 +22,12 @@ const srv = http.createServer((req, res) => {
     if (!process.env.PG_FONTS) await pg.route('**fonts.g**', r => r.abort());
     await pg.goto('http://localhost:8879' + url); await pg.waitForTimeout(3200); return pg;
   }
+  // the new home page (step 175): story slides and the two sign-up doors
   let pg = await open('/', 390, 844);
+  check(await pg.locator('section.reel-slide').count() >= 15 && await pg.locator('a[href="/app/?signup&kind=couple"]').count() >= 1 && await pg.locator('a[href="/app/?signup&kind=photographer"]').count() >= 1 && await pg.locator('a[href="/services"]').count() >= 1, 'new home: slides, couple/photographer sign-up and Photo editing link');
+  await pg.context().close();
+  // the previous home page now lives at /services
+  pg = await open('/services/', 390, 844);
   check(/Your own app/.test(await pg.textContent('h1')) && await pg.locator('#wall .tile').count() === 36 && await pg.locator('#wall .tile.word').count() >= 6, 'hero: the headline and the photo wall');
   check(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'phone: no sideways scroll');
   check(await pg.textContent('[data-price="ai"]') === '₹2.50' && await pg.textContent('[data-price="human"]') === '₹8' && await pg.textContent('[data-price="cull"]') === '₹0.80' && await pg.textContent('[data-price="retouch"]') === 'from ₹120', 'prices come from Settings (AI ₹2.50 in the offer season, Human ₹8, Culling ₹0.80, Retouching from ₹120)');
@@ -34,7 +39,7 @@ const srv = http.createServer((req, res) => {
   await pg.click('.door a.p h2'); await pg.waitForSelector('#signupForm', { state: 'visible', timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(400);
   check(await pg.isVisible('#signupForm') && await pg.isChecked('#signupForm input[value="photographer"]') && await pg.isVisible('#suStudioBox'), '"I am a photographer" opens sign-up with photographer chosen');
   await pg.context().close();
-  pg = await open('/', 1440, 900);
+  pg = await open('/services/', 1440, 900);
   check(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) && await pg.isVisible('.top nav a[href="#editing"]'), 'computer: full menu, no sideways scroll');
   if (SHOTS) { await pg.screenshot({ path: path.join(SHOTS, 'hub-desktop-top.png') }); await pg.screenshot({ path: path.join(SHOTS, 'hub-desktop.png'), fullPage: true }); }
   await pg.context().close();
