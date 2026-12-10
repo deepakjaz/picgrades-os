@@ -6,6 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PicGrades — Your Wedding. Your Own Social Hub.</title>
   <link rel="stylesheet" href="tw.css">
+  <script>
+    (function () { var t = null; try { t = localStorage.getItem('pg_home_theme'); } catch (e) {}
+      if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t); })();
+    function pgToggleTheme() { var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('pg_home_theme', t); } catch (e) {}
+      document.querySelectorAll('.pg-theme-btn').forEach(function (b) { b.textContent = t === 'light' ? '☾' : '☀'; }); }
+    document.addEventListener('DOMContentLoaded', function () { var t = document.documentElement.getAttribute('data-theme');
+      document.querySelectorAll('.pg-theme-btn').forEach(function (b) { b.textContent = t === 'light' ? '☾' : '☀'; }); });
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -847,6 +858,31 @@
     @media (prefers-reduced-motion: reduce) {
       div:has(> .swipe-next-prompt.is-visible), .swipe-next-arrow::before, .swipe-next-arrow::after { animation: none; opacity: 1; }
     }
+
+    /* ===== LIGHT THEME (Claude) — screens inside phones stay dark ===== */
+    html[data-theme="light"], html[data-theme="light"] body { background-color: #f7f6f2; color: #17171b; }
+    html[data-theme="light"] .text-white:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #17171b; }
+    html[data-theme="light"] :is(.text-zinc-200, .text-zinc-300):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #3b3b44; }
+    html[data-theme="light"] :is(.text-zinc-400, .text-zinc-500, .text-\[\#9898a2\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #67676f; }
+    html[data-theme="light"] .text-\[\#facc15\]:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #a16207; }
+    html[data-theme="light"] :is(.bg-\[\#0b0b0d\], .bg-\[\#09090c\], .bg-\[\#0a0a0d\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background-color: #f7f6f2; }
+    html[data-theme="light"] header.bg-\[\#0b0b0d\]\/85 { background-color: rgba(247,246,242,0.85); }
+    html[data-theme="light"] :is(.border-white\/10, .border-white\/\[0\.07\], .border-white\/15):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { border-color: rgba(0,0,0,0.1); }
+    html[data-theme="light"] :is(.bg-white\/10, .bg-white\/15, .bg-white\/\[0\.06\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.07\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background-color: rgba(0,0,0,0.05); }
+    html[data-theme="light"] .glass-card:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background: rgba(255,255,255,0.7); border-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .black-story-slide { background: radial-gradient(circle at 50% 25%, rgba(250,204,21,0.16) 0%, #f7f6f2 62%, #f1efe8 100%); }
+    html[data-theme="light"] :is(.guide-bubble, .open-hint-bubble) { background: rgba(255,255,255,0.78); border-color: rgba(161,98,7,0.35); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    html[data-theme="light"] .guide-bubble-text { color: #17171b; }
+    html[data-theme="light"] #scroll-top-btn { background: rgba(255,255,255,0.8); color: #a16207; }
+    html[data-theme="light"] .swipe-next-prompt { color: #a16207; }
+    html[data-theme="light"] .story-cue-item { color: rgba(0,0,0,0.35); }
+    html[data-theme="light"] .story-cue-item.is-past { color: rgba(0,0,0,0.55); }
+    html[data-theme="light"] .story-cue-item.is-active { color: #17171b; }
+    html[data-theme="light"] .story-cue-dot { background: rgba(0,0,0,0.2); }
+    html[data-theme="light"] .story-cue-item.is-active .story-cue-dot { background: #eab308; }
+    html[data-theme="light"] .ember-dot { opacity: 0.35; }
+    .pg-theme-btn { width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.15); color: #facc15; font-size: 15px; cursor: pointer; background: transparent; }
+    html[data-theme="light"] .pg-theme-btn { border-color: rgba(0,0,0,0.15); color: #a16207; }
   </style>
 </head>
 <body>
@@ -877,6 +913,8 @@
       </a>
 
       <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
+        <button type="button" class="pg-theme-btn" onclick="pgToggleTheme()" aria-label="Switch light or dark">☀</button>
+
         <a href="#slide-hero" class="hover:text-white transition-colors">The Living Hub</a>
         <a href="#slide-galleries-open" class="hover:text-white transition-colors">Functions</a>
         <a href="#slide-templates" class="hover:text-white transition-colors">Templates</a>
@@ -887,6 +925,8 @@
       </nav>
 
       <div class="flex md:hidden items-center gap-2">
+        <button type="button" class="pg-theme-btn" onclick="pgToggleTheme()" aria-label="Switch light or dark">☀</button>
+
         <button onclick="location.href='/app/'" class="bg-[#facc15] text-[#0b0b0d] font-semibold text-xs px-3.5 py-2 rounded-full cursor-pointer">
           Make your wedding app
         </button>
@@ -1736,7 +1776,7 @@
       </h2>
     </div>
 
-    <div class="relative w-[280px] sm:w-[310px] h-[440px] sm:h-[510px] rounded-[38px] border-[6px] border-[#262630] bg-[#111116] shadow-[0_32px_84px_rgba(0,0,0,0.92)] overflow-hidden">
+    <div class="feed-phone relative w-[280px] sm:w-[310px] h-[440px] sm:h-[510px] rounded-[38px] border-[6px] border-[#262630] bg-[#111116] shadow-[0_32px_84px_rgba(0,0,0,0.92)] overflow-hidden">
       <div class="app-phone-pill"></div>
 
       <!-- Stage 1: Generic feed burying the wedding post -->
@@ -2852,7 +2892,7 @@
   <script>
     /* Play videos slower, like a movie, same loop (Claude). Targets: hub ~20s, gallery ~12s, posts/reels ~25s, Root Moment ~13s */
     (function () {
-      var RATE = { 'hub.mp4': 0.72, 'galleries.mp4': 0.6, 'posts.mp4': 0.7, 'reels.mp4': 0.7, 'root-moment.mp4': 0.66 };
+      var RATE = { 'hub.mp4': 0.9, 'galleries.mp4': 0.6, 'posts.mp4': 0.7, 'reels.mp4': 0.7, 'root-moment.mp4': 0.66 };
       function rateFor(v) {
         var src = v.currentSrc || v.getAttribute('src') || v.dataset.src || '';
         for (var k in RATE) if (src.indexOf(k) !== -1) return RATE[k];
