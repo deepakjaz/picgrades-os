@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0B0B0B">
   <link rel="icon" href="/app/hub/icon.png">
   <link rel="apple-touch-icon" href="/app/hub/icon.png">
-  <script>/* step 67: on a wedding address, hide this page while the wedding opens */if(!/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.com$/.test(location.hostname))document.documentElement.style.visibility="hidden"</script>
+  <script>/* step 67: on a wedding address, hide this page while the wedding opens */if(!/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.(com|in)$/.test(location.hostname))document.documentElement.style.visibility="hidden"</script>
   <link rel="stylesheet" href="/home/tw.css">
   <script>
     (function () { var t = null; try { t = localStorage.getItem('pg_home_theme'); } catch (e) {}
@@ -3202,6 +3202,8 @@
   var isAllowedHost =
     host === 'picgrades.com' ||
     host === 'www.picgrades.com' ||
+    host === 'picgrades.in' ||
+    host === 'www.picgrades.in' ||
     host === 'localhost' ||
     host === '127.0.0.1' ||
     /\.vercel\.app$/i.test(host);
