@@ -72,7 +72,6 @@
       max-height: 100svh;
       width: 100%;
       scroll-snap-align: start;
-      scroll-snap-stop: always;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -570,8 +569,6 @@
     ============================================================ */
     .black-story-slide {
       background: radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.08) 0%, #060608 62%, #040406 100%);
-      opacity: 0;
-      transition: opacity 0.65s ease;
     }
 
     .black-story-slide.is-visible {
@@ -903,6 +900,17 @@
 
     #intro-collect { position: relative; }
     .pg-intro-stop { position: absolute; left: 0; width: 1px; height: 100vh; scroll-snap-align: start; pointer-events: none; }
+
+    /* step 179: iPhone speed. Blur behind glass panels makes Safari repaint on every scroll frame, so phones and
+       tablets get solid panels instead; the moving embers are off on phones. */
+    @media (max-width: 1023px) {
+      *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      .guide-bubble, .open-hint-bubble { background: rgba(14, 14, 19, 0.86) !important; }
+      html[data-theme="light"] .guide-bubble, html[data-theme="light"] .open-hint-bubble { background: rgba(255, 255, 255, 0.94) !important; }
+      header { background-color: rgba(11, 11, 13, 0.96) !important; }
+      html[data-theme="light"] header { background-color: rgba(247, 246, 242, 0.97) !important; }
+      #ember-field, .ember-dot { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -2580,7 +2588,7 @@
     }
 
     function manageSlideVideoLoading(activeIndex) {
-      const allowedIndices = new Set([activeIndex, activeIndex + 1]);
+      const allowedIndices = new Set([activeIndex - 1, activeIndex, activeIndex + 1]);   // step 179: keep the one behind too, so scrolling back does not reload
       slides.forEach((slide, idx) => {
         const videos = slide.querySelectorAll('video[data-src]');
         if (allowedIndices.has(idx)) {
