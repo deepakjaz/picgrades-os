@@ -892,6 +892,14 @@
     .pg-social { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
     .pg-social:hover { color: #facc15; }
     html[data-theme="light"] .pg-social:hover { color: #a16207; }
+
+    /* step 178: closing "Try it" slides are switched off (kept in the page, not deleted). Turn them back on by
+       removing this one rule. Their "Try it" link now sits on the video slide instead. */
+    .closing-story-slide { display: none !important; }
+    .pg-tryit { display: none; margin-top: 8px; padding: 9px 16px; border-radius: 999px; background: #facc15; color: #0b0b0d; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap; }
+    .swipe-next-prompt.is-visible ~ .pg-tryit { display: inline-flex; }
+    @media (min-width: 768px) { .pg-tryit { position: absolute; top: calc(100% + 48px); left: 50%; transform: translateX(-50%); } }
+    @media (min-width: 1024px) { .swipe-next-prompt.is-visible ~ .pg-tryit { display: none; } }
   </style>
 </head>
 <body>
@@ -1062,6 +1070,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Gallery Setup</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
 
@@ -1172,6 +1181,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Templates</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1447,6 +1457,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Edits &amp; Reels</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1588,6 +1599,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Root Moment</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1729,6 +1741,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Why It Stays on Top</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
