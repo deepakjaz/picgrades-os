@@ -28,6 +28,7 @@ const srv = http.createServer((req, res) => {
   try {
     for (const w of [1280, 390]) {
       const pg = await open('/app/admin.html', admin, w);
+      await pg.click('[data-tab=galleries]:visible'); await pg.click('#openMkSheetBtn');   // step 176: Make a gallery opens as a sheet
       await pg.waitForSelector('#mk', { state: 'visible' });
       check(await pg.evaluate(() => [...document.querySelectorAll('#mk input, #mk select, #mk button')].filter(x => x.offsetParent).every(x => x.getBoundingClientRect().height >= 44 && x.getBoundingClientRect().right <= innerWidth + 1)), w + ' px: the form fits the screen and every field is at least 44 px tall');
       if (w === 390) { await pg.screenshot({ path: '/tmp/s99_admin_phone.png' }); await pg.context().close(); continue; }

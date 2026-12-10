@@ -29,7 +29,7 @@ const srv = http.createServer((req, res) => {
   }
   try {
     // admin: a direct wedding has its folder link, Refresh photos and Delete gallery
-    let pg = await open('/app/admin.html', 1280); await pg.click('nav.dock button[data-go=queue]');
+    let pg = await open('/app/admin.html', 1280); await pg.click('[data-tab=galleries]:visible');   // step 176: weddings live in the Galleries tab
     await pg.waitForFunction(() => [...document.querySelectorAll('#qWed .qitem')].some(x => /Neha & Arjun/.test(x.textContent)), null, { timeout: 15000 });
     const item = () => pg.locator('#qWed .qitem', { hasText: 'Neha & Arjun' });
     check(/REFRESHDELETEA/.test(await item().locator('input').inputValue()), 'admin: the wedding shows its Drive folder link');

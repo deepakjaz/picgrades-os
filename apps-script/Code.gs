@@ -146,6 +146,7 @@ var EDITOR_ROUTES = {
 
 // Admin only (money + studios)
 var ADMIN_ROUTES = {
+  adminJourney: adminJourney_,
   wixImport: wixImport_,
   adminOverview: adminOverview_,
   adminCompany: adminCompany_,
@@ -744,6 +745,8 @@ function homeJourney_(data) {
     var sheet = ss.getSheetByName('Home Journey');
     if (!sheet) {
       sheet = ss.insertSheet('Home Journey');
+      // a new tab has 26 columns; make room for all of ours first
+      if (sheet.getMaxColumns && sheet.getMaxColumns() < headers.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     } else if (sheet.getLastRow() === 0) {
       sheet.appendRow(headers);
@@ -782,6 +785,8 @@ function homeJourney_(data) {
       cleanNum(data.instagram)
     ];
 
+    if (sheet.getMaxColumns && sheet.getMaxColumns() < headers.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+    if (sheet.getLastColumn && sheet.getLastColumn() < headers.length) sheet.getRange(1, 1, 1, headers.length).setValues([headers]);   // new columns get their names
     var lastRow = sheet.getLastRow();
     if (lastRow > 200000) return { ok: false, error: 'Journey sheet full' };
     var foundRow = -1;
@@ -809,6 +814,75 @@ function homeJourney_(data) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Admin Visitors tab: summary of the "Home Journey" tab for the last 7 / 30 / 90 days (step 176).
+function adminJourney_(p) {
+  var days = [7, 30, 90].indexOf(Number(p && p.days)) > -1 ? Number(p.days) : 7;
+  var empty = { totals: { visits: 0, visitors: 0, returning: 0, avgSeconds: 0, cityShared: 0 }, funnel: [], byDay: [], bySource: [], byCity: [], byDevice: { phone: 0, laptop: 0 }, dropOff: [], recent: [], days: days };
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Home Journey');
+  var tz = tz_();
+  var since = new Date(Date.now() - days * 86400000);
+  var dayKeys = [];
+  for (var d = days - 1; d >= 0; d--) dayKeys.push(Utilities.formatDate(new Date(Date.now() - d * 86400000), tz, 'yyyy-MM-dd'));
+  var byDayMap = {};
+  dayKeys.forEach(function (k) { byDayMap[k] = { date: k, visits: 0, signups: 0 }; });
+  empty.byDay = dayKeys.map(function (k) { return byDayMap[k]; });
+  if (!sh || sh.getLastRow() < 2) return empty;
+  var cols = Math.min(30, sh.getLastColumn());
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, cols).getValues().map(function (r) { while (r.length < 30) r.push(''); return r; });
+  var n = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
+  var s = function (v) { return String(v == null ? '' : v).replace(/^'/, '').trim(); };
+  var list = [];
+  rows.forEach(function (r) {
+    var t = r[0] instanceof Date ? r[0] : new Date(r[0]);
+    if (isNaN(t.getTime()) || t < since || !s(r[1])) return;
+    var click = s(r[9]);
+    list.push({
+      t: t, visitor: s(r[2]), returning: r[3] === true || s(r[3]).toUpperCase() === 'TRUE',
+      source: s(r[4]) || (click === 'fb' ? 'facebook' : click === 'google' ? 'google' : s(r[11]) || 'direct'),
+      campaign: s(r[6]), ad: s(r[7]), device: s(r[12]) === 'laptop' ? 'laptop' : 'phone',
+      city: s(r[14]), slidesSeen: n(r[17]), furthest: s(r[18]), slides: s(r[19]), seconds: n(r[20]),
+      demo: n(r[21]), signup: n(r[22]) + n(r[23]), whatsapp: n(r[28]), instagram: n(r[29])
+    });
+  });
+  if (!list.length) return empty;
+  var people = {}, ret = 0, secs = 0, cityShared = 0, src = {}, city = {}, drop = {}, dev = { phone: 0, laptop: 0 };
+  var f = [0, 0, 0, 0, 0, 0, 0];
+  list.forEach(function (v) {
+    people[v.visitor || Math.random()] = 1; if (v.returning) ret++; secs += v.seconds; if (v.city) cityShared++;
+    var k = Utilities.formatDate(v.t, tz, 'yyyy-MM-dd');
+    if (byDayMap[k]) { byDayMap[k].visits++; if (v.signup) byDayMap[k].signups++; }
+    var sk = v.source + '|' + v.campaign + '|' + v.ad;
+    var so = src[sk] || (src[sk] = { source: v.source, campaign: v.campaign, ad: v.ad, visits: 0, demo: 0, signups: 0, whatsapp: 0, sec: 0 });
+    so.visits++; so.demo += v.demo ? 1 : 0; so.signups += v.signup ? 1 : 0; so.whatsapp += v.whatsapp ? 1 : 0; so.sec += v.seconds;
+    if (v.city) city[v.city] = (city[v.city] || 0) + 1;
+    if (v.furthest) drop[v.furthest] = (drop[v.furthest] || 0) + 1;
+    dev[v.device]++;
+    f[0]++;
+    if (/-app\b/.test(v.slides)) f[1]++;
+    if (v.slides.indexOf('slide-templates') > -1) f[2]++;
+    if (v.slides.indexOf('slide-final-cta') > -1) f[3]++;
+    if (v.demo) f[4]++;
+    if (v.signup) f[5]++;
+    if (v.whatsapp || v.instagram) f[6]++;
+  });
+  var steps = ['Visited', 'Saw a function', 'Saw templates', 'Reached the end', 'Tapped demo', 'Tapped sign-up', 'WhatsApp / Instagram'];
+  var top = function (obj, key) { return Object.keys(obj).map(function (k) { var o = {}; o[key] = k; o.n = obj[k]; return o; }).sort(function (a, b) { return b.n - a.n; }); };
+  list.sort(function (a, b) { return b.t - a.t; });
+  return {
+    days: days,
+    totals: { visits: list.length, visitors: Object.keys(people).length, returning: ret, avgSeconds: Math.round(secs / list.length), cityShared: cityShared },
+    funnel: steps.map(function (st, i) { return { step: st, n: f[i] }; }),
+    byDay: dayKeys.map(function (k) { return byDayMap[k]; }),
+    bySource: Object.keys(src).map(function (k) { var o = src[k]; o.avgSeconds = Math.round(o.sec / o.visits); delete o.sec; return o; }),
+    byCity: top(city, 'city').slice(0, 20).map(function (x) { return { city: x.city, visits: x.n }; }),
+    byDevice: dev,
+    dropOff: top(drop, 'slide').slice(0, 25),
+    recent: list.slice(0, 50).map(function (v) {
+      return { time: Utilities.formatDate(v.t, tz, 'yyyy-MM-dd HH:mm'), source: v.source, campaign: v.campaign, ad: v.ad, city: v.city, device: v.device, slidesSeen: v.slidesSeen, furthestSlide: v.furthest, seconds: v.seconds, demo: v.demo > 0, signup: v.signup > 0, whatsapp: v.whatsapp > 0, instagram: v.instagram > 0 };
+    })
+  };
 }
 
 function publicOffers_() {

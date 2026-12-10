@@ -20,7 +20,7 @@ const srv = http.createServer((req, res) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.addInitScript(t => localStorage.setItem('pg_token', t), admin);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errors.push(e.message)); await pg.route('**fonts.g**', r => r.abort());
-    await pg.goto('http://localhost:8976/app/admin.html'); await pg.waitForTimeout(1200); await pg.click('nav.dock button[data-go=queue]');
+    await pg.goto('http://localhost:8976/app/admin.html'); await pg.waitForTimeout(1200); await pg.click('[data-tab=more]:visible');   // step 176: Wix import is under More
     await pg.setInputFiles('#wixFile', file);
     await pg.waitForFunction(() => /Preview/.test(document.getElementById('wixOut').textContent), null, { timeout: 10000 });
     const prev = await pg.textContent('#wixOut');
@@ -30,6 +30,7 @@ const srv = http.createServer((req, res) => {
     await pg.click('#wixGo');
     await pg.waitForFunction(() => /Imported/.test(document.getElementById('wixOut').textContent), null, { timeout: 10000 });
     check(DB.Orders.slice(1).some(r => r.includes('wixob157')), 'Import saves the Wix order');
+    await pg.click('[data-tab=orders]:visible');   // step 176: open orders are in the Orders tab
     await pg.waitForFunction(() => /Teaser 157/.test(document.getElementById('qOpen').textContent), null, { timeout: 10000 }).catch(() => {});
     check(/Teaser 157/.test(await pg.textContent('#qOpen')), 'the imported order shows in Open orders');
     await pg.screenshot({ path: '/tmp/s157_import.png', fullPage: false });

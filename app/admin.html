@@ -2,324 +2,1634 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PicGrades · Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0E0E10;--bar:#121214;--card:#17171A;--line:#26262B;--line2:#34343A;--chip:#222226;--text:#F3F0EA;--soft:#CFCAC1;--mute:#A8A49C;--gold:#E9B44C;--over:#FF9F43;--warm:#1B1A17;--warmline:#3A3426}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;padding-bottom:110px}
-h1,.serif{font-family:'Instrument Serif',serif;font-weight:400}
-a{color:var(--gold)}
-button,input,select,textarea{font:inherit}
-input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid #3A3A40;border-radius:12px;padding:10px 12px;min-height:44px}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:5px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line);background:var(--bar)}
-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.brand b{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px}
-.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
-.gold{color:var(--gold)}.muted{color:var(--mute)}
-.btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px}
-.btn:disabled,.mini:disabled{opacity:.6;cursor:wait}
-.ghost{background:transparent;color:var(--text);border:1px solid #3A3A40;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
-.wixrow{padding:5px 0;border-bottom:1px solid var(--line,#eee);word-break:break-word}
-.mini.pgdel{color:#b91c1c;border-color:#fca5a5}
-.mini{background:var(--chip);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-/* step 99: make a gallery for a client */
-.mk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.mk-wide{grid-column:1/-1}
-#mk input,#mk select{width:100%;box-sizing:border-box;min-height:44px}
-#mkDone a{word-break:break-all}
-.warmcard{background:var(--warm);border:1px solid var(--warmline);border-radius:20px;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.tile p{margin:0}.tile .v{font-size:24px;font-weight:600;margin-top:4px}
-.row{display:flex;flex-wrap:wrap;gap:20px}
-.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
-th{text-align:left;color:var(--mute);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:500;padding:12px 10px;position:sticky;top:0;background:var(--card)}
-td{padding:10px;border-top:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
-tr.sel td{background:#201E19}
-.pill{font-size:12px;font-weight:600;letter-spacing:.5px;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.p-done{background:#1E2A1F;color:#A8E6B4;border:1px solid #3F6B45}.p-hold{background:#2C1F12;color:#FFD9A8;border:1px solid #7A4E1E}
-.p-edit{background:#14233A;color:#A9CBFF;border:1px solid #2F5486}.p-rev{background:#2A2614;color:#F5DE8E;border:1px solid #6B5A22}.p-can{background:#222;color:#aaa;border:1px solid #444}
-.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:180px;margin-top:10px}
-.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
-.bars span.b{width:100%;background:var(--gold);border-radius:6px 6px 2px 2px;min-height:2px}
-.bars small{font-size:11px;color:var(--mute);white-space:nowrap}
-.qitem{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:8px}
-.toast{background:#1E2A1F;border:1px solid #3F6B45;color:#CFF2D5;border-radius:12px;padding:12px 16px;margin-bottom:16px}
-.toast.bad{background:#2C1414;border-color:#7A2E2E;color:#FFC9C2}
-.err{color:#FFB4A8;font-size:14px;margin:0}
-nav.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(23,23,26,.94);border:1px solid var(--line2);border-radius:999px;padding:6px;display:flex;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-nav.dock button{white-space:nowrap;border:0;border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px;background:transparent;color:var(--text)}
-nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
-.hidden{display:none!important}
+:root {
+  --brand: #facc15;
+  --brand-ink: #141413;
+  --brand-soft: rgba(250, 204, 21, 0.16);
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --card-2: #f9f9fb;
+  --bar: rgba(242, 242, 247, 0.86);
+  --sheet-bg: #f2f2f7;
+  --line: rgba(60, 60, 67, 0.12);
+  --line-2: rgba(60, 60, 67, 0.22);
+  --chip: #e5e5ea;
+  --text: #1c1c1e;
+  --soft: #3a3a3c;
+  --mute: #6e6e73;
+  --over: #d97706;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info: #1d4ed8;
+  --info-bg: #dbeafe;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --sheet-shadow: -8px 0 32px rgba(0, 0, 0, 0.14);
+  --radius: 18px;
+  --sidebar-w: 228px;
+  --tabbar-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0c0e;
+    --card: #1c1c1e;
+    --card-2: #242427;
+    --bar: rgba(18, 18, 20, 0.86);
+    --sheet-bg: #141416;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-2: rgba(255, 255, 255, 0.18);
+    --chip: #2c2c2e;
+    --text: #f5f5f7;
+    --soft: #d1d1d6;
+    --mute: #98989d;
+    --over: #fbbf24;
+    --ok: #86efac;
+    --ok-bg: rgba(34, 197, 94, 0.18);
+    --warn: #fde68a;
+    --warn-bg: rgba(245, 158, 11, 0.18);
+    --info: #93c5fd;
+    --info-bg: rgba(59, 130, 246, 0.20);
+    --bad: #fca5a5;
+    --bad-bg: rgba(239, 68, 68, 0.20);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --sheet-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c0c0e;
+  --card: #1c1c1e;
+  --card-2: #242427;
+  --bar: rgba(18, 18, 20, 0.86);
+  --sheet-bg: #141416;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-2: rgba(255, 255, 255, 0.18);
+  --chip: #2c2c2e;
+  --text: #f5f5f7;
+  --soft: #d1d1d6;
+  --mute: #98989d;
+  --over: #fbbf24;
+  --ok: #86efac;
+  --ok-bg: rgba(34, 197, 94, 0.18);
+  --warn: #fde68a;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --info: #93c5fd;
+  --info-bg: rgba(59, 130, 246, 0.20);
+  --bad: #fca5a5;
+  --bad-bg: rgba(239, 68, 68, 0.20);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --sheet-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea {
+  width: 100%;
+  max-width: 100%;
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+label { display: block; font-size: 13px; font-weight: 500; color: var(--mute); margin-bottom: 5px; }
+
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin: 0 0 6px; }
+.brand-accent { color: var(--over); }
+.muted { color: var(--mute); }
+.hidden { display: none !important; }
+
+.btn {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 0;
+  border-radius: 13px;
+  padding: 11px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.btn:disabled, .mini:disabled, .ghost:disabled { opacity: 0.55; cursor: wait; }
+.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 8px 15px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mini {
+  background: var(--chip);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 13px;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.mini.pgdel { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.warmcard {
+  background: var(--card);
+  border: 1.5px solid var(--brand);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+/* iOS Settings style grouped list */
+.ios-group {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ios-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+.ios-row:first-child { border-top: 0; }
+button.ios-row { border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer; }
+button.ios-row:active { background: var(--chip); }
+
+/* App Shell: Top bar + Sidebar (>=700px) + Bottom Tab Bar (<700px) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bar);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo { width: 37px; height: 28px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 0 1px rgba(0,0,0,0.5)); }
+.brand-title { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
+.brand-badge { background: var(--brand); color: var(--brand-ink); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase; }
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 16px 24px;
+}
+.page-head { margin-bottom: 16px; }
+.page-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+.page-head p { margin: 4px 0 0; font-size: 14px; color: var(--mute); }
+
+/* Bottom Tab Bar (<700px) */
+nav.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--bar);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  gap: 2px;
+}
+nav.tabbar button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+nav.tabbar button svg { width: 21px; height: 21px; stroke-width: 2; }
+nav.tabbar button[aria-current="page"] { color: var(--text); background: var(--brand-soft); }
+nav.tabbar button[aria-current="page"] svg { color: var(--over); }
+
+/* Slim Left Sidebar (>=700px) */
+nav.sidebar { display: none; }
+@media (min-width: 700px) {
+  body {
+    padding-bottom: 32px;
+    padding-left: var(--sidebar-w);
+  }
+  body.is-login { padding-left: 0; }
+  nav.tabbar { display: none !important; }
+  nav.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    z-index: 25;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .topbar .brand-wrap { visibility: hidden; }
+  nav.sidebar button.nav-item {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  nav.sidebar button.nav-item svg { width: 19px; height: 19px; flex-shrink: 0; }
+  nav.sidebar button.nav-item:hover { background: var(--chip); }
+  nav.sidebar button.nav-item[aria-current="page"] {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .app-main { padding: 24px 28px 40px; }
+  .page-head h1 { font-size: 32px; }
+}
+
+/* Grids & Tiles */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 700px) {
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tile {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 15px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.tile-btn {
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 92px;
+}
+.tile-btn:active { transform: scale(0.99); }
+.tile p { margin: 0; }
+.tile .v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+.tile .sub { font-size: 12px; color: var(--mute); margin-top: 3px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Segmented Control (iOS style) */
+.seg {
+  display: inline-flex;
+  background: var(--chip);
+  padding: 3px;
+  border-radius: 12px;
+  gap: 2px;
+  max-width: 100%;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  padding: 7px 13px;
+  min-height: 38px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Pills */
+.pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.p-done { background: var(--ok-bg); color: var(--ok); }
+.p-hold { background: var(--warn-bg); color: var(--warn); }
+.p-edit { background: var(--info-bg); color: var(--info); }
+.p-rev { background: var(--brand-soft); color: var(--over); }
+.p-can { background: var(--chip); color: var(--mute); }
+
+/* Charts */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  height: 165px;
+  margin-top: 10px;
+}
+.bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; min-width: 0; }
+.bars span.b { width: 100%; background: var(--brand); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+.bars small { font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.hbar-list { display: flex; flex-direction: column; gap: 10px; }
+.hbar-item { display: flex; flex-direction: column; gap: 4px; }
+.hbar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.hbar-track { height: 9px; background: var(--chip); border-radius: 999px; overflow: hidden; }
+.hbar-fill { height: 100%; background: var(--brand); border-radius: 999px; min-width: 3px; }
+
+.day-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 130px;
+  padding-top: 14px;
+  overflow: hidden;
+}
+.day-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.day-col .bar {
+  width: 100%;
+  max-width: 18px;
+  background: var(--brand);
+  border-radius: 4px 4px 1px 1px;
+  min-height: 2px;
+}
+.day-col small { font-size: 11px; color: var(--mute); }
+
+/* Tables & Mobile Studio Cards */
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left;
+  color: var(--mute);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 11px 12px;
+  background: var(--card-2);
+  white-space: nowrap;
+}
+td { padding: 11px 12px; border-top: 1px solid var(--line); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+
+.studio-cards { display: flex; flex-direction: column; gap: 10px; }
+.studio-table-wrap { display: none; }
+@media (min-width: 700px) {
+  .studio-cards { display: none; }
+  .studio-table-wrap { display: block; }
+}
+
+.qitem {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qitem:first-child { border-top: 0; padding-top: 4px; }
+.qitem:last-child { padding-bottom: 2px; }
+
+.mk-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 600px) {
+  .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-wide { grid-column: 1 / -1; }
+}
+#mkDone a, .wixrow { word-break: break-word; }
+.wixrow { padding: 7px 0; border-bottom: 1px solid var(--line); }
+
+.toast {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.toast.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.err { color: var(--bad); font-size: 14px; margin: 0; }
+
+/* Sheets: Slide-up on phone (<700px), Side panel on laptop (>=700px) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-backdrop.layer-2 { z-index: 60; background: rgba(0, 0, 0, 0.56); }
+.sheet-panel {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  background: var(--sheet-bg);
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sheetUp 0.22s ease-out;
+}
+@keyframes sheetUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+
+@media (min-width: 700px) {
+  .sheet-backdrop {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .sheet-panel {
+    width: 560px;
+    max-width: 92vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 20px 0 0 20px;
+    box-shadow: var(--sheet-shadow);
+    animation: sheetSide 0.2s ease-out;
+  }
+  .sheet-panel.wide-sheet { width: 780px; }
+  @keyframes sheetSide { from { transform: translateX(28px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+}
+
+.sheet-grabber {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+@media (min-width: 700px) { .sheet-grabber { display: none; } }
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  flex-shrink: 0;
+}
+.sheet-head h2 { margin: 0; font-size: 18px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-body {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><b>PicGrades</b> <span class="eyebrow gold" style="margin:0">Admin</span></div>
-  <div style="display:flex;gap:10px;align-items:center"><a href="index.html" style="font-size:13px">Client view</a><span id="who" class="muted" style="font-size:13px"></span><button id="logoutBtn" class="ghost hidden" type="button">Log out</button></div>
-</div></header>
+<div id="versionBanner"></div>
 
-<main class="wrap" style="padding-top:26px">
+<!-- SLIM SIDEBAR (>= 700px) -->
+<nav class="sidebar hidden" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <img src="/app/hub/logo-mark.png" alt="" class="brand-logo" onerror="this.style.display='none'">
+    <div class="brand-title">PicGrades <span class="brand-badge">Admin</span></div>
+  </div>
+  <button type="button" class="nav-item" data-tab="today" data-admin>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Today</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="orders">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Orders</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="studios" data-admin>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+    <span>Studios</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="galleries">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <span>Galleries</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="visitors" data-admin>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+    <span>Visitors</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="more">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+    <span>More</span>
+  </button>
+  <div class="sidebar-foot">
+    <a href="index.html" class="mini" style="justify-content:flex-start">Client view ↗</a>
+  </div>
+</nav>
+
+<!-- TOP HEADER -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <img src="/app/hub/logo-mark.png" alt="" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-title">PicGrades <span class="brand-badge">Admin</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="who" class="muted" style="font-size:13px"></span>
+      <button id="logoutBtn" class="ghost hidden" type="button">Log out</button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
   <div id="toast" class="toast hidden" role="status"></div>
 
+  <!-- LOGIN -->
   <section id="v-login" class="hidden">
-    <form id="loginForm" class="card" style="max-width:420px;margin:40px auto;display:flex;flex-direction:column;gap:12px" novalidate>
-      <p class="eyebrow gold" style="margin:0">Admin / editor login</p>
-      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
-      <div id="step2" class="hidden"><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:6px;font-size:20px"></div>
+    <form id="loginForm" class="card" style="max-width:400px;margin:32px auto;display:flex;flex-direction:column;gap:14px" novalidate>
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="/app/hub/logo-mark.png" alt="" class="brand-logo" onerror="this.style.display='none'">
+        <div>
+          <p class="eyebrow brand-accent" style="margin:0">Staff access</p>
+          <h1 style="margin:0;font-size:22px">Sign in to PicGrades</h1>
+        </div>
+      </div>
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@picgrades.com"></div>
+      <div id="step2" class="hidden"><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:6px;font-size:20px;text-align:center"></div>
       <p id="loginErr" class="err hidden" role="alert"></p>
       <button id="loginBtn" class="btn" type="submit">Send login code</button>
     </form>
   </section>
+  <!-- TAB 1: TODAY -->
+  <section id="v-today" class="hidden stack">
+    <div class="page-head">
+      <h1>Today</h1>
+      <p id="todaySub">Live snapshot across orders, studios, galleries, and home-page ads.</p>
+    </div>
 
-  <!-- OVERVIEW -->
-  <section id="v-overview" class="hidden">
-    <h1 style="margin:0 0 18px;font-size:44px;line-height:1.05">Studio overview</h1>
-    <div id="totals" class="grid" style="margin-bottom:18px"></div>
-    <div class="card" style="margin-bottom:22px">
-      <p class="eyebrow" style="margin:0">Images received per month</p>
+    <div class="grid-4" id="todayCards">
+      <button type="button" class="tile tile-btn" data-jump="orders">
+        <div><p class="eyebrow">Orders due soon</p><p class="v" id="tdDueSoon">—</p></div>
+        <p class="sub" id="tdDueSub">Open orders in queue →</p>
+      </button>
+      <button type="button" class="tile tile-btn" data-jump="galleries">
+        <div><p class="eyebrow">New sign-ups</p><p class="v" id="tdSignups">—</p></div>
+        <p class="sub" id="tdSignupsSub">Wedding galleries →</p>
+      </button>
+      <button type="button" class="tile tile-btn" data-jump="studios">
+        <div><p class="eyebrow">Payments due</p><p class="v" id="tdPayDue">—</p></div>
+        <p class="sub" id="tdPaySub">Across studios →</p>
+      </button>
+      <button type="button" class="tile tile-btn" data-jump="visitors">
+        <div><p class="eyebrow">Visitors today</p><p class="v" id="tdVisitors">—</p></div>
+        <p class="sub" id="tdVisSub">Ad journey →</p>
+      </button>
+    </div>
+
+    <div id="totals" class="grid-3"></div>
+
+    <div class="card">
+      <div class="row-wrap" style="justify-content:space-between;margin-bottom:4px">
+        <p class="eyebrow" style="margin:0">Images received per month</p>
+        <span class="muted" style="font-size:12px">Last 12 months</span>
+      </div>
       <div id="bars" class="bars" role="img" aria-label="Images received per month, last 12 months"></div>
     </div>
-    <!-- step 99: make a gallery for a client from a Drive link (no order from the old order system needed) -->
-    <form id="mk" class="card" style="margin-bottom:22px" autocomplete="off">
-      <h2 style="font-size:18px;margin:0 0 4px">Make a gallery for a client</h2>
-      <p class="muted" style="margin:0 0 14px;font-size:13px">No order needed. The gallery belongs to the client and they get an email with its link. A new email gets an account.</p>
-      <div class="mk-grid">
-        <div><label for="mkEmail">Client's email</label><input id="mkEmail" type="email" required placeholder="name@example.com"></div>
-        <div><label for="mkName">Client's name <span class="muted">(only for a new client)</span></label><input id="mkName" placeholder="Riya Shah"></div>
-        <div><label for="mkKind">They are</label><select id="mkKind"><option value="couple">The couple</option><option value="photographer">A photographer</option></select></div>
-        <div id="mkStudioBox" class="hidden"><label for="mkStudio">Studio name</label><input id="mkStudio" placeholder="Studio name"></div>
-        <div><label for="mkTitle">Wedding name</label><input id="mkTitle" required placeholder="Aarav &amp; Kavya"></div>
-        <div><label for="mkDate">Wedding date</label><input id="mkDate" type="date"></div>
-        <div class="mk-wide"><label for="mkFolder">Google Drive folder link</label><input id="mkFolder" required placeholder="Shared as Anyone with the link – Viewer"></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px"><button id="mkGo" class="btn" type="submit">Make the gallery</button><span id="mkMsg" class="muted" role="status" aria-live="polite"></span></div>
-      <div id="mkDone" class="hidden" style="margin-top:14px"></div>
-    </form>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-      <h2 style="font-size:18px;margin:0">Studios</h2>
-      <input id="filter" placeholder="Search studio…" style="max-width:260px">
-    </div>
-    <div class="tablebox"><table>
-      <thead><tr><th>Studio</th><th>Package</th><th class="n">Rate</th><th class="n">Bought</th><th class="n">Used</th><th class="n">Balance</th><th class="n">Due</th><th class="n">Orders</th><th>Last order</th><th><span class="hidden">Open</span></th></tr></thead>
-      <tbody id="studios"></tbody>
-    </table></div>
   </section>
 
-  <!-- STUDIO DETAIL -->
-  <section id="v-studio" class="hidden">
-    <button class="ghost" type="button" data-go="overview" style="margin-bottom:14px">← All studios</button>
-    <p id="sEyebrow" class="eyebrow"></p>
-    <h1 id="sName" style="margin:0 0 16px;font-size:44px;line-height:1.05"></h1>
-    <div id="sTiles" class="grid" style="margin-bottom:20px"></div>
-    <div class="row" style="align-items:flex-start">
-      <div style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
-        <div><h2 style="font-size:18px;margin:0 0 10px">Orders</h2><div class="tablebox"><table><thead><tr><th>Placed</th><th>Catalog</th><th class="n">Images</th><th>Option</th><th>Status</th><th>Due</th></tr></thead><tbody id="sOrders"></tbody></table></div></div>
-        <div><h2 style="font-size:18px;margin:0 0 10px">Payments &amp; adjustments</h2><div class="tablebox"><table><thead><tr><th>Date</th><th>Method</th><th class="n">Amount</th><th class="n">Rate</th><th class="n">Images</th><th>Note</th><th>By</th><th>Bill</th></tr></thead><tbody id="sPays"></tbody></table></div></div>
-        <div><h2 style="font-size:18px;margin:0 0 10px">Bonus credits</h2><div class="tablebox"><table><thead><tr><th>Date</th><th>Type</th><th class="n">Points</th><th>Title</th></tr></thead><tbody id="sCredits"></tbody></table></div></div>
-      </div>
-      <aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px">
-        <form id="payForm" class="warmcard" style="display:flex;flex-direction:column;gap:10px" novalidate>
-          <p class="eyebrow gold" style="margin:0">Record payment</p>
-          <div class="row" style="gap:10px"><div style="flex:2 1 0"><label for="pAmt">Amount received</label><input id="pAmt" inputmode="decimal" placeholder="20000"></div><div style="flex:1 1 0"><label for="pRate">Rate / image</label><input id="pRate" inputmode="decimal"></div></div>
-          <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="pMethod">Method</label><select id="pMethod"><option>UPI</option><option>Cash</option><option>Cash Deposit</option><option>Bank Transfer</option><option>Razorpay</option><option>Other</option></select></div><div style="flex:1 1 0"><label for="pDate">Date</label><input id="pDate" type="date"></div></div>
-          <div><label for="pNote">Note (optional)</label><input id="pNote"></div>
-          <div><label for="pOrder">For order (optional)</label><select id="pOrder"><option value="">Prepaid balance (adds images)</option></select></div>
-          <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pInvoice" type="checkbox" style="width:auto;min-height:0"> Make an invoice (number like ADCM/2026-27/001)</label>
-          <label style="display:flex;gap:8px;align-items:center;margin:0" id="pGstLine" hidden><input id="pGst" type="checkbox" style="width:auto;min-height:0"> Add GST 18%</label>
-          <div id="pBillTo" hidden style="display:flex;flex-direction:column;gap:10px">
-            <div><label for="pClientName">Bill to (name)</label><input id="pClientName"></div>
-            <div><label for="pClientAddress">Address</label><input id="pClientAddress"></div>
-            <div><label for="pClientGstin">GSTIN (only for a GST bill)</label><input id="pClientGstin"></div>
-            <div><label for="pClientState">State</label><input id="pClientState" placeholder="Gujarat"></div>
-            <div><label for="pClientCountry">Country</label><input id="pClientCountry" value="India"></div>
-          </div>
-          <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pUpdateRate" type="checkbox" style="width:auto;min-height:0"> Also make this the studio's new rate</label>
-          <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="pReceipt" type="checkbox" checked style="width:auto;min-height:0"> Email a receipt to the studio</label>
-          <p id="payPreview" style="margin:0;font-weight:600"></p>
-          <button class="btn" type="submit">Save payment · add images</button>
-        </form>
-        <form id="adjForm" class="card" style="display:flex;flex-direction:column;gap:10px" novalidate>
-          <p class="eyebrow" style="margin:0">Correct images (+ / −)</p>
-          <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="aImg">Images</label><input id="aImg" inputmode="numeric" placeholder="-150"></div><div style="flex:2 1 0"><label for="aNote">Reason</label><input id="aNote" placeholder="e.g. opening balance fix"></div></div>
-          <button class="mini" type="submit">Save correction</button>
-        </form>
-        <form id="credForm" class="card" style="display:flex;flex-direction:column;gap:10px" novalidate>
-          <p class="eyebrow" style="margin:0">Bonus credits (+ / −)</p>
-          <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="cPts">Points</label><input id="cPts" inputmode="numeric" placeholder="100"></div><div style="flex:2 1 0"><label for="cTitle">Title</label><input id="cTitle" placeholder="e.g. Festive bonus"></div></div>
-          <button class="mini" type="submit">Save credits</button>
-        </form>
-        <form id="coForm" class="card" style="display:flex;flex-direction:column;gap:10px" novalidate>
-          <p class="eyebrow" style="margin:0">Studio settings</p>
-          <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="eRate">Rate / image</label><input id="eRate" inputmode="decimal"></div><div style="flex:1 1 0"><label for="eCull">Culling rate</label><input id="eCull" inputmode="decimal"></div></div>
-          <div class="row" style="gap:10px"><div style="flex:1 1 0"><label for="ePkg">Package</label><input id="ePkg"></div><div style="flex:1 1 0"><label for="eCur">Currency</label><select id="eCur"><option>INR</option><option>USD</option></select></div></div>
-          <label style="display:flex;gap:8px;align-items:center;margin:0"><input id="eCredits" type="checkbox" style="width:auto;min-height:0"> Bonus credits enabled</label>
-          <button class="mini" type="submit">Save settings</button>
-        </form>
-      </aside>
+  <!-- TAB 2: ORDERS -->
+  <section id="v-orders" class="hidden stack">
+    <div class="page-head">
+      <h1>Orders</h1>
+      <p>Soonest delivery first. Paste the LR link to complete an order and email the client.</p>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Open orders</p>
+      <div id="qOpen"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Editing requests (Human touch · AI + Human · After AI · AI · Culling · Retouching)</p>
+      <div id="qEnq"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Recently completed</p>
+      <div id="qDone"></div>
     </div>
   </section>
 
-  <!-- QUEUE / EDITOR -->
-  <section id="v-queue" class="hidden">
-    <h1 style="margin:0 0 6px;font-size:44px;line-height:1.05">Order queue</h1>
-    <p class="muted" style="margin:0 0 18px">Soonest delivery first. Paste the LR link to complete an order — the client gets the email right away.</p>
-    <div class="row" style="align-items:flex-start">
-      <div class="card" style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">Editing requests (Human touch · AI + Human · After AI · AI · Culling · Retouching)</p><div id="qEnq"></div></div>
-      <div class="card" style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">New wedding galleries (sign-ups · free trial)</p><div id="qWed"></div></div>
-      <div class="card" style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">Own domains (buy in the customer’s name · domain price + yearly fee)</p><div id="qDom"></div></div>
-      <div class="card" style="flex:999 1 560px;min-width:0"><p class="eyebrow" style="margin:0">Open orders</p><div id="qOpen"></div></div>
-      <div class="card" data-admin style="flex:1 1 100%;min-width:0"><p class="eyebrow" style="margin:0">Import from Wix (picgrades.com orders, company quota, new logins)</p>
-        <p class="muted" style="font-size:14px;margin:6px 0 10px">Choose the Wix import file. You see every change first; nothing is saved until you press Import. Safe to import the same file again.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="file" id="wixFile" accept=".json,application/json"><button type="button" class="mini" id="wixGo" disabled>Import</button></div>
-        <div id="wixOut" style="font-size:14px;margin-top:10px"></div></div>
-      <div class="card" style="flex:1 1 300px;min-width:0"><p class="eyebrow" style="margin:0">Recently completed</p><div id="qDone"></div></div>
+  <!-- TAB 3: STUDIOS -->
+  <section id="v-studios" class="hidden stack">
+    <div class="page-head">
+      <h1>Studios</h1>
+      <p>Tap a studio to view orders, record payments, adjust images, or update settings.</p>
+    </div>
+
+    <div class="card" style="padding:12px">
+      <label for="filter" class="hidden">Search studio</label>
+      <input id="filter" type="search" placeholder="Search studio name…">
+    </div>
+
+    <!-- Phone: cards -->
+    <div id="studiosCards" class="studio-cards"></div>
+
+    <!-- Laptop: table -->
+    <div class="tablebox studio-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Studio</th>
+            <th>Package</th>
+            <th class="n">Rate</th>
+            <th class="n">Bought</th>
+            <th class="n">Used</th>
+            <th class="n">Balance</th>
+            <th class="n">Due</th>
+            <th class="n">Orders</th>
+            <th>Last order</th>
+            <th><span class="hidden">Open</span></th>
+          </tr>
+        </thead>
+        <tbody id="studios"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: GALLERIES -->
+  <section id="v-galleries" class="hidden stack">
+    <div class="row-wrap" style="justify-content:space-between">
+      <div class="page-head" style="margin:0">
+        <h1>Galleries</h1>
+        <p>Client galleries, new sign-up weddings, and custom domain requests.</p>
+      </div>
+      <button type="button" class="btn" id="openMkSheetBtn">+ Make a gallery</button>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">New wedding galleries (sign-ups · free trial)</p>
+      <div id="qWed"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Own domains (buy in customer’s name · domain price + yearly fee)</p>
+      <div id="qDom"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: VISITORS -->
+  <section id="v-visitors" class="hidden stack">
+    <div class="row-wrap" style="justify-content:space-between">
+      <div class="page-head" style="margin:0">
+        <h1>Visitors</h1>
+        <p>Home-page ad journey on picgrades.com.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Date range" id="visDaysSeg">
+        <button type="button" data-days="7" aria-pressed="true">7 days</button>
+        <button type="button" data-days="30" aria-pressed="false">30 days</button>
+        <button type="button" data-days="90" aria-pressed="false">90 days</button>
+      </div>
+    </div>
+
+    <div id="visEmpty" class="card hidden" style="text-align:center;padding:32px 18px">
+      <p style="margin:0;font-weight:600">No visits yet. Visits appear here after people open picgrades.com.</p>
+    </div>
+
+    <div id="visContent" class="stack">
+      <div class="grid-4" id="visTiles"></div>
+
+      <div class="card">
+        <p class="eyebrow">Journey funnel (% kept at each step)</p>
+        <div id="visFunnel" class="hbar-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:4px">
+          <p class="eyebrow" style="margin:0">Visits per day</p>
+          <span class="muted" id="visDayRangeLbl" style="font-size:12px"></span>
+        </div>
+        <div id="visDayBars" class="day-bars" role="img" aria-label="Visits per day"></div>
+      </div>
+
+      <div class="stack">
+        <p class="eyebrow" style="margin:0 0 -4px">Which ads work (sorted by sign-ups, then demo taps)</p>
+        <div id="visSources" class="grid-3"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <p class="eyebrow">Top cities</p>
+          <div id="visCities" class="hbar-list"></div>
+        </div>
+        <div class="card">
+          <p class="eyebrow">Phone vs laptop</p>
+          <div id="visDevices" class="stack" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Where people stop (furthest slide)</p>
+        <div id="visDropOff" class="hbar-list"></div>
+      </div>
+
+      <div class="ios-group">
+        <div class="ios-row" style="background:var(--card-2)">
+          <span class="eyebrow" style="margin:0">Last 50 visits</span>
+          <span class="muted" style="font-size:12px">Tap a visit for details</span>
+        </div>
+        <div id="visRecent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: MORE -->
+  <section id="v-more" class="hidden stack">
+    <div class="page-head">
+      <h1>More</h1>
+      <p>Appearance, Wix import, system health, and account.</p>
+    </div>
+
+    <div class="ios-group">
+      <div class="ios-row">
+        <div>
+          <div style="font-weight:600">Appearance</div>
+          <div class="muted" style="font-size:13px">Follows device by default</div>
+        </div>
+        <div class="seg" role="group" aria-label="Theme" id="themeSeg">
+          <button type="button" data-theme-val="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-val="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-val="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <a href="index.html" class="ios-row" style="text-decoration:none">
+        <div>
+          <div style="font-weight:600">Open client view</div>
+          <div class="muted" style="font-size:13px">Switch to picgrades.com client portal</div>
+        </div>
+        <span class="muted">↗</span>
+      </a>
+    </div>
+
+    <div class="card" data-admin>
+      <p class="eyebrow">Import from Wix (picgrades.com orders, company quota, new logins)</p>
+      <p class="muted" style="font-size:14px;margin:6px 0 12px">Choose the Wix import file. You see every change first; nothing is saved until you press Import. Safe to import the same file again.</p>
+      <div class="row-wrap">
+        <input type="file" id="wixFile" accept=".json,application/json" style="flex:1 1 220px">
+        <button type="button" class="mini" id="wixGo" disabled>Import</button>
+      </div>
+      <div id="wixOut" style="font-size:14px;margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-wrap" style="justify-content:space-between">
+        <div>
+          <p class="eyebrow" style="margin:0">System health</p>
+          <p id="healthStatus" style="margin:6px 0 0;font-size:14px" class="muted">Checking backend version…</p>
+        </div>
+        <button type="button" class="mini" id="healthBtn">Check now</button>
+      </div>
+    </div>
+
+    <div class="ios-group">
+      <button type="button" class="ios-row" id="moreLogoutBtn" style="color:var(--bad);font-weight:600">
+        <span>Log out</span>
+        <span>→</span>
+      </button>
     </div>
   </section>
 </main>
 
-<nav class="dock hidden" id="dock" aria-label="Main">
-  <button type="button" data-go="overview" data-admin>Overview</button>
-  <button type="button" data-go="queue">Order queue</button>
+<!-- BOTTOM TAB BAR (< 700px: 5 tabs, More opens a sheet with Visitors + More) -->
+<nav class="tabbar hidden" id="tabbar" aria-label="Bottom navigation">
+  <button type="button" data-tab="today" data-admin>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Today</span>
+  </button>
+  <button type="button" data-tab="orders">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Orders</span>
+  </button>
+  <button type="button" data-tab="studios" data-admin>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+    <span>Studios</span>
+  </button>
+  <button type="button" data-tab="galleries">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <span>Galleries</span>
+  </button>
+  <button type="button" data-tab="more" id="mobileMoreTabBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+    <span>More</span>
+  </button>
 </nav>
+
+<!-- SHEET 1: STUDIO DETAIL (full-screen sheet on phone, wide side panel on laptop) -->
+<div id="sheet-studio" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sName">
+  <div class="sheet-panel wide-sheet">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <p id="sEyebrow" class="eyebrow" style="margin:0 0 2px"></p>
+        <h2 id="sName">Studio</h2>
+      </div>
+      <button type="button" class="mini" data-close-sheet="studio">Done</button>
+    </div>
+    <div class="sheet-body">
+      <div id="sTiles" class="grid-3"></div>
+
+      <div class="row-wrap" style="justify-content:space-between">
+        <div class="seg" role="tablist" aria-label="Studio sections" id="studioSeg">
+          <button type="button" role="tab" data-ssec="orders" aria-selected="true">Orders</button>
+          <button type="button" role="tab" data-ssec="payments" aria-selected="false">Payments</button>
+          <button type="button" role="tab" data-ssec="credits" aria-selected="false">Credits</button>
+          <button type="button" role="tab" data-ssec="settings" aria-selected="false">Settings</button>
+        </div>
+        <button type="button" class="btn" id="openPaySheetBtn">+ Record payment</button>
+      </div>
+
+      <!-- Segment 1: Orders -->
+      <div id="s-sec-orders">
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Placed</th><th>Catalog</th><th class="n">Images</th><th>Option</th><th>Status</th><th>Due</th></tr></thead>
+            <tbody id="sOrders"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Segment 2: Payments -->
+      <div id="s-sec-payments" class="hidden">
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Date</th><th>Method</th><th class="n">Amount</th><th class="n">Rate</th><th class="n">Images</th><th>Note</th><th>By</th><th>Bill</th></tr></thead>
+            <tbody id="sPays"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Segment 3: Credits & Image Corrections -->
+      <div id="s-sec-credits" class="hidden stack">
+        <form id="adjForm" class="card" style="display:flex;flex-direction:column;gap:10px" novalidate>
+          <p class="eyebrow" style="margin:0">Correct images (+ / −)</p>
+          <div class="grid-2">
+            <div><label for="aImg">Images</label><input id="aImg" inputmode="numeric" placeholder="-150"></div>
+            <div><label for="aNote">Reason</label><input id="aNote" placeholder="e.g. opening balance fix"></div>
+          </div>
+          <button class="mini" type="submit" style="align-self:flex-start">Save correction</button>
+        </form>
+
+        <form id="credForm" class="card" style="display:flex;flex-direction:column;gap:10px" novalidate>
+          <p class="eyebrow" style="margin:0">Bonus credits (+ / −)</p>
+          <div class="grid-2">
+            <div><label for="cPts">Points</label><input id="cPts" inputmode="numeric" placeholder="100"></div>
+            <div><label for="cTitle">Title</label><input id="cTitle" placeholder="e.g. Festive bonus"></div>
+          </div>
+          <button class="mini" type="submit" style="align-self:flex-start">Save credits</button>
+        </form>
+
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th class="n">Points</th><th>Title</th></tr></thead>
+            <tbody id="sCredits"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Segment 4: Settings -->
+      <div id="s-sec-settings" class="hidden">
+        <form id="coForm" class="card" style="display:flex;flex-direction:column;gap:12px" novalidate>
+          <p class="eyebrow" style="margin:0">Studio settings</p>
+          <div class="grid-2">
+            <div><label for="eRate">Rate / image</label><input id="eRate" inputmode="decimal"></div>
+            <div><label for="eCull">Culling rate</label><input id="eCull" inputmode="decimal"></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="ePkg">Package</label><input id="ePkg"></div>
+            <div><label for="eCur">Currency</label><select id="eCur"><option>INR</option><option>USD</option></select></div>
+          </div>
+          <label style="display:flex;gap:10px;align-items:center;margin:0;min-height:44px">
+            <input id="eCredits" type="checkbox" style="width:20px;height:20px;min-height:0"> Bonus credits enabled
+          </label>
+          <button class="btn" type="submit">Save settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET 2: RECORD PAYMENT (opens over Studio sheet) -->
+<div id="sheet-pay" class="sheet-backdrop layer-2 hidden" role="dialog" aria-modal="true" aria-labelledby="paySheetTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="paySheetTitle">Record payment</h2>
+      <button type="button" class="mini" data-close-sheet="pay">Cancel</button>
+    </div>
+    <div class="sheet-body">
+      <form id="payForm" class="warmcard" style="display:flex;flex-direction:column;gap:12px" novalidate>
+        <div class="grid-2">
+          <div><label for="pAmt">Amount received</label><input id="pAmt" inputmode="decimal" placeholder="20000"></div>
+          <div><label for="pRate">Rate / image</label><input id="pRate" inputmode="decimal"></div>
+        </div>
+        <div class="grid-2">
+          <div><label for="pMethod">Method</label><select id="pMethod"><option>UPI</option><option>Cash</option><option>Cash Deposit</option><option>Bank Transfer</option><option>Razorpay</option><option>Other</option></select></div>
+          <div><label for="pDate">Date</label><input id="pDate" type="date"></div>
+        </div>
+        <div><label for="pNote">Note (optional)</label><input id="pNote"></div>
+        <div><label for="pOrder">For order (optional)</label><select id="pOrder"><option value="">Prepaid balance (adds images)</option></select></div>
+        <label style="display:flex;gap:10px;align-items:center;margin:0;min-height:40px"><input id="pInvoice" type="checkbox" style="width:20px;height:20px;min-height:0"> Make an invoice (number like ADCM/2026-27/001)</label>
+        <label style="display:flex;gap:10px;align-items:center;margin:0;min-height:40px" id="pGstLine" hidden><input id="pGst" type="checkbox" style="width:20px;height:20px;min-height:0"> Add GST 18%</label>
+        <div id="pBillTo" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div><label for="pClientName">Bill to (name)</label><input id="pClientName"></div>
+          <div><label for="pClientAddress">Address</label><input id="pClientAddress"></div>
+          <div><label for="pClientGstin">GSTIN (only for a GST bill)</label><input id="pClientGstin"></div>
+          <div class="grid-2">
+            <div><label for="pClientState">State</label><input id="pClientState" placeholder="Gujarat"></div>
+            <div><label for="pClientCountry">Country</label><input id="pClientCountry" value="India"></div>
+          </div>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;margin:0;min-height:40px"><input id="pUpdateRate" type="checkbox" style="width:20px;height:20px;min-height:0"> Also make this the studio's new rate</label>
+        <label style="display:flex;gap:10px;align-items:center;margin:0;min-height:40px"><input id="pReceipt" type="checkbox" checked style="width:20px;height:20px;min-height:0"> Email a receipt to the studio</label>
+        <p id="payPreview" style="margin:0;font-weight:600;white-space:pre-line"></p>
+        <button class="btn" type="submit">Save payment · add images</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET 3: MAKE A GALLERY FOR A CLIENT -->
+<div id="sheet-make-gallery" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mkSheetTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="mkSheetTitle">Make a gallery for a client</h2>
+      <button type="button" class="mini" data-close-sheet="make-gallery">Close</button>
+    </div>
+    <div class="sheet-body">
+      <form id="mk" class="card" autocomplete="off">
+        <p class="muted" style="margin:0 0 14px;font-size:13px">No order needed. The gallery belongs to the client and they get an email with its link. A new email gets an account.</p>
+        <div class="mk-grid">
+          <div><label for="mkEmail">Client's email</label><input id="mkEmail" type="email" required placeholder="name@example.com"></div>
+          <div><label for="mkName">Client's name <span class="muted">(only for a new client)</span></label><input id="mkName" placeholder="Riya Shah"></div>
+          <div><label for="mkKind">They are</label><select id="mkKind"><option value="couple">The couple</option><option value="photographer">A photographer</option></select></div>
+          <div id="mkStudioBox" class="hidden"><label for="mkStudio">Studio name</label><input id="mkStudio" placeholder="Studio name"></div>
+          <div><label for="mkTitle">Wedding name</label><input id="mkTitle" required placeholder="Aarav &amp; Kavya"></div>
+          <div><label for="mkDate">Wedding date</label><input id="mkDate" type="date"></div>
+          <div class="mk-wide"><label for="mkFolder">Google Drive folder link</label><input id="mkFolder" required placeholder="Shared as Anyone with the link – Viewer"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+          <button id="mkGo" class="btn" type="submit">Make the gallery</button>
+          <span id="mkMsg" class="muted" role="status" aria-live="polite"></span>
+        </div>
+        <div id="mkDone" class="hidden" style="margin-top:14px"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET 4: VISITOR DETAIL -->
+<div id="sheet-visitor" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visSheetTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="visSheetTitle">Visit details</h2>
+      <button type="button" class="mini" data-close-sheet="visitor">Close</button>
+    </div>
+    <div class="sheet-body" id="visDetailBody"></div>
+  </div>
+</div>
+
+<!-- SHEET 5: PHONE MORE SHEET -->
+<div id="sheet-more-nav" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="moreNavTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="moreNavTitle">More</h2>
+      <button type="button" class="mini" data-close-sheet="more-nav">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="ios-group">
+        <button type="button" class="ios-row" data-more-pick="visitors" data-admin>
+          <div>
+            <div style="font-weight:600">Visitors</div>
+            <div class="muted" style="font-size:13px">Home-page ad journey, funnel &amp; cities</div>
+          </div>
+          <span class="muted">→</span>
+        </button>
+        <button type="button" class="ios-row" data-more-pick="more">
+          <div>
+            <div style="font-weight:600">Settings, Wix import &amp; Health</div>
+            <div class="muted" style="font-size:13px">Dark mode, Wix JSON import, log out</div>
+          </div>
+          <span class="muted">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script>
 (function () {
   'use strict';
   var API = (window.PG_CONFIG || {}).apiUrl;
-  var S = { token: null, role: null, view: 'login', overview: null, studio: null, studioName: null };
+  var S = {
+    token: null,
+    role: null,
+    tab: 'today',
+    overview: null,
+    queue: null,
+    studio: null,
+    studioName: null,
+    studioSeg: 'orders',
+    visDays: 7,
+    journey: null,
+    sheetStack: []
+  };
+
   var $ = function (id) { return document.getElementById(id); };
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+
   function api(action, body) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: S.token }, body || {})) })
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action, token: S.token }, body || {}))
+    })
       .then(function (r) { return r.json(); })
-      .then(function (res) { if (res.code === 'AUTH') { logoutLocal(); throw new Error(res.error); } if (!res.ok) throw new Error(res.error || 'Something went wrong.'); return res; });
+      .then(function (res) {
+        if (res.code === 'AUTH') { logoutLocal(); throw new Error(res.error); }
+        if (!res.ok) throw new Error(res.error || 'Something went wrong.');
+        return res;
+      });
   }
-  // The website and Code.gs are updated separately. If Code.gs is older than this page, staff see a warning.
+
+  // ---- Theme (auto / light / dark) ----
+  function applyTheme(t) {
+    t = t || load('pg_admin_theme') || 'auto';
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    else document.documentElement.removeAttribute('data-theme');
+    save('pg_admin_theme', t);
+    document.querySelectorAll('#themeSeg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.themeVal === t ? 'true' : 'false');
+    });
+  }
+  applyTheme();
+  document.querySelectorAll('#themeSeg button').forEach(function (b) {
+    b.addEventListener('click', function () { applyTheme(b.dataset.themeVal); });
+  });
+
+  // ---- Health check ----
   var BACKEND_VERSION = 'step44-hub-editor';
-  setTimeout(function () { try { api('health').then(function (h) {
-    // step 55: warn only when Code.gs is OLDER (a lower step number), not when it is newer than this page
-    var num = function (v) { var m = /^step(\d+)/.exec(v || ''); return m ? +m[1] : 0; };
-    if (h.version === BACKEND_VERSION || num(h.version) >= num(BACKEND_VERSION)) return;
-    var b = el('div', { role: 'alert', style: 'background:#5a2a12;color:#FFD9A8;padding:12px 16px;font:500 14px/1.4 system-ui;text-align:center', text: 'The backend (Code.gs) is older than this website (it has ' + (h.version || '?') + ', this page needs ' + BACKEND_VERSION + '). Paste the latest Code.gs into Apps Script and deploy a new version.' });
-    document.body.insertBefore(b, document.body.firstChild);
-  }).catch(function () {}); } catch (e) {} }, 0);
+  function checkHealth(manual) {
+    api('health').then(function (h) {
+      var numFn = function (v) { var m = /^step(\d+)/.exec(v || ''); return m ? +m[1] : 0; };
+      var ok = h.version === BACKEND_VERSION || numFn(h.version) >= numFn(BACKEND_VERSION);
+      $('healthStatus').textContent = 'Backend ' + (h.version || 'ok') + (ok ? ' · Up to date' : ' · Older than ' + BACKEND_VERSION);
+      if (manual) toast('Health OK (' + (h.version || 'connected') + ')');
+      if (!ok && !$('versionBanner').firstChild) {
+        var b = el('div', {
+          role: 'alert',
+          style: 'background:#5a2a12;color:#FFD9A8;padding:12px 16px;font:500 14px/1.4 system-ui;text-align:center',
+          text: 'The backend (Code.gs) is older than this website (it has ' + (h.version || '?') + ', this page needs ' + BACKEND_VERSION + '). Paste the latest Code.gs into Apps Script and deploy a new version.'
+        });
+        $('versionBanner').appendChild(b);
+      }
+    }).catch(function (x) {
+      $('healthStatus').textContent = 'Health check failed: ' + x.message;
+      if (manual) toast(x.message, true);
+    });
+  }
+  setTimeout(function () { try { checkHealth(false); } catch (e) {} }, 0);
+  $('healthBtn').addEventListener('click', function () { checkHealth(true); });
+
+  // ---- Helpers ----
   function num(v) { return Number(v || 0).toLocaleString('en-IN'); }
-  function money(v, cur) { var n = Math.round((v || 0) * 100) / 100; return cur === 'USD' ? '$' + n.toLocaleString('en-US') : '₹' + n.toLocaleString('en-IN'); }
-  function dmy(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
+  function money(v, cur) {
+    var n = Math.round((v || 0) * 100) / 100;
+    return cur === 'USD' ? '$' + n.toLocaleString('en-US') : '₹' + n.toLocaleString('en-IN');
+  }
+  function dmy(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '—';
+  }
+  function fmtSec(sec) {
+    sec = Math.round(Number(sec || 0));
+    if (sec < 60) return sec + 's';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+  }
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'class') e.className = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) {
+      if (c != null) e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    });
     return e;
   }
   function fill(id, nodes) { $(id).replaceChildren.apply($(id), nodes); }
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
-  function toast(msg, bad) { $('toast').textContent = msg || ''; $('toast').classList.toggle('bad', !!bad); show('toast', !!msg); if (msg) window.scrollTo(0, 0); }
-  function pill(st) { st = String(st || ''); var k = st.toLowerCase(); var c = k.indexOf('cancel') > -1 ? 'p-can' : k.indexOf('completed') > -1 ? 'p-done' : k.indexOf('hold') > -1 ? 'p-hold' : k.indexOf('editing') > -1 ? 'p-edit' : 'p-rev'; return el('span', { class: 'pill ' + c, text: st.toUpperCase() }); }
-  function td(v, cls) { return el('td', cls ? { class: cls } : {}, [v]); }
-  function busy(btn, p) { btn.disabled = true; return p.then(function (x) { btn.disabled = false; return x; }, function (e) { btn.disabled = false; throw e; }); }
-
-  function go(v) {
-    S.view = v;
-    ['login', 'overview', 'studio', 'queue'].forEach(function (x) { show('v-' + x, x === v); });
-    show('dock', v !== 'login'); show('logoutBtn', v !== 'login');
-    document.querySelectorAll('nav.dock button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.go === v || (v === 'studio' && b.dataset.go === 'overview') ? 'page' : 'false'); });
-    if (v === 'overview') loadOverview();
-    if (v === 'queue') loadQueue();
+  function toast(msg, bad) {
+    $('toast').textContent = msg || '';
+    $('toast').classList.toggle('bad', !!bad);
+    show('toast', !!msg);
+    if (msg) window.scrollTo(0, 0);
   }
-  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { toast(''); go(b.dataset.go); }); });
+  function pill(st) {
+    st = String(st || '');
+    var k = st.toLowerCase();
+    var c = k.indexOf('cancel') > -1 ? 'p-can' : k.indexOf('completed') > -1 ? 'p-done' : k.indexOf('hold') > -1 ? 'p-hold' : k.indexOf('editing') > -1 ? 'p-edit' : 'p-rev';
+    return el('span', { class: 'pill ' + c, text: st.toUpperCase() });
+  }
+  function td(v, cls) { return el('td', cls ? { class: cls } : {}, [v]); }
+  function busy(btn, p) {
+    btn.disabled = true;
+    return p.then(function (x) { btn.disabled = false; return x; }, function (e) { btn.disabled = false; throw e; });
+  }
 
-  // ---- login (same email-code login as clients; staff only) ----
+  // ---- Sheets + Browser Back Button ----
+  function openSheet(name) {
+    var id = 'sheet-' + name;
+    if (!$(id)) return;
+    if (S.sheetStack[S.sheetStack.length - 1] === name) return;
+    S.sheetStack.push(name);
+    show(id, true);
+    try { history.pushState({ pgSheet: name }, ''); } catch (e) {}
+  }
+  function closeSheetUI(name) {
+    var idx = S.sheetStack.lastIndexOf(name);
+    if (idx > -1) S.sheetStack.splice(idx, 1);
+    show('sheet-' + name, false);
+  }
+  function closeTopSheet(fromPop) {
+    if (!S.sheetStack.length) return false;
+    var top = S.sheetStack.pop();
+    show('sheet-' + top, false);
+    if (!fromPop) {
+      // our own history.back() must not close the next sheet too (step 176 fix)
+      try { if (history.state && history.state.pgSheet === top) { S.skipPop = true; history.back(); } } catch (e) {}
+    }
+    return true;
+  }
+  window.addEventListener('popstate', function () {
+    if (S.skipPop) { S.skipPop = false; return; }
+    if (S.sheetStack.length) closeTopSheet(true);
+  });
+  document.querySelectorAll('[data-close-sheet]').forEach(function (b) {
+    b.addEventListener('click', function () { closeTopSheet(false); });
+  });
+  document.querySelectorAll('.sheet-backdrop').forEach(function (bg) {
+    bg.addEventListener('click', function (e) {
+      if (e.target === bg) closeTopSheet(false);
+    });
+  });
+
+  // ---- Navigation (Tabs) ----
+  var ALL_TABS = ['today', 'orders', 'studios', 'galleries', 'visitors', 'more'];
+  function goTab(tab, skipSave) {
+    if (S.role !== 'admin' && (tab === 'today' || tab === 'studios' || tab === 'visitors')) tab = 'orders';
+    if (ALL_TABS.indexOf(tab) < 0) tab = S.role === 'admin' ? 'today' : 'orders';
+    S.tab = tab;
+    if (!skipSave) save('pg_admin_tab', tab);
+
+    document.body.classList.remove('is-login');
+    show('v-login', false);
+    ALL_TABS.forEach(function (t) { show('v-' + t, t === tab); });
+    show('sidebar', true);
+    show('tabbar', true);
+    show('logoutBtn', true);
+
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      var active = b.dataset.tab === tab || (b.id === 'mobileMoreTabBtn' && (tab === 'visitors' || tab === 'more'));
+      b.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+
+    if (tab === 'today') loadToday();
+    if (tab === 'orders') loadQueue();
+    if (tab === 'studios') loadOverview();
+    if (tab === 'galleries') loadQueue();
+    if (tab === 'visitors') loadVisitors();
+  }
+
+  function showLogin() {
+    document.body.classList.add('is-login');
+    show('v-login', true);
+    ALL_TABS.forEach(function (t) { show('v-' + t, false); });
+    show('sidebar', false);
+    show('tabbar', false);
+    show('logoutBtn', false);
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      toast('');
+      if (b.id === 'mobileMoreTabBtn' && window.innerWidth < 700) {
+        openSheet('more-nav');
+        return;
+      }
+      goTab(b.dataset.tab);
+    });
+  });
+  document.querySelectorAll('[data-more-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      closeTopSheet(false);
+      toast('');
+      goTab(b.dataset.morePick);
+    });
+  });
+  document.querySelectorAll('[data-jump]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      toast('');
+      goTab(b.dataset.jump);
+    });
+  });
+
+  // ---- Login (requestCode / verifyCode / logout / me) ----
   var step = 1;
   $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault(); $('loginErr').classList.add('hidden');
+    e.preventDefault();
+    $('loginErr').classList.add('hidden');
     var email = $('email').value.trim(), btn = $('loginBtn');
     busy(btn, step === 1 ? api('requestCode', { email: email }) : api('verifyCode', { email: email, code: $('code').value.trim() })).then(function (res) {
-      if (step === 1) { step = 2; show('step2', true); btn.textContent = 'Log in'; $('email').readOnly = true; $('code').focus(); return; }
-      if (res.user.role !== 'admin' && res.user.role !== 'editor') { $('loginErr').textContent = 'This login is not an admin or editor account.'; show('loginErr', true); return; }
-      S.token = res.token; save('pg_token', res.token); startStaff(res.user);
-    }).catch(function (x) { $('loginErr').textContent = x.message; show('loginErr', true); });
+      if (step === 1) {
+        step = 2;
+        show('step2', true);
+        btn.textContent = 'Log in';
+        $('email').readOnly = true;
+        $('code').focus();
+        return;
+      }
+      if (res.user.role !== 'admin' && res.user.role !== 'editor') {
+        $('loginErr').textContent = 'This login is not an admin or editor account.';
+        show('loginErr', true);
+        return;
+      }
+      S.token = res.token;
+      save('pg_token', res.token);
+      startStaff(res.user);
+    }).catch(function (x) {
+      $('loginErr').textContent = x.message;
+      show('loginErr', true);
+    });
   });
   $('logoutBtn').addEventListener('click', function () { api('logout').catch(function () {}); logoutLocal(); });
-  function logoutLocal() { S.token = null; save('pg_token', null); step = 1; show('step2', false); $('email').readOnly = false; $('loginBtn').textContent = 'Send login code'; $('who').textContent = ''; go('login'); }
+  $('moreLogoutBtn').addEventListener('click', function () { api('logout').catch(function () {}); logoutLocal(); });
+  function logoutLocal() {
+    S.token = null;
+    save('pg_token', null);
+    step = 1;
+    show('step2', false);
+    $('email').readOnly = false;
+    $('loginBtn').textContent = 'Send login code';
+    $('who').textContent = '';
+    while (S.sheetStack.length) closeSheetUI(S.sheetStack[S.sheetStack.length - 1]);
+    showLogin();
+  }
   function startStaff(user) {
-    S.role = user.role; $('who').textContent = user.name || user.email;
-    document.querySelectorAll('[data-admin]').forEach(function (b) { b.classList.toggle('hidden', user.role !== 'admin'); });
-    go(user.role === 'admin' ? 'overview' : 'queue');
+    S.role = user.role;
+    $('who').textContent = user.name || user.email;
+    document.querySelectorAll('[data-admin]').forEach(function (b) {
+      b.classList.toggle('hidden', user.role !== 'admin');
+    });
+    var savedTab = load('pg_admin_tab');
+    goTab(savedTab || (user.role === 'admin' ? 'today' : 'orders'), true);
   }
 
-  // ---- overview ----
+  // ---- Today + Overview ----
+  function loadToday() {
+    Promise.all([
+      api('adminOverview').then(function (r) { S.overview = r; renderOverview(); }),
+      api('queue').then(function (r) { S.queue = r; renderQueue(r); }),
+      api('adminJourney', { days: 7 }).then(function (r) { S.journey = r; renderTodayVisitors(r); }).catch(function () {})
+    ]).catch(function (x) { toast(x.message, true); });
+  }
+  function renderTodayVisitors(j) {
+    if (!j || !j.byDay) return;
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var todayRow = j.byDay.find(function (d) { return d.date === todayStr; }) || j.byDay[j.byDay.length - 1];
+    $('tdVisitors').textContent = todayRow ? num(todayRow.visits) : '0';
+    $('tdVisSub').textContent = (j.totals ? num(j.totals.visits) + ' in 7d' : 'Ad journey') + ' →';
+  }
   function loadOverview() {
     api('adminOverview').then(function (res) { S.overview = res; renderOverview(); }).catch(function (x) { toast(x.message, true); });
   }
   function renderOverview() {
-    var o = S.overview, t = o.totals;
-    fill('totals', [['Studios', num(t.studios)], ['Open orders', num(t.openOrders)], ['Images this month', num(t.imagesThisMonth)], ['Due (INR)', money(t.dueINR, 'INR')], ['Due (USD)', money(t.dueUSD, 'USD')], ['Studios over quota', num(t.overQuotaStudios)]]
-      .map(function (x) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', style: 'font-size:13px', text: x[0] }), el('p', { class: 'v', text: x[1] })]); }));
+    var o = S.overview;
+    if (!o) return;
+    var t = o.totals;
+    $('tdPayDue').textContent = money(t.dueINR, 'INR');
+    $('tdPaySub').textContent = (t.dueUSD ? money(t.dueUSD, 'USD') + ' USD · ' : '') + num(t.studios) + ' studios →';
+    $('tdDueSoon').textContent = num(t.openOrders);
+
+    fill('totals', [
+      ['Studios', num(t.studios)],
+      ['Open orders', num(t.openOrders)],
+      ['Images this month', num(t.imagesThisMonth)],
+      ['Due (INR)', money(t.dueINR, 'INR')],
+      ['Due (USD)', money(t.dueUSD, 'USD')],
+      ['Studios over quota', num(t.overQuotaStudios)]
+    ].map(function (x) {
+      return el('div', { class: 'tile' }, [
+        el('p', { class: 'eyebrow', text: x[0] }),
+        el('p', { class: 'v', text: x[1] })
+      ]);
+    }));
+
     var max = Math.max.apply(null, o.months.map(function (m) { return m.images; }).concat([1]));
     fill('bars', o.months.map(function (m) {
-      return el('div', { title: m.label + ': ' + num(m.images) + ' images, ' + m.orders + ' orders' }, [el('small', { text: m.images ? num(m.images) : '' }), el('span', { class: 'b', style: 'height:' + Math.round(m.images / max * 140) + 'px' }), el('small', { text: m.label })]);
+      return el('div', { title: m.label + ': ' + num(m.images) + ' images, ' + m.orders + ' orders' }, [
+        el('small', { text: m.images ? num(m.images) : '' }),
+        el('span', { class: 'b', style: 'height:' + Math.round(m.images / max * 130) + 'px' }),
+        el('small', { text: m.label })
+      ]);
     }));
     renderStudios();
   }
+
   $('filter').addEventListener('input', renderStudios);
   function renderStudios() {
     if (!S.overview) return;
     var q = $('filter').value.trim().toLowerCase();
-    fill('studios', S.overview.companies.filter(function (c) { return !q || c.companyName.toLowerCase().indexOf(q) > -1; }).map(function (c) {
+    var list = S.overview.companies.filter(function (c) { return !q || c.companyName.toLowerCase().indexOf(q) > -1; });
+
+    // Laptop table
+    fill('studios', list.map(function (c) {
       var open = el('button', { type: 'button', class: 'mini', text: 'Open' });
       open.addEventListener('click', function () { openStudio(c.companyName); });
-      var bal = el('td', { class: 'n', style: 'font-weight:600;color:' + (c.balance < 0 ? 'var(--over)' : 'var(--text)') }, [(c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))]);
-      return el('tr', {}, [td(el('b', { text: c.companyName })), td(c.packageType), td(money(c.perImageRate, c.currency), 'n'), td(num(c.totalQuota), 'n'), td(num(c.usedQuota), 'n'), bal,
-        td(c.totalDue ? money(c.totalDue, c.currency) : '—', 'n'), td(num(c.orders) + (c.openOrders ? ' (' + c.openOrders + ' open)' : ''), 'n'), td(dmy(c.lastOrder)), td(open)]);
+      var bal = el('td', { class: 'n', style: 'font-weight:700;color:' + (c.balance < 0 ? 'var(--over)' : 'var(--text)') }, [(c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))]);
+      return el('tr', {}, [
+        td(el('b', { text: c.companyName })),
+        td(c.packageType),
+        td(money(c.perImageRate, c.currency), 'n'),
+        td(num(c.totalQuota), 'n'),
+        td(num(c.usedQuota), 'n'),
+        bal,
+        td(c.totalDue ? money(c.totalDue, c.currency) : '—', 'n'),
+        td(num(c.orders) + (c.openOrders ? ' (' + c.openOrders + ' open)' : ''), 'n'),
+        td(dmy(c.lastOrder)),
+        td(open)
+      ]);
+    }));
+
+    // Phone cards
+    fill('studiosCards', list.map(function (c) {
+      var card = el('button', { type: 'button', class: 'card', style: 'width:100%;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px' });
+      card.addEventListener('click', function () { openStudio(c.companyName); });
+      var top = el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px' }, [
+        el('div', {}, [
+          el('div', { style: 'font-weight:700;font-size:16px', text: c.companyName }),
+          el('div', { class: 'muted', style: 'font-size:12px', text: c.packageType + ' · ' + money(c.perImageRate, c.currency) + '/img' })
+        ]),
+        el('span', {
+          class: 'pill ' + (c.balance < 0 ? 'p-hold' : 'p-done'),
+          text: 'Bal ' + (c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))
+        })
+      ]);
+      var bot = el('div', { style: 'display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px' }, [
+        el('span', { text: 'Bought ' + num(c.totalQuota) + ' · Used ' + num(c.usedQuota) }),
+        el('span', { style: c.totalDue ? 'color:var(--text);font-weight:600' : '', text: c.totalDue ? 'Due ' + money(c.totalDue, c.currency) : 'Last ' + dmy(c.lastOrder) })
+      ]);
+      card.appendChild(top);
+      card.appendChild(bot);
+      return card;
     }));
   }
 
-  // ---- studio detail ----
-  function openStudio(name) { S.studioName = name; go('studio'); loadStudio(); }
+  // ---- Studio Sheet (Segmented: Orders · Payments · Credits · Settings) ----
+  function setStudioSeg(seg) {
+    S.studioSeg = seg;
+    document.querySelectorAll('#studioSeg button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.ssec === seg ? 'true' : 'false');
+    });
+    ['orders', 'payments', 'credits', 'settings'].forEach(function (k) {
+      show('s-sec-' + k, k === seg);
+    });
+  }
+  document.querySelectorAll('#studioSeg button').forEach(function (b) {
+    b.addEventListener('click', function () { setStudioSeg(b.dataset.ssec); });
+  });
+  $('openPaySheetBtn').addEventListener('click', function () { openSheet('pay'); });
+
+  function openStudio(name) {
+    S.studioName = name;
+    $('sName').textContent = name;
+    $('sEyebrow').textContent = 'Loading…';
+    setStudioSeg('orders');
+    openSheet('studio');
+    loadStudio();
+  }
   function loadStudio() {
-    return api('adminCompany', { companyName: S.studioName }).then(function (res) { S.studio = res; renderStudio(); }).catch(function (x) { toast(x.message, true); });
+    return api('adminCompany', { companyName: S.studioName }).then(function (res) {
+      S.studio = res;
+      renderStudio();
+    }).catch(function (x) { toast(x.message, true); });
   }
   function renderStudio() {
     var d = S.studio, c = d.company;
     $('sEyebrow').textContent = c.packageType + ' · ' + c.currency + ' · ' + (c.adminEmail || '') + (c.phone ? ' · ' + c.phone : '');
     $('sName').textContent = c.companyName;
-    fill('sTiles', [['Bought', num(c.totalQuota)], ['Used', num(c.usedQuota)], ['Balance', (c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))], ['Amount due', money(c.totalDue, c.currency)], ['Culled', num(c.totalImagesCulled)], ['Credits', c.creditsEnabled ? num(c.credits) : 'Off']]
-      .map(function (x) { return el('div', { class: 'tile' }, [el('p', { class: 'muted', style: 'font-size:13px', text: x[0] }), el('p', { class: 'v', text: x[1], style: x[0] === 'Balance' && c.balance < 0 ? 'color:var(--over)' : '' })]); }));
-    fill('sOrders', d.orders.length ? d.orders.map(function (o) { return el('tr', {}, [td(dmy(o.placedAt)), td(o.catalogName), td(num(o.numberOfImages), 'n'), td(o.editingOptions), td(pill(o.status)), td(dmy(o.deliveryDue))]); }) : [el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: 'No orders.' })])]);
+    fill('sTiles', [
+      ['Bought', num(c.totalQuota)],
+      ['Used', num(c.usedQuota)],
+      ['Balance', (c.balance < 0 ? '−' : '') + num(Math.abs(c.balance))],
+      ['Amount due', money(c.totalDue, c.currency)],
+      ['Culled', num(c.totalImagesCulled)],
+      ['Credits', c.creditsEnabled ? num(c.credits) : 'Off']
+    ].map(function (x) {
+      return el('div', { class: 'tile' }, [
+        el('p', { class: 'eyebrow', text: x[0] }),
+        el('p', { class: 'v', text: x[1], style: x[0] === 'Balance' && c.balance < 0 ? 'color:var(--over)' : '' })
+      ]);
+    }));
+
+    fill('sOrders', d.orders.length ? d.orders.map(function (o) {
+      return el('tr', {}, [td(dmy(o.placedAt)), td(o.catalogName), td(num(o.numberOfImages), 'n'), td(o.editingOptions), td(pill(o.status)), td(dmy(o.deliveryDue))]);
+    }) : [el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: 'No orders.' })])]);
+
     fill('sPays', d.payments.length ? d.payments.map(function (p) {
       var bill = '—';
       if (p.paymentId) bill = el('a', { href: '/app/invoice.html?id=' + encodeURIComponent(p.paymentId), target: '_blank', rel: 'noopener', text: p.invoiceNo || 'Open' });
-      return el('tr', {}, [td(dmy(p.date)), td(p.method), td(p.amount ? money(p.amount, p.currency) : '—', 'n'), td(p.ratePerImage ? money(p.ratePerImage, p.currency) : '—', 'n'), td((p.imagesAdded > 0 ? '+' : '') + num(p.imagesAdded), 'n'), td(p.note || ''), td(p.recordedBy || ''), td(bill)]);
+      return el('tr', {}, [
+        td(dmy(p.date)),
+        td(p.method),
+        td(p.amount ? money(p.amount, p.currency) : '—', 'n'),
+        td(p.ratePerImage ? money(p.ratePerImage, p.currency) : '—', 'n'),
+        td((p.imagesAdded > 0 ? '+' : '') + num(p.imagesAdded), 'n'),
+        td(p.note || ''),
+        td(p.recordedBy || ''),
+        td(bill)
+      ]);
     }) : [el('tr', {}, [el('td', { colspan: '8', class: 'muted', text: 'No payments recorded in the new system yet.' })])]);
-    fill('sCredits', d.credits.length ? d.credits.map(function (x) { return el('tr', {}, [td(x.date), td(x.type), td(num(x.points), 'n'), td(x.title)]); }) : [el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: 'No credit history.' })])]);
-    $('pRate').value = c.perImageRate; $('pAmt').value = ''; $('pNote').value = ''; $('pUpdateRate').checked = false;
+
+    fill('sCredits', d.credits.length ? d.credits.map(function (x) {
+      return el('tr', {}, [td(x.date), td(x.type), td(num(x.points), 'n'), td(x.title)]);
+    }) : [el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: 'No credit history.' })])]);
+
+    $('pRate').value = c.perImageRate;
+    $('pAmt').value = '';
+    $('pNote').value = '';
+    $('pUpdateRate').checked = false;
     var orderOptions = [el('option', { value: '', text: 'Prepaid balance (adds images)' })];
     (d.orders || []).filter(function (o) { return o.paid !== true && !/cancel/i.test(String(o.status || '')); }).forEach(function (o) {
       orderOptions.push(el('option', { value: o.orderId, text: dmy(o.placedAt).replace(/\//g, '-') + ' · ' + o.catalogName + ' · ' + num(o.numberOfImages) + ' photos' }));
     });
     $('pOrder').replaceChildren.apply($('pOrder'), orderOptions);
-    $('pOrder').value = ''; $('pInvoice').checked = false; $('pGst').checked = false;
-    $('pClientName').value = c.companyName || ''; $('pClientAddress').value = ''; $('pClientGstin').value = '';
-    $('pClientState').value = ''; $('pClientCountry').value = 'India';
-    $('pBillTo').hidden = true; $('pGstLine').hidden = true;
+    $('pOrder').value = '';
+    $('pInvoice').checked = false;
+    $('pGst').checked = false;
+    $('pClientName').value = c.companyName || '';
+    $('pClientAddress').value = '';
+    $('pClientGstin').value = '';
+    $('pClientState').value = '';
+    $('pClientCountry').value = 'India';
+    $('pBillTo').hidden = true;
+    $('pGstLine').hidden = true;
     $('payForm').querySelector('button[type=submit]').textContent = 'Save payment · add images';
-    $('pDate').value = new Date().toISOString().slice(0, 10); payPreview();
-    $('eRate').value = c.perImageRate; $('eCull').value = c.cullingRate; $('ePkg').value = c.packageType; $('eCur').value = c.currency; $('eCredits').checked = c.creditsEnabled;
+    $('pDate').value = new Date().toISOString().slice(0, 10);
+    payPreview();
+
+    $('eRate').value = c.perImageRate;
+    $('eCull').value = c.cullingRate;
+    $('ePkg').value = c.packageType;
+    $('eCur').value = c.currency;
+    $('eCredits').checked = c.creditsEnabled;
   }
+
   function payPreview() {
     var a = parseFloat($('pAmt').value) || 0, r = parseFloat($('pRate').value) || 0, cur = S.studio ? S.studio.company.currency : 'INR';
-    var lines = $('pOrder').value ? ['This order will be marked paid. No images are added.'] :
-      [a > 0 && r > 0 ? 'Adds ' + num(Math.floor(a / r + 1e-9)) + ' images  (' + money(a, cur) + ' ÷ ' + money(r, cur) + ')' : 'Images = amount ÷ rate'];
+    var lines = $('pOrder').value
+      ? ['This order will be marked paid. No images are added.']
+      : [a > 0 && r > 0 ? 'Adds ' + num(Math.floor(a / r + 1e-9)) + ' images  (' + money(a, cur) + ' ÷ ' + money(r, cur) + ')' : 'Images = amount ÷ rate'];
     if ($('pGst').checked) {
       var gstAmount = Math.round(a * 0.18 * 100) / 100;
       lines.push('GST 18%: ' + money(gstAmount, cur) + ' · Total ' + money(Math.round((a + gstAmount) * 100) / 100, cur));
@@ -330,100 +1640,199 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
   ['pAmt', 'pRate'].forEach(function (id) { $(id).addEventListener('input', payPreview); });
   $('pOrder').addEventListener('change', payPreview);
   $('pInvoice').addEventListener('change', function () {
-    $('pBillTo').hidden = !$('pInvoice').checked; $('pGstLine').hidden = !$('pInvoice').checked;
+    $('pBillTo').hidden = !$('pInvoice').checked;
+    $('pGstLine').hidden = !$('pInvoice').checked;
     if (!$('pInvoice').checked) $('pGst').checked = false;
     payPreview();
   });
   $('pGst').addEventListener('change', payPreview);
+
   function submitter(formId, action, body, okMsg) {
     $(formId).addEventListener('submit', function (e) {
-      e.preventDefault(); var btn = $(formId).querySelector('button[type=submit]');
-      busy(btn, api(action, Object.assign({ companyName: S.studioName }, body()))).then(function (res) { toast(okMsg(res)); return loadStudio(); }).catch(function (x) { toast(x.message, true); });
+      e.preventDefault();
+      var btn = $(formId).querySelector('button[type=submit]');
+      busy(btn, api(action, Object.assign({ companyName: S.studioName }, body()))).then(function (res) {
+        toast(okMsg(res));
+        return loadStudio();
+      }).catch(function (x) { toast(x.message, true); });
     });
   }
   submitter('payForm', 'recordPayment', function () {
     var invoice = $('pInvoice').checked, body = {
-      amount: $('pAmt').value, rate: $('pRate').value, method: $('pMethod').value, date: $('pDate').value,
-      note: $('pNote').value, updateRate: $('pUpdateRate').checked, sendReceipt: $('pReceipt').checked,
-      orderId: $('pOrder').value, invoice: invoice, gst: invoice && $('pGst').checked
+      amount: $('pAmt').value,
+      rate: $('pRate').value,
+      method: $('pMethod').value,
+      date: $('pDate').value,
+      note: $('pNote').value,
+      updateRate: $('pUpdateRate').checked,
+      sendReceipt: $('pReceipt').checked,
+      orderId: $('pOrder').value,
+      invoice: invoice,
+      gst: invoice && $('pGst').checked
     };
     if (invoice) Object.assign(body, {
-      clientName: $('pClientName').value, clientAddress: $('pClientAddress').value,
-      clientGstin: $('pClientGstin').value, clientState: $('pClientState').value, clientCountry: $('pClientCountry').value
+      clientName: $('pClientName').value,
+      clientAddress: $('pClientAddress').value,
+      clientGstin: $('pClientGstin').value,
+      clientState: $('pClientState').value,
+      clientCountry: $('pClientCountry').value
     });
     return body;
   }, function (r) {
-    $('pOrder').value = ''; $('pInvoice').checked = false; $('pGst').checked = false;
-    $('pBillTo').hidden = true; $('pGstLine').hidden = true;
+    $('pOrder').value = '';
+    $('pInvoice').checked = false;
+    $('pGst').checked = false;
+    $('pBillTo').hidden = true;
+    $('pGstLine').hidden = true;
+    if (S.sheetStack[S.sheetStack.length - 1] === 'pay') closeTopSheet(false);
+    setStudioSeg('payments');
     return 'Payment saved' + (r.payment.invoiceNo ? ' · ' + r.payment.invoiceNo : '') + (r.payment.orderId ? ' · order marked paid.' : ': +' + num(r.payment.imagesAdded) + ' images. New balance ' + num(r.company.balance) + '.');
   });
-  submitter('adjForm', 'adjustQuota', function () { return { images: $('aImg').value, note: $('aNote').value }; }, function (r) { $('aImg').value = ''; $('aNote').value = ''; return 'Correction saved. New balance ' + num(r.company.balance) + '.'; });
-  submitter('credForm', 'addCredits', function () { return { points: $('cPts').value, title: $('cTitle').value }; }, function (r) { $('cPts').value = ''; $('cTitle').value = ''; return 'Credits saved. Now ' + num(r.company.credits) + '.'; });
-  submitter('coForm', 'updateCompany', function () { return { patch: { perImageRate: $('eRate').value, cullingRate: $('eCull').value, packageType: $('ePkg').value.trim(), currency: $('eCur').value, creditsEnabled: $('eCredits').checked } }; }, function () { return 'Studio settings saved.'; });
+  submitter('adjForm', 'adjustQuota', function () {
+    return { images: $('aImg').value, note: $('aNote').value };
+  }, function (r) {
+    $('aImg').value = '';
+    $('aNote').value = '';
+    return 'Correction saved. New balance ' + num(r.company.balance) + '.';
+  });
+  submitter('credForm', 'addCredits', function () {
+    return { points: $('cPts').value, title: $('cTitle').value };
+  }, function (r) {
+    $('cPts').value = '';
+    $('cTitle').value = '';
+    return 'Credits saved. Now ' + num(r.company.credits) + '.';
+  });
+  submitter('coForm', 'updateCompany', function () {
+    return {
+      patch: {
+        perImageRate: $('eRate').value,
+        cullingRate: $('eCull').value,
+        packageType: $('ePkg').value.trim(),
+        currency: $('eCur').value,
+        creditsEnabled: $('eCredits').checked
+      }
+    };
+  }, function () { return 'Studio settings saved.'; });
 
-  // ---- queue / editor ----
-  // step 156: delete a wedding (PicGrades' copy only; the Drive folder and its photos stay). The name must be typed.
+  // ---- Queue, Galleries, Enquiries, Domains, Wix Import ----
   function deleteBtn(gid, name) {
     var b = el('button', { type: 'button', class: 'mini pgdel', text: 'Delete gallery' });
     b.addEventListener('click', function () {
       var typed = window.prompt('Delete “' + name + '”?\n\nGuests, the couple and the studio lose this gallery and its links. Your Google Drive folder and its photos are NOT touched.\n\nType the wedding name to delete:');
       if (typed == null) return;
-      busy(b, api('deleteGallery', { g: gid, confirm: typed })).then(function () { toast('Deleted: ' + name); loadQueue(); }).catch(function (x) { toast(x.message, true); });
+      busy(b, api('deleteGallery', { g: gid, confirm: typed })).then(function () {
+        toast('Deleted: ' + name);
+        loadQueue();
+      }).catch(function (x) { toast(x.message, true); });
     });
     return b;
   }
-  // step 157: Import from Wix — preview first, then import
+
   (function () {
     var file = $('wixFile'), go = $('wixGo'), out = $('wixOut'), data = null;
     if (!file) return;
-    function show(r) {
-      var parts = [el('p', { style: 'margin:0 0 6px;font-weight:600', text: (r.applied ? 'Imported' : 'Preview') + ' — ' + r.counts.orders + ' orders, ' + r.counts.companies + ' companies, ' + r.counts.users + ' new logins' + (r.pulledAt ? ' (Wix data from ' + r.pulledAt + ' UTC)' : '') })];
+    function showWix(r) {
+      var parts = [el('p', {
+        style: 'margin:0 0 6px;font-weight:600',
+        text: (r.applied ? 'Imported' : 'Preview') + ' — ' + r.counts.orders + ' orders, ' + r.counts.companies + ' companies, ' + r.counts.users + ' new logins' + (r.pulledAt ? ' (Wix data from ' + r.pulledAt + ' UTC)' : '')
+      })];
       [['orders', 'Orders'], ['companies', 'Company quota'], ['users', 'New logins']].forEach(function (k) {
         if (!r[k[0]].length) return;
         parts.push(el('p', { class: 'eyebrow', style: 'margin:10px 0 4px', text: k[1] }));
-        r[k[0]].forEach(function (x) { parts.push(el('div', { class: 'wixrow', text: (x.change === 'new' ? 'NEW  ' : 'UPDATE  ') + x.name + (x.id ? ' (' + x.id + ')' : '') + (x.diff ? ' — ' + x.diff.join(' · ') : x.status ? ' — ' + x.status : x.quota ? ' — quota ' + x.quota : x.company ? ' — ' + x.company : '') })); });
+        r[k[0]].forEach(function (x) {
+          parts.push(el('div', {
+            class: 'wixrow',
+            text: (x.change === 'new' ? 'NEW  ' : 'UPDATE  ') + x.name + (x.id ? ' (' + x.id + ')' : '') + (x.diff ? ' — ' + x.diff.join(' · ') : x.status ? ' — ' + x.status : x.quota ? ' — quota ' + x.quota : x.company ? ' — ' + x.company : '')
+          }));
+        });
       });
-      if (!r.counts.orders && !r.counts.companies && !r.counts.users) parts.push(el('p', { class: 'muted', text: 'Nothing to change: PicGrades OS already matches this Wix data.' }));
+      if (!r.counts.orders && !r.counts.companies && !r.counts.users) {
+        parts.push(el('p', { class: 'muted', text: 'Nothing to change: PicGrades OS already matches this Wix data.' }));
+      }
       out.replaceChildren.apply(out, parts);
     }
     file.addEventListener('change', function () {
-      go.disabled = true; out.textContent = 'Reading…'; data = null;
-      var f = file.files[0]; if (!f) { out.textContent = ''; return; }
-      f.text().then(function (t) { data = JSON.parse(t); return api('wixImport', { data: data, apply: false }); })
-        .then(function (r) { show(r); go.disabled = !(r.counts.orders || r.counts.companies || r.counts.users); })
-        .catch(function (x) { out.textContent = x.message; });
+      go.disabled = true;
+      out.textContent = 'Reading…';
+      data = null;
+      var f = file.files[0];
+      if (!f) { out.textContent = ''; return; }
+      f.text().then(function (t) {
+        data = JSON.parse(t);
+        return api('wixImport', { data: data, apply: false });
+      }).then(function (r) {
+        showWix(r);
+        go.disabled = !(r.counts.orders || r.counts.companies || r.counts.users);
+      }).catch(function (x) { out.textContent = x.message; });
     });
     go.addEventListener('click', function () {
       if (!data || !window.confirm('Import these changes into PicGrades OS?')) return;
-      busy(go, api('wixImport', { data: data, apply: true })).then(function (r) { show(r); go.disabled = true; toast('Imported from Wix'); loadQueue(); }).catch(function (x) { toast(x.message, true); });
+      busy(go, api('wixImport', { data: data, apply: true })).then(function (r) {
+        showWix(r);
+        go.disabled = true;
+        toast('Imported from Wix');
+        loadQueue();
+      }).catch(function (x) { toast(x.message, true); });
     });
   })();
-  function loadQueue() { api('queue').then(function (res) { renderQueue(res); }).catch(function (x) { toast(x.message, true); }); }
-  function act(label, fn, cls) { var b = el('button', { type: 'button', class: cls || 'mini', text: label }); b.addEventListener('click', function () { busy(b, fn(b)).then(function (m) { if (m) toast(m); loadQueue(); }).catch(function (x) { toast(x.message, true); }); }); return b; }
+
+  function loadQueue() {
+    api('queue').then(function (res) { S.queue = res; renderQueue(res); }).catch(function (x) { toast(x.message, true); });
+  }
+  function act(label, fn, cls) {
+    var b = el('button', { type: 'button', class: cls || 'mini', text: label });
+    b.addEventListener('click', function () {
+      busy(b, fn(b)).then(function (m) {
+        if (m) toast(m);
+        loadQueue();
+      }).catch(function (x) { toast(x.message, true); });
+    });
+    return b;
+  }
   function galleryUrl(id) { return location.origin + '/g/' + id; }
+
   function galleryBox(o) {
     var box = el('details', { style: 'font-size:13px' });
-    box.appendChild(el('summary', { style: 'cursor:pointer;color:var(--gold);min-height:32px', text: !o.galleryId ? 'Create gallery' : (o.galleryStatus === 'Draft' ? 'Gallery · Draft' : 'Gallery · Live') + ' · faces & send to client' }));
+    box.appendChild(el('summary', {
+      style: 'cursor:pointer;color:var(--over);font-weight:600;min-height:36px;display:flex;align-items:center',
+      text: !o.galleryId ? 'Create gallery' : (o.galleryStatus === 'Draft' ? 'Gallery · Draft' : 'Gallery · Live') + ' · faces & send to client'
+    }));
     var inner = el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' });
     if (o.galleryId) {
-      // step 62b: Draft → only the couple and staff can open it; Publish lets guests in
-      var draft = o.galleryStatus === 'Draft', st = el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
-      st.appendChild(el('b', { style: 'font-size:12px;color:' + (draft ? '#d99a1e' : '#2f9e5b'), text: draft ? '● Draft · guests can’t open it yet' : '● Live · guests can open it' }));
-      st.appendChild(act(draft ? 'Publish to guests' : 'Unpublish', function () { return api('publishGallery', { g: o.galleryId, publish: draft }).then(function (r) { return r.status === 'Draft' ? 'Back to Draft' : 'Published: guests can open it now'; }); }));
+      var draft = o.galleryStatus === 'Draft';
+      var st = el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
+      st.appendChild(el('b', { style: 'font-size:12px;color:' + (draft ? 'var(--over)' : 'var(--ok)'), text: draft ? '● Draft · guests can’t open it yet' : '● Live · guests can open it' }));
+      st.appendChild(act(draft ? 'Publish to guests' : 'Unpublish', function () {
+        return api('publishGallery', { g: o.galleryId, publish: draft }).then(function (r) {
+          return r.status === 'Draft' ? 'Back to Draft' : 'Published: guests can open it now';
+        });
+      }));
       inner.appendChild(st);
-      // step 61: one link per person (the couple link, with its private key, is on the faces page)
+
       [['G · Guest', '/g/'], ['PH · Photographer', '/ph/'], ['PG · PicGrades', '/pg/']].forEach(function (L) {
-        var u = location.origin + L[1] + o.galleryId, row = el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
+        var u = location.origin + L[1] + o.galleryId;
+        var row = el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
         row.appendChild(el('b', { style: 'font-size:11px;min-width:120px', text: L[0] }));
-        row.appendChild(el('a', { href: u, target: '_blank', rel: 'noopener', text: u }));
-        var cp = el('button', { type: 'button', class: 'mini', text: 'Copy' }); cp.addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { cp.textContent = 'Copied'; }); });
-        row.appendChild(cp); inner.appendChild(row);
+        row.appendChild(el('a', { href: u, target: '_blank', rel: 'noopener', style: 'word-break:break-all', text: u }));
+        var cp = el('button', { type: 'button', class: 'mini', text: 'Copy' });
+        cp.addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { cp.textContent = 'Copied'; });
+        });
+        row.appendChild(cp);
+        inner.appendChild(row);
       });
-      inner.appendChild(el('a', { href: '/app/faces.html?g=' + encodeURIComponent(o.galleryId), target: '_blank', rel: 'noopener', class: 'mini', style: 'text-decoration:none;align-self:flex-start', text: 'Read faces (Find me) & send to client →' }));
+      inner.appendChild(el('a', {
+        href: '/app/faces.html?g=' + encodeURIComponent(o.galleryId),
+        target: '_blank',
+        rel: 'noopener',
+        class: 'mini',
+        style: 'align-self:flex-start',
+        text: 'Read faces (Find me) & send to client →'
+      }));
     }
-    var folder = el('input', { placeholder: 'Google Drive folder link (shared: Anyone with the link)', style: 'min-height:40px' });
-    var title = el('input', { placeholder: 'Couple names, e.g. Aarav & Kavya', style: 'min-height:40px' });
-    var date = el('input', { type: 'date', style: 'min-height:40px', 'aria-label': 'Wedding date' });
+    var folder = el('input', { placeholder: 'Google Drive folder link (shared: Anyone with the link)' });
+    var title = el('input', { placeholder: 'Couple names, e.g. Aarav & Kavya' });
+    var date = el('input', { type: 'date', 'aria-label': 'Wedding date' });
     var msg = el('span', { class: 'muted' });
     var go = el('button', { type: 'button', class: 'mini', text: o.galleryId ? 'Refresh photos / save' : 'Create gallery (Draft)' });
     go.addEventListener('click', function () {
@@ -439,111 +1848,457 @@ nav.dock button[aria-current=page]{background:var(--gold);color:#141413}
     box.appendChild(inner);
     return box;
   }
-  // step 99: make a gallery for a client (the wedding is theirs; they are emailed the link)
+
+  // Make a gallery sheet
+  $('openMkSheetBtn').addEventListener('click', function () {
+    show('mkDone', false);
+    $('mkMsg').textContent = '';
+    openSheet('make-gallery');
+  });
   $('mkKind').addEventListener('change', function () { show('mkStudioBox', $('mkKind').value === 'photographer'); });
   $('mk').addEventListener('submit', function (e) {
-    e.preventDefault(); show('mkDone', false); $('mkMsg').textContent = 'Reading the Drive folder… (a big wedding can take a minute)';
-    busy($('mkGo'), api('adminMakeWedding', { email: $('mkEmail').value.trim(), name: $('mkName').value.trim(), kind: $('mkKind').value, studio: $('mkStudio').value.trim(),
-      title: $('mkTitle').value.trim(), eventDate: $('mkDate').value, folderUrl: $('mkFolder').value.trim() })).then(function (r) {
+    e.preventDefault();
+    show('mkDone', false);
+    $('mkMsg').textContent = 'Reading the Drive folder… (a big wedding can take a minute)';
+    busy($('mkGo'), api('adminMakeWedding', {
+      email: $('mkEmail').value.trim(),
+      name: $('mkName').value.trim(),
+      kind: $('mkKind').value,
+      studio: $('mkStudio').value.trim(),
+      title: $('mkTitle').value.trim(),
+      eventDate: $('mkDate').value,
+      folderUrl: $('mkFolder').value.trim()
+    })).then(function (r) {
       $('mkMsg').textContent = '';
-      var link = function (label, u) { return el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [el('b', { style: 'font-size:12px;min-width:150px', text: label }), el('a', { href: u, target: '_blank', rel: 'noopener', text: u })]); };
-      fill('mkDone', [el('p', { style: 'margin:0', text: '“' + r.title + '” is ready with ' + r.photoCount + ' photos, as a draft with a 30-day trial. ' + (r.newAccount ? 'A new account was made for ' : 'It was added to the account of ') + r.clientEmail + ', and they were emailed the link.' }),
-        link('Couple (private)', r.coupleLink), link('Guests (after publishing)', r.guestLink),
-        el('a', { href: '/app/faces.html?g=' + encodeURIComponent(r.galleryId), target: '_blank', rel: 'noopener', class: 'mini', style: 'display:inline-block;margin-top:10px;text-decoration:none', text: 'Read faces (Find me)' })]);
-      show('mkDone', true); $('mkFolder').value = ''; $('mkTitle').value = ''; $('mkDate').value = '';
+      var link = function (label, u) {
+        return el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [
+          el('b', { style: 'font-size:12px;min-width:140px', text: label }),
+          el('a', { href: u, target: '_blank', rel: 'noopener', text: u })
+        ]);
+      };
+      fill('mkDone', [
+        el('p', { style: 'margin:0', text: '“' + r.title + '” is ready with ' + r.photoCount + ' photos, as a draft with a 30-day trial. ' + (r.newAccount ? 'A new account was made for ' : 'It was added to the account of ') + r.clientEmail + ', and they were emailed the link.' }),
+        link('Couple (private)', r.coupleLink),
+        link('Guests (after publishing)', r.guestLink),
+        el('a', {
+          href: '/app/faces.html?g=' + encodeURIComponent(r.galleryId),
+          target: '_blank',
+          rel: 'noopener',
+          class: 'mini',
+          style: 'margin-top:10px',
+          text: 'Read faces (Find me)'
+        })
+      ]);
+      show('mkDone', true);
+      $('mkFolder').value = '';
+      $('mkTitle').value = '';
+      $('mkDate').value = '';
+      loadQueue();
     }).catch(function (x) { $('mkMsg').textContent = x.message; });
   });
+
   function renderQueue(res) {
-    // step 65e: human editing enquiries from people who signed up themselves — reply with a price, then make an editing order
+    // Today summary counts
+    $('tdDueSoon').textContent = num((res.open || []).length);
+    var overdueCount = (res.open || []).filter(function (o) {
+      return o.deliveryDue && new Date(o.deliveryDue.replace(' ', 'T')) < new Date() && String(o.status).toLowerCase().indexOf('hold') < 0;
+    }).length;
+    $('tdDueSub').textContent = overdueCount ? overdueCount + ' overdue · Open queue →' : 'Open orders in queue →';
+
+    $('tdSignups').textContent = num((res.weddings || []).length);
+    var newEnq = (res.enquiries || []).filter(function (e) { return e.status === 'new'; }).length;
+    $('tdSignupsSub').textContent = newEnq ? newEnq + ' new editing requests →' : 'Wedding galleries →';
+
+    // Editing requests
     fill('qEnq', (res.enquiries || []).length ? res.enquiries.map(function (e) {
-      var KIND = { human: 'Human touch', aihuman: 'AI + Human', afterai: 'After AI', ai: 'AI', cull: 'Culling', cullcc: 'Culling + Colour Correction', retouch: 'Retouching' }, k = (KIND[e.kind] || 'Human touch') + (e.editKind ? ', edited ' + (KIND[e.editKind] || e.editKind) : '') + (e.keep ? ', keep ' + e.keep : '') + (e.fixes ? ' (' + String(e.fixes).split(',').join(', ') + ')' : '');
-      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [el('b', { text: (e.name || e.email) + ' · ' + k + (e.profile ? ' (' + e.profile + ')' : '') + ' · ' + num(e.photos) + ' photos' + (Number(e.freePhotos) ? ' · ' + e.freePhotos + ' free' : '') + (e.total !== '' && e.total != null ? ' · ₹' + Number(e.total).toLocaleString('en-IN') : '') }),
-        el('span', { class: 'pill ' + (e.status === 'new' ? 'p-hold' : 'p-done'), text: e.status === 'new' ? 'NEW' : e.status.toUpperCase() })]);
+      var KIND = { human: 'Human touch', aihuman: 'AI + Human', afterai: 'After AI', ai: 'AI', cull: 'Culling', cullcc: 'Culling + Colour Correction', retouch: 'Retouching' };
+      var k = (KIND[e.kind] || 'Human touch') + (e.editKind ? ', edited ' + (KIND[e.editKind] || e.editKind) : '') + (e.keep ? ', keep ' + e.keep : '') + (e.fixes ? ' (' + String(e.fixes).split(',').join(', ') + ')' : '');
+      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+        el('b', { text: (e.name || e.email) + ' · ' + k + (e.profile ? ' (' + e.profile + ')' : '') + ' · ' + num(e.photos) + ' photos' + (Number(e.freePhotos) ? ' · ' + e.freePhotos + ' free' : '') + (e.total !== '' && e.total != null ? ' · ₹' + Number(e.total).toLocaleString('en-IN') : '') }),
+        el('span', { class: 'pill ' + (e.status === 'new' ? 'p-hold' : 'p-done'), text: e.status === 'new' ? 'NEW' : e.status.toUpperCase() })
+      ]);
       var meta = el('span', { class: 'muted', style: 'font-size:13px', text: [e.email, e.phone, e.title ? 'wedding: ' + e.title : '', e.wantBy ? 'wanted by ' + e.wantBy : '', 'asked ' + String(e.at).slice(0, 16)].filter(Boolean).join(' · ') });
       var notes = e.notes ? el('span', { style: 'font-size:13px', text: (e.kind === 'aihuman' ? 'Tone: ' : '') + '“' + e.notes + '”' }) : null;
       var ref = e.reference ? el('span', { style: 'font-size:13px', text: 'Style reference: ' + e.reference + (e.aiTool ? ' · AI used: ' + e.aiTool : '') }) : null;
-      var consent = el('span', { style: 'font-size:12px;font-weight:600;color:' + (e.consent === 'yes' ? '#7FD39A' : 'var(--mute,#999)'), text: e.consent === 'yes' ? '✓ May use these edits to improve our editing' : 'Not for training — edit only' });
+      var consent = el('span', { style: 'font-size:12px;font-weight:600;color:' + (e.consent === 'yes' ? 'var(--ok)' : 'var(--mute)'), text: e.consent === 'yes' ? '✓ May use these edits to improve our editing' : 'Not for training — edit only' });
       var mail = 'mailto:' + encodeURIComponent(e.email) + '?subject=' + encodeURIComponent('Your editing request — ' + e.photos + ' photos') + '&body=' + encodeURIComponent('Hi ' + String(e.name || '').split(' ')[0] + ',\n\nThank you for your request: ' + k + (e.profile ? ' (' + e.profile + ')' : '') + ', ' + e.photos + ' photos' + (Number(e.freePhotos) ? ' (' + e.freePhotos + ' free)' : '') + '.\n\nTotal: ₹' + Number(e.total || 0).toLocaleString('en-IN') + '\nReady ' + (e.kind === 'ai' ? '24 hours' : e.kind === 'aihuman' || e.kind === 'afterai' ? '48 hours' : e.kind === 'cull' || e.kind === 'retouch' ? '72 hours' : e.kind === 'cullcc' ? 'a few days' : '4 days') + ' after you confirm.\n\nPicGrades');
-      var acts = el('span', { style: 'font-size:13px;display:flex;gap:12px;flex-wrap:wrap;align-items:center' }, [
-        el('a', { href: e.folderUrl, target: '_blank', rel: 'noopener', text: 'Open photos' }), el('a', { href: mail, text: 'Reply by email' })]);
+      var acts = el('span', { style: 'font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center' }, [
+        el('a', { href: e.folderUrl, target: '_blank', rel: 'noopener', class: 'mini', text: 'Open photos' }),
+        el('a', { href: mail, class: 'mini', text: 'Reply by email' })
+      ]);
       [['replied', 'Mark replied'], ['closed', 'Close'], ['new', 'Back to new']].forEach(function (x) {
         if (x[0] === e.status || (x[0] === 'new' && e.status === 'new')) return;
         var b = el('button', { type: 'button', class: 'mini', text: x[1] });
-        b.addEventListener('click', function () { b.disabled = true; api('enquiryStatus', { enqId: e.enqId, status: x[0] }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message); b.disabled = false; }); });
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          api('enquiryStatus', { enqId: e.enqId, status: x[0] }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message, true); b.disabled = false; });
+        });
         acts.appendChild(b);
       });
       return el('div', { class: 'qitem' }, [head, meta, ref, notes, consent, acts].filter(Boolean));
     }) : [el('p', { class: 'muted', text: 'No editing enquiries yet.' })]);
-    // step 65b: weddings made by signing up (no editing order). With Find me on, faces are due within 24 hours.
+
+    // New wedding galleries (sign-ups)
     fill('qWed', (res.weddings || []).length ? res.weddings.map(function (w) {
       var needFaces = w.features && w.features.findme === 'on' && w.facesStatus !== 'Ready';
       var late = needFaces && w.facesDue && new Date(w.facesDue.replace(' ', 'T')) < new Date();
-      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [el('b', { text: w.title }), el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'Draft' : 'Live' })]);
-      if (late) head.appendChild(el('span', { class: 'pill p-hold', text: 'FACES OVERDUE' }));
-      var meta = el('span', { class: 'muted', style: 'font-size:13px', text: w.companyName + ' · ' + w.createdBy + ' · ' + num(w.photoCount) + ' photos · trial: ' + (w.daysLeft == null ? '—' : w.daysLeft + ' days left') +
-        ' · Find me: ' + (w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'faces read ✓' : 'read faces by ' + (w.facesDue || '').slice(0, 16)) : 'off') });
-      var links = el('span', { style: 'font-size:13px;display:flex;gap:12px;flex-wrap:wrap' }, [
-        el('a', { href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', text: needFaces ? 'Read faces (Find me) →' : 'Faces & links →' }),
-        el('a', { href: '/pg/' + w.galleryId, target: '_blank', rel: 'noopener', text: 'Open (PicGrades view)' })]);
-      // step 67: after the customer pays, mark the wedding paid — everything unlocks and they may use their own domain
+      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+        el('b', { text: w.title }),
+        el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [
+          el('span', { class: 'pill ' + (w.status === 'Draft' ? 'p-hold' : 'p-done'), text: w.status === 'Draft' ? 'Draft' : 'Live' }),
+          late ? el('span', { class: 'pill p-hold', text: 'FACES OVERDUE' }) : null
+        ].filter(Boolean))
+      ]);
+      var meta = el('span', {
+        class: 'muted',
+        style: 'font-size:13px',
+        text: w.companyName + ' · ' + w.createdBy + ' · ' + num(w.photoCount) + ' photos · trial: ' + (w.daysLeft == null ? '—' : w.daysLeft + ' days left') + ' · Find me: ' + (w.features && w.features.findme === 'on' ? (w.facesStatus === 'Ready' ? 'faces read ✓' : 'read faces by ' + (w.facesDue || '').slice(0, 16)) : 'off')
+      });
+      var links = el('span', { style: 'font-size:13px;display:flex;gap:10px;flex-wrap:wrap' }, [
+        el('a', { href: '/app/faces.html?g=' + encodeURIComponent(w.galleryId), target: '_blank', rel: 'noopener', class: 'mini', text: needFaces ? 'Read faces (Find me) →' : 'Faces & links →' }),
+        el('a', { href: '/pg/' + w.galleryId, target: '_blank', rel: 'noopener', class: 'mini', text: 'Open (PicGrades view)' })
+      ]);
       var paid = el('button', { type: 'button', class: 'mini', text: w.plan === 'paid' ? 'Paid ✓ — back to trial' : 'Mark paid' });
-      paid.addEventListener('click', function () { paid.disabled = true; api('setPlan', { g: w.galleryId, plan: w.plan === 'paid' ? 'trial' : 'paid' }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message); paid.disabled = false; }); });
+      paid.addEventListener('click', function () {
+        paid.disabled = true;
+        api('setPlan', { g: w.galleryId, plan: w.plan === 'paid' ? 'trial' : 'paid' }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message, true); paid.disabled = false; });
+      });
       links.appendChild(paid);
-      // step 156: read the Drive folder again (or a new folder link), and delete
-      var wf = el('input', { placeholder: 'Google Drive folder link', value: w.folderUrl || '', style: 'min-height:36px;flex:1;min-width:220px' });
-      var wr = el('button', { type: 'button', class: 'mini', text: 'Refresh photos' }), wmsg = el('span', { class: 'muted', style: 'font-size:13px' });
+
+      var wf = el('input', { placeholder: 'Google Drive folder link', value: w.folderUrl || '', style: 'flex:1 1 200px' });
+      var wr = el('button', { type: 'button', class: 'mini', text: 'Refresh photos' });
+      var wmsg = el('span', { class: 'muted', style: 'font-size:13px' });
       wr.addEventListener('click', function () {
         wmsg.textContent = 'Reading the Drive folder…';
-        busy(wr, api('refreshGallery', { g: w.galleryId, folderUrl: wf.value })).then(function (r) { wmsg.textContent = ''; toast('Refreshed: ' + r.photoCount + ' photos.'); loadQueue(); }).catch(function (x) { wmsg.textContent = x.message; });
+        busy(wr, api('refreshGallery', { g: w.galleryId, folderUrl: wf.value })).then(function (r) {
+          wmsg.textContent = '';
+          toast('Refreshed: ' + r.photoCount + ' photos.');
+          loadQueue();
+        }).catch(function (x) { wmsg.textContent = x.message; });
       });
       var tools = el('span', { style: 'font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [wf, wr, deleteBtn(w.galleryId, w.title), wmsg]);
       return el('div', { class: 'qitem' }, [head, meta, links, tools]);
     }) : [el('p', { class: 'muted', text: 'No sign-up weddings yet.' })]);
-    // step 67: own domains. Buy → in the customer's name, then set the price; own → add it in Vercel; then mark live.
+
+    // Domains
     fill('qDom', (res.domains || []).length ? res.domains.map(function (d) {
       var ST = { requested: 'NEW', waiting: 'WAITING', live: 'LIVE', closed: 'CLOSED' };
-      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [el('b', { text: d.host + ' · ' + (d.mode === 'buy' ? 'buy for them' : 'they have it') + ' · ' + (d.galleryId ? 'one wedding' : 'all weddings of ' + d.companyName) }),
-        el('span', { class: 'pill ' + (d.status === 'live' ? 'p-done' : 'p-hold'), text: ST[d.status] || d.status })]);
-      var meta = el('span', { class: 'muted', style: 'font-size:13px', text: [d.name, d.email, String(d.phone || '').replace(/^'/, ''), 'asked ' + String(d.at).slice(0, 16), d.price ? 'domain ₹' + d.price : '', d.renewal ? 'renews ₹' + d.renewal : '', d.expires ? 'expires ' + String(d.expires).slice(0, 10) : ''].filter(Boolean).join(' · ') });
-      var recs = d.mode === 'own' ? el('span', { style: 'font-size:13px', text: 'Records: ' + (d.records || []).map(function (r) { return r.type + ' ' + r.name + ' → ' + r.value; }).join(' · ') + ' — add ' + d.host + (d.galleryId ? '' : ' (and www)') + ' to the project in Vercel.' }) : el('span', { style: 'font-size:13px', text: 'Buy it in the customer’s name, then write the price here and email them.' });
-      var price = el('input', { placeholder: 'Domain ₹', value: d.price || '', style: 'width:96px;min-height:36px', inputmode: 'decimal' }), renew = el('input', { placeholder: 'Renewal ₹', value: d.renewal || '', style: 'width:96px;min-height:36px', inputmode: 'decimal' });
-      var exp = el('input', { type: 'date', value: String(d.expires || '').slice(0, 10), style: 'min-height:36px', 'aria-label': 'Expires on' });
+      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+        el('b', { text: d.host + ' · ' + (d.mode === 'buy' ? 'buy for them' : 'they have it') + ' · ' + (d.galleryId ? 'one wedding' : 'all weddings of ' + d.companyName) }),
+        el('span', { class: 'pill ' + (d.status === 'live' ? 'p-done' : 'p-hold'), text: ST[d.status] || d.status })
+      ]);
+      var meta = el('span', {
+        class: 'muted',
+        style: 'font-size:13px',
+        text: [d.name, d.email, String(d.phone || '').replace(/^'/, ''), 'asked ' + String(d.at).slice(0, 16), d.price ? 'domain ₹' + d.price : '', d.renewal ? 'renews ₹' + d.renewal : '', d.expires ? 'expires ' + String(d.expires).slice(0, 10) : ''].filter(Boolean).join(' · ')
+      });
+      var recs = d.mode === 'own'
+        ? el('span', { style: 'font-size:13px', text: 'Records: ' + (d.records || []).map(function (r) { return r.type + ' ' + r.name + ' → ' + r.value; }).join(' · ') + ' — add ' + d.host + (d.galleryId ? '' : ' (and www)') + ' to the project in Vercel.' })
+        : el('span', { style: 'font-size:13px', text: 'Buy it in the customer’s name, then write the price here and email them.' });
+      var price = el('input', { placeholder: 'Domain ₹', value: d.price || '', style: 'width:104px', inputmode: 'decimal' });
+      var renew = el('input', { placeholder: 'Renewal ₹', value: d.renewal || '', style: 'width:104px', inputmode: 'decimal' });
+      var exp = el('input', { type: 'date', value: String(d.expires || '').slice(0, 10), style: 'width:150px', 'aria-label': 'Expires on' });
       var acts = el('span', { style: 'font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, [price, renew, exp]);
       [['', 'Save'], ['waiting', 'Waiting'], ['live', 'Mark live'], ['closed', 'Close']].forEach(function (x) {
         if (x[0] && x[0] === d.status) return;
         var b = el('button', { type: 'button', class: 'mini', text: x[1] });
-        b.addEventListener('click', function () { b.disabled = true; api('domainStatus', { domainId: d.domainId, status: x[0] || d.status, price: price.value, renewal: renew.value, expires: exp.value }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message); b.disabled = false; }); });
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          api('domainStatus', { domainId: d.domainId, status: x[0] || d.status, price: price.value, renewal: renew.value, expires: exp.value }).then(function () { return loadQueue(); }).catch(function (er) { toast(er.message, true); b.disabled = false; });
+        });
         acts.appendChild(b);
       });
       return el('div', { class: 'qitem' }, [head, meta, recs, acts]);
     }) : [el('p', { class: 'muted', text: 'No domain requests yet.' })]);
+
+    // Open orders
     fill('qOpen', res.open.length ? res.open.map(function (o) {
       var k = String(o.status).toLowerCase();
-      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [el('b', { text: o.catalogName }), pill(o.status)]);
       var late = o.deliveryDue && new Date(o.deliveryDue.replace(' ', 'T')) < new Date() && k.indexOf('hold') < 0;
-      if (late) head.appendChild(el('span', { class: 'pill p-hold', text: 'OVERDUE' }));
-      var meta = el('span', { class: 'muted', style: 'font-size:13px', text: o.companyName + ' · ' + num(o.numberOfImages) + ' imgs' + (o.cullingImages ? ' (cull ' + num(o.cullingImages) + ')' : '') + ' · ' + (o.editingOptions || '') + ' · ' + o.hours + 'h · due ' + dmy(o.deliveryDue) + ' ' + String(o.deliveryDue).slice(11, 16) });
-      var links = el('span', { style: 'font-size:13px;display:flex;gap:12px;flex-wrap:wrap' }, [o.catalogLink && /^https?:\/\//i.test(o.catalogLink) ? el('a', { href: o.catalogLink, target: '_blank', rel: 'noopener', text: 'Catalog link' }) : null, o.referenceLinks && /^https?:/.test(o.referenceLinks) ? el('a', { href: o.referenceLinks, target: '_blank', rel: 'noopener', text: 'References' }) : null, o.comments ? el('span', { class: 'muted', text: '“' + o.comments + '”' }) : null, o.holdReason && k.indexOf('hold') > -1 ? el('span', { style: 'color:#FFD9A8', text: 'Hold: ' + o.holdReason }) : null]);
-      var lr = el('input', { placeholder: 'Paste LR files link (https://…)', style: 'flex:2 1 240px;min-height:40px' });
-      var note = el('input', { placeholder: 'Note to client (optional)', style: 'flex:1 1 160px;min-height:40px' });
-      var reason = el('input', { placeholder: 'Hold reason', class: 'hidden', style: 'flex:1 1 180px;min-height:40px' });
+      var head = el('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' }, [
+        el('b', { text: o.catalogName }),
+        el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [
+          pill(o.status),
+          late ? el('span', { class: 'pill p-hold', text: 'OVERDUE' }) : null
+        ].filter(Boolean))
+      ]);
+      var meta = el('span', {
+        class: 'muted',
+        style: 'font-size:13px',
+        text: o.companyName + ' · ' + num(o.numberOfImages) + ' imgs' + (o.cullingImages ? ' (cull ' + num(o.cullingImages) + ')' : '') + ' · ' + (o.editingOptions || '') + ' · ' + o.hours + 'h · due ' + dmy(o.deliveryDue) + ' ' + String(o.deliveryDue).slice(11, 16)
+      });
+      var links = el('span', { style: 'font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center' }, [
+        o.catalogLink && /^https?:\/\//i.test(o.catalogLink) ? el('a', { href: o.catalogLink, target: '_blank', rel: 'noopener', class: 'mini', text: 'Catalog link' }) : null,
+        o.referenceLinks && /^https?:/.test(o.referenceLinks) ? el('a', { href: o.referenceLinks, target: '_blank', rel: 'noopener', class: 'mini', text: 'References' }) : null,
+        o.comments ? el('span', { class: 'muted', text: '“' + o.comments + '”' }) : null,
+        o.holdReason && k.indexOf('hold') > -1 ? el('span', { style: 'color:var(--over);font-weight:600', text: 'Hold: ' + o.holdReason }) : null
+      ].filter(Boolean));
+      var lr = el('input', { placeholder: 'Paste LR files link (https://…)', style: 'flex:2 1 220px' });
+      var note = el('input', { placeholder: 'Note to client (optional)', style: 'flex:1 1 150px' });
+      var reason = el('input', { placeholder: 'Hold reason', class: 'hidden', style: 'flex:1 1 170px' });
       var btns = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' });
-      if (k.indexOf('hold') > -1) btns.appendChild(act('Resume', function () { return api('resumeOrder', { orderId: o.orderId }).then(function () { return 'Resumed: ' + o.catalogName; }); }));
-      else {
-        if (k.indexOf('editing') < 0) btns.appendChild(act('Start editing', function () { return api('setStatus', { orderId: o.orderId, status: 'Editing' }).then(function () { return 'Editing: ' + o.catalogName + ' (client emailed)'; }); }));
+      if (k.indexOf('hold') > -1) {
+        btns.appendChild(act('Resume', function () {
+          return api('resumeOrder', { orderId: o.orderId }).then(function () { return 'Resumed: ' + o.catalogName; });
+        }));
+      } else {
+        if (k.indexOf('editing') < 0) {
+          btns.appendChild(act('Start editing', function () {
+            return api('setStatus', { orderId: o.orderId, status: 'Editing' }).then(function () { return 'Editing: ' + o.catalogName + ' (client emailed)'; });
+          }));
+        }
         btns.appendChild(reason);
-        btns.appendChild(act('Put on hold', function (b) { if (reason.classList.contains('hidden')) { reason.classList.remove('hidden'); reason.focus(); b.textContent = 'Confirm hold'; return Promise.resolve(''); } return api('holdOrder', { orderId: o.orderId, reason: reason.value }).then(function () { return 'On hold: ' + o.catalogName + ' (client emailed)'; }); }));
+        btns.appendChild(act('Put on hold', function (b) {
+          if (reason.classList.contains('hidden')) {
+            reason.classList.remove('hidden');
+            reason.focus();
+            b.textContent = 'Confirm hold';
+            return Promise.resolve('');
+          }
+          return api('holdOrder', { orderId: o.orderId, reason: reason.value }).then(function () { return 'On hold: ' + o.catalogName + ' (client emailed)'; });
+        }));
       }
-      var done = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [lr, note, act('Complete + email client', function () { return api('completeOrder', { orderId: o.orderId, lrFilesLink: lr.value, note: note.value }).then(function () { return 'Completed: ' + o.catalogName + ' — client emailed the LR link.'; }); }, 'btn')]);
+      var done = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+        lr,
+        note,
+        act('Complete + email client', function () {
+          return api('completeOrder', { orderId: o.orderId, lrFilesLink: lr.value, note: note.value }).then(function () {
+            return 'Completed: ' + o.catalogName + ' — client emailed the LR link.';
+          });
+        }, 'btn')
+      ]);
       return el('div', { class: 'qitem' }, [head, meta, links, btns, done, galleryBox(o)]);
-    }) : [el('p', { class: 'muted', text: 'No open orders. 🎉'.replace(' 🎉', '') })]);
-    fill('qDone', res.recentDone.map(function (o) { return el('div', { class: 'qitem' }, [el('b', { text: o.catalogName }), el('span', { class: 'muted', style: 'font-size:13px', text: o.companyName + ' · ' + num(o.numberOfImages) + ' imgs' }), o.lrFilesLink ? el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', style: 'font-size:13px', text: 'LR link' }) : null, galleryBox(o)]); }));
+    }) : [el('p', { class: 'muted', text: 'No open orders.' })]);
+
+    // Recently completed
+    fill('qDone', res.recentDone.map(function (o) {
+      return el('div', { class: 'qitem' }, [
+        el('b', { text: o.catalogName }),
+        el('span', { class: 'muted', style: 'font-size:13px', text: o.companyName + ' · ' + num(o.numberOfImages) + ' imgs' }),
+        o.lrFilesLink ? el('a', { href: o.lrFilesLink, target: '_blank', rel: 'noopener', class: 'mini', style: 'align-self:flex-start', text: 'LR link' }) : null,
+        galleryBox(o)
+      ].filter(Boolean));
+    }));
   }
 
-  // ---- start ----
+  // ---- Visitors Tab (Home-page ad journey) ----
+  var SLIDE_NAMES = {
+    'intro-collect': 'Intro (cards collect)',
+    'slide-hero': 'Hub video',
+    'slide-galleries-open': 'Gallery setup intro', 'slide-galleries-app': 'Gallery setup video', 'slide-galleries-close': 'Gallery setup · try it',
+    'slide-templates': 'Templates',
+    'slide-findme-open': 'Find me intro', 'slide-findme-app': 'Find me', 'slide-findme-close': 'Find me · try it',
+    'slide-posts-open': 'Post & Album intro', 'slide-posts-app': 'Post & Album video', 'slide-posts-close': 'Post & Album · try it',
+    'slide-reels-open': 'Reels intro', 'slide-reels-app': 'Reels video', 'slide-reels-close': 'Reels · try it',
+    'slide-moment-open': 'Root Moment intro', 'slide-moment-app': 'Root Moment video', 'slide-moment-close': 'Root Moment · try it',
+    'slide-buried-feed': 'Buried feed', 'slide-live-demo': 'Live demo', 'slide-final-cta': 'Final sign-up'
+  };
+  function friendlySlide(s) {
+    if (!s) return 'Unknown slide';
+    if (SLIDE_NAMES[s]) return SLIDE_NAMES[s];
+    return String(s).replace(/^slide-/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+
+  document.querySelectorAll('#visDaysSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.visDays = Number(b.dataset.days) || 7;
+      document.querySelectorAll('#visDaysSeg button').forEach(function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      loadVisitors();
+    });
+  });
+
+  function loadVisitors() {
+    api('adminJourney', { days: S.visDays }).then(function (res) {
+      S.journey = res;
+      renderVisitors(res);
+    }).catch(function (x) { toast(x.message, true); });
+  }
+
+  function renderVisitors(res) {
+    var t = res.totals || {};
+    var hasVisits = Number(t.visits || 0) > 0 || (res.recent && res.recent.length > 0);
+    show('visEmpty', !hasVisits);
+    show('visContent', hasVisits);
+    if (!hasVisits) return;
+
+    renderTodayVisitors(res);
+
+    // 4 number cards: visits, people, avg time, sign-up taps
+    var signupStep = (res.funnel || []).find(function (f) { return /sign/i.test(String(f.step)); });
+    var signupTaps = signupStep ? signupStep.n : (res.byDay || []).reduce(function (a, b) { return a + (Number(b.signups) || 0); }, 0);
+    fill('visTiles', [
+      ['Visits', num(t.visits), t.returning ? num(t.returning) + ' returning' : ''],
+      ['People', num(t.visitors), t.cityShared ? num(t.cityShared) + ' shared city' : 'Unique visitors'],
+      ['Avg time', fmtSec(t.avgSeconds), 'Per visit'],
+      ['Sign-up taps', num(signupTaps), 'In ' + S.visDays + ' days']
+    ].map(function (x) {
+      return el('div', { class: 'tile' }, [
+        el('p', { class: 'eyebrow', text: x[0] }),
+        el('p', { class: 'v', text: x[1] }),
+        x[2] ? el('p', { class: 'sub', text: x[2] }) : null
+      ].filter(Boolean));
+    }));
+
+    // Funnel horizontal bars with % kept at each step
+    var funnel = res.funnel || [];
+    var topN = funnel.length ? Math.max(Number(funnel[0].n || 0), 1) : 1;
+    fill('visFunnel', funnel.map(function (f, i) {
+      var n = Number(f.n || 0);
+      var pct = Math.round((n / topN) * 100);
+      var stepPct = i > 0 && funnel[i - 1].n > 0 ? Math.round((n / funnel[i - 1].n) * 100) + '% from prev · ' : '';
+      return el('div', { class: 'hbar-item' }, [
+        el('div', { class: 'hbar-top' }, [
+          el('span', { style: 'font-weight:600', text: f.step }),
+          el('span', { class: 'muted', text: stepPct + num(n) + ' (' + pct + '%)' })
+        ]),
+        el('div', { class: 'hbar-track' }, [
+          el('div', { class: 'hbar-fill', style: 'width:' + Math.min(100, pct) + '%' })
+        ])
+      ]);
+    }));
+
+    // Visits per day bar chart
+    var days = res.byDay || [];
+    var maxDay = Math.max.apply(null, days.map(function (d) { return Number(d.visits || 0); }).concat([1]));
+    $('visDayRangeLbl').textContent = days.length ? dmy(days[0].date) + ' – ' + dmy(days[days.length - 1].date) : '';
+    var labelStep = days.length > 35 ? 14 : days.length > 14 ? 5 : 1;
+    fill('visDayBars', days.map(function (d, idx) {
+      var v = Number(d.visits || 0);
+      var showLbl = idx % labelStep === 0 || idx === days.length - 1;
+      return el('div', { class: 'day-col', title: dmy(d.date) + ': ' + num(v) + ' visits, ' + num(d.signups || 0) + ' sign-ups' }, [
+        el('div', { class: 'bar', style: 'height:' + Math.max(2, Math.round((v / maxDay) * 102)) + 'px' }),
+        el('small', { text: showLbl ? String(d.date || '').slice(8, 10) : '' })
+      ]);
+    }));
+
+    // Which ads work: cards per source/campaign/ad, sorted by sign-ups then demo taps
+    var sources = (res.bySource || []).slice().sort(function (a, b) {
+      return (Number(b.signups || 0) - Number(a.signups || 0)) || (Number(b.demo || 0) - Number(a.demo || 0)) || (Number(b.visits || 0) - Number(a.visits || 0));
+    });
+    fill('visSources', sources.length ? sources.map(function (s) {
+      return el('div', { class: 'card', style: 'display:flex;flex-direction:column;gap:8px' }, [
+        el('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, [
+          el('div', {}, [
+            el('div', { style: 'font-weight:700;font-size:15px', text: s.source || 'Direct / Organic' }),
+            el('div', { class: 'muted', style: 'font-size:12px', text: [s.campaign, s.ad].filter(Boolean).join(' · ') || 'No campaign tag' })
+          ]),
+          el('span', { class: 'pill ' + (s.signups > 0 ? 'p-done' : 'p-rev'), text: num(s.signups || 0) + ' sign-ups' })
+        ]),
+        el('div', { style: 'display:flex;justify-content:space-between;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px' }, [
+          el('span', { text: num(s.visits) + ' visits · ' + num(s.demo || 0) + ' demo' }),
+          el('span', { class: 'muted', text: (s.whatsapp ? num(s.whatsapp) + ' WA · ' : '') + fmtSec(s.avgSeconds) })
+        ])
+      ]);
+    }) : [el('p', { class: 'muted', text: 'No source data yet.' })]);
+
+    // Top cities
+    var cities = res.byCity || [];
+    var maxCity = Math.max.apply(null, cities.map(function (c) { return Number(c.visits || 0); }).concat([1]));
+    fill('visCities', cities.length ? cities.slice(0, 8).map(function (c) {
+      var v = Number(c.visits || 0);
+      return el('div', { class: 'hbar-item' }, [
+        el('div', { class: 'hbar-top' }, [
+          el('span', { text: c.city || 'Unknown' }),
+          el('span', { class: 'muted', text: num(v) })
+        ]),
+        el('div', { class: 'hbar-track' }, [
+          el('div', { class: 'hbar-fill', style: 'width:' + Math.round((v / maxCity) * 100) + '%' })
+        ])
+      ]);
+    }) : [el('p', { class: 'muted', text: 'No city data shared yet.' })]);
+
+    // Phone vs laptop
+    var dev = res.byDevice || { phone: 0, laptop: 0 };
+    var pCount = Number(dev.phone || 0), lCount = Number(dev.laptop || 0), devTotal = Math.max(pCount + lCount, 1);
+    fill('visDevices', [
+      ['Phone', pCount, Math.round((pCount / devTotal) * 100)],
+      ['Laptop / Desktop', lCount, Math.round((lCount / devTotal) * 100)]
+    ].map(function (d) {
+      return el('div', { class: 'hbar-item' }, [
+        el('div', { class: 'hbar-top' }, [
+          el('span', { style: 'font-weight:600', text: d[0] }),
+          el('span', { class: 'muted', text: num(d[1]) + ' (' + d[2] + '%)' })
+        ]),
+        el('div', { class: 'hbar-track' }, [
+          el('div', { class: 'hbar-fill', style: 'width:' + d[2] + '%' })
+        ])
+      ]);
+    }));
+
+    // Where people stop (friendly slide names)
+    var drops = res.dropOff || [];
+    var maxDrop = Math.max.apply(null, drops.map(function (d) { return Number(d.n || 0); }).concat([1]));
+    fill('visDropOff', drops.length ? drops.map(function (d) {
+      var n = Number(d.n || 0);
+      return el('div', { class: 'hbar-item' }, [
+        el('div', { class: 'hbar-top' }, [
+          el('span', { text: friendlySlide(d.slide) }),
+          el('span', { class: 'muted', text: num(n) + ' stopped' })
+        ]),
+        el('div', { class: 'hbar-track' }, [
+          el('div', { class: 'hbar-fill', style: 'width:' + Math.round((n / maxDrop) * 100) + '%' })
+        ])
+      ]);
+    }) : [el('p', { class: 'muted', text: 'No slide drop-off data yet.' })]);
+
+    // Last 50 visits list
+    var recent = (res.recent || []).slice(0, 50);
+    fill('visRecent', recent.length ? recent.map(function (v) {
+      var actions = [v.signup ? 'Sign-up' : '', v.demo ? 'Demo' : '', v.whatsapp ? 'WhatsApp' : '', v.instagram ? 'Instagram' : ''].filter(Boolean);
+      var row = el('button', { type: 'button', class: 'ios-row' });
+      row.addEventListener('click', function () { openVisitorDetail(v); });
+      row.appendChild(el('div', { style: 'min-width:0' }, [
+        el('div', { style: 'font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: (v.source || 'Direct') + (v.campaign ? ' · ' + v.campaign : '') + (v.city ? ' · ' + v.city : '') }),
+        el('div', { class: 'muted', style: 'font-size:12px', text: String(v.time || '').slice(0, 16) + ' · ' + (v.device || 'device') + ' · ' + fmtSec(v.seconds) + ' · stopped at ' + friendlySlide(v.furthestSlide) })
+      ]));
+      row.appendChild(el('div', { style: 'display:flex;align-items:center;gap:6px;flex-shrink:0' }, [
+        actions.length ? el('span', { class: 'pill ' + (v.signup ? 'p-done' : 'p-edit'), text: actions[0] }) : null,
+        el('span', { class: 'muted', text: '›' })
+      ].filter(Boolean)));
+      return row;
+    }) : [el('div', { class: 'ios-row muted', text: 'No recent visits.' })]);
+  }
+
+  function openVisitorDetail(v) {
+    $('visSheetTitle').textContent = (v.source || 'Direct') + (v.city ? ' · ' + v.city : '');
+    var rows = [
+      ['Time', v.time || '—'],
+      ['Source', v.source || 'Direct'],
+      ['Campaign', v.campaign || '—'],
+      ['Ad', v.ad || '—'],
+      ['City', v.city || 'Not shared'],
+      ['Device', v.device || '—'],
+      ['Time on page', fmtSec(v.seconds)],
+      ['Slides seen', v.slidesSeen != null ? String(v.slidesSeen) : '—'],
+      ['Furthest slide', friendlySlide(v.furthestSlide)],
+      ['Tapped demo', v.demo ? 'Yes' : 'No'],
+      ['Tapped sign-up', v.signup ? 'Yes' : 'No'],
+      ['Tapped WhatsApp', v.whatsapp ? 'Yes' : 'No'],
+      ['Tapped Instagram', v.instagram ? 'Yes' : 'No']
+    ];
+    fill('visDetailBody', [
+      el('div', { class: 'ios-group' }, rows.map(function (r) {
+        return el('div', { class: 'ios-row' }, [
+          el('span', { class: 'muted', text: r[0] }),
+          el('strong', { style: 'text-align:right;word-break:break-word', text: r[1] })
+        ]);
+      }))
+    ]);
+    openSheet('visitor');
+  }
+
+  // ---- Start ----
   S.token = load('pg_token');
-  if (S.token) api('me').then(function (res) { if (res.user.role === 'admin' || res.user.role === 'editor') startStaff(res.user); else { toast('This account is not an admin or editor.', true); go('login'); } }).catch(function () { go('login'); });
-  else go('login');
+  if (S.token) {
+    api('me').then(function (res) {
+      if (res.user.role === 'admin' || res.user.role === 'editor') startStaff(res.user);
+      else { toast('This account is not an admin or editor.', true); showLogin(); }
+    }).catch(function () { showLogin(); });
+  } else {
+    showLogin();
+  }
 })();
 </script>
 </body>

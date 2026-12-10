@@ -78,12 +78,13 @@ const srv = http.createServer((req, res) => {
     // Admin: invoice + GST, then an order-linked payment.
     const admin = await open('/app/admin.html', adminToken, { width: 1280, height: 900 });
     const ap = admin.page;
-    await ap.waitForSelector('#v-overview:not(.hidden)');
+    await ap.click('[data-tab=studios]:visible'); await ap.waitForSelector('#v-studios:not(.hidden)');   // step 176: Studios tab
     await ap.fill('#filter', 'Studio 15');
     await ap.locator('#studios button').first().click();
     await ap.waitForFunction(() => document.getElementById('sName').textContent === 'Studio 15');
     await ap.waitForSelector('#pOrder option[value="BILL167ORDER"]', { state: 'attached' });
 
+    await ap.click('#openPaySheetBtn');   // step 176: Record payment opens as a sheet
     await ap.fill('#pAmt', '1200');
     await ap.check('#pInvoice');
     check(await ap.locator('#pBillTo').isVisible() && await ap.locator('#pGstLine').isVisible(),
@@ -110,6 +111,7 @@ const srv = http.createServer((req, res) => {
       'recordPayment receives the exact invoice, GST and client fields');
 
     const beforeOrder = call('adminCompany', { token: adminToken, companyName: 'Studio 15' }).company.balance;
+    await ap.click('#openPaySheetBtn');
     await ap.selectOption('#pOrder', 'BILL167ORDER');
     check(await ap.locator('#payForm button[type=submit]').textContent() === 'Save payment · mark order paid',
       'choosing an order changes the submit button');
