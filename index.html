@@ -72,7 +72,6 @@
       max-height: 100svh;
       width: 100%;
       scroll-snap-align: start;
-      scroll-snap-stop: always;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -570,8 +569,6 @@
     ============================================================ */
     .black-story-slide {
       background: radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.08) 0%, #060608 62%, #040406 100%);
-      opacity: 0;
-      transition: opacity 0.65s ease;
     }
 
     .black-story-slide.is-visible {
@@ -892,6 +889,28 @@
     .pg-social { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
     .pg-social:hover { color: #facc15; }
     html[data-theme="light"] .pg-social:hover { color: #a16207; }
+
+    /* step 178: closing "Try it" slides are switched off (kept in the page, not deleted). Turn them back on by
+       removing this one rule. Their "Try it" link now sits on the video slide instead. */
+    .closing-story-slide { display: none !important; }
+    .pg-tryit { display: none; margin-top: 8px; padding: 9px 16px; border-radius: 999px; background: #facc15; color: #0b0b0d; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap; }
+    .swipe-next-prompt.is-visible ~ .pg-tryit { display: inline-flex; }
+    @media (min-width: 768px) { .pg-tryit { position: absolute; top: calc(100% + 48px); left: 50%; transform: translateX(-50%); } }
+    @media (min-width: 1024px) { .swipe-next-prompt.is-visible ~ .pg-tryit { display: none; } }
+
+    #intro-collect { position: relative; }
+    .pg-intro-stop { position: absolute; left: 0; width: 1px; height: 100vh; scroll-snap-align: start; pointer-events: none; }
+
+    /* step 179: iPhone speed. Blur behind glass panels makes Safari repaint on every scroll frame, so phones and
+       tablets get solid panels instead; the moving embers are off on phones. */
+    @media (max-width: 1023px) {
+      *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      .guide-bubble, .open-hint-bubble { background: rgba(14, 14, 19, 0.86) !important; }
+      html[data-theme="light"] .guide-bubble, html[data-theme="light"] .open-hint-bubble { background: rgba(255, 255, 255, 0.94) !important; }
+      header { background-color: rgba(11, 11, 13, 0.96) !important; }
+      html[data-theme="light"] header { background-color: rgba(247, 246, 242, 0.97) !important; }
+      #ember-field, .ember-dot { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -949,6 +968,8 @@
      0. SCROLL-DRIVEN INTRO COLLECT SECTION (220VH)
 ============================================================ -->
 <section id="intro-collect" aria-label="Collecting scattered memories">
+  <!-- step 178: one snap stop at the end of the intro, so the next swipe goes to the hub like any other slide -->
+  <span class="pg-intro-stop" style="top:calc(100% - 100vh)" aria-hidden="true"></span>
   <div id="intro-sticky-stage">
     <h2
       id="intro-collect-title"
@@ -1062,6 +1083,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Gallery Setup</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
 
@@ -1172,6 +1194,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Templates</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1447,6 +1470,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Edits &amp; Reels</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1588,6 +1612,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Root Moment</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -1729,6 +1754,7 @@
           <span class="swipe-next-arrow">↑</span>
           <span>Swipe up for Why It Stays on Top</span>
         </div>
+        <a class="pg-tryit" href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer">Try it in the sample wedding ↗</a>
       </div>
     </div>
   </div>
@@ -2273,8 +2299,8 @@
       const progress = Math.min(1, Math.max(0, rawProgress));
 
       // iPhone Safari / free scroll protection: switch snap to proximity while inside #intro-collect
-      const inIntroRange = rect.bottom > window.innerHeight * 0.65 && rect.top <= 4;
-      document.documentElement.classList.toggle('intro-snap-proximity', inIntroRange);
+      // step 178: no switching snap modes mid-scroll any more (switching made a bounce when leaving the intro).
+      // The intro is taller than the screen, so phones already scroll freely inside it and snap to the hub after it.
 
       if (REDUCED_MOTION) {
         if (progress >= 0.85 && introTitleState !== 'alive') {
@@ -2562,7 +2588,7 @@
     }
 
     function manageSlideVideoLoading(activeIndex) {
-      const allowedIndices = new Set([activeIndex, activeIndex + 1]);
+      const allowedIndices = new Set([activeIndex - 1, activeIndex, activeIndex + 1]);   // step 179: keep the one behind too, so scrolling back does not reload
       slides.forEach((slide, idx) => {
         const videos = slide.querySelectorAll('video[data-src]');
         if (allowedIndices.has(idx)) {
