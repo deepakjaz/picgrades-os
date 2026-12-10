@@ -887,6 +887,8 @@
     html[data-theme="light"] .ember-dot { opacity: 0.35; }
     .pg-theme-btn { width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.15); color: #facc15; font-size: 15px; cursor: pointer; background: transparent; }
     html[data-theme="light"] .pg-theme-btn { border-color: rgba(0,0,0,0.15); color: #a16207; }
+    .pg-logo-mark { display: block; height: auto; }
+    html[data-theme="light"] .pg-logo-mark { filter: drop-shadow(0 0 1px rgba(0,0,0,0.55)) drop-shadow(0 1px 2px rgba(0,0,0,0.25)); }
   </style>
 </head>
 <body>
@@ -903,14 +905,8 @@
   ============================================================ -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <a href="#intro-collect" class="flex items-center gap-2.5">
-        <div class="flex items-center font-display font-extrabold text-2xl leading-none tracking-tighter select-none">
-          <span class="text-white">P</span>
-          <span class="relative text-[#facc15] -ml-0.5">
-            G
-            <span class="absolute top-[46%] left-[24%] w-1.5 h-1.5 rounded-full bg-white"></span>
-          </span>
-        </div>
+      <a href="#intro-collect" class="flex items-center gap-2.5" aria-label="PicGrades home">
+        <img src="/app/hub/logo-mark.png" alt="" width="42" height="32" class="pg-logo-mark">
         <span class="font-display font-bold text-xs sm:text-sm tracking-[0.1em] text-white">
           PIC <span class="text-[#facc15]">GRADES</span>
         </span>
@@ -1966,7 +1962,7 @@
 
   <footer class="w-full max-w-7xl mx-auto pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#9898a2]">
     <div class="flex items-center gap-2">
-      <span class="font-display font-extrabold text-sm text-[#facc15]">PG</span>
+      <img src="/app/hub/logo-mark.png" alt="" width="26" height="20" class="pg-logo-mark">
       <span class="font-display font-bold text-white tracking-wider">PIC GRADES</span>
       <span>· Sample wedding · Anika &amp; Rohan</span>
     </div>
