@@ -1,394 +1,2923 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PicGrades — your own wedding app, and photo editing with the human touch</title>
-<meta name="description" content="PicGrades turns your Google Drive folder into your own wedding app. Guests find their photos with a selfie. Photo editing by people, for couples and photographers.">
-<meta name="theme-color" content="#0B0B0B">
-<link rel="icon" href="/app/hub/icon.png">
-<link rel="apple-touch-icon" href="/app/hub/icon.png">
-<script>/* step 67: on a wedding address, hide this page while the wedding opens */if(!/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.com$/.test(location.hostname))document.documentElement.style.visibility="hidden"</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* PicGrades hub (step 68). The PicGrades brand: black, yellow and white. Pictures first, few words.
-   --yellow is the yellow of the PicGrades logo (#FAE900). */
-:root{
-  --yellow:#FAE900; --yellow2:#FFF45E;
-  --black:#0B0B0B; --ink:#151515; --ink2:#1E1E1E; --line:#2C2C2C;
-  --white:#FFFFFF; --soft:#C9C9C9; --mute:#8E8E8E;
-  --head:'Bricolage Grotesque','Arial Black',system-ui,sans-serif; --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --pad:clamp(20px,5vw,64px); --max:1240px; --r:28px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-html,body{overflow-x:clip}
-body{margin:0;background:var(--black);color:var(--white);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:8px}
-h1,h2,h3,p{margin:0}
-h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.03em;line-height:1;text-wrap:balance}
-h1{font-size:clamp(46px,6.4vw,94px);font-weight:800;line-height:.92}
-h2{font-size:clamp(36px,5.6vw,72px)}
-h3{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.02em;line-height:1.1}
-.y{color:var(--yellow)}
-.shell{max-width:var(--max);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
-.band{padding-top:clamp(64px,9vw,120px);padding-bottom:clamp(64px,9vw,120px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 30px;border-radius:999px;font:700 16px/1.2 var(--sans);text-decoration:none;border:2px solid transparent;transition:background .2s,color .2s,border-color .2s,transform .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn-y{background:var(--yellow);color:#0B0B0B}.btn-y:hover{background:var(--yellow2)}
-.btn-w{border-color:#fff;color:#fff}.btn-w:hover{background:#fff;color:#0B0B0B}
-.btn-k{background:#0B0B0B;color:#fff}.btn-k:hover{background:#2a2a2a}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PicGrades — your own wedding app, and photo editing with the human touch</title>
+  <meta name="description" content="PicGrades turns your Google Drive folder into your own wedding app. Guests find their photos with a selfie. Photo editing by people, for couples and photographers.">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="/app/hub/icon.png">
+  <link rel="apple-touch-icon" href="/app/hub/icon.png">
+  <script>/* step 67: on a wedding address, hide this page while the wedding opens */if(!/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$|^(www\.)?picgrades\.com$/.test(location.hostname))document.documentElement.style.visibility="hidden"</script>
+  <link rel="stylesheet" href="/home/tw.css">
+  <script>
+    (function () { var t = null; try { t = localStorage.getItem('pg_home_theme'); } catch (e) {}
+      if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t); })();
+    function pgToggleTheme() { var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('pg_home_theme', t); } catch (e) {}
+      document.querySelectorAll('.pg-theme-btn').forEach(function (b) { b.textContent = t === 'light' ? '☾' : '☀'; }); }
+    document.addEventListener('DOMContentLoaded', function () { var t = document.documentElement.getAttribute('data-theme');
+      document.querySelectorAll('.pg-theme-btn').forEach(function (b) { b.textContent = t === 'light' ? '☾' : '☀'; }); });
+  </script>
 
-/* header */
-.top{position:sticky;top:0;z-index:20;background:rgba(11,11,11,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.mark{display:inline-flex;align-items:center;gap:10px;font:800 24px/1 var(--head);letter-spacing:-.03em;color:#fff;text-decoration:none}
-.mark i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--yellow);color:#0B0B0B;font:800 15px/1 var(--head);font-style:normal;letter-spacing:-.04em}
-.mark img{height:40px;width:auto;display:block}
-.mark span{font:800 19px/1 var(--sans);letter-spacing:.04em}.mark b{color:var(--yellow);font-weight:800}
-.top nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)}
-.top nav a{color:var(--soft);text-decoration:none;font-size:15px;font-weight:600}
-.top nav a:hover{color:var(--yellow)}
-.top nav a.btn{min-height:44px;padding:8px 20px;color:#0B0B0B}
-@media (max-width:860px){.top nav a.hide-s{display:none}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0b0b0d;
+      --bg-glass: rgba(18, 18, 23, 0.86);
+      --border-glass: rgba(255, 255, 255, 0.11);
+      --pg-yellow: #facc15;
+      --pg-amber: #f59e0b;
+      --text-primary: #f5f5f7;
+      --text-muted: #9898a2;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-/* hero: words on the left, wedding photos drifting on the right */
-.hero{position:relative;overflow:hidden}
-.hero .shell{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:min(820px,calc(100vh - 69px))}
-.hero .words{padding:48px 0}
-.hero p.lead{margin-top:24px;font-size:clamp(18px,1.6vw,22px);color:var(--soft);max-width:26em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.fine{margin-top:16px;font-size:14.5px;color:var(--mute)}
-.wall{display:flex;gap:14px;height:min(820px,calc(100vh - 69px));overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
-.col{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
-.tile{flex:none;aspect-ratio:3/4;border-radius:22px;background:linear-gradient(160deg,#2A2A2A,#141414) center/cover no-repeat;position:relative;overflow:hidden}
-.tile.tall{aspect-ratio:3/5}
-.tile.word{background:var(--yellow);color:#0B0B0B;display:flex;align-items:flex-end;padding:18px;font:800 clamp(17px,1.7vw,25px)/.95 var(--head);letter-spacing:-.03em;aspect-ratio:1}
-.tile.word.w{background:#fff}
-.tile:not(.word):not(.has)::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(250,233,0,.14),transparent 55%)}
-@media (prefers-reduced-motion:no-preference){
-  .col{animation:driftY 46s linear infinite}
-  .col:nth-child(2){animation-duration:58s;animation-direction:reverse}
-  .col:nth-child(3){animation-duration:52s}
-  @keyframes driftY{to{transform:translateY(calc(-50% - 7px))}}
-  @keyframes driftX{to{transform:translateX(calc(-50% - 6px))}}
-}
-@media (max-width:900px){
-  .hero .shell{grid-template-columns:1fr;min-height:0;padding-left:0;padding-right:0;gap:0}
-  .hero .words{padding:40px var(--pad) 32px}
-  .wall{flex-direction:column;height:auto;gap:12px;padding-bottom:40px;-webkit-mask-image:none;mask-image:none}
-  .col{flex-direction:row;gap:12px;width:max-content}
-  .col:nth-child(3){display:none}
-  .tile,.tile.tall,.tile.word{width:38vw;aspect-ratio:3/4}
-  @media (prefers-reduced-motion:no-preference){.col{animation-name:driftX;animation-duration:40s}.col:nth-child(2){animation-duration:50s}}
-}
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-/* doorway: couple or photographer */
-.door{display:grid;grid-template-columns:1fr 1fr}
-.door a{position:relative;display:flex;flex-direction:column;gap:10px;min-height:clamp(260px,34vw,420px);padding:clamp(28px,4vw,56px) var(--pad);text-decoration:none;color:#0B0B0B;overflow:hidden}
-.door a.c{background:var(--yellow)}.door a.p{background:#fff}
-.door h2{font-size:clamp(40px,6vw,84px);font-weight:800}
-.door p{font-size:18px;font-weight:600;max-width:22em}
-.door .go{display:inline-flex;align-items:center;gap:10px;margin-top:10px;font-weight:700}
-.door .go::after{content:"";width:44px;height:44px;border-radius:50%;background:#0B0B0B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat;transition:transform .25s}
-.door a:hover .go::after{transform:translateX(8px)}
-.door svg{width:clamp(64px,8vw,112px);height:auto;margin-bottom:auto}
-@media (max-width:760px){.door{grid-template-columns:1fr}}
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+    }
 
-/* what the wedding app does: a bento of small pictures */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:clamp(32px,5vw,56px)}
-.cell{position:relative;border-radius:var(--r);background:var(--ink);border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;gap:8px;min-height:340px;overflow:hidden}
-.cell p{color:var(--soft);font-size:16px;max-width:24em}
-.cell .art{flex:1;min-height:150px;margin-bottom:14px;position:relative}
-.cell.s3{grid-column:span 3}.cell.s2{grid-column:span 2}.cell.s4{grid-column:span 4}
-.cell.yel{background:var(--yellow);border-color:var(--yellow);color:#0B0B0B}.cell.yel p{color:#0B0B0B;font-weight:600}
-@media (max-width:900px){.bento{grid-template-columns:1fr 1fr}.cell.s3,.cell.s2,.cell.s4{grid-column:span 2}}
-/* Find me */
-.fm{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;height:100%}
-.fm .me{width:96px;height:96px;border-radius:50%;border:4px solid var(--yellow);background:radial-gradient(circle at 50% 38%,#F2D2B0 0 24%,transparent 25%),radial-gradient(circle at 50% 108%,#D9A07E 0 46%,transparent 47%),#333}
-.fm .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.fm .grid i{aspect-ratio:1;border-radius:10px;background:#2B2B2B center/cover}
-.fm .grid i.hit{outline:3px solid var(--yellow);outline-offset:-3px;background-color:#4A4020}
-/* Root Moment: a stack of tall cards */
-.stack{display:flex;justify-content:center;align-items:flex-end;height:100%;gap:0}
-.stack i{width:34%;aspect-ratio:9/15;border-radius:18px;background:#2B2B2B center/cover;border:3px solid var(--ink);margin:0 -5%}
-.stack i:nth-child(1){transform:rotate(-8deg) translateY(8px)}.stack i:nth-child(2){z-index:1;width:38%;background-color:#3A3A3A}.stack i:nth-child(3){transform:rotate(8deg) translateY(8px)}
-/* Reel Edits: a timeline */
-.reel{display:flex;flex-direction:column;justify-content:center;gap:8px;height:100%}
-.reel .clips{display:flex;gap:5px}.reel .clips i{flex:1;height:54px;border-radius:9px;background:#2B2B2B center/cover}
-.reel .wave{height:30px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--yellow) 0 3px,transparent 3px 7px);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent);opacity:.9}
-.reel .head{position:absolute;left:38%;top:8%;bottom:8%;width:3px;background:#fff;border-radius:2px}
-/* Post Edits: a frame */
-.post{display:grid;place-items:center;height:100%}
-.post i{width:min(62%,170px);aspect-ratio:4/5;background:#fff;border-radius:6px;padding:9px 9px 30px;box-shadow:0 18px 40px -18px #000;transform:rotate(-4deg)}
-.post i b{display:block;height:100%;border-radius:120px 120px 4px 4px;background:#2B2B2B center/cover}
-/* address */
-.addr{display:grid;place-items:center;height:100%}
-.addr>span{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:16px 22px;border-radius:999px;background:#0B0B0B;color:#fff;font:700 clamp(16px,2vw,24px)/1 var(--head);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.addr>span::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--yellow)}
-/* privacy */
-.lock{display:grid;place-items:center;height:100%}
-.lock svg{width:96px;height:96px}
+    html.intro-snap-proximity {
+      scroll-snap-type: y proximity;
+    }
 
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:clamp(32px,5vw,56px);list-style:none;padding:0;counter-reset:s}
-.steps li{counter-increment:s;border-radius:var(--r);padding:26px;background:var(--ink);border:1px solid var(--line)}
-.steps li::before{content:counter(s);display:block;font:800 clamp(72px,9vw,120px)/.8 var(--head);color:var(--yellow);margin-bottom:22px;letter-spacing:-.05em}
-.steps p{color:var(--soft);margin-top:8px;font-size:16px}
-@media (max-width:760px){.steps{grid-template-columns:1fr}}
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: clip;
+    }
 
-/* photo editing: price cards */
-.paper{background:#fff;color:#0B0B0B}
-.paper .sub{margin-top:18px;font-size:clamp(18px,1.6vw,21px);font-weight:500;max-width:30em;color:#3A3A3A}
-.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:clamp(32px,5vw,56px)}
-.pc{border-radius:var(--r);padding:26px;background:#F3F3F3;display:flex;flex-direction:column;gap:6px;min-height:290px}
-.pc .n{font:800 clamp(56px,6vw,84px)/.9 var(--head);letter-spacing:-.05em;margin-top:auto;white-space:nowrap}
-.pc .n small{font:700 15px/1 var(--sans);letter-spacing:0;margin-left:6px;color:#555}
-.pc .t{display:inline-block;align-self:flex-start;padding:6px 12px;border-radius:999px;background:#0B0B0B;color:#fff;font:700 13px/1.2 var(--sans)}
-.pc p{font-size:15.5px;color:#3A3A3A;font-weight:500}
-.pc.star{background:#0B0B0B;color:#fff}.pc.star p{color:var(--soft)}.pc.star .n{color:var(--yellow)}.pc.star .n small{color:var(--soft)}.pc.star .t{background:var(--yellow);color:#0B0B0B}
-.prices.three{grid-template-columns:repeat(3,1fr)}
-.prices.three .pc{min-height:230px}.prices.three .pc .n{font-size:clamp(44px,4.6vw,64px)}
-@media (max-width:1000px){.prices{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.prices,.prices.three{grid-template-columns:1fr}.pc{min-height:0}.pc .n{margin-top:18px}}
-@media (min-width:561px) and (max-width:1000px){.prices.three{grid-template-columns:1fr 1fr}}
-.free{margin-top:16px;padding:24px clamp(20px,3vw,36px);border-radius:var(--r);background:var(--yellow);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
-.free p{font:700 clamp(20px,2.4vw,30px)/1.1 var(--head);letter-spacing:-.02em}
-.free small{display:block;font:600 15px/1.4 var(--sans);letter-spacing:0;margin-top:6px}
-.pros{margin-top:clamp(48px,6vw,80px)}
+    .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-hud { font-family: 'JetBrains Mono', monospace; }
 
-/* handloom */
-.loom{background:var(--yellow);color:#0B0B0B;text-align:center}
-.loom blockquote{margin:0 auto;max-width:12em;font:800 clamp(44px,8vw,116px)/.9 var(--head);letter-spacing:-.045em;text-wrap:balance}
-.loom p{margin:26px auto 0;max-width:32em;font-weight:600;font-size:18px}
+    /* ============================================================
+       REEL SLIDES (100svh, MANDATORY SNAP, ZERO DEAD SCROLL)
+    ============================================================ */
+    .reel-slide {
+      height: 100svh;
+      min-height: 100svh;
+      max-height: 100svh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-/* start */
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:clamp(32px,5vw,56px)}
-.facts div{border-radius:var(--r);padding:26px;background:var(--ink);border:1px solid var(--line)}
-.facts b{display:block;font:800 clamp(30px,3.4vw,44px)/1 var(--head);letter-spacing:-.03em;color:var(--yellow);margin-bottom:10px}
-.facts p{color:var(--soft);font-size:16px}
-@media (max-width:760px){.facts{grid-template-columns:1fr}}
-.end{text-align:center}.end .cta{justify-content:center;margin-top:36px}
+    /* ============================================================
+       SCROLL-DRIVEN INTRO COLLECT SECTION (220VH, FREE INTERNAL SCROLL)
+    ============================================================ */
+    #intro-collect {
+      height: 220vh;
+      width: 100%;
+      scroll-snap-align: start;
+      position: relative;
+    }
 
-footer{border-top:1px solid var(--line);padding:40px 0 calc(40px + env(safe-area-inset-bottom));color:var(--mute);font-size:15px}
-footer .shell{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:center}
-footer a{color:var(--soft);text-decoration:none}footer a:hover{color:var(--yellow)}
-footer nav{display:flex;flex-wrap:wrap;gap:10px 26px}
-</style>
+    #intro-sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    #intro-phone-frame {
+      position: relative;
+      width: min(230px, 54vw);
+      height: min(440px, 52svh);
+      border-radius: 34px;
+      border: 5px solid #262630;
+      background: #0d0d11;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(250, 204, 21, 0.22);
+      z-index: 12;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      #intro-phone-frame {
+        width: min(290px, 34svh);
+        height: min(560px, 60svh);
+        border-radius: 42px;
+        border-width: 6px;
+      }
+    }
+
+    #intro-phone-glow {
+      position: absolute;
+      inset: -18px;
+      border-radius: 48px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.55) 0%, rgba(245, 158, 11, 0.2) 55%, transparent 75%);
+      filter: blur(22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      will-change: opacity, transform;
+      transform: scale(0.92);
+    }
+
+    .intro-scatter-card {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 100px;
+      padding: 5px;
+      border-radius: 16px;
+      background: #16161c;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      z-index: 25;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform: translate3d(-50%, -50%, 0);
+    }
+
+    @media (min-width: 768px) {
+      .intro-scatter-card {
+        width: 124px;
+        padding: 6px;
+      }
+    }
+
+    /* ============================================================
+       AMBIENT STAGE BACKLIGHTS & MARIGOLD EMBERS
+    ============================================================ */
+    #ambient-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .stage-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(100px);
+      opacity: 0.28;
+    }
+
+    .orb-gold {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.26), rgba(245, 158, 11, 0.04) 70%);
+      top: -10%;
+      right: 8%;
+    }
+
+    .orb-amber {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2), rgba(180, 83, 9, 0.03) 70%);
+      bottom: 4%;
+      left: 6%;
+    }
+
+    .ember-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef08a 0%, #facc15 65%, transparent 100%);
+      opacity: 0;
+      animation: emberRise var(--dur, 13s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes emberRise {
+      0% { transform: translate3d(0, 105vh, 0) scale(0.6); opacity: 0; }
+      18% { opacity: 0.5; }
+      82% { opacity: 0.3; }
+      100% { transform: translate3d(0, -10vh, 0) scale(1.05); opacity: 0; }
+    }
+
+    .glass-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    @keyframes pulseLiveDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+    .live-pulse {
+      animation: pulseLiveDot 1.6s ease-in-out infinite;
+    }
+
+    /* ============================================================
+       PHONE STAGE + FRAME + GUIDE BUBBLE + SWIPE-UP PROMPT
+    ============================================================ */
+    .phone-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);
+    }
+
+    .app-phone-shell {
+      position: relative;
+      width: min(92vw, calc((100svh - 158px - env(safe-area-inset-bottom, 0px)) * 0.5));
+      height: calc(100svh - 158px - env(safe-area-inset-bottom, 0px));
+      border-radius: 30px;
+      border: 4px solid #262630;
+      background: #0d0d11;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(250, 204, 21, 0.18);
+      flex-shrink: 0;
+    }
+
+    .app-phone-pill {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .phone-stage-wrap {
+        width: auto;
+        height: auto;
+        padding: 0;
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      .app-phone-shell {
+        width: min(370px, 42svh);
+        height: min(740px, calc(100svh - 144px));
+        border-radius: 44px;
+        border: 7px solid #262630;
+        box-shadow: 0 34px 90px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(250, 204, 21, 0.24);
+      }
+
+      .app-phone-pill {
+        display: block;
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        width: 78px;
+        height: 18px;
+        border-radius: 999px;
+        background: #000;
+        z-index: 22;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    video.reel-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0d0d11;
+    }
+
+    /* Guide Bubble */
+    .guide-bubble {
+      position: relative;
+      max-width: 60vw;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(14, 14, 19, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .guide-bubble-tag {
+      display: none;
+    }
+
+    .guide-bubble-text {
+      font-size: 12.5px;
+      line-height: 1.2;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    @media (min-width: 768px) {
+      .guide-bubble {
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translate3d(0, -50%, 0);
+        width: 176px;
+        max-width: none;
+        height: auto;
+        min-height: 176px;
+        padding: 20px 26px 20px 18px;
+        border-radius: 0 999px 999px 0;
+        background: rgba(14, 14, 19, 0.42);
+        border-left: 0;
+        box-shadow: 12px 12px 36px rgba(0, 0, 0, 0.45);
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      .guide-bubble-tag {
+        display: block;
+      }
+
+      .guide-bubble-text {
+        font-size: 13px;
+        line-height: 1.38;
+        white-space: normal;
+        overflow: visible;
+      }
+    }
+
+    /* ============================================================
+       LAPTOP STORY PANEL (1024px+ ONLY, HIDDEN BELOW 1024px)
+    ============================================================ */
+    .laptop-story-panel {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .function-video-slide {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+      }
+
+      .function-video-grid {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 2.5rem;
+      }
+
+      .laptop-story-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        justify-self: end;
+        width: 100%;
+        max-width: 380px;
+        text-align: left;
+        z-index: 20;
+        opacity: 0;
+        transform: translate3d(-14px, 0, 0);
+        transition: opacity 0.55s ease, transform 0.6s var(--spring);
+      }
+
+      .function-video-slide.is-in-view .laptop-story-panel {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .function-video-center {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .story-cue-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.34);
+        transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+      }
+
+      .story-cue-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        margin-top: 6px;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.26);
+        transition: background-color 0.25s ease, transform 0.25s ease;
+      }
+
+      .story-cue-item.is-past {
+        color: rgba(255, 255, 255, 0.56);
+      }
+
+      .story-cue-item.is-past .story-cue-dot {
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      .story-cue-item.is-active {
+        color: #ffffff;
+        font-weight: 500;
+        transform: translate3d(3px, 0, 0);
+      }
+
+      .story-cue-item.is-active .story-cue-dot {
+        background: #facc15;
+        transform: scale(1.25);
+      }
+    }
+
+    /* Swipe Up Prompt (below video on phone, under phone mockup on laptop) */
+    @keyframes gentleArrowBounce {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+
+    .swipe-next-prompt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+      color: rgba(250, 204, 21, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.4s ease;
+      flex-shrink: 0;
+      min-height: 18px;
+    }
+
+    .swipe-next-prompt.is-visible {
+      opacity: 1;
+    }
+
+    .swipe-next-arrow {
+      display: inline-block;
+      animation: gentleArrowBounce 1.25s ease-in-out infinite;
+    }
+
+    @media (min-width: 768px) {
+      .swipe-next-prompt {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        white-space: nowrap;
+      }
+    }
+
+    /* Opening slides hint pill */
+    .open-hint-bubble {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      max-width: 60vw;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(14, 14, 19, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @media (min-width: 768px) {
+      .open-hint-bubble {
+        left: auto;
+        right: 0;
+        bottom: auto;
+        top: 50%;
+        transform: translate3d(0, -50%, 0);
+        width: 176px;
+        max-width: none;
+        height: auto;
+        min-height: 176px;
+        padding: 20px 18px 20px 28px;
+        border-radius: 999px 0 0 999px;
+        background: rgba(14, 14, 19, 0.42);
+        border-right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .guide-cursor,
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.92em;
+      background: #facc15;
+      margin-left: 2px;
+      vertical-align: -1px;
+      animation: pulseLiveDot 0.9s infinite;
+    }
+
+    /* ============================================================
+       SLIDE 1: HERO (NO FLY-IN; HUB.MP4 PLAYS & LOOPS DIRECTLY)
+    ============================================================ */
+    #hero-phone-wrap {
+      height: calc(100svh - 228px - env(safe-area-inset-bottom, 0px));
+      width: min(86vw, calc((100svh - 228px - env(safe-area-inset-bottom, 0px)) * 0.5));
+    }
+
+    @media (min-width: 768px) {
+      #hero-phone-wrap {
+        width: min(360px, 41svh);
+        height: min(720px, calc(100svh - 144px));
+      }
+    }
+
+    /* ============================================================
+       OPENING & CLOSING BLACK SLIDES (SEQUENTIAL BULLET REVEALS)
+    ============================================================ */
+    .black-story-slide {
+      background: radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.08) 0%, #060608 62%, #040406 100%);
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .black-story-slide.is-visible {
+      opacity: 1;
+    }
+
+    .story-bullet-item {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.5s ease, transform 0.55s var(--spring);
+      transition-delay: var(--step-delay, 0ms);
+    }
+
+    .black-story-slide.is-visible .story-bullet-item {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Opening slides: bullets appear one by one AFTER typed title finishes */
+    .open-bullet-item {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.45s ease, transform 0.5s var(--spring);
+    }
+
+    .open-bullet-item.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .closing-swipe-hint {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.5s ease 0.85s, transform 0.5s var(--spring) 0.85s;
+    }
+
+    .black-story-slide.is-visible .closing-swipe-hint {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ============================================================
+       SCROLL-TO-TOP ROUND BUTTON (BOTTOM-LEFT, NEVER COVERS VIDEO/BUBBLE)
+    ============================================================ */
+    #scroll-top-btn {
+      position: fixed;
+      left: 14px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 24, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      color: #facc15;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.25s ease, transform 0.25s var(--spring), background-color 0.2s ease;
+    }
+
+    #scroll-top-btn.is-shown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #scroll-top-btn:hover {
+      background: rgba(250, 204, 21, 0.2);
+    }
+
+    /* ============================================================
+       TEMPLATES CAROUSEL (2 VISIBLE AT ONCE, X-MANDATORY SNAP, LAZY)
+    ============================================================ */
+    .tpl-carousel-viewport {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      display: flex;
+      gap: 14px;
+      padding: 4px 16px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tpl-carousel-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .tpl-carousel-viewport {
+        gap: 24px;
+        padding: 4px 24px;
+      }
+    }
+
+    .tpl-carousel-card {
+      flex: 0 0 calc(50% - 7px);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .tpl-carousel-card {
+        flex: 0 0 calc(50% - 12px);
+      }
+    }
+
+    .tpl-card-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 17.5;
+      max-height: 55svh;
+      border-radius: 26px;
+      border: 4px solid #262630;
+      background: #0d0d11;
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.11);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .tpl-card-frame {
+        border-radius: 34px;
+        border-width: 6px;
+        max-height: 58svh;
+      }
+    }
+
+    .tpl-poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease;
+    }
+
+    .tpl-card-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .tpl-carousel-card.is-playing .tpl-card-video {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       BURIED FEED SLIDE (AUTO-ANIMATED VIA INTERSECTIONOBSERVER)
+    ============================================================ */
+    .feed-stage-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.55s ease, transform 0.65s var(--spring);
+    }
+
+    .feed-stage-layer.is-active {
+      opacity: 1;
+    }
+
+    .feed-stream-track {
+      transform: translate3d(0, -190px, 0);
+      transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+
+    #slide-buried-feed.phase-bury .feed-stream-track {
+      transform: translate3d(0, 175px, 0);
+    }
+
+    /* ============================================================
+       FIND ME APP SLIDE (AUTO-ANIMATED VIA INTERSECTIONOBSERVER)
+    ============================================================ */
+    .findme-scan-bar {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #facc15, #ffffff, #facc15, transparent);
+      box-shadow: 0 0 14px #facc15;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #slide-findme-app.is-scanning .findme-scan-bar {
+      animation: scanSweep 1.6s ease-in-out 1 forwards;
+    }
+
+    @keyframes scanSweep {
+      0% { opacity: 1; transform: translate3d(0, 0, 0); }
+      85% { opacity: 1; transform: translate3d(0, 108px, 0); }
+      100% { opacity: 0; transform: translate3d(0, 114px, 0); }
+    }
+
+    .findme-grid-tile {
+      opacity: 0;
+      transform: scale(0.84);
+      transition: opacity 0.42s ease, transform 0.48s var(--spring);
+      transition-delay: var(--tile-delay, 0ms);
+    }
+
+    #slide-findme-app.is-matched .findme-grid-tile {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ============================================================
+       REDUCED MOTION OVERRIDES (NO TYPING, NO BOUNCE, CARDS IN PHONE)
+    ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      html,
+      .tpl-carousel-viewport {
+        scroll-behavior: auto;
+      }
+
+      .ember-dot,
+      .live-pulse,
+      .guide-cursor,
+      .type-cursor,
+      .swipe-next-arrow {
+        animation: none !important;
+      }
+
+      .type-cursor {
+        display: none !important;
+      }
+
+      .intro-scatter-card {
+        transform: translate3d(-50%, -50%, 0) scale(0.28) !important;
+        opacity: 0 !important;
+      }
+
+      #intro-phone-glow {
+        opacity: 0.75 !important;
+        transform: scale(1) !important;
+      }
+
+      .black-story-slide,
+      .story-bullet-item,
+      .open-bullet-item,
+      .closing-swipe-hint,
+      .findme-grid-tile,
+      .feed-stage-layer,
+      .feed-stream-track,
+      .laptop-story-panel,
+      .story-cue-item,
+      .story-cue-dot {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .findme-scan-bar {
+        display: none !important;
+      }
+    }
+
+    /* Reels-style swipe-up hint: chevrons rising + the slide peeks up (Claude) */
+    @keyframes pgChevRise { 0% { transform: translate3d(0,10px,0); opacity: 0; } 35% { opacity: 1; } 100% { transform: translate3d(0,-12px,0); opacity: 0; } }
+    @keyframes pgPeekUp { 0%, 55%, 100% { transform: translate3d(0,0,0); } 70% { transform: translate3d(0,-26px,0); } 82% { transform: translate3d(0,-4px,0); } }
+    .swipe-next-prompt.is-visible { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.35); }
+    .swipe-next-arrow { position: relative; width: 14px; height: 20px; font-size: 0; animation: none !important; }
+    .swipe-next-arrow::before, .swipe-next-arrow::after { content: ''; position: absolute; left: 3px; width: 8px; height: 8px; border-left: 2px solid #facc15; border-top: 2px solid #facc15; transform: rotate(45deg); animation: pgChevRise 1.3s ease-out infinite; }
+    .swipe-next-arrow::before { top: 8px; }
+    .swipe-next-arrow::after { top: 2px; animation-delay: 0.25s; }
+    div:has(> .swipe-next-prompt.is-visible) { animation: pgPeekUp 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      div:has(> .swipe-next-prompt.is-visible), .swipe-next-arrow::before, .swipe-next-arrow::after { animation: none; opacity: 1; }
+    }
+
+    /* ===== LIGHT THEME (Claude) — screens inside phones stay dark ===== */
+    html[data-theme="light"], html[data-theme="light"] body { background-color: #f7f6f2; color: #17171b; }
+    html[data-theme="light"] .text-white:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #17171b; }
+    html[data-theme="light"] :is(.text-zinc-200, .text-zinc-300):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #3b3b44; }
+    html[data-theme="light"] :is(.text-zinc-400, .text-zinc-500, .text-\[\#9898a2\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #67676f; }
+    html[data-theme="light"] .text-\[\#facc15\]:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { color: #a16207; }
+    html[data-theme="light"] :is(.bg-\[\#0b0b0d\], .bg-\[\#09090c\], .bg-\[\#0a0a0d\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background-color: #f7f6f2; }
+    html[data-theme="light"] header.bg-\[\#0b0b0d\]\/85 { background-color: rgba(247,246,242,0.85); }
+    html[data-theme="light"] :is(.border-white\/10, .border-white\/\[0\.07\], .border-white\/15):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { border-color: rgba(0,0,0,0.1); }
+    html[data-theme="light"] :is(.bg-white\/10, .bg-white\/15, .bg-white\/\[0\.06\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.07\]):not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background-color: rgba(0,0,0,0.05); }
+    html[data-theme="light"] .glass-card:not(:is(.app-phone-shell, #intro-phone-frame, #hero-phone-wrap, .tpl-card-frame, #live-demo-frame, .feed-phone) *) { background: rgba(255,255,255,0.7); border-color: rgba(0,0,0,0.08); }
+    html[data-theme="light"] .black-story-slide { background: radial-gradient(circle at 50% 25%, rgba(250,204,21,0.16) 0%, #f7f6f2 62%, #f1efe8 100%); }
+    html[data-theme="light"] :is(.guide-bubble, .open-hint-bubble) { background: rgba(255,255,255,0.78); border-color: rgba(161,98,7,0.35); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    html[data-theme="light"] .guide-bubble-text { color: #17171b; }
+    html[data-theme="light"] #scroll-top-btn { background: rgba(255,255,255,0.8); color: #a16207; }
+    html[data-theme="light"] .swipe-next-prompt { color: #a16207; }
+    html[data-theme="light"] .story-cue-item { color: rgba(0,0,0,0.35); }
+    html[data-theme="light"] .story-cue-item.is-past { color: rgba(0,0,0,0.55); }
+    html[data-theme="light"] .story-cue-item.is-active { color: #17171b; }
+    html[data-theme="light"] .story-cue-dot { background: rgba(0,0,0,0.2); }
+    html[data-theme="light"] .story-cue-item.is-active .story-cue-dot { background: #eab308; }
+    html[data-theme="light"] .ember-dot { opacity: 0.35; }
+    .pg-theme-btn { width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.15); color: #facc15; font-size: 15px; cursor: pointer; background: transparent; }
+    html[data-theme="light"] .pg-theme-btn { border-color: rgba(0,0,0,0.15); color: #a16207; }
+  </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="shell">
-    <a class="mark" href="/" aria-label="PicGrades home"><img src="/app/hub/logo-mark.png" alt="" width="53" height="40"><span>PIC <b>GRADES</b></span></a>
-    <nav aria-label="Main">
-      <a class="hide-s" href="#wedding-app">Wedding app</a>
-      <a class="hide-s" href="#editing">Photo editing</a>
-      <a class="hide-s" href="#photographers">Photographers</a>
-      <a href="/app/">Log in</a>
-      <a class="btn btn-y" href="#start">Start free</a>
-    </nav>
+  <!-- Living Ambient Backlight & Floating Embers -->
+  <div id="ambient-stage" aria-hidden="true">
+    <div class="stage-orb orb-gold"></div>
+    <div class="stage-orb orb-amber"></div>
+    <div id="ember-field"></div>
   </div>
-</header>
 
-<main>
-<section class="hero">
-  <div class="shell">
-    <div class="words">
-      <h1>Your wedding.<br><span class="y">Your own app.</span></h1>
-      <p class="lead">Guests find their photos with one selfie. Your photos never leave your Google Drive.</p>
-      <div class="cta">
-        <a class="btn btn-y" href="#start">Make your wedding app</a>
-        <a class="btn btn-w" href="/p/picgrades">See a wedding</a>
+  <!-- ============================================================
+       FIXED TOP GLASS NAVBAR
+  ============================================================ -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#0b0b0d]/85 backdrop-blur-xl border-b border-white/[0.07]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#intro-collect" class="flex items-center gap-2.5">
+        <div class="flex items-center font-display font-extrabold text-2xl leading-none tracking-tighter select-none">
+          <span class="text-white">P</span>
+          <span class="relative text-[#facc15] -ml-0.5">
+            G
+            <span class="absolute top-[46%] left-[24%] w-1.5 h-1.5 rounded-full bg-white"></span>
+          </span>
+        </div>
+        <span class="font-display font-bold text-xs sm:text-sm tracking-[0.1em] text-white">
+          PIC <span class="text-[#facc15]">GRADES</span>
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#9898a2]">
+        <button type="button" class="pg-theme-btn" onclick="pgToggleTheme()" aria-label="Switch light or dark">☀</button>
+
+        <a href="#slide-hero" class="hover:text-white transition-colors">The Living Hub</a>
+        <a href="#slide-galleries-open" class="hover:text-white transition-colors">Functions</a>
+        <a href="#slide-templates" class="hover:text-white transition-colors">Templates</a>
+        <a href="#slide-live-demo" class="hover:text-white transition-colors">Live Wedding</a>
+        <a href="/services" class="hover:text-white transition-colors">Photo editing</a>
+        <button onclick="location.href='/app/'" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-semibold px-4 py-2 rounded-full transition-transform active:scale-95 cursor-pointer">
+          Make your wedding app
+        </button>
+      </nav>
+
+      <div class="flex md:hidden items-center gap-2">
+        <button type="button" class="pg-theme-btn" onclick="pgToggleTheme()" aria-label="Switch light or dark">☀</button>
+
+        <button onclick="location.href='/app/'" class="bg-[#facc15] text-[#0b0b0d] font-semibold text-xs px-3.5 py-2 rounded-full cursor-pointer">
+          Make your wedding app
+        </button>
       </div>
-      <p class="fine">Free for <span data-v="trialDays">30</span> days. No card needed.</p>
     </div>
-    <div class="wall" id="wall" aria-hidden="true"></div>
+  </header>
+
+  <!-- Scroll-to-Top Arrow (bottom-left, semi-transparent, only visible while scrolling up) -->
+  <button id="scroll-top-btn" type="button" aria-label="Scroll back to top" title="Back to top">
+    ↑
+  </button>
+
+  <main id="reels-container">
+
+<!-- ============================================================
+     0. SCROLL-DRIVEN INTRO COLLECT SECTION (220VH)
+============================================================ -->
+<section id="intro-collect" aria-label="Collecting scattered memories">
+  <div id="intro-sticky-stage">
+    <h2
+      id="intro-collect-title"
+      class="font-display font-extrabold text-[26px] sm:text-[42px] lg:text-[48px] leading-[1.1] tracking-[-0.03em] text-white text-center mb-5 sm:mb-7 z-30 min-h-[1.25em]"
+    >
+      <span class="typed-target">Every memory scattered.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="relative flex items-center justify-center">
+      <div id="intro-phone-glow" aria-hidden="true"></div>
+      <div id="intro-phone-frame">
+        <div class="app-phone-pill"></div>
+        <img
+          src="/home/media/hub-poster.jpg"
+          alt="PicGrades Wedding Hub Preview"
+          class="w-full h-full object-cover opacity-90"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30"></div>
+        <div class="absolute bottom-3 inset-x-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
+          <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
+          <span class="text-emerald-400">● Live Hub</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 Scattered Cards Layer -->
+    <div id="intro-scatter-layer" class="absolute inset-0 pointer-events-none"></div>
   </div>
 </section>
 
-<section id="start" class="door" aria-label="Start">
-  <a class="c" href="/app/?signup&amp;kind=couple">
-    <svg viewBox="0 0 120 120" fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="64" r="30"/><circle cx="75" cy="64" r="30"/><path d="M60 14l7 9-7 9-7-9z" fill="#0B0B0B"/></svg>
-    <h2>We are the couple</h2>
-    <p>One link for all your wedding photos, on an address with your names.</p>
-    <span class="go">Make our wedding app</span>
-  </a>
-  <a class="p" href="/app/?signup&amp;kind=photographer">
-    <svg viewBox="0 0 120 120" fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="36" width="96" height="66" rx="12"/><path d="M42 36l7-14h22l7 14"/><circle cx="60" cy="69" r="20"/><circle cx="60" cy="69" r="7" fill="#FAE900" stroke="none"/></svg>
-    <h2>I am a photographer</h2>
-    <p>Give every couple an app, not a Drive link. Your name stays on it.</p>
-    <span class="go">Make one for my couples</span>
-  </a>
+<!-- ============================================================
+     1. HERO: THE HUB (media/hub.mp4)
+============================================================ -->
+<section id="slide-hero" class="reel-slide function-video-slide pt-16 px-4 sm:px-8" data-video-id="vid-hub" data-next-label="Gallery Setup">
+  <div class="w-full max-w-6xl lg:max-w-[1280px] mx-auto h-full flex flex-col md:flex-row lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between md:justify-center gap-2 md:gap-12 lg:gap-10 py-2 md:py-0">
+
+    <!-- Phone & Tablet Heading (hidden on 1024px+ where laptop story panel replaces it) -->
+    <div class="w-full md:w-5/12 lg:hidden text-center md:text-left shrink-0 z-20">
+      <h1
+        class="typewriter-heading font-display font-extrabold text-[23px] sm:text-[38px] leading-[1.08] tracking-[-0.03em] text-white"
+        data-full-text="Every memory scattered. Now alive on your own domain."
+      >
+        <span class="typed-target">Every memory scattered. Now alive on your own domain.</span><span class="type-cursor" style="display:none;"></span>
+      </h1>
+    </div>
+
+    <!-- Laptop Left Story Panel (1024px+ only) -->
+    <aside class="laptop-story-panel space-y-4">
+      <div class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        01 / 06 · The Living Hub
+      </div>
+
+      <h2
+        class="story-panel-title font-display font-extrabold text-[42px] leading-[1.06] tracking-[-0.03em] text-white"
+        data-full-text="The Living Hub"
+      >
+        <span class="typed-target">The Living Hub</span><span class="type-cursor" style="display:none;"></span>
+      </h2>
+
+      <ul class="space-y-1.5 text-sm text-zinc-400">
+        <li>Every memory scattered.</li>
+        <li>Now alive on your own domain.</li>
+        <li>Every event keeps its own chapter.</li>
+      </ul>
+
+      <ul class="story-cue-list space-y-2 pt-2 border-t border-white/10 w-full" data-cues="hub"></ul>
+
+      <div class="pt-1">
+        <a
+          href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono-hud text-[#facc15] hover:text-yellow-300 transition-colors"
+        >
+          <span>Try it in the sample wedding</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Phone + Guide Bubble -->
+    <div class="relative flex-1 md:flex-none md:w-7/12 lg:w-auto lg:col-start-2 w-full min-h-0 flex items-center justify-center">
+      <div id="hero-phone-stage" class="relative flex flex-col md:flex-row items-center justify-between md:justify-center h-full md:h-auto gap-1.5 md:gap-0 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] md:pb-0">
+        <div id="hero-phone-wrap" class="app-phone-shell rounded-[32px] md:rounded-[44px] border-[4px] md:border-[7px] border-[#262630] shadow-[0_30px_80px_rgba(0,0,0,0.92)]">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-hub"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="/home/media/hub-poster.jpg"
+            data-src="/home/media/hub.mp4"
+            data-cues="hub"
+          ></video>
+
+          <div class="absolute bottom-2.5 inset-x-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] font-mono-hud text-white z-20">
+            <span class="text-[#facc15] font-semibold">Anika &amp; Rohan</span>
+            <span class="text-emerald-400">● Live Hub</span>
+          </div>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Gallery Setup</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </section>
 
-<section id="wedding-app" class="band">
-  <div class="shell">
-    <h2>More than a gallery.<br><span class="y">The wedding, kept alive.</span></h2>
-    <div class="bento">
-      <div class="cell s3">
-        <div class="art"><div class="fm"><i class="me"></i><div class="grid"><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i></i><i></i><i class="hit"></i><i></i><i></i><i></i><i class="hit"></i></div></div></div>
-        <h3>Find me</h3><p>One selfie, and a guest sees only their own photos.</p>
+<!-- ============================================================
+     2. GALLERY SETUP: YOUR GALLERY, YOUR RULES (media/galleries.mp4)
+============================================================ -->
+<!-- 2A. OPENING -->
+<section id="slide-galleries-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+      <span>01 / 05 · GALLERY SETUP</span>
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+      data-full-text="Your gallery, your rules. Let's take you there."
+    >
+      <span class="typed-target">Your gallery, your rules. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Choose who can see your photos.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Let guests add their own.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Pick a look that's yours.</span>
+      </li>
+    </ul>
+  </div>
+
+  <aside class="open-hint-bubble">
+    <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+    <p class="guide-bubble-text">Swipe up to set your rules</p>
+  </aside>
+</section>
+
+<!-- 2B. APP VIDEO -->
+<section id="slide-galleries-app" class="reel-slide function-video-slide md:pt-16" data-video-id="vid-galleries" data-next-label="Templates">
+  <div class="function-video-grid w-full h-full flex items-center justify-center">
+    <!-- Laptop Left Story Panel (1024px+ only) -->
+    <aside class="laptop-story-panel space-y-4">
+      <div class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        02 / 06 · Gallery setup
       </div>
-      <div class="cell s3">
-        <div class="art"><div class="stack"><i data-ph></i><i data-ph></i><i data-ph></i></div></div>
-        <h3>Root Moment</h3><p>Your best moments, full screen. Guests add theirs too.</p>
+
+      <h2
+        class="story-panel-title font-display font-extrabold text-[42px] leading-[1.06] tracking-[-0.03em] text-white"
+        data-full-text="Gallery Setup"
+      >
+        <span class="typed-target">Gallery Setup</span><span class="type-cursor" style="display:none;"></span>
+      </h2>
+
+      <ul class="space-y-1.5 text-sm text-zinc-400">
+        <li>Choose who can see your photos.</li>
+        <li>Let guests add their own.</li>
+        <li>Pick a look that's yours.</li>
+      </ul>
+
+      <ul class="story-cue-list space-y-2 pt-2 border-t border-white/10 w-full" data-cues="galleries"></ul>
+
+      <div class="pt-1">
+        <a
+          href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono-hud text-[#facc15] hover:text-yellow-300 transition-colors"
+        >
+          <span>Try it in the sample wedding</span>
+          <span>↗</span>
+        </a>
       </div>
-      <div class="cell s2">
-        <div class="art"><div class="reel"><div class="clips"><i data-ph></i><i data-ph></i><i data-ph></i><i data-ph></i></div><div class="wave"></div><span class="head"></span></div></div>
-        <h3>Reel Edits</h3><p>Anyone makes a reel with music, on their phone.</p>
-      </div>
-      <div class="cell s2">
-        <div class="art"><div class="post"><i><b data-ph></b></i></div></div>
-        <h3>Post Edits</h3><p>Instagram posts and albums in wedding styles.</p>
-      </div>
-      <div class="cell s2">
-        <div class="art"><div class="lock"><svg viewBox="0 0 96 96" fill="none" stroke="#FAE900" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="42" width="60" height="42" rx="10"/><path d="M30 42V30a18 18 0 0 1 36 0v12"/><circle cx="48" cy="63" r="5" fill="#FAE900"/></svg></div></div>
-        <h3>Your privacy</h3><p>Guests see highlights only. The rest, they ask you.</p>
-      </div>
-      <div class="cell s4 yel">
-        <div class="art"><div class="addr"><span>anika-rohan.<span data-v="galleryDomain" style="display:contents">picgrades.in</span></span></div></div>
-        <h3>Your own address</h3><p>Your names first. Later, your own domain, in your name.</p>
-      </div>
-      <div class="cell s2">
-        <div class="art"><div class="stack" style="align-items:center"><i data-ph style="aspect-ratio:1;width:44%;transform:none;margin:0 3%"></i><i data-ph style="aspect-ratio:3/4;width:40%;transform:none;margin:0 3%"></i></div></div>
-        <h3>Your look</h3><p>Pick a layout, a theme and your highlights.</p>
+    </aside>
+
+    <!-- Center Phone + Guide Bubble -->
+    <div class="function-video-center w-full h-full md:w-auto md:h-auto">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-galleries"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="/home/media/galleries-poster.jpg"
+            data-src="/home/media/galleries.mp4"
+            data-cues="galleries"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Templates</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
-  <div class="shell">
-    <h2>Ready in three steps</h2>
-    <ol class="steps">
-      <li><h3>Share your Drive folder</h3><p>One folder for each event. Paste the link.</p></li>
-      <li><h3>The app builds itself</h3><p>It reads your collections and the faces.</p></li>
-      <li><h3>Publish and share</h3><p>Send one link to family and friends.</p></li>
-    </ol>
+<!-- 2C. CLOSING ("TRY IT YOURSELF") -->
+<section id="slide-galleries-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+    <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+      Gallery Setup
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+      data-full-text="That's your gallery setup. Explore Anika & Rohan's dashboard and rules live."
+    >
+      <span class="typed-target">That's your gallery setup. Explore Anika &amp; Rohan's dashboard and rules live.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+      <a
+        href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+      >
+        <span>Try it in the sample wedding</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+      Swipe up for Templates ↑
+    </div>
   </div>
 </section>
 
-<section id="editing" class="band paper">
-  <div class="shell">
-    <h2>Photo editing,<br>with the human touch.</h2>
-    <p class="sub">The feeling in a photo is read by people. A person on our team looks at your photos, whichever way you choose.</p>
-    <div class="prices">
-      <div class="pc star"><span class="t">Our signature</span><h3>Human touch</h3><p>Every photo edited by a person.</p><span class="n"><span data-price="human">₹8</span><small>a photo</small></span><p data-when="human" data-pre="Ready in ">Ready in 4 days</p></div>
-      <div class="pc"><h3>AI + Human</h3><p>AI first, then a person sets your tone.</p><span class="n"><span data-price="aihuman">₹7</span><small>a photo</small></span><p data-when="aihuman" data-pre="Ready in ">Ready in 48 hours</p></div>
-      <div class="pc"><h3>After AI</h3><p>Not happy with another AI's edit? A person fixes it.</p><span class="n"><span data-price="afterai">₹3</span><small>a photo</small></span><p data-when="afterai" data-pre="Ready in ">Ready in 48 hours</p></div>
-      <div class="pc"><h3>AI</h3><p>Our AI with a style you choose. Fast.</p><span class="n"><span data-price="ai">₹3</span><small>a photo</small></span><p data-when="ai" data-pre="Ready in ">Ready in 24 hours</p></div>
-    </div>
-    <div class="free">
-      <p>Your first <span data-v="freeSample">150</span> photos are free.<small>AI or AI + Human, once per account.</small></p>
-      <a class="btn btn-k" href="/app/?signup">Try it free</a>
+<!-- ============================================================
+     3. TEMPLATES: HORIZONTAL SWIPE CAROUSEL (2 VISIBLE, 19 TOTAL)
+============================================================ -->
+<section id="slide-templates" class="reel-slide pt-16 px-2 sm:px-6 bg-[#0a0a0d]">
+  <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center gap-3 sm:gap-5 text-center">
+    <div class="space-y-1 px-4">
+      <h2 class="font-display font-extrabold text-[22px] sm:text-4xl tracking-tight text-white">
+        A designed template, not a folder of photos.
+      </h2>
+      <p class="text-xs sm:text-sm font-mono-hud text-[#facc15]">
+        19 templates · Light &amp; Dark · your wedding colours
+      </p>
     </div>
 
-    <div id="photographers" class="pros">
-      <h2 style="font-size:clamp(30px,4vw,52px)">For photographers</h2>
-      <div class="prices three" style="margin-top:28px">
-        <div class="pc"><h3>Culling</h3><p>A person picks your best photos.</p><span class="n"><span data-price="cull">₹0.80</span><small>a photo</small></span></div>
-        <div class="pc"><h3>Culling + Colour Correction</h3><p>Send both together and culling costs less.</p><span class="n"><span data-price="cullcc">₹0.70</span><small>+ editing</small></span></div>
-        <div class="pc"><h3>Retouching</h3><p>Any <span data-v="retouchIncluded">3</span> fixes by hand. Each extra is <span data-v="retouchExtra">₹40</span>.</p><span class="n"><span data-price="retouch" data-from="1">from ₹120</span></span></div>
+    <!-- Horizontal x-mandatory snap row -->
+    <div id="tpl-carousel-row" class="tpl-carousel-viewport" aria-label="Wedding Templates Carousel"></div>
+
+    <!-- Counter + Swipe Hint -->
+    <div class="flex items-center justify-center gap-4 text-xs font-mono-hud text-zinc-300">
+      <span id="tpl-counter" class="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[#facc15]">
+        1 / 19
+      </span>
+      <span class="text-zinc-400">Swipe →</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4. FIND ME (OPENING / ANIMATED APP SLIDE / TRY IT CLOSING)
+============================================================ -->
+<!-- 4A. OPENING -->
+<section id="slide-findme-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+      <span>02 / 05 · FIND ME</span>
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+      data-full-text="This is Find Me. Let's take you there."
+    >
+      <span class="typed-target">This is Find Me. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Take one selfie.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>We look through every photo.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Only your photos come back.</span>
+      </li>
+    </ul>
+  </div>
+
+  <aside class="open-hint-bubble">
+    <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+    <p class="guide-bubble-text">Swipe up to match your photos</p>
+  </aside>
+</section>
+
+<!-- 4B. FIND ME ANIMATED APP SLIDE -->
+<section id="slide-findme-app" class="reel-slide md:pt-16">
+  <div class="phone-stage-wrap">
+    <div class="app-phone-shell p-4 pt-5 md:pt-11 flex flex-col justify-between bg-[#101015]">
+      <div class="app-phone-pill"></div>
+
+      <div class="flex items-center justify-between text-[11px] font-mono-hud px-1">
+        <span class="text-[#facc15] font-bold">FIND ME</span>
+        <span id="findme-status-text" class="text-zinc-300">READY TO SCAN</span>
+      </div>
+
+      <div class="relative mx-auto my-1 w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-[#facc15] shadow-[0_0_28px_rgba(250,204,21,0.3)] overflow-hidden shrink-0">
+        <img
+          src="/home/media/stills/hub-couple.webp"
+          alt="Guest selfie inside round camera frame"
+          class="w-full h-full rounded-full object-cover"
+        />
+        <div class="findme-scan-bar"></div>
+      </div>
+
+      <div class="space-y-1.5 pb-1">
+        <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+          <span class="text-[#facc15] font-semibold">Your photos</span>
+          <span class="text-zinc-400">Anika &amp; Rohan</span>
+        </div>
+        <div id="findme-3x3-grid" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+    </div>
+
+    <aside class="guide-bubble">
+      <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+      <p class="guide-bubble-text">One selfie finds every photo of you</p>
+    </aside>
+  </div>
+</section>
+
+<!-- 4C. CLOSING ("TRY IT YOURSELF") -->
+<section id="slide-findme-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+    <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+      Find Me
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+      data-full-text="That's Find Me. Search Anika & Rohan's wedding photos in one selfie."
+    >
+      <span class="typed-target">That's Find Me. Search Anika &amp; Rohan's wedding photos in one selfie.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+      <a
+        href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+      >
+        <span>Try it in the sample wedding</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+      Swipe up for Post &amp; Album ↑
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. POST & ALBUM (media/posts.mp4)
+============================================================ -->
+<!-- 5A. OPENING -->
+<section id="slide-posts-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+      <span>03 / 05 · POST &amp; ALBUM</span>
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+      data-full-text="This is Post & Album. Let's take you there."
+    >
+      <span class="typed-target">This is Post &amp; Album. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Choose your photos.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Layouts, flowers and drawings.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Albums in minutes.</span>
+      </li>
+    </ul>
+  </div>
+
+  <aside class="open-hint-bubble">
+    <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+    <p class="guide-bubble-text">Swipe up to build posts &amp; albums</p>
+  </aside>
+</section>
+
+<!-- 5B. APP VIDEO -->
+<section id="slide-posts-app" class="reel-slide function-video-slide md:pt-16" data-video-id="vid-posts" data-next-label="Edits & Reels">
+  <div class="function-video-grid w-full h-full flex items-center justify-center">
+    <!-- Laptop Left Story Panel (1024px+ only) -->
+    <aside class="laptop-story-panel space-y-4">
+      <div class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        04 / 06 · Post &amp; Album
+      </div>
+
+      <h2
+        class="story-panel-title font-display font-extrabold text-[42px] leading-[1.06] tracking-[-0.03em] text-white"
+        data-full-text="Post & Album"
+      >
+        <span class="typed-target">Post &amp; Album</span><span class="type-cursor" style="display:none;"></span>
+      </h2>
+
+      <ul class="space-y-1.5 text-sm text-zinc-400">
+        <li>Choose your photos.</li>
+        <li>Layouts, flowers and drawings.</li>
+        <li>Albums in minutes.</li>
+      </ul>
+
+      <ul class="story-cue-list space-y-2 pt-2 border-t border-white/10 w-full" data-cues="posts"></ul>
+
+      <div class="pt-1">
+        <a
+          href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono-hud text-[#facc15] hover:text-yellow-300 transition-colors"
+        >
+          <span>Try it in the sample wedding</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Phone + Guide Bubble -->
+    <div class="function-video-center w-full h-full md:w-auto md:h-auto">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-posts"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="/home/media/posts-poster.jpg"
+            data-src="/home/media/posts.mp4"
+            data-cues="posts"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Edits &amp; Reels</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band loom">
-  <div class="shell">
-    <blockquote>We are not an AI tool. We are handloom.</blockquote>
-    <p>AI for speed. People for the feeling. Because a wedding is not edited twice.</p>
+<!-- 5C. CLOSING ("TRY IT YOURSELF") -->
+<section id="slide-posts-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+    <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+      Post &amp; Album
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+      data-full-text="That's Post & Album. Style a collage or album with Anika & Rohan's photos."
+    >
+      <span class="typed-target">That's Post &amp; Album. Style a collage or album with Anika &amp; Rohan's photos.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+      <a
+        href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+      >
+        <span>Try it in the sample wedding</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+      Swipe up for Edits &amp; Reels ↑
+    </div>
   </div>
 </section>
 
-<section class="band end">
-  <div class="shell">
-    <h2>Start with your own wedding</h2>
-    <div class="facts" style="text-align:left">
-      <div><b><span data-v="trialDays">30</span> days free</b><p>Everything open, up to <span data-v="trialPhotos">500</span> photos.</p></div>
-      <div><b>Then a free year</b><p>Your basic gallery stays online.</p></div>
-      <div><b>Always yours</b><p>Your Drive, your domain. We never store your photos.</p></div>
+<!-- ============================================================
+     6. EDITS & REELS (media/reels.mp4)
+============================================================ -->
+<!-- 6A. OPENING -->
+<section id="slide-reels-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+      <span>04 / 05 · EDITS &amp; REELS</span>
     </div>
-    <div class="cta">
-      <a class="btn btn-y" href="/app/?signup&amp;kind=couple">Make our wedding app</a>
-      <a class="btn btn-w" href="/app/?signup&amp;kind=photographer">I am a photographer</a>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+      data-full-text="These are Edits & Reels. Let's take you there."
+    >
+      <span class="typed-target">These are Edits &amp; Reels. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Pick a template.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Your photos, set to the beat.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Share in one tap.</span>
+      </li>
+    </ul>
+  </div>
+
+  <aside class="open-hint-bubble">
+    <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+    <p class="guide-bubble-text">Swipe up to see how you edit</p>
+  </aside>
+</section>
+
+<!-- 6B. APP VIDEO -->
+<section id="slide-reels-app" class="reel-slide function-video-slide md:pt-16" data-video-id="vid-reels" data-next-label="Root Moment">
+  <div class="function-video-grid w-full h-full flex items-center justify-center">
+    <!-- Laptop Left Story Panel (1024px+ only) -->
+    <aside class="laptop-story-panel space-y-4">
+      <div class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        05 / 06 · Reels
+      </div>
+
+      <h2
+        class="story-panel-title font-display font-extrabold text-[42px] leading-[1.06] tracking-[-0.03em] text-white"
+        data-full-text="Edits & Reels"
+      >
+        <span class="typed-target">Edits &amp; Reels</span><span class="type-cursor" style="display:none;"></span>
+      </h2>
+
+      <ul class="space-y-1.5 text-sm text-zinc-400">
+        <li>Pick a template.</li>
+        <li>Your photos, set to the beat.</li>
+        <li>Share in one tap.</li>
+      </ul>
+
+      <ul class="story-cue-list space-y-2 pt-2 border-t border-white/10 w-full" data-cues="reels"></ul>
+
+      <div class="pt-1">
+        <a
+          href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono-hud text-[#facc15] hover:text-yellow-300 transition-colors"
+        >
+          <span>Try it in the sample wedding</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Phone + Guide Bubble -->
+    <div class="function-video-center w-full h-full md:w-auto md:h-auto">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-reels"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="/home/media/reels-poster.jpg"
+            data-src="/home/media/reels.mp4"
+            data-cues="reels"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Root Moment</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
-</main>
 
-<footer>
-  <div class="shell">
-    <a class="mark" href="/"><img src="/app/hub/logo-mark.png" alt="" width="53" height="40"><span>PIC <b>GRADES</b></span></a>
-    <nav aria-label="Footer">
-      <a href="#wedding-app">Wedding app</a>
-      <a href="#editing">Photo editing</a>
-      <a href="/app/">Client login</a>
-      <a href="/app/faq.html">FAQ</a>
-      <a href="/privacy.html">Privacy &amp; consent</a>
-      <a id="contact" href="mailto:info@picgrades.com">info@picgrades.com</a>
-    </nav>
-    <span>Wedding galleries and photo editing, from India.</span>
+<!-- 6C. CLOSING ("TRY IT YOURSELF") -->
+<section id="slide-reels-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+    <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+      Edits &amp; Reels
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+      data-full-text="That's Reels. Make one with Anika & Rohan's photos."
+    >
+      <span class="typed-target">That's Reels. Make one with Anika &amp; Rohan's photos.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+      <a
+        href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+      >
+        <span>Try it in the sample wedding</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+      Swipe up for Add a Moment ↑
+    </div>
   </div>
-</footer>
+</section>
 
-<script>
-// The photo wall. Until real photos arrive it shows plain tiles and the event names; then it fills with photos from the
-// weddings on the PicGrades page (the same public photos as /p/picgrades — nothing new is made public here).
-(function () {
-  var WORDS = ['Haldi', 'Sangeet', 'Wedding', 'Reception', 'Mehendi', 'Find me'], wall = document.getElementById('wall'), w = 0;
-  for (var c = 0; c < 3; c++) {
-    var col = document.createElement('div'), html = ''; col.className = 'col';
-    for (var i = 0; i < 6; i++) {
-      var word = (i + c * 2) % 3 === 1;
-      html += word ? '<div class="tile word' + (w % 2 ? ' w' : '') + '">' + WORDS[w++ % WORDS.length] + '</div>' : '<div class="tile' + ((i + c) % 2 ? ' tall' : '') + '" data-ph></div>';
+<!-- ============================================================
+     7. ADD A MOMENT / ROOT MOMENT (media/root-moment.mp4)
+============================================================ -->
+<!-- 7A. OPENING -->
+<section id="slide-moment-open" class="reel-slide black-story-slide opening-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-7 text-left">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-[11px] font-mono-hud text-[#facc15]">
+      <span>05 / 05 · ADD A MOMENT</span>
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[32px] sm:text-[46px] leading-[1.1] tracking-tight text-white"
+      data-full-text="This is Root Moment. Let's take you there."
+    >
+      <span class="typed-target">This is Root Moment. Let's take you there.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <ul class="space-y-4 text-lg sm:text-xl font-medium text-zinc-200">
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>Guests open your Root Moment.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>They add photos from their phone.</span>
+      </li>
+      <li class="open-bullet-item flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#facc15] shrink-0"></span>
+        <span>You approve before anyone sees.</span>
+      </li>
+    </ul>
+  </div>
+
+  <aside class="open-hint-bubble">
+    <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Hint</div>
+    <p class="guide-bubble-text">Swipe up to see guests add moments</p>
+  </aside>
+</section>
+
+<!-- 7B. APP VIDEO -->
+<section id="slide-moment-app" class="reel-slide function-video-slide md:pt-16" data-video-id="vid-root-moment" data-next-label="Why It Stays on Top">
+  <div class="function-video-grid w-full h-full flex items-center justify-center">
+    <!-- Laptop Left Story Panel (1024px+ only) -->
+    <aside class="laptop-story-panel space-y-4">
+      <div class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        06 / 06 · Root Moment
+      </div>
+
+      <h2
+        class="story-panel-title font-display font-extrabold text-[42px] leading-[1.06] tracking-[-0.03em] text-white"
+        data-full-text="Root Moment"
+      >
+        <span class="typed-target">Root Moment</span><span class="type-cursor" style="display:none;"></span>
+      </h2>
+
+      <ul class="space-y-1.5 text-sm text-zinc-400">
+        <li>Guests open your Root Moment.</li>
+        <li>They add photos from their phone.</li>
+        <li>You approve before anyone sees.</li>
+      </ul>
+
+      <ul class="story-cue-list space-y-2 pt-2 border-t border-white/10 w-full" data-cues="rootMoment"></ul>
+
+      <div class="pt-1">
+        <a
+          href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-mono-hud text-[#facc15] hover:text-yellow-300 transition-colors"
+        >
+          <span>Try it in the sample wedding</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Phone + Guide Bubble -->
+    <div class="function-video-center w-full h-full md:w-auto md:h-auto">
+      <div class="phone-stage-wrap">
+        <div class="app-phone-shell">
+          <div class="app-phone-pill"></div>
+          <video
+            id="vid-root-moment"
+            class="reel-video"
+            muted
+            playsinline
+            preload="metadata"
+            poster="/home/media/root-moment-poster.jpg"
+            data-src="/home/media/root-moment.mp4"
+            data-cues="rootMoment"
+          ></video>
+        </div>
+
+        <aside class="guide-bubble" aria-live="polite">
+          <div class="guide-bubble-tag text-[9px] font-mono-hud uppercase tracking-wider text-[#facc15] mb-1">Guide</div>
+          <p class="guide-bubble-text">
+            <span class="guide-typed"></span><span class="guide-cursor"></span>
+          </p>
+        </aside>
+
+        <div class="swipe-next-prompt" aria-hidden="true">
+          <span class="swipe-next-arrow">↑</span>
+          <span>Swipe up for Why It Stays on Top</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7C. CLOSING ("TRY IT YOURSELF") -->
+<section id="slide-moment-close" class="reel-slide black-story-slide closing-story-slide pt-16 px-6">
+  <div class="max-w-xl mx-auto w-full space-y-6 text-left">
+    <div class="text-xs font-mono-hud uppercase tracking-wider text-[#facc15]">
+      Add a Moment · Root Moment
+    </div>
+
+    <h2
+      class="typewriter-heading font-display font-extrabold text-[30px] sm:text-[44px] leading-[1.12] tracking-tight text-white"
+      data-full-text="That's Root Moment. Add a moment to Anika & Rohan's wedding wall."
+    >
+      <span class="typed-target">That's Root Moment. Add a moment to Anika &amp; Rohan's wedding wall.</span><span class="type-cursor" style="display:none;"></span>
+    </h2>
+
+    <div class="story-bullet-item pt-1" style="--step-delay: 420ms;">
+      <a
+        href="https://picgrades-os.vercel.app/g/fqymthkbv3zk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-[0_10px_28px_rgba(250,204,21,0.28)] transition-transform active:scale-95"
+      >
+        <span>Try it in the sample wedding</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="closing-swipe-hint pt-3 text-sm font-mono-hud text-[#facc15]">
+      Swipe up to see why it stays on top ↑
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     8. BURIED IN ALGORITHMIC FEEDS (AUTO-PLAYS IN VIEW)
+============================================================ -->
+<section id="slide-buried-feed" class="reel-slide pt-16 px-4 sm:px-8 bg-[#09090c]">
+  <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5">
+    <div class="text-center max-w-2xl mx-auto space-y-1">
+      <div id="feed-bury-kicker" class="text-[11px] font-mono-hud uppercase tracking-wider text-[#facc15]">
+        01 · ON SOCIAL FEEDS
+      </div>
+      <h2 id="feed-bury-headline" class="font-display font-extrabold text-[22px] sm:text-[34px] leading-[1.15] tracking-tight text-white">
+        Your wedding post appears for a moment.
+      </h2>
+    </div>
+
+    <div class="feed-phone relative w-[280px] sm:w-[310px] h-[440px] sm:h-[510px] rounded-[38px] border-[6px] border-[#262630] bg-[#111116] shadow-[0_32px_84px_rgba(0,0,0,0.92)] overflow-hidden">
+      <div class="app-phone-pill"></div>
+
+      <!-- Stage 1: Generic feed burying the wedding post -->
+      <div id="feed-layer-stream" class="feed-stage-layer is-active p-3.5 pt-8 bg-[#121218]">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
+          <div class="w-20 h-3 rounded-full bg-white/15"></div>
+          <div id="feed-refresh-badge" class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-mono-hud text-zinc-400">
+            FEED
+          </div>
+        </div>
+
+        <div class="relative h-[370px] sm:h-[430px] overflow-hidden">
+          <div class="feed-stream-track space-y-2.5">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                <span class="w-24 h-2.5 rounded bg-white/15"></span>
+              </div>
+              <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                <span class="w-20 h-2.5 rounded bg-white/15"></span>
+              </div>
+              <div class="h-20 rounded-xl bg-white/[0.05]"></div>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                <span class="w-28 h-2.5 rounded bg-white/15"></span>
+              </div>
+              <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+            </div>
+
+            <!-- Anika & Rohan Wedding Post -->
+            <div class="rounded-2xl border border-[#facc15]/45 bg-[#191922] p-2.5 space-y-2 shadow-lg">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#facc15] text-[#0b0b0d] font-bold text-[10px] flex items-center justify-center">AR</span>
+                  <span class="text-[11px] font-semibold text-white">Anika &amp; Rohan</span>
+                </div>
+                <span class="text-[9px] font-mono-hud text-[#facc15]">Wedding</span>
+              </div>
+              <div class="h-40 rounded-xl overflow-hidden">
+                <img src="/home/media/stills/hub-couple.webp" alt="Anika and Rohan wedding post" class="w-full h-full object-cover" />
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-white/10"></span>
+                <span class="w-24 h-2.5 rounded bg-white/15"></span>
+              </div>
+              <div class="h-20 rounded-xl bg-white/[0.06]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Search bar failing to surface the reel -->
+      <div id="feed-layer-search" class="feed-stage-layer p-3.5 pt-8 bg-[#101016]">
+        <div class="px-3 py-2 rounded-full bg-white/[0.07] border border-white/15 flex items-center gap-2 text-xs text-white mb-3">
+          <span class="text-zinc-400">⌕</span>
+          <span id="feed-search-typed" class="font-mono-hud text-[11px] text-[#facc15]"></span>
+          <span class="w-0.5 h-3.5 bg-[#facc15] live-pulse"></span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-lg bg-white/[0.06] shrink-0"></div>
+            <div class="space-y-1.5 flex-1">
+              <div class="w-3/4 h-2.5 rounded bg-white/15"></div>
+              <div class="w-1/2 h-2 rounded bg-white/10"></div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white/[0.04] border border-white/[0.07] p-3 flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-lg bg-white/[0.06] shrink-0"></div>
+            <div class="space-y-1.5 flex-1">
+              <div class="w-2/3 h-2.5 rounded bg-white/15"></div>
+              <div class="w-2/5 h-2 rounded bg-white/10"></div>
+            </div>
+          </div>
+          <div class="py-6 text-center text-[11px] font-mono-hud text-zinc-500">
+            No matching wedding reel found
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3: Cut to PicGrades Hub pinned first -->
+      <div id="feed-layer-hub" class="feed-stage-layer bg-[#0b0b0d]">
+        <img src="/home/media/stills/hub-cover.webp" alt="PicGrades Hub pinned first" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/45"></div>
+        <div class="absolute top-8 left-3 right-3 flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-full bg-[#facc15] text-[#0b0b0d] font-extrabold text-[10px]">
+            PICGRADES HUB
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-black/70 text-emerald-400 font-mono-hud text-[9px]">
+            ● PINNED FIRST
+          </span>
+        </div>
+        <div class="absolute bottom-4 left-4 right-4 text-left">
+          <div class="font-display font-bold text-base text-white">Anika &amp; Rohan</div>
+          <div class="text-xs text-[#facc15] font-medium">Here, it never leaves the top.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     9. LIVE WEDDING DEMO
+============================================================ -->
+<section id="slide-live-demo" class="reel-slide pt-16 px-4 sm:px-8 bg-[#0b0b0d]">
+  <div class="max-w-3xl mx-auto w-full flex flex-col items-center justify-center gap-4 sm:gap-5 text-center">
+    <div class="space-y-1.5">
+      <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white">
+        Step inside a live wedding right now.
+      </h2>
+      <p class="text-sm sm:text-base text-[#9898a2]">
+        Real moments. Real reels.
+      </p>
+    </div>
+
+    <div class="w-full max-w-2xl space-y-2">
+      <div id="live-demo-frame" class="relative h-[320px] sm:h-[390px] rounded-[26px] overflow-hidden border border-white/15 bg-[#121217] flex flex-col shadow-2xl">
+        <div class="h-9 px-4 bg-[#18181f] border-b border-white/10 flex items-center justify-between text-[11px] font-mono-hud text-zinc-300 shrink-0">
+          <span class="truncate">https://picgrades-os.vercel.app/g/fqymthkbv3zk</span>
+          <span class="text-[#facc15] shrink-0 ml-2">Sample wedding · Anika &amp; Rohan</span>
+        </div>
+
+        <div id="live-demo-poster" class="relative flex-1 flex items-center justify-center p-5 text-center overflow-hidden">
+          <img
+            src="/home/media/stills/hub-sangeet.webp"
+            alt="Sample wedding · Anika & Rohan"
+            class="absolute inset-0 w-full h-full object-cover opacity-45"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/55 to-transparent"></div>
+          <div class="relative z-10 flex flex-wrap items-center justify-center gap-3">
+            <button onclick="loadLiveWeddingIframe()" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg cursor-pointer transition-transform active:scale-95">
+              ▶ Load Live App Preview
+            </button>
+            <a href="https://picgrades-os.vercel.app/g/fqymthkbv3zk" target="_blank" rel="noopener noreferrer" class="glass-card hover:bg-white/10 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-colors">
+              Open in New Tab ↗
+            </a>
+          </div>
+        </div>
+      </div>
+      <p class="text-[11px] text-[#9898a2] text-right pr-2">Sample wedding · Anika &amp; Rohan</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     10. FINAL CALL-TO-ACTION + FOOTER
+============================================================ -->
+<section id="slide-final-cta" class="reel-slide black-story-slide pt-16 px-6 justify-between pb-6">
+  <div class="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto text-center space-y-7">
+    <div class="space-y-3">
+      <h2 class="story-bullet-item font-display font-extrabold text-[34px] sm:text-[52px] leading-[1.08] tracking-tight text-white" style="--step-delay: 120ms;">
+        Your wedding.
+      </h2>
+      <h2 class="story-bullet-item font-display font-extrabold text-[34px] sm:text-[52px] leading-[1.08] tracking-tight text-[#facc15]" style="--step-delay: 360ms;">
+        Your own living social hub.
+      </h2>
+      <p class="story-bullet-item text-base sm:text-xl text-zinc-300 pt-1" style="--step-delay: 620ms;">
+        Your memories never leave your Google Drive.
+      </p>
+    </div>
+
+    <div class="story-bullet-item pt-2" style="--step-delay: 860ms;">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="/app/?signup&amp;kind=couple" class="bg-[#facc15] hover:bg-[#eab308] text-[#0b0b0d] font-bold text-sm sm:text-base px-7 py-4 rounded-full shadow-[0_12px_32px_rgba(250,204,21,0.3)] transition-transform active:scale-95">We are the couple</a>
+        <a href="/app/?signup&amp;kind=photographer" class="glass-card text-white font-bold text-sm sm:text-base px-7 py-4 rounded-full transition-transform active:scale-95">I am a photographer</a>
+      </div>
+      <p class="pt-3 text-xs text-zinc-400">Already have an account? <a href="/app/" class="text-[#facc15] underline">Sign in</a></p>
+    </div>
+  </div>
+
+  <footer class="w-full max-w-7xl mx-auto pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#9898a2]">
+    <div class="flex items-center gap-2">
+      <span class="font-display font-extrabold text-sm text-[#facc15]">PG</span>
+      <span class="font-display font-bold text-white tracking-wider">PIC GRADES</span>
+      <span>· Sample wedding · Anika &amp; Rohan</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="/services" class="hover:text-white">Photo editing</a>
+      <a href="/app/faq.html" class="hover:text-white">FAQ</a>
+      <a href="/privacy.html" class="hover:text-white">Privacy</a>
+      <a href="mailto:info@picgrades.com" class="hover:text-white">info@picgrades.com</a>
+    </div>
+  </footer>
+</section>
+  </main>
+
+  <script>
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ============================================================
+       GUIDE BUBBLE CUES (SECONDS -> TEXT)
+    ============================================================ */
+    const GUIDE_CUES = {
+      hub: [
+        { time: 0, text: 'Pick a chapter of the day' },
+        { time: 1.5, text: 'Your wedding opens like a film' },
+        { time: 3, text: 'Haldi, Mehendi, Sangeet…' },
+        { time: 9, text: 'Every event keeps its own chapter' },
+        { time: 12, text: 'Couple portraits, family, decor' }
+      ],
+      galleries: [
+        { time: 0, text: 'Choose who can see your photos' },
+        { time: 2, text: 'Your wedding dashboard' },
+        { time: 3, text: 'Every event, its own gallery' },
+        { time: 5, text: 'All galleries in one place' },
+        { time: 6, text: 'Back to your wedding hub' }
+      ],
+      posts: [
+        { time: 0, text: 'Pick photos for a post' },
+        { time: 1.5, text: 'Switch layouts in one tap' },
+        { time: 4.5, text: 'Add flowers and drawings' },
+        { time: 6, text: 'Build a whole album' },
+        { time: 10.5, text: 'Try album templates' },
+        { time: 15, text: 'Post it to Root Moment' }
+      ],
+      reels: [
+        { time: 0, text: 'Pick a reel template' },
+        { time: 3, text: 'Sangeet, Reception, Mehendi…' },
+        { time: 6, text: 'Each one plays your own photos' },
+        { time: 10.5, text: 'Choose your photos' },
+        { time: 12, text: 'Your reel is made in seconds' },
+        { time: 13.5, text: 'Share to Instagram or WhatsApp' }
+      ],
+      rootMoment: [
+        { time: 0, text: 'Guests open Root Moment' },
+        { time: 2.5, text: 'Every moment, in one place' },
+        { time: 4.3, text: 'Tell us who you are' },
+        { time: 5, text: 'Pick photos from your phone' },
+        { time: 6.5, text: 'Add a caption and send' },
+        { time: 7.8, text: 'The couple approves, everyone sees it' }
+      ]
+    };
+
+    /* ============================================================
+       19 TEMPLATES (HORIZONTAL SWIPE CAROUSEL)
+    ============================================================ */
+    const TEMPLATES_LIST = [
+      { id: 'living-story', name: 'Living Story' },
+      { id: 'editorial-album', name: 'Editorial Album' },
+      { id: 'royal-fort', name: 'Royal Fort' },
+      { id: 'grand-ballroom', name: 'Grand Ballroom' },
+      { id: 'heritage-courtyard', name: 'Heritage Courtyard' },
+      { id: 'misty-tea-estate', name: 'Misty Tea Estate' },
+      { id: 'alabaster-gallery', name: 'Alabaster Gallery' },
+      { id: 'the-letter', name: 'The Letter' },
+      { id: 'window-light', name: 'Window Light' },
+      { id: 'the-album', name: 'The Album' },
+      { id: 'colour-splash', name: 'Colour Splash' },
+      { id: 'wedding-wheel', name: 'The Wedding Wheel' },
+      { id: 'touch-the-water', name: 'Touch the Water' },
+      { id: 'deck-of-moments', name: 'Deck of Moments' },
+      { id: 'atelier-scrapbook', name: 'Atelier Scrapbook' },
+      { id: 'nocturne-cinema', name: 'Nocturne Cinema' },
+      { id: 'quiet-portrait', name: 'Quiet Portrait' },
+      { id: 'night-gallery', name: 'Night Gallery' },
+      { id: 'horizon', name: 'Horizon' }
+    ];
+
+    /* ============================================================
+       7 SCATTERED CARDS & FIND ME 3x3 STILLS
+    ============================================================ */
+    const INTRO_SCATTER_ITEMS = [
+      { source: 'Instagram', badge: 'bg-pink-500/90 text-white', label: 'Haldi', img: '/home/media/stills/hub-haldi.webp', sx: -220, sy: -155, srot: -14 },
+      { source: 'WhatsApp', badge: 'bg-emerald-500/90 text-black', label: 'Mehendi', img: '/home/media/stills/hub-mehendi.webp', sx: 220, sy: -150, srot: 13 },
+      { source: 'Google Drive', badge: 'bg-blue-500/90 text-white', label: 'Chapters', img: '/home/media/stills/hub-chapters.webp', sx: -265, sy: 10, srot: -9 },
+      { source: 'Hard Drive', badge: 'bg-zinc-700 text-amber-300', label: 'Wedding', img: '/home/media/stills/hub-wedding.webp', sx: 265, sy: 15, srot: 11 },
+      { source: 'YouTube', badge: 'bg-red-600 text-white', label: 'Sangeet', img: '/home/media/stills/hub-sangeet.webp', sx: -195, sy: 175, srot: 8 },
+      { source: 'Phone', badge: 'bg-amber-400 text-black', label: 'Vidaai', img: '/home/media/stills/hub-vidaai.webp', sx: 0, sy: 195, srot: -6 },
+      { source: 'Pinterest', badge: 'bg-rose-600 text-white', label: 'Decor', img: '/home/media/stills/hub-decor.webp', sx: 200, sy: 175, srot: 14 }
+    ];
+
+    const FINDME_GRID_STILLS = [
+      '/home/media/stills/galleries-grid.webp',
+      '/home/media/stills/galleries-haldi.webp',
+      '/home/media/stills/hub-couple.webp',
+      '/home/media/stills/hub-haldi.webp',
+      '/home/media/stills/hub-mehendi.webp',
+      '/home/media/stills/hub-sangeet.webp',
+      '/home/media/stills/reels-sangeet.webp',
+      '/home/media/stills/reels-reception.webp',
+      '/home/media/stills/posts-collage.webp'
+    ];
+
+    /* ============================================================
+       TYPEWRITER ENGINE (40MS/LETTER, BLINKING YELLOW CURSOR)
+    ============================================================ */
+    const activeTypeTimers = new WeakMap();
+
+    function stopTyping(el) {
+      const existing = activeTypeTimers.get(el);
+      if (existing) {
+        clearInterval(existing);
+        activeTypeTimers.delete(el);
+      }
     }
-    col.innerHTML = html + html;   // twice, so the drift loops without a jump
-    wall.appendChild(col);
-  }
-})();
-</script>
-<script src="/app/config.js"></script>
-<script src="/app/w.js"></script>
-<script>
-// Prices and terms come from the PicGrades Settings sheet, so this page always matches the app. The numbers written in the
-// page are only what shows until the answer arrives (or if it never does).
-(function () {
-  var api = window.PG_CONFIG && window.PG_CONFIG.apiUrl; if (!api || !window.fetch) return;
-  function money(n) { n = Number(n); return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
-  function when(h) { return h < 72 || h % 24 ? h + ' hours' : h / 24 + ' days'; }
-  function set(k, v) { document.querySelectorAll('[data-v="' + k + '"]').forEach(function (e) { e.textContent = v; }); }
-  fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'publicOffers' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (o) {
-      if (!o || !o.ok) return;
-      document.querySelectorAll('[data-price]').forEach(function (e) { var x = o[e.dataset.price]; if (x && x.price > 0) e.textContent = (e.dataset.from ? 'from ' : '') + money(x.price); });
-      document.querySelectorAll('[data-when]').forEach(function (e) { var x = o[e.dataset.when]; if (x && x.hours > 0) e.textContent = (e.dataset.pre || '') + (e.dataset.when === 'human' ? when(x.hours) : x.hours + ' hours'); });
-      ['trialDays', 'trialPhotos', 'freeSample', 'galleryDomain'].forEach(function (k) { if (o[k]) set(k, o[k]); });
-      if (o.retouch) { set('retouchIncluded', o.retouch.included); set('retouchExtra', money(o.retouch.extraFix)); }
-      if (o.contact && /^[^@\s]+@[^@\s]+$/.test(o.contact)) { var c = document.getElementById('contact'); c.href = 'mailto:' + o.contact; c.textContent = o.contact; }
-    }).catch(function () {});
-  // real wedding photos for the wall and the small pictures
-  fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getStudio', slug: 'picgrades' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
-      var ids = []; ((r && r.gallery && r.gallery.events) || []).forEach(function (e) { (e.photos || []).forEach(function (p) { if (p && p.id && ids.indexOf(p.id) < 0) ids.push(p.id); }); });
-      if (ids.length < 4) return;
-      for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-      var slots = document.querySelectorAll('[data-ph]'), half = document.querySelectorAll('#wall .col:first-child [data-ph]').length / 2;
-      slots.forEach(function (el, k) {
-        var wallTile = el.closest('#wall'), col = wallTile && el.parentNode, n = k;
-        if (col) { var list = col.querySelectorAll('[data-ph]'), idx = Array.prototype.indexOf.call(list, el); n = Array.prototype.indexOf.call(col.parentNode.children, col) * half + (idx % half); }   // the two copies show the same photo
-        var id = ids[n % ids.length], img = new Image();
-        img.onload = function () { el.style.backgroundImage = 'url("' + img.src + '")'; el.classList.add('has'); };
-        img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + (wallTile ? 700 : 500);
+
+    function typeHeadingElement(headingEl, fullText, onComplete) {
+      if (!headingEl) return;
+      stopTyping(headingEl);
+
+      const targetEl = headingEl.querySelector('.typed-target') || headingEl;
+      const cursorEl = headingEl.querySelector('.type-cursor');
+
+      if (REDUCED_MOTION) {
+        targetEl.textContent = fullText;
+        if (cursorEl) cursorEl.style.display = 'none';
+        if (onComplete) onComplete();
+        return;
+      }
+
+      targetEl.textContent = '';
+      if (cursorEl) cursorEl.style.display = 'inline-block';
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        idx += 1;
+        targetEl.textContent = fullText.slice(0, idx);
+        if (idx >= fullText.length) {
+          stopTyping(headingEl);
+          if (onComplete) onComplete();
+        }
+      }, 40);
+
+      activeTypeTimers.set(headingEl, timer);
+    }
+
+    /* ============================================================
+       DOM POPULATION (EMBERS, INTRO CARDS, FIND ME GRID, TEMPLATES)
+    ============================================================ */
+    const introCardNodes = [];
+
+    function initStaticAssets() {
+      const emberField = document.getElementById('ember-field');
+      if (emberField && !REDUCED_MOTION) {
+        [
+          { left: '14%', size: 4, dur: '14s', delay: '0s' },
+          { left: '34%', size: 3, dur: '16s', delay: '3s' },
+          { left: '58%', size: 4, dur: '13s', delay: '5s' },
+          { left: '82%', size: 3, dur: '15s', delay: '2s' }
+        ].forEach((e) => {
+          const dot = document.createElement('span');
+          dot.className = 'ember-dot';
+          dot.style.left = e.left;
+          dot.style.width = `${e.size}px`;
+          dot.style.height = `${e.size}px`;
+          dot.style.setProperty('--dur', e.dur);
+          dot.style.setProperty('--delay', e.delay);
+          emberField.appendChild(dot);
+        });
+      }
+
+      const introScatterLayer = document.getElementById('intro-scatter-layer');
+      if (introScatterLayer) {
+        const compact = window.innerWidth < 768;
+        const multX = compact ? 0.52 : 1;
+        const multY = compact ? 0.86 : 1;
+
+        INTRO_SCATTER_ITEMS.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'intro-scatter-card';
+          const startX = Math.round(item.sx * multX);
+          const startY = Math.round(item.sy * multY);
+          card.dataset.sx = String(startX);
+          card.dataset.sy = String(startY);
+          card.dataset.srot = String(item.srot);
+
+          if (!REDUCED_MOTION) {
+            card.style.transform = `translate3d(calc(-50% + ${startX}px), calc(-50% + ${startY}px), 0) rotate(${item.srot}deg) scale(1)`;
+          }
+
+          card.innerHTML = `
+            <div class="relative h-20 sm:h-24 rounded-xl overflow-hidden bg-zinc-900">
+              <img src="${item.img}" alt="${item.source} memory" class="w-full h-full object-cover" />
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[8px] font-bold ${item.badge}">${item.source}</span>
+            </div>
+            <div class="pt-1 px-1 flex items-center justify-between text-[9px] font-mono-hud text-zinc-300">
+              <span>${item.label}</span>
+              <span class="text-[#facc15]">→ Hub</span>
+            </div>
+          `;
+          introScatterLayer.appendChild(card);
+          introCardNodes.push(card);
+        });
+      }
+
+      const findMeGrid = document.getElementById('findme-3x3-grid');
+      if (findMeGrid) {
+        FINDME_GRID_STILLS.forEach((src, idx) => {
+          const tile = document.createElement('div');
+          tile.className = 'findme-grid-tile aspect-square rounded-lg overflow-hidden bg-zinc-900 border border-white/10';
+          tile.style.setProperty('--tile-delay', `${550 + idx * 110}ms`);
+          tile.innerHTML = `<img src="${src}" alt="Matched wedding photo ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />`;
+          findMeGrid.appendChild(tile);
+        });
+      }
+
+      const tplRow = document.getElementById('tpl-carousel-row');
+      if (tplRow) {
+        TEMPLATES_LIST.forEach((tpl, idx) => {
+          const card = document.createElement('article');
+          card.className = 'tpl-carousel-card';
+          card.dataset.tplId = tpl.id;
+          card.dataset.tplIndex = String(idx + 1);
+          card.innerHTML = `
+            <div class="tpl-card-frame">
+              <img
+                src="/home/media/templates/tpl-${tpl.id}-poster.jpg"
+                alt="${tpl.name} template preview"
+                loading="lazy"
+                class="tpl-poster-img"
+              />
+              <video
+                class="tpl-card-video"
+                muted
+                playsinline
+                loop
+                preload="none"
+                data-tpl-src="/home/media/templates/tpl-${tpl.id}.mp4"
+              ></video>
+            </div>
+            <span class="text-xs sm:text-sm font-medium text-zinc-200 tracking-tight">${tpl.name}</span>
+          `;
+          tplRow.appendChild(card);
+        });
+      }
+    }
+
+    /* ============================================================
+       2. SCROLL-DRIVEN INTRO COLLECT + 3. SCROLL-TO-TOP BUTTON
+       (SINGLE RAF LOOP + PASSIVE SCROLL LISTENER, TRANSFORM & OPACITY ONLY)
+    ============================================================ */
+    let introTitleState = 'scattered'; // 'scattered' | 'alive'
+    let scrollTickPending = false;
+    let lastScrollY = window.scrollY || 0;
+
+    function updateIntroAndScrollUI() {
+      scrollTickPending = false;
+
+      const currentScrollY = window.scrollY || 0;
+      const deltaY = currentScrollY - lastScrollY;
+
+      // 3. Scroll-to-top button visibility: only while scrolling up (> 10px) and not at top
+      const scrollTopBtn = document.getElementById('scroll-top-btn');
+      if (scrollTopBtn) {
+        if (currentScrollY <= 12 || deltaY > 2) {
+          scrollTopBtn.classList.remove('is-shown');
+        } else if (deltaY < -10) {
+          scrollTopBtn.classList.add('is-shown');
+        }
+      }
+      lastScrollY = currentScrollY;
+
+      // Hide any active "Swipe up for [next function]" prompts as soon as the user scrolls
+      if (Math.abs(deltaY) > 2) {
+        document.querySelectorAll('.swipe-next-prompt.is-visible').forEach((el) => {
+          el.classList.remove('is-visible');
+        });
+      }
+
+      // 2. Scroll-driven intro collect section (0 -> 1)
+      const introSection = document.getElementById('intro-collect');
+      const introTitleEl = document.getElementById('intro-collect-title');
+      const introGlowEl = document.getElementById('intro-phone-glow');
+      if (!introSection || !introTitleEl || !introGlowEl) return;
+
+      const rect = introSection.getBoundingClientRect();
+      const scrollableDistance = Math.max(1, introSection.offsetHeight - window.innerHeight);
+      const rawProgress = -rect.top / scrollableDistance;
+      const progress = Math.min(1, Math.max(0, rawProgress));
+
+      // iPhone Safari / free scroll protection: switch snap to proximity while inside #intro-collect
+      const inIntroRange = rect.bottom > window.innerHeight * 0.65 && rect.top <= 4;
+      document.documentElement.classList.toggle('intro-snap-proximity', inIntroRange);
+
+      if (REDUCED_MOTION) {
+        if (progress >= 0.85 && introTitleState !== 'alive') {
+          introTitleState = 'alive';
+          typeHeadingElement(introTitleEl, 'Now alive in one app.');
+        } else if (progress < 0.85 && introTitleState !== 'scattered') {
+          introTitleState = 'scattered';
+          typeHeadingElement(introTitleEl, 'Every memory scattered.');
+        }
+        return;
+      }
+
+      // 0 -> 0.7: cards fly into the phone and shrink into it
+      const flyT = Math.min(1, Math.max(0, progress / 0.7));
+      const easedFly = 1 - Math.pow(1 - flyT, 2.2);
+      const cardScale = 1 - easedFly * 0.76; // 1 -> 0.24
+      const cardOpacity = flyT < 0.72 ? 1 : Math.max(0, 1 - (flyT - 0.72) / 0.28);
+
+      for (let i = 0; i < introCardNodes.length; i++) {
+        const card = introCardNodes[i];
+        const sx = Number(card.dataset.sx) || 0;
+        const sy = Number(card.dataset.sy) || 0;
+        const srot = Number(card.dataset.srot) || 0;
+        const cx = sx * (1 - easedFly);
+        const cy = sy * (1 - easedFly);
+        const crot = srot * (1 - easedFly);
+
+        card.style.transform = `translate3d(calc(-50% + ${cx.toFixed(1)}px), calc(-50% + ${cy.toFixed(1)}px), 0) rotate(${crot.toFixed(1)}deg) scale(${cardScale.toFixed(3)})`;
+        card.style.opacity = cardOpacity.toFixed(3);
+      }
+
+      // 0.7 -> 0.85: phone glows softly (and continues gently through 1.0 so no dead scroll)
+      let glowOpacity = 0;
+      let glowScale = 0.92;
+      if (progress >= 0.7 && progress <= 0.85) {
+        const gT = (progress - 0.7) / 0.15;
+        glowOpacity = gT * 0.95;
+        glowScale = 0.92 + gT * 0.12;
+      } else if (progress > 0.85) {
+        const tailT = (progress - 0.85) / 0.15;
+        glowOpacity = 0.95 - tailT * 0.25;
+        glowScale = 1.04 + tailT * 0.04;
+      }
+      introGlowEl.style.opacity = glowOpacity.toFixed(3);
+      introGlowEl.style.transform = `scale(${glowScale.toFixed(3)})`;
+
+      // 0.85 -> 1: title types "Now alive in one app." (and reverses back if scrolled above 0.85)
+      if (progress >= 0.85 && introTitleState !== 'alive') {
+        introTitleState = 'alive';
+        typeHeadingElement(introTitleEl, 'Now alive in one app.');
+      } else if (progress < 0.85 && introTitleState !== 'scattered') {
+        introTitleState = 'scattered';
+        typeHeadingElement(introTitleEl, 'Every memory scattered.');
+      }
+    }
+
+    function initScrollPipeline() {
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!scrollTickPending) {
+            scrollTickPending = true;
+            requestAnimationFrame(updateIntroAndScrollUI);
+          }
+        },
+        { passive: true }
+      );
+
+      const scrollTopBtn = document.getElementById('scroll-top-btn');
+      if (scrollTopBtn) {
+        scrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+        });
+      }
+
+      requestAnimationFrame(updateIntroAndScrollUI);
+    }
+
+    /* ============================================================
+       TEMPLATES HORIZONTAL CAROUSEL (MAX 2 VIDEOS IN MEMORY AT ONCE)
+    ============================================================ */
+    let templatesSlideVisible = false;
+    const fullyVisibleTplCards = new Set();
+    const activeTplVideoCards = new Set();
+
+    function unloadTemplateCardVideo(card) {
+      const video = card.querySelector('.tpl-card-video');
+      card.classList.remove('is-playing');
+      activeTplVideoCards.delete(card);
+      if (!video) return;
+      video.pause();
+      if (video.hasAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+
+    function loadTemplateCardVideo(card) {
+      if (REDUCED_MOTION) return;
+      const video = card.querySelector('.tpl-card-video');
+      if (!video || !video.dataset.tplSrc) return;
+
+      if (!video.getAttribute('src')) {
+        video.src = video.dataset.tplSrc;
+      }
+      video.muted = true;
+      video.playsInline = true;
+      video.loop = true;
+      activeTplVideoCards.add(card);
+
+      video.play()
+        .then(() => {
+          card.classList.add('is-playing');
+        })
+        .catch(() => {});
+    }
+
+    function syncTemplateVideos() {
+      const tplRow = document.getElementById('tpl-carousel-row');
+      const counterEl = document.getElementById('tpl-counter');
+      if (!tplRow) return;
+
+      const cards = Array.from(tplRow.querySelectorAll('.tpl-carousel-card'));
+      if (cards.length > 0 && counterEl) {
+        const firstCardWidth = cards[0].offsetWidth || 1;
+        const leftIdx = Math.min(cards.length - 1, Math.max(0, Math.round(tplRow.scrollLeft / firstCardWidth)));
+        counterEl.textContent = `${leftIdx + 1} / ${cards.length}`;
+      }
+
+      if (!templatesSlideVisible || REDUCED_MOTION) {
+        Array.from(activeTplVideoCards).forEach(unloadTemplateCardVideo);
+        return;
+      }
+
+      const candidates = Array.from(fullyVisibleTplCards)
+        .sort((a, b) => Number(a.dataset.tplIndex) - Number(b.dataset.tplIndex))
+        .slice(0, 2);
+      const allowedSet = new Set(candidates);
+
+      Array.from(activeTplVideoCards).forEach((card) => {
+        if (!allowedSet.has(card)) {
+          unloadTemplateCardVideo(card);
+        }
       });
-    }).catch(function () {});
-})();
-</script>
+
+      candidates.forEach((card) => {
+        if (!activeTplVideoCards.has(card)) {
+          loadTemplateCardVideo(card);
+        }
+      });
+    }
+
+    function initTemplatesCarouselObserver() {
+      const tplRow = document.getElementById('tpl-carousel-row');
+      if (!tplRow) return;
+
+      const rowObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const card = entry.target;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.9) {
+              fullyVisibleTplCards.add(card);
+            } else {
+              fullyVisibleTplCards.delete(card);
+              unloadTemplateCardVideo(card);
+            }
+          });
+          syncTemplateVideos();
+        },
+        {
+          root: tplRow,
+          threshold: [0, 0.9, 1]
+        }
+      );
+
+      tplRow.querySelectorAll('.tpl-carousel-card').forEach((card) => rowObserver.observe(card));
+      tplRow.addEventListener('scroll', syncTemplateVideos, { passive: true });
+    }
+
+    /* ============================================================
+       GUIDE BUBBLE + FIRST-END "SWIPE UP FOR [NEXT FUNCTION]" PROMPT
+    ============================================================ */
+    const guideControllers = new Map();
+
+    function attachGuideBubble(videoEl) {
+      const cueKey = videoEl.dataset.cues;
+      if (!cueKey || !GUIDE_CUES[cueKey]) return;
+
+      const slideEl = videoEl.closest('.reel-slide');
+      const typedEl = slideEl ? slideEl.querySelector('.guide-typed') : null;
+      const swipePromptEl = slideEl ? slideEl.querySelector('.swipe-next-prompt') : null;
+      if (!typedEl) return;
+
+      const cues = GUIDE_CUES[cueKey];
+      const state = {
+        activeCueIdx: -1,
+        typingTimer: null,
+        firstEndShown: false,
+        prevTime: 0,
+        reset() {
+          clearInterval(this.typingTimer);
+          this.typingTimer = null;
+          this.activeCueIdx = -1;
+          this.prevTime = 0;
+          typedEl.textContent = '';
+          if (swipePromptEl) swipePromptEl.classList.remove('is-visible');
+        },
+        triggerFirstEndPrompt() {
+          if (this.firstEndShown) return;
+          this.firstEndShown = true;
+          if (swipePromptEl) {
+            swipePromptEl.classList.add('is-visible');
+          }
+        },
+        typeText(fullText) {
+          clearInterval(this.typingTimer);
+          if (REDUCED_MOTION) {
+            typedEl.textContent = fullText;
+            return;
+          }
+          typedEl.textContent = '';
+          let charIdx = 0;
+          this.typingTimer = setInterval(() => {
+            charIdx += 1;
+            typedEl.textContent = fullText.slice(0, charIdx);
+            if (charIdx >= fullText.length) {
+              clearInterval(this.typingTimer);
+              this.typingTimer = null;
+            }
+          }, 26);
+        }
+      };
+
+      videoEl.addEventListener('ended', () => {
+        state.triggerFirstEndPrompt();
+      });
+
+      videoEl.addEventListener('timeupdate', () => {
+        const t = videoEl.currentTime || 0;
+        const dur = videoEl.duration || 0;
+
+        // Detect first reach of video end (within 0.3s of duration or loop wrap)
+        if (!state.firstEndShown && dur > 0.5) {
+          if (dur - t <= 0.3 || (state.prevTime > dur - 0.6 && t < 0.3)) {
+            state.triggerFirstEndPrompt();
+          }
+        }
+        state.prevTime = t;
+
+        let matchedIdx = 0;
+        for (let i = 0; i < cues.length; i++) {
+          if (t >= cues[i].time) {
+            matchedIdx = i;
+          } else {
+            break;
+          }
+        }
+        if (matchedIdx !== state.activeCueIdx) {
+          state.activeCueIdx = matchedIdx;
+          state.typeText(cues[matchedIdx].text);
+        }
+      });
+
+      guideControllers.set(videoEl.id, state);
+    }
+
+    /* ============================================================
+       LAZY VIDEO SOURCE LOADER (ONLY CURRENT & NEXT SLIDE MAY LOAD)
+    ============================================================ */
+    const slides = Array.from(document.querySelectorAll('.reel-slide'));
+
+    function ensureVideoLoaded(videoEl) {
+      if (!videoEl) return;
+      if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+        videoEl.src = videoEl.dataset.src;
+        videoEl.load();
+      }
+    }
+
+    function unloadVideoIfFar(videoEl) {
+      if (!videoEl || !videoEl.getAttribute('src')) return;
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+    }
+
+    function manageSlideVideoLoading(activeIndex) {
+      const allowedIndices = new Set([activeIndex, activeIndex + 1]);
+      slides.forEach((slide, idx) => {
+        const videos = slide.querySelectorAll('video[data-src]');
+        if (allowedIndices.has(idx)) {
+          videos.forEach(ensureVideoLoaded);
+        } else {
+          videos.forEach(unloadVideoIfFar);
+        }
+      });
+    }
+
+    function playSlideVideos(slideEl) {
+      slideEl.querySelectorAll('video[data-src]').forEach((vid) => {
+        ensureVideoLoaded(vid);
+        vid.loop = true;
+        if (!REDUCED_MOTION) {
+          vid.play().catch(() => {});
+        } else {
+          const ctrl = guideControllers.get(vid.id);
+          const cueKey = vid.dataset.cues;
+          if (ctrl && cueKey && GUIDE_CUES[cueKey]) {
+            ctrl.typeText(GUIDE_CUES[cueKey][0].text);
+          }
+        }
+      });
+    }
+
+    function pauseAndRewindSlideVideos(slideEl) {
+      slideEl.querySelectorAll('video[data-src]').forEach((vid) => {
+        vid.pause();
+        try {
+          vid.currentTime = 0;
+        } catch (_e) {}
+        const ctrl = guideControllers.get(vid.id);
+        if (ctrl) ctrl.reset();
+      });
+    }
+
+    /* ============================================================
+       OPENING & CLOSING SLIDE TYPING + SEQUENTIAL POINTS
+    ============================================================ */
+    let openBulletTimers = new WeakMap();
+
+    function handleOpeningSlide(slideEl, isVisible) {
+      slideEl.classList.toggle('is-visible', isVisible);
+      const heading = slideEl.querySelector('.typewriter-heading');
+      const bullets = Array.from(slideEl.querySelectorAll('.open-bullet-item'));
+
+      const existingTimers = openBulletTimers.get(slideEl) || [];
+      existingTimers.forEach((t) => clearTimeout(t));
+      openBulletTimers.delete(slideEl);
+
+      if (!isVisible) {
+        if (heading) stopTyping(heading);
+        bullets.forEach((b) => b.classList.remove('is-revealed'));
+        return;
+      }
+
+      if (REDUCED_MOTION) {
+        if (heading) typeHeadingElement(heading, heading.dataset.fullText || '');
+        bullets.forEach((b) => b.classList.add('is-revealed'));
+        return;
+      }
+
+      bullets.forEach((b) => b.classList.remove('is-revealed'));
+      if (heading) {
+        typeHeadingElement(heading, heading.dataset.fullText || '', () => {
+          const timers = bullets.map((bullet, idx) =>
+            setTimeout(() => {
+              bullet.classList.add('is-revealed');
+            }, 140 + idx * 320)
+          );
+          openBulletTimers.set(slideEl, timers);
+        });
+      }
+    }
+
+    function handleClosingSlide(slideEl, isVisible) {
+      slideEl.classList.toggle('is-visible', isVisible);
+      const heading = slideEl.querySelector('.typewriter-heading');
+      if (!heading) return;
+
+      if (!isVisible) {
+        stopTyping(heading);
+        return;
+      }
+
+      typeHeadingElement(heading, heading.dataset.fullText || '');
+    }
+
+    /* ============================================================
+       SLIDE-SPECIFIC INTERSECTION ANIMATIONS (HERO, BURIED FEED, FIND ME)
+    ============================================================ */
+    let feedTimers = [];
+    let findMeTimer = null;
+
+    function triggerHeroSlide(isActive) {
+      const heroSlide = document.getElementById('slide-hero');
+      const heading = heroSlide ? heroSlide.querySelector('.typewriter-heading') : null;
+      if (!heroSlide) return;
+
+      if (!isActive) {
+        if (heading) stopTyping(heading);
+        pauseAndRewindSlideVideos(heroSlide);
+        return;
+      }
+
+      if (heading) {
+        typeHeadingElement(heading, heading.dataset.fullText || '');
+      }
+      playSlideVideos(heroSlide);
+    }
+
+    function triggerBuriedFeedSlide(isActive) {
+      const slide = document.getElementById('slide-buried-feed');
+      const streamLayer = document.getElementById('feed-layer-stream');
+      const searchLayer = document.getElementById('feed-layer-search');
+      const hubLayer = document.getElementById('feed-layer-hub');
+      const kicker = document.getElementById('feed-bury-kicker');
+      const headline = document.getElementById('feed-bury-headline');
+      const badge = document.getElementById('feed-refresh-badge');
+      const typed = document.getElementById('feed-search-typed');
+
+      feedTimers.forEach((t) => clearTimeout(t));
+      feedTimers = [];
+
+      if (!slide) return;
+
+      if (REDUCED_MOTION) {
+        streamLayer.classList.remove('is-active');
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.add('is-active');
+        kicker.textContent = 'ON PICGRADES';
+        headline.textContent = 'Here, it never leaves the top.';
+        return;
+      }
+
+      if (!isActive) {
+        slide.classList.remove('phase-bury');
+        streamLayer.classList.add('is-active');
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.remove('is-active');
+        kicker.textContent = '01 · ON SOCIAL FEEDS';
+        headline.textContent = 'Your wedding post appears for a moment.';
+        badge.textContent = 'FEED';
+        typed.textContent = '';
+        return;
+      }
+
+      feedTimers.push(setTimeout(() => {
+        slide.classList.add('phase-bury');
+        kicker.textContent = '02 · REFRESHING FASTER';
+        headline.textContent = 'New posts refresh and bury it out of sight.';
+        badge.textContent = '↻ NEW POSTS';
+      }, 450));
+
+      feedTimers.push(setTimeout(() => {
+        streamLayer.classList.remove('is-active');
+        searchLayer.classList.add('is-active');
+        kicker.textContent = '03 · LOST IN SEARCH';
+        headline.textContent = 'Guests search for it later—and never find it.';
+
+        const query = 'our wedding reel…';
+        let i = 0;
+        const typeInt = setInterval(() => {
+          i += 1;
+          typed.textContent = query.slice(0, i);
+          if (i >= query.length) clearInterval(typeInt);
+        }, 70);
+        feedTimers.push(typeInt);
+      }, 2650));
+
+      feedTimers.push(setTimeout(() => {
+        searchLayer.classList.remove('is-active');
+        hubLayer.classList.add('is-active');
+        kicker.textContent = '04 · ON PICGRADES';
+        headline.textContent = 'Here, it never leaves the top.';
+      }, 4650));
+    }
+
+    function triggerFindMeSlide(isActive) {
+      const slide = document.getElementById('slide-findme-app');
+      const status = document.getElementById('findme-status-text');
+      if (!slide) return;
+
+      clearTimeout(findMeTimer);
+
+      if (REDUCED_MOTION) {
+        slide.classList.add('is-matched');
+        if (status) status.textContent = 'PHOTOS MATCHED';
+        return;
+      }
+
+      if (!isActive) {
+        slide.classList.remove('is-scanning', 'is-matched');
+        if (status) status.textContent = 'READY TO SCAN';
+        return;
+      }
+
+      slide.classList.add('is-scanning');
+      if (status) status.textContent = 'SCANNING DRIVE...';
+
+      findMeTimer = setTimeout(() => {
+        slide.classList.add('is-matched');
+        if (status) status.textContent = 'YOUR PHOTOS FOUND';
+      }, 650);
+    }
+
+    /* ============================================================
+       MAIN INTERSECTIONOBSERVER (>= 60% VISIBLE TO PLAY)
+    ============================================================ */
+    function initSlideObserver() {
+      document.querySelectorAll('video[data-cues]').forEach(attachGuideBubble);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const slide = entry.target;
+            const slideIdx = slides.indexOf(slide);
+            const isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.6;
+
+            if (isVisible) {
+              manageSlideVideoLoading(slideIdx);
+            }
+
+            if (slide.id === 'slide-hero') {
+              triggerHeroSlide(isVisible);
+              return;
+            }
+
+            if (slide.id === 'slide-templates') {
+              templatesSlideVisible = isVisible;
+              syncTemplateVideos();
+              return;
+            }
+
+            if (slide.id === 'slide-buried-feed') {
+              triggerBuriedFeedSlide(isVisible);
+              return;
+            }
+
+            if (slide.id === 'slide-findme-app') {
+              triggerFindMeSlide(isVisible);
+              return;
+            }
+
+            if (slide.classList.contains('opening-story-slide')) {
+              handleOpeningSlide(slide, isVisible);
+              return;
+            }
+
+            if (slide.classList.contains('closing-story-slide')) {
+              handleClosingSlide(slide, isVisible);
+              return;
+            }
+
+            if (slide.classList.contains('black-story-slide')) {
+              slide.classList.toggle('is-visible', isVisible);
+            }
+
+            if (slide.dataset.videoId) {
+              if (isVisible) {
+                playSlideVideos(slide);
+              } else {
+                pauseAndRewindSlideVideos(slide);
+              }
+            }
+          });
+        },
+        {
+          threshold: [0, 0.25, 0.6, 0.9]
+        }
+      );
+
+      slides.forEach((s) => observer.observe(s));
+
+      // Preload first video (hero hub.mp4) when intro section is in view so only current + next load
+      const introEl = document.getElementById('intro-collect');
+      if (introEl) {
+        const introObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries[0] && entries[0].isIntersecting) {
+              manageSlideVideoLoading(-1); // loads index 0 (slide-hero) only
+            }
+          },
+          { threshold: 0.1 }
+        );
+        introObserver.observe(introEl);
+      }
+    }
+
+    /* ============================================================
+       LIVE WEDDING DEMO IFRAME LOADER
+    ============================================================ */
+    function loadLiveWeddingIframe() {
+      const frameBox = document.getElementById('live-demo-frame');
+      const poster = document.getElementById('live-demo-poster');
+      if (!frameBox || !poster) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://picgrades-os.vercel.app/g/fqymthkbv3zk';
+      iframe.title = 'Sample wedding · Anika & Rohan Live Wedding Hub';
+      iframe.className = 'w-full flex-1 border-0 bg-[#0b0b0d]';
+      iframe.setAttribute('loading', 'eager');
+      iframe.setAttribute('allow', 'autoplay; fullscreen');
+
+      poster.remove();
+      frameBox.appendChild(iframe);
+    }
+
+    initStaticAssets();
+    initScrollPipeline();
+    initTemplatesCarouselObserver();
+    initSlideObserver();
+  </script>
+
+  <script>
+    /* Laptop story panel: show on view, build step list from GUIDE_CUES, follow the video (Claude) */
+    (function () {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle('is-in-view', e.isIntersecting); });
+      }, { threshold: 0.55 });
+      document.querySelectorAll('.function-video-slide').forEach(function (s) { io.observe(s); });
+      document.querySelectorAll('.story-cue-list[data-cues]').forEach(function (ul) {
+        var cues = (typeof GUIDE_CUES !== 'undefined' && GUIDE_CUES[ul.dataset.cues]) || [];
+        var items = cues.map(function (c) {
+          var li = document.createElement('li'); li.className = 'story-cue-item';
+          var dot = document.createElement('span'); dot.className = 'story-cue-dot';
+          var t = document.createElement('span'); t.textContent = c.text;
+          li.appendChild(dot); li.appendChild(t); ul.appendChild(li); return li;
+        });
+        var slide = ul.closest('.reel-slide'); var v = slide && slide.querySelector('video.reel-video');
+        if (!v || !items.length) return;
+        var last = -2;
+        v.addEventListener('timeupdate', function () {
+          var t = v.currentTime, idx = -1;
+          for (var i = 0; i < cues.length; i++) if (t >= cues[i].time) idx = i;
+          if (idx === last) return; last = idx;
+          items.forEach(function (li, i) {
+            li.classList.toggle('is-active', i === idx);
+            li.classList.toggle('is-past', i < idx);
+          });
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    /* Play videos slower, like a movie, same loop (Claude). Targets: hub ~20s, gallery ~12s, posts/reels ~25s, Root Moment ~13s */
+    (function () {
+      var RATE = { 'hub.mp4': 0.9, 'galleries.mp4': 0.6, 'posts.mp4': 0.7, 'reels.mp4': 0.7, 'root-moment.mp4': 0.66 };
+      function rateFor(v) {
+        var src = v.currentSrc || v.getAttribute('src') || v.dataset.src || '';
+        for (var k in RATE) if (src.indexOf(k) !== -1) return RATE[k];
+        return src.indexOf('/templates/') !== -1 ? 0.75 : 1;
+      }
+      function apply(e) {
+        var v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+        var r = rateFor(v); if (v.playbackRate !== r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
+      }
+      ['play', 'loadedmetadata', 'playing', 'ratechange'].forEach(function (ev) { document.addEventListener(ev, apply, true); });
+    })();
+  </script>
+  <script src="/app/config.js"></script>
+  <script src="/app/w.js"></script>
 </body>
 </html>
