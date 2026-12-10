@@ -25,7 +25,7 @@ const srv = http.createServer((req, res) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), pg = await ctx.newPage(); pg.on('pageerror', e => errors.push(e.message));
     await pg.route('https://lh3.googleusercontent.com/**', r => { const i = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1]; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(i) }); });
     await pg.route('**fonts.g**', r => r.abort());
-    await pg.goto('http://127.0.0.1:8977/g/' + G + (q || '')); await pg.waitForFunction(() => typeof pgOpenEvent === 'function' && typeof GALLERY !== 'undefined' && (GALLERY.events || []).length && window.PGControl, null, { timeout: 20000 });
+    await pg.goto('http://127.0.0.1:8977/g/' + G + (q || '')); await pg.waitForFunction(() => typeof pgOpenEvent === 'function' && typeof GALLERY !== 'undefined' && GALLERY && (GALLERY.events || []).length && window.PGControl, null, { timeout: 20000 });
     return pg;
   };
   try {

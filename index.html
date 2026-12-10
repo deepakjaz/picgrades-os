@@ -951,7 +951,7 @@
         <button type="button" class="pg-theme-btn" onclick="pgToggleTheme()" aria-label="Switch light or dark">☀</button>
 
         <button onclick="location.href='/app/'" class="bg-[#facc15] text-[#0b0b0d] font-semibold text-xs px-3.5 py-2 rounded-full cursor-pointer">
-          Make your wedding app
+          <span class="pg-nav-start-short">Start free</span><span class="pg-nav-start-full">Make your wedding app</span>
         </button>
       </div>
     </div>
@@ -2127,31 +2127,11 @@
     function typeHeadingElement(headingEl, fullText, onComplete) {
       if (!headingEl) return;
       stopTyping(headingEl);
-
       const targetEl = headingEl.querySelector('.typed-target') || headingEl;
       const cursorEl = headingEl.querySelector('.type-cursor');
-
-      if (REDUCED_MOTION) {
-        targetEl.textContent = fullText;
-        if (cursorEl) cursorEl.style.display = 'none';
-        if (onComplete) onComplete();
-        return;
-      }
-
-      targetEl.textContent = '';
-      if (cursorEl) cursorEl.style.display = 'inline-block';
-
-      let idx = 0;
-      const timer = setInterval(() => {
-        idx += 1;
-        targetEl.textContent = fullText.slice(0, idx);
-        if (idx >= fullText.length) {
-          stopTyping(headingEl);
-          if (onComplete) onComplete();
-        }
-      }, 40);
-
-      activeTypeTimers.set(headingEl, timer);
+      targetEl.textContent = fullText || headingEl.getAttribute('data-full-text') || '';
+      if (cursorEl) cursorEl.style.display = 'none';
+      if (onComplete) onComplete();
     }
 
     /* ============================================================
@@ -2264,6 +2244,7 @@
     let lastScrollY = window.scrollY || 0;
 
     function updateIntroAndScrollUI() {
+      if (window.__pgIntroStatic) { scrollTickPending = false; return; }
       scrollTickPending = false;
 
       const currentScrollY = window.scrollY || 0;
@@ -2517,20 +2498,8 @@
         },
         typeText(fullText) {
           clearInterval(this.typingTimer);
-          if (REDUCED_MOTION) {
-            typedEl.textContent = fullText;
-            return;
-          }
-          typedEl.textContent = '';
-          let charIdx = 0;
-          this.typingTimer = setInterval(() => {
-            charIdx += 1;
-            typedEl.textContent = fullText.slice(0, charIdx);
-            if (charIdx >= fullText.length) {
-              clearInterval(this.typingTimer);
-              this.typingTimer = null;
-            }
-          }, 26);
+          this.typingTimer = null;
+          typedEl.textContent = fullText || '';
         }
       };
 
@@ -3708,6 +3677,280 @@
     visibleSince = null;
     sendJourney(true);
   }, { passive: true });
+})();
+</script>
+<!-- PicGrades Intro Gesture Fly-In, Instant Text & Video Pause/Play -->
+<style>
+  #intro-collect {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+  }
+
+  #intro-sticky-stage {
+    position: relative !important;
+    height: 100% !important;
+  }
+
+  #intro-collect .intro-scatter-card {
+    transform: translate3d(calc(-50% + var(--pg-sx, 0px)), calc(-50% + var(--pg-sy, 0px)), 0) rotate(var(--pg-srot, 0deg)) scale(1) !important;
+    opacity: 1 !important;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease !important;
+  }
+
+  #intro-collect.pg-intro-flying .intro-scatter-card {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.24) !important;
+    opacity: 0 !important;
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--pg-delay, 0ms), opacity 0.85s ease var(--pg-delay, 0ms) !important;
+  }
+
+  #intro-phone-glow {
+    opacity: 0 !important;
+    transform: scale(0.92) !important;
+    transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  #intro-collect.pg-intro-glowing #intro-phone-glow {
+    opacity: 0.85 !important;
+    transform: scale(1.04) !important;
+  }
+
+  .type-cursor,
+  .guide-cursor {
+    display: none !important;
+  }
+
+  html.pg-intro-hold {
+    overflow: hidden !important;
+  }
+
+  .pg-vid-toggle {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(11, 11, 13, 0.58);
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 32;
+    padding: 0;
+    transform: scale(1);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #hero-phone-wrap .pg-vid-toggle {
+    bottom: 38px;
+  }
+
+  @keyframes pgTogglePoke {
+    0%, 50%, 100% { transform: scale(1); }
+    25%, 75% { transform: scale(1.15); }
+  }
+
+  .pg-vid-toggle.pg-poke {
+    animation: pgTogglePoke 0.85s ease-in-out 1;
+  }
+
+  .pg-nav-start-short { display: none; }
+
+  @media (max-width: 399px) {
+    .pg-nav-start-full { display: none; }
+    .pg-nav-start-short { display: inline; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #intro-collect .intro-scatter-card,
+    #intro-phone-glow,
+    .pg-vid-toggle {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  window.__pgIntroStatic = true;
+
+  /* 1. Show every heading in full, immediately. */
+  function showFullTextImmediately() {
+    document.querySelectorAll('[data-full-text]').forEach(function (host) {
+      var target = host.querySelector('.typed-target');
+      if (target) target.textContent = host.getAttribute('data-full-text') || '';
+      var cursor = host.querySelector('.type-cursor');
+      if (cursor) cursor.style.display = 'none';
+    });
+    document.querySelectorAll('.type-cursor, .guide-cursor').forEach(function (cursor) {
+      cursor.style.display = 'none';
+    });
+    document.querySelectorAll('.open-bullet-item').forEach(function (item) {
+      item.classList.add('is-revealed');
+    });
+  }
+
+  showFullTextImmediately();
+
+  /* 2. One downward gesture plays the intro before the page can move. */
+  var introSection = document.getElementById('intro-collect');
+  var introTitle = document.getElementById('intro-collect-title');
+  var introTarget = introTitle && introTitle.querySelector('.typed-target');
+  var introPlayedOnce = false;
+  var introHold = false;
+  var introTimer = null;
+  var touchStartY = null;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function startIntroFlyIn() {
+    if (!introSection || introPlayedOnce) return;
+    introPlayedOnce = true;
+    introHold = !reducedMotion;
+    clearTimeout(introTimer);
+
+    if (introHold) document.documentElement.classList.add('pg-intro-hold');
+    introSection.classList.remove('pg-intro-glowing');
+    introSection.classList.add('pg-intro-flying');
+
+    if (reducedMotion) {
+      introSection.classList.add('pg-intro-glowing');
+      if (introTarget) introTarget.textContent = 'Now alive in one app.';
+      return;
+    }
+
+    introTimer = setTimeout(function () {
+      introSection.classList.add('pg-intro-glowing');
+      if (introTarget) introTarget.textContent = 'Now alive in one app.';
+      introHold = false;
+      document.documentElement.classList.remove('pg-intro-hold');
+    }, 1400);
+  }
+
+  function resetIntroToScattered() {
+    if (!introSection || !introPlayedOnce || introHold) return;
+    introPlayedOnce = false;
+    clearTimeout(introTimer);
+    introSection.classList.remove('pg-intro-flying', 'pg-intro-glowing');
+    if (introTarget) introTarget.textContent = 'Every memory scattered.';
+  }
+
+  window.addEventListener('wheel', function (event) {
+    var atTop = (window.scrollY || 0) <= 10;
+    if (event.deltaY > 0 && atTop && (!introPlayedOnce || introHold)) {
+      event.preventDefault();
+      if (!introPlayedOnce) startIntroFlyIn();
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchstart', function (event) {
+    if (event.touches && event.touches.length) touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', function (event) {
+    if (touchStartY === null || !event.touches || !event.touches.length) return;
+    var deltaY = touchStartY - event.touches[0].clientY;
+    var atTop = (window.scrollY || 0) <= 10;
+    if (deltaY > 8 && atTop && (!introPlayedOnce || introHold)) {
+      event.preventDefault();
+      if (!introPlayedOnce) startIntroFlyIn();
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', function () { touchStartY = null; }, { passive: true });
+  window.addEventListener('touchcancel', function () { touchStartY = null; }, { passive: true });
+
+  window.addEventListener('scroll', function () {
+    if ((window.scrollY || 0) <= 10) resetIntroToScattered();
+  }, { passive: true });
+
+  if (introSection) {
+    introSection.classList.add('reel-slide');
+    var stopEl = introSection.querySelector('.pg-intro-stop');
+    if (stopEl) stopEl.remove();
+
+    introSection.querySelectorAll('.intro-scatter-card').forEach(function (card, index) {
+      card.style.setProperty('--pg-sx', (card.dataset.sx || '0') + 'px');
+      card.style.setProperty('--pg-sy', (card.dataset.sy || '0') + 'px');
+      card.style.setProperty('--pg-srot', (card.dataset.srot || '0') + 'deg');
+      card.style.setProperty('--pg-delay', (index * 50) + 'ms');
+    });
+  }
+
+  /* 3. Give every video its own 44px Pause/Play control. */
+  function attachVideoToggle(video, index) {
+    var shell = video.closest('.app-phone-shell, .tpl-card-frame') || video.parentElement;
+    if (!shell) return;
+
+    if (!shell.style.position || shell.style.position === 'static') {
+      shell.style.position = 'relative';
+    }
+
+    var videoKey = 'home-video-' + index;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pg-vid-toggle';
+    button.dataset.pgVideoFor = videoKey;
+    button.textContent = video.paused ? '▶' : '⏸';
+    button.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    button.setAttribute('title', video.paused ? 'Play video' : 'Pause video');
+
+    var userPaused = false;
+
+    function syncButton() {
+      var paused = video.paused;
+      button.textContent = paused ? '▶' : '⏸';
+      button.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
+      button.setAttribute('title', paused ? 'Play video' : 'Pause video');
+    }
+
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (video.paused) {
+        userPaused = false;
+        if (!video.getAttribute('src')) {
+          var lazySrc = video.dataset && (video.dataset.src || video.dataset.tplSrc);
+          if (lazySrc) {
+            video.src = lazySrc;
+            video.load();
+          }
+        }
+        var card = video.closest('.tpl-carousel-card');
+        if (card) card.classList.add('is-playing');
+        video.play().catch(function () {});
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+      syncButton();
+    });
+
+    video.addEventListener('play', function () {
+      if (userPaused) {
+        video.pause();
+        return;
+      }
+      syncButton();
+      if (!button.dataset.poked) {
+        button.dataset.poked = '1';
+        button.classList.remove('pg-poke');
+        void button.offsetWidth;
+        button.classList.add('pg-poke');
+      }
+    });
+    video.addEventListener('pause', syncButton);
+    video.addEventListener('ended', syncButton);
+    shell.appendChild(button);
+  }
+
+  document.querySelectorAll('video').forEach(attachVideoToggle);
 })();
 </script>
 </body>

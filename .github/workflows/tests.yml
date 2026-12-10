@@ -8,7 +8,7 @@ on:
 jobs:
   unit:
     name: Backend tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
 
   browser:
     name: Browser tests (${{ matrix.shard }}/12)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -49,8 +49,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: playwright-${{ runner.os }}-
+          key: playwright-v2-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install test dependencies
         run: npm install --no-audit --no-fund
       - name: Install test tools and browsers
