@@ -13,4 +13,6 @@ assert(rows().length === 2 && rows()[1][14] === 'Surat' && rows()[1][17] === 7 &
 call('homeJourney', { data: Object.assign({}, base, { visitId: 'vst_test_2', utm_campaign: '=HYPERLINK("x")', seconds: -5 }) });
 assert(rows().length === 3 && rows()[2][6].charAt(0) === "'" && rows()[2][20] === 0, 'formulas are neutralised and numbers kept in range');
 assert(call('homeJourney', { data: { visitId: '' } }).ok === false, 'a visit without an id is refused');
+call('homeJourney', { data: Object.assign({}, base, { visitId: 'vst_test_3', whatsapp: 2, instagram: 1 }) });
+assert(rows()[0][28] === 'WhatsApp' && rows()[3][28] === 2 && rows()[3][29] === 1, 'WhatsApp and Instagram taps are saved');
 if (fails) { console.error(fails + ' failed'); process.exit(1); } console.log('all ok');

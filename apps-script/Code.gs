@@ -731,7 +731,9 @@ function homeJourney_(data) {
     'Sign In',
     'Photo Editing',
     'Template Swipes',
-    'Theme Toggle'
+    'Theme Toggle',
+    'WhatsApp',
+    'Instagram'
   ];
 
   var lock = LockService.getScriptLock();
@@ -775,7 +777,9 @@ function homeJourney_(data) {
       cleanNum(data.signIn),
       cleanNum(data.photoEditing),
       cleanNum(data.templateSwipes),
-      cleanNum(data.themeToggle)
+      cleanNum(data.themeToggle),
+      cleanNum(data.whatsapp),
+      cleanNum(data.instagram)
     ];
 
     var lastRow = sheet.getLastRow();
