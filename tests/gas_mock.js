@@ -7,7 +7,8 @@ function sheet(name) { const v = DB[name]; return {
   getDataRange: () => ({ getValues: () => v.map(r => r.slice()) }),
   getRange: (r, c, nr, nc) => ({ getValues: () => v.slice(r - 1, r - 1 + (nr || 1)).map(row => row.slice(c - 1, c - 1 + (nc || 1))), setValue: x => { while (v[r - 1].length < c) v[r - 1].push(''); v[r - 1][c - 1] = x; },
     clearContent: () => { v.splice(r - 1, nr || 1); },                                     // mock: clearing rows at the end removes them
-    setValues: rows => { rows.forEach((row, k) => { v[r - 1 + k] = row.slice(); }); } }),
+    setValues: rows => { rows.forEach((row, k) => { v[r - 1 + k] = row.slice(); }); },
+    createTextFinder: t => ({ matchEntireCell: () => ({ findNext: () => { for (let i = r - 1; i < r - 1 + (nr || 1) && i < v.length; i++) if (String(v[i][c - 1]) === String(t)) return { getRow: () => i + 1 }; return null; } }) }) }),
   appendRow: row => v.push(row) }; }
 const pad = n => String(n).padStart(2, '0');
 global.SpreadsheetApp = { getActiveSpreadsheet: () => ({ addEditor: e => { (global.__editors = global.__editors || []).push(e); }, getSheetByName: n => DB[n] ? sheet(n) : null, insertSheet: n => { DB[n] = [['']]; const sh = sheet(n); sh.getRange = (r, c, nr, nc) => ({ setValues: v => { DB[n][0] = v[0].slice(); }, getValues: () => [DB[n][r - 1].slice(c - 1, c - 1 + (nc || 1))], setValue: x => { DB[n][r - 1][c - 1] = x; } }); return sh; } }) };

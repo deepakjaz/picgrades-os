@@ -62,6 +62,7 @@ var PUBLIC_ROUTES = {
   resolveHost: resolveHost_,
   registerSite: registerSite_,
   publicOffers: publicOffers_,
+  homeJourney: function (p) { return homeJourney_(p && p.data); },
   videoOk: videoOk_,
   photoData: photoData_,
   guestJoin: guestJoin_,
@@ -674,6 +675,138 @@ function editOffers_() {
   };
 }
 /** Public (step 68): the prices the PicGrades hub page shows — always the same as the Settings tab. */
+// Home page visitor journey (ads): one row per visit in the "Home Journey" tab, updated by Visit ID.
+function homeJourney_(data) {
+  if (!data || typeof data !== 'object') return { ok: false };
+
+  var visitId = String(data.visitId || '').trim();
+  if (!visitId || visitId.length > 40) return { ok: false };
+
+  function cleanStr(val, maxLen) {
+    var s = val == null ? '' : String(val).trim();
+    if (s.length > maxLen) s = s.slice(0, maxLen);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return s;
+  }
+
+  function cleanNum(val) {
+    var n = Number(val);
+    if (!isFinite(n) || isNaN(n)) return 0;
+    n = Math.round(n);
+    if (n < 0) return 0;
+    if (n > 100000) return 100000;
+    return n;
+  }
+
+  function cleanBool(val) {
+    return val === true || val === 'true' || val === 'TRUE' || val === 1 ? 'TRUE' : 'FALSE';
+  }
+
+  var cleanVisitId = cleanStr(visitId, 40);
+  var headers = [
+    'Time',
+    'Visit ID',
+    'Visitor ID',
+    'Returning',
+    'Source',
+    'Medium',
+    'Campaign',
+    'Ad',
+    'Term',
+    'Click ID',
+    'First Source',
+    'Referrer',
+    'Device',
+    'Theme',
+    'City',
+    'Area',
+    'City How',
+    'Slides Seen',
+    'Furthest Slide',
+    'Slides',
+    'Seconds',
+    'Demo',
+    'Couple Signup',
+    'Photographer Signup',
+    'Sign In',
+    'Photo Editing',
+    'Template Swipes',
+    'Theme Toggle'
+  ];
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Home Journey');
+    if (!sheet) {
+      sheet = ss.insertSheet('Home Journey');
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    } else if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+    }
+
+    var rowValues = [
+      new Date(),
+      cleanVisitId,
+      cleanStr(data.visitorId, 120),
+      cleanBool(data.returning),
+      cleanStr(data.utm_source, 120),
+      cleanStr(data.utm_medium, 120),
+      cleanStr(data.utm_campaign, 120),
+      cleanStr(data.utm_content, 120),
+      cleanStr(data.utm_term, 120),
+      cleanStr(data.clickId, 120),
+      cleanStr(data.firstSource, 120),
+      cleanStr(data.referrer, 120),
+      cleanStr(data.device, 120),
+      cleanStr(data.theme, 120),
+      cleanStr(data.city, 120),
+      cleanStr(data.area, 120),
+      cleanStr(data.cityMethod, 120),
+      cleanNum(data.slidesSeen),
+      cleanStr(data.furthestSlide, 120),
+      cleanStr(data.slides, 600),
+      cleanNum(data.seconds),
+      cleanNum(data.demoClicks),
+      cleanNum(data.coupleSignup),
+      cleanNum(data.photographerSignup),
+      cleanNum(data.signIn),
+      cleanNum(data.photoEditing),
+      cleanNum(data.templateSwipes),
+      cleanNum(data.themeToggle)
+    ];
+
+    var lastRow = sheet.getLastRow();
+    if (lastRow > 200000) return { ok: false, error: 'Journey sheet full' };
+    var foundRow = -1;
+
+    if (lastRow >= 2) {
+      var match = sheet
+        .getRange(2, 2, lastRow - 1, 1)
+        .createTextFinder(cleanVisitId)
+        .matchEntireCell(true)
+        .findNext();
+      if (match) {
+        foundRow = match.getRow();
+      }
+    }
+
+    if (foundRow > 1) {
+      var existingTime = sheet.getRange(foundRow, 1, 1, 1).getValues()[0][0];
+      if (existingTime) rowValues[0] = existingTime;
+      sheet.getRange(foundRow, 1, 1, headers.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function publicOffers_() {
   var o = editOffers_(), s = getSettings_();
   delete o.profiles;

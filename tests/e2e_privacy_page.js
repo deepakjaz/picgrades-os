@@ -49,7 +49,7 @@ const srv = http.createServer((req, res) => {
       }));
       if (result.bg !== 'rgb(11, 11, 11)' || result.accent !== 'rgb(250, 233, 0)') throw new Error('PicGrades black and yellow brand colours are missing: ' + JSON.stringify(result));
       if (!result.logo || result.width > result.viewport + 1) throw new Error('Logo did not load or page overflows at ' + width + 'px: ' + JSON.stringify(result));
-      if (result.headings.length !== 5 || !/Find me/.test(result.headings.join(' ')) || !/Photos with children/.test(result.headings.join(' '))) throw new Error('The full privacy policy sections are not shown: ' + result.headings.join(', '));
+      if (result.headings.length !== 6 || !/Find me/.test(result.headings.join(' ')) || !/Photos with children/.test(result.headings.join(' '))) throw new Error('The full privacy policy sections are not shown: ' + result.headings.join(', '));
       console.log('ok   branded privacy page at ' + width + 'px');
       await page.close();
     }
