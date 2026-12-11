@@ -50,6 +50,7 @@ const srv = http.createServer((req, res) => {
   };
   const g = { guestId: nik.guestId, guestKey: nik.guestKey, name: nik.name };
   const { ctx, pg } = await open('', g);
+  const sent = []; pg.on('request', q => { const b = q.postData() || ''; if (/"findFaces"/.test(b)) sent.push(JSON.parse(b)); });   // step 182: what the phone sends
   await pg.evaluate(() => document.querySelector('[data-findme]').click()); await pg.waitForSelector('#fmSheet.show');
   check(await pg.evaluate(() => document.getElementById('fmFile').closest('label').classList.contains('hidden') && !document.getElementById('fmCamBtn').hidden), 'guest: only "Use camera", no "Choose a photo"');
   await pg.click('#fmCamBtn'); await pg.waitForSelector('#fmGuide:not(.hidden)');
@@ -71,6 +72,8 @@ const srv = http.createServer((req, res) => {
   await pg.evaluate(() => { window.__yaw = 0.01; }); await pg.waitForFunction(() => /Well done/.test(document.getElementById('fmHint').textContent), null, { timeout: 4000 }).catch(() => {});
   s = await st(); await pg.screenshot({ path: '/tmp/s60c_done.png' }); check(/Well done/.test(s.hint) && s.beeps >= 4, 'looking at the centre: double beep, "Well done", the selfie is taken by itself');
   await pg.waitForSelector('#fmAsk:not(.hidden)', { timeout: 8000 });
+  check(sent.length === 1 && Array.isArray(sent[0].ds) && sent[0].ds.length >= 5 && sent[0].d === sent[0].ds[0] && !JSON.stringify(sent[0]).includes('data:image'), 'step 182: one screen, several quick shots — only face codes are sent (' + (sent[0] && sent[0].ds ? sent[0].ds.length : 0) + ' codes, no picture)');
+  check(/Your selfie stays on your phone/.test(await pg.textContent('#fmSheet')), 'step 182: "Your selfie stays on your phone" is shown');
   const ask = await pg.evaluate(() => ({ text: document.getElementById('fmAsk').textContent, thumbs: document.querySelectorAll('#fmThumbs img').length, res: !document.getElementById('fmResult').classList.contains('hidden'), personal: (GALLERY.personal || []).length }));
   check(/close match/.test(ask.text) && /fewer than 3/.test(ask.text) && !ask.res && ask.thumbs === 0 && ask.personal === 0, 'only 2 photos: "You are a close match", no photos shown');
   await pg.fill('#fmAskEmail', 'nikhil@example.com'); await pg.click('#fmAskSend'); await pg.waitForSelector('#fmAskDone:not(.hidden)');

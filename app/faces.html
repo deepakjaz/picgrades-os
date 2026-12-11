@@ -100,6 +100,10 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     <h2>2 · Check the result</h2>
     <p class="muted" style="margin:0">People found in this wedding. Tap a person to see their photos with face boxes, give a name, join two circles that are the same person, or take out a wrong photo. Guests never see these names.</p>
     <div class="joinbar hidden" id="joinBar" role="status"><span>Now tap the other circle of the same person</span><button class="mini" type="button" id="joinCancel">Cancel</button></div>
+    <div id="suggestWrap" class="hidden" style="margin-top:14px">   <!-- step 182: one person split in two, seen by a guest's Find me -->
+      <p class="eyebrow" style="margin-bottom:8px">Suggested: same person?</p>
+      <div id="suggestList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"></div>
+    </div>
     <div class="people" id="people"></div>
     <div class="row hidden" id="showMoreRow" style="margin-top:12px"><button class="mini" type="button" id="showMoreBtn">Show more</button></div>
     <details class="hiddenppl hidden" id="onceWrap"><summary id="onceSum">Seen once</summary><div class="people" id="oncePeople"></div></details>
@@ -507,7 +511,88 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     }));
     $('unclearWrap').classList.toggle('hidden', !UNCLEAR.length);
     $('unclearSum').textContent = 'Unclear faces (' + UNCLEAR.length + ')';
+    renderSuggestions();
   }
+
+  // Step 182: when a guest's selfie lands in two automatic groups, the server suggests they are the same person.
+  // Join merges them; "Not the same" is remembered and never suggested again.
+  function renderSuggestions() {
+    var wrap = $('suggestWrap'), listEl = $('suggestList');
+    if (!wrap || !listEl) return;
+    var raw = Array.isArray(S.faces && S.faces.suggest) ? S.faces.suggest : [];
+    var notSame = Array.isArray(S.faces && S.faces.notSame) ? S.faces.notSame : [];
+    var byId = {};
+    PEOPLE.forEach(function (p) { if (p.id && !p.hide) byId[p.id] = p; });
+
+    var valid = raw.filter(function (s) {
+      if (!s || !s.a || !s.b || !byId[s.a] || !byId[s.b]) return false;
+      var pair = s.a < s.b ? [s.a, s.b] : [s.b, s.a];
+      return notSame.indexOf(pair[0] + '|' + pair[1]) < 0;
+    }).sort(function (a, b) { return (b.count || 1) - (a.count || 1); });
+
+    wrap.classList.toggle('hidden', !valid.length);
+    listEl.replaceChildren.apply(listEl, valid.slice(0, 12).map(function (s) {
+      var pA = byId[s.a], pB = byId[s.b];
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#121214;border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px';
+
+      var top = document.createElement('div');
+      top.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:14px';
+      [pA, pB].forEach(function (p) {
+        var col = document.createElement('div');
+        col.style.cssText = 'text-align:center;font-size:12px;color:var(--mute)';
+        var av = document.createElement('i');
+        av.setAttribute('style', 'display:block;width:62px;height:62px;border-radius:50%;margin:0 auto 4px;background-color:#222;border:2px solid var(--line2);' + faceStyle(p.cover, 62));
+        col.appendChild(av);
+        col.appendChild(document.createTextNode(p.name || (p.photos.length + (p.photos.length === 1 ? ' photo' : ' photos'))));
+        top.appendChild(col);
+      });
+      card.appendChild(top);
+
+      var btns = document.createElement('div');
+      btns.className = 'row';
+      btns.style.justifyContent = 'center';
+
+      var joinBtn = document.createElement('button');
+      joinBtn.type = 'button'; joinBtn.className = 'btn'; joinBtn.style.padding = '7px 14px'; joinBtn.style.minHeight = '36px';
+      joinBtn.textContent = 'Join';
+      joinBtn.addEventListener('click', function () {
+        var keep = (pA.id && !pA.auto) ? pA : (pB.id && !pB.auto) ? pB : pA;
+        var other = keep === pA ? pB : pA;
+        var list = recordFor(keep, function (rec) {
+          var have = {}; rec.faces.forEach(function (k) { have[k] = 1; });
+          keysOf(other).forEach(function (k) { if (!have[k]) rec.faces.push(k); });
+          if (!rec.name && other.name) rec.name = other.name;
+          rec.out = rec.out.filter(function (k) { return !have[k] && keysOf(other).indexOf(k) < 0; }).concat(other.out || []);
+          rec.hide = false;
+        });
+        if (other.id) list = list.filter(function (r) { return r.id !== other.id; });
+        S.faces.suggest = raw.filter(function (x) {
+          return !((x.a === s.a && x.b === s.b) || (x.a === s.b && x.b === s.a));
+        });
+        storePeople(list, 'Joined suggested person');
+      });
+
+      var noBtn = document.createElement('button');
+      noBtn.type = 'button'; noBtn.className = 'mini'; noBtn.style.padding = '7px 12px'; noBtn.style.minHeight = '36px';
+      noBtn.textContent = 'Not the same';
+      noBtn.addEventListener('click', function () {
+        noBtn.disabled = true;
+        api('dismissSuggestion', { a: s.a, b: s.b }).then(function (r) {
+          S.faces.suggest = r.suggest || [];
+          S.faces.notSame = r.notSame || [];
+          renderSuggestions();
+          $('peopleMsg').textContent = 'Marked as different people';
+        }).catch(function (e) { noBtn.disabled = false; $('peopleMsg').textContent = e.message; });
+      });
+
+      btns.appendChild(joinBtn);
+      btns.appendChild(noBtn);
+      card.appendChild(btns);
+      return card;
+    }));
+  }
+
 
   $('showMoreBtn').addEventListener('click', function () {
     SHOW_LIMIT += 48;

@@ -35,7 +35,11 @@ function pgMonogram() {
     let b = $('fmSteps'); if (b) return b;
     b = document.createElement('div'); b.id = 'fmSteps'; b.className = 'fm-steps';
     b.innerHTML = '<span data-s="right">→ Right</span><span data-s="left">← Left</span><span data-s="centre">● Centre</span>';
-    $('fmCam').appendChild(b); return b;
+    $('fmCam').appendChild(b);
+    // step 182: say it plainly — the selfie never leaves the phone
+    const note = document.createElement('p'); note.id = 'fmPrivacyNote'; note.className = 'fm-privacy'; note.style.cssText = 'margin:8px 0 0;font-size:12px;opacity:.75;text-align:center';
+    note.textContent = 'Your selfie stays on your phone.'; $('fmCam').appendChild(note);
+    return b;
   }
   function tick() { const b = steps(); ['right', 'left', 'centre'].forEach(k => b.querySelector('[data-s=' + k + ']').classList.toggle('done', !!(live && live[k]))); }
   function guide() {
@@ -45,7 +49,7 @@ function pgMonogram() {
       g.innerHTML = '<h4 id="fmGuideT">Please follow the instructions to take your selfie</h4>' +
         '<svg class="fm-guide-face" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="fg-head"/><g class="fg-feat"><circle cx="45" cy="54" r="5"/><circle cx="75" cy="54" r="5"/><path d="M60 58 L56 74 L64 74" class="fg-nose"/><path d="M48 86 Q60 94 72 86" class="fg-mouth"/></g>' +
         '<text x="60" y="116" class="fg-cap fg-c1">→ right</text><text x="60" y="116" class="fg-cap fg-c2">← left</text><text x="60" y="116" class="fg-cap fg-c3">● centre</text></svg>' +
-        '<ol><li><b>Turn your head to the RIGHT</b> — wait for the beep</li><li><b>Turn your head to the LEFT</b> — beep</li><li><b>Look at the CENTRE</b> — beep, and the selfie is taken</li></ol>' +
+        '<ol><li><b>Turn your head to the RIGHT</b> — wait for the beep</li><li><b>Turn your head to the LEFT</b> — beep</li><li><b>Look at the CENTRE</b> — beep, hold still for a few quick shots</li></ol>' +
         '<p>Hold the phone in front of your face, in good light. Turn up the sound to hear the beeps.</p>' +
         '<button type="button" class="mk-btn-peach" id="fmGuideOk">OK, start the camera</button>';
       $('fmActions').before(g);
@@ -73,7 +77,7 @@ function pgMonogram() {
     const other = strict() ? 'Please open this link in Chrome or Safari and allow the camera.' : 'Choose a photo instead.';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('This browser cannot use the camera here. ' + other); return; }
     status('Allow the camera when your phone asks.');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false }).then(s => {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1440 } }, audio: false }).then(s => {
       stream = s; video.srcObject = s; $('fmCam').classList.remove('hidden'); $('fmActions').classList.add('hidden'); $('fmShoot').classList.remove('hidden'); status('');
       return video.play().catch(() => {});
     }).then(() => prepare()).then(loop).catch(e => {
@@ -82,7 +86,7 @@ function pgMonogram() {
     });
   }
   function loop() {
-    if (!stream) return;
+    if (!stream || (live && live.burst)) return;
     const w = video.videoWidth, h = video.videoHeight;
     if (!w) { loopTimer = setTimeout(loop, 250); return; }
     const guest = strict();
@@ -120,6 +124,7 @@ function pgMonogram() {
   function shoot() {
     if (!stream || !video.videoWidth) return;
     if (strict() && (!live || live.stage !== 'shot')) return;   // the live check comes first
+    if (strict()) { if (!live.burst) { live.burst = true; clearTimeout(loopTimer); burst(); } return; }   // step 182: guests get several shots, not one
     const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0);
     stopCam(); $('fmCam').classList.add('hidden'); $('fmShoot').classList.add('hidden');
     findIn(c);
@@ -135,8 +140,62 @@ function pgMonogram() {
       busy(true, 'Matching with the wedding photos…');
       // only this one face code is sent; the matching happens on the PicGrades server
       const me = found.sort((a, b) => b.box.width * b.box.height - a.box.width * a.box.height)[0];
-      return pgApi('findFaces', { d: PGFaces.pack(me.descriptor) }).then(m => { busy(false); showResult(m, found.length > 1); });
+      const code = PGFaces.pack(me.descriptor);
+      return pgApi('findFaces', { ds: [code], d: code }).then(m => { busy(false); showResult(m, found.length > 1); });
     }).catch(e => { busy(false); reset(); status(e.message); });
+  }
+  // Step 182: while the guest looks at the centre, the same live camera takes 5 quick frames and 1 full-quality still.
+  // Each shot is checked on the phone (a face, big enough, looking straight, sharp); a poor shot is retaken by itself.
+  // Only the face codes (128 numbers each) are sent — no picture leaves the phone, nothing is saved.
+  function frame() { const c = document.createElement('canvas'); c.width = video.videoWidth || 640; c.height = video.videoHeight || 480; c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c; }
+  function still() {
+    try {
+      const track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+      if (track && typeof window.ImageCapture === 'function') {
+        return Promise.race([new ImageCapture(track).takePhoto(), new Promise((r, j) => setTimeout(() => j(new Error('slow')), 2500))]).then(blob => new Promise((res, rej) => {
+          const url = URL.createObjectURL(blob), im = new Image();
+          im.onload = () => { URL.revokeObjectURL(url); res(im); }; im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('still')); }; im.src = url;
+        })).catch(() => frame());
+      }
+    } catch (e) {}
+    return Promise.resolve(frame());
+  }
+  function checkShot(input) {   // one face reading per shot (the face's turn comes with it)
+    const w = input.naturalWidth || input.videoWidth || input.width || 1;
+    return PGFaces.detect(input, 0.5).then(found => {
+      if (!found || !found.length) return { ok: false, why: 'More light, please' };
+      const big = found.sort((a, b) => b.box.width * b.box.height - a.box.width * a.box.height)[0], spare = PGFaces.pack(big.descriptor);
+      const poor = why => ({ ok: false, why: why, spare: spare });   // a face, but not a clear one: kept in case no clear shot comes
+      if (big.box.width < w * 0.16) return poor('Come a little closer');
+      if (typeof big.yaw === 'number' && Math.abs(big.yaw) > 0.14) return poor('Hold still and look straight');
+      if (typeof big.quality === 'number' && big.quality < (PGFaces.WEAK_Q || 35)) return poor(big.score < 0.7 ? 'More light, please' : 'Hold still');
+      return { ok: true, code: spare };
+    });
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function burst() {
+    const codes = [], spares = []; let tries = 0, gotStill = false;
+    $('fmHint').textContent = 'Hold still · a few quick shots…';
+    const next = () => {
+      if (!stream) return Promise.reject(new Error('The camera stopped. Please try again.'));
+      if (codes.length >= 5 && gotStill) return Promise.resolve();
+      if (tries >= 12) {   // no more retakes: use the clear shots, or else the best faces we saw, so nobody gets stuck
+        if (!codes.length) spares.slice(-3).forEach(c => codes.push(c));
+        return codes.length ? Promise.resolve() : Promise.reject(new Error('We could not see your face. Try again in good light, looking straight at the camera.'));
+      }
+      tries++;
+      const wantStill = codes.length >= 5 && !gotStill;
+      return (wantStill ? still() : Promise.resolve(frame())).then(checkShot).then(r => {
+        if (wantStill) gotStill = true;   // the still is tried once; if it is poor, the 5 frames are enough
+        if (r.ok) codes.push(r.code); else { $('fmHint').textContent = r.why; if (r.spare) spares.push(r.spare); }
+        return wait(r.ok ? 200 : 250).then(next);
+      });
+    };
+    return next().then(() => {
+      stopCam(); $('fmCam').classList.add('hidden'); $('fmShoot').classList.add('hidden');
+      busy(true, 'Matching with the wedding photos…');
+      return paint().then(() => pgApi('findFaces', { ds: codes.slice(0, 6), d: codes[0] })).then(m => { busy(false); showResult(m, false); });
+    }).catch(e => { stopCam(); busy(false); reset(); status(e.message); });
   }
   function photoIndex() {
     const map = {}, order = [];

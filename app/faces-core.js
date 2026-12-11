@@ -129,6 +129,7 @@
             box: r.detection.box,
             score: r.detection.score,
             quality: scoreFace(input, r, w, h),
+            yaw: yawFromLandmarks(r.landmarks),   // step 182: Find me checks "looking straight" without a second face reading
             descriptor: r.descriptor
           };
         });
