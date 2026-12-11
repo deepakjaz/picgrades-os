@@ -126,6 +126,7 @@ var USER_ROUTES = {
   facesStatus: facesStatus_,
   saveFaces: saveFaces_,
   savePeople: savePeople_,
+  dismissSuggestion: dismissSuggestion_,   // step 182
   facesProxy: facesProxy_,
   sendGallery: sendGallery_,
   setFeatures: setFeatures_,
@@ -3114,7 +3115,7 @@ function coupleThanks_(p) {
 // Guests may download only the photos Find me found of them. For any other photo they send a request with their email;
 // the couple (or the photographer / PicGrades) approves it and the guest gets an email with a download link.
 // This is PicGrades' privacy policy for every wedding, so the couple never has to be the one who says no.
-var FIND_COLUMNS = ['at', 'galleryId', 'phone', 'guestId', 'name', 'sure', 'maybe', 'status', 'face'];   // face (step 65a): 'photoId:n' — which face in which wedding photo is this guest
+var FIND_COLUMNS = ['at', 'galleryId', 'phone', 'guestId', 'name', 'sure', 'maybe', 'status', 'face', 'direct', 'added', 'dropped'];   // step 182: direct matches, photos added from a group, photos left out by the re-check   // face (step 65a): 'photoId:n' — which face in which wedding photo is this guest
 var DLREQ_COLUMNS = ['at', 'galleryId', 'reqId', 'guestId', 'name', 'phone', 'email', 'ids', 'status', 'grant', 'decidedAt', 'decidedBy', 'kind', 'event'];   // kind 'more' (step 63b): a found guest asks for all photos of one event
 var DL_MAX_IDS = 50;
 function digits_(v) { return String(v == null ? '' : v).replace(/\D/g, '').slice(-10); }
@@ -3586,7 +3587,7 @@ var FACE_SURE = 0.5, FACE_MAYBE = 0.58;
 // A guest is let in only when: every face counted is very close (0.42, Settings "findmeLimit"), the selfie is clearly ONE person
 // (the closest faces are not two different people, as with brothers), and at least 3 photos match (Settings "findmeMin").
 // 1 or 2 close photos = a "close match": nothing is shown; the guest may leave an email and the couple approves.
-var FACE_GUEST = 0.42, FACE_GUEST_MIN = 3, FACE_TIGHT = 0.08, FACE_BAND = 0.12, FACE_OTHER = 0.55;
+var FACE_GUEST = 0.45, FACE_GUEST_MIN = 3, FACE_TIGHT = 0.08, FACE_BAND = 0.12, FACE_OTHER = 0.55;   // step 182: 0.42 → 0.45 (several selfie shots must agree)
 function guestFaceRules_() {
   var st = getSettings_(), lim = Number(st.findmeLimit), min = Number(st.findmeMin);
   return { lim: lim >= 0.3 && lim <= 0.55 ? lim : FACE_GUEST, min: min >= 1 && min <= 10 ? Math.round(min) : FACE_GUEST_MIN };
@@ -3608,9 +3609,9 @@ function findFaces_(p) {
     var done = foundRow_(g, guest.guestId);
     if (done) return withItems_(g, foundOut_(done, true));
   }
-  var f = readFacesFile_(g), scale = f.scale || 250, me = faceBytes_(String(p.d || ''));
+  var f = readFacesFile_(g), scale = f.scale || 250, codes = selfieCodes_(p), me = codes[0];   // step 182: up to 6 codes of one selfie
   if (!me) return { ok: false, error: 'The face could not be read. Please try again.' };
-  if (guest) return withItems_(g, guestFind_(g, f, scale, me, guest));
+  if (guest) return withItems_(g, guestFind_(g, f, scale, codes, guest));
   var limSure = FACE_SURE * scale, limMaybe = FACE_MAYBE * scale, sure = [], maybe = [], best = {}, top = null, topD = 1e9;
   Object.keys(f.photos || {}).forEach(function (pid) {
     var b = 1e9;
@@ -3637,40 +3638,136 @@ function withItems_(g, out) {
   out.items = out.sure.map(function (id) { return map[id]; }).filter(Boolean);
   return out;
 }
-function guestFind_(g, f, scale, me, guest) {
-  var R = guestFaceRules_(), scan = (R.lim + FACE_BAND) * scale, near = [];
+// Step 182: smarter Find me for guests. The phone sends up to 6 face codes of the same selfie (5 quick frames + 1 still).
+//  · a wedding face is a direct match when at least 2 codes are within the guest limit (0.45, Settings "findmeLimit"),
+//    or 1 code is within 0.38 (with only one code — older phones — the guest limit is enough);
+//  · a person group adds its photos: a group the photographer checked by hand always; an automatic group only when it is
+//    tight (its faces look alike, average ≤ 0.42) and at least 3 of its faces are direct matches;
+//  · every photo an automatic group adds is checked again: if the face there is far from the selfie (> 0.55) it is left out
+//    (a group the photographer checked by hand is trusted as it is);
+//  · a selfie that lands in 2+ automatic groups (one person split in two) gets all of them, and the photographer sees
+//    "Suggested: same person?" on the face reading page. Guests never change the groups.
+var FACE_GUEST_SINGLE = 0.38, GROUP_TIGHT_MAX = 0.42, GROUP_DIRECT_MIN = 3, GROUP_RECHECK_MAX = 0.55, SUGGEST_MAX = 200;
+function selfieCodes_(p) {
+  var raw = Array.isArray(p.ds) ? p.ds.slice(0, 6) : [p.d], out = [];
+  raw.forEach(function (c) { var v = faceBytes_(String(c || '')); if (v) out.push(v); });
+  return out;
+}
+/** An automatic group is "tight" when its faces look alike (average distance between them ≤ 0.42). */
+function groupTight_(f, grp, scale) {
+  var vecs = [];
+  (grp.faces || []).forEach(function (k) {
+    if ((grp.out || []).indexOf(k) >= 0) return;
+    var i = k.lastIndexOf(':'), ph = (f.photos || {})[k.slice(0, i)], fc = ph && (ph.f || [])[Number(k.slice(i + 1))];
+    var v = fc && faceBytes_(fc[1]); if (v) vecs.push(v);
+  });
+  if (vecs.length > 40) vecs = vecs.slice(0, 40);   // enough to judge, and quick
+  if (vecs.length < 2) return true;
+  var sum = 0, cnt = 0;
+  for (var a = 0; a < vecs.length; a++) for (var b = a + 1; b < vecs.length; b++) { sum += faceDist_(vecs[a], vecs[b]); cnt++; }
+  return sum / cnt <= GROUP_TIGHT_MAX * scale;
+}
+/** Save "Suggested: same person?" pairs. Locked and read fresh, so a name the photographer saves at the same moment is never lost. */
+function saveSuggestions_(g, groups) {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
+  try {
+    var f = readFacesFile_(g), notSame = Array.isArray(f.notSame) ? f.notSame : [], changed = false;
+    f.suggest = Array.isArray(f.suggest) ? f.suggest : [];
+    for (var i = 0; i < groups.length; i++) for (var j = i + 1; j < groups.length; j++) {
+      var a = String(groups[i].id || ''), b = String(groups[j].id || ''); if (!a || !b || a === b) continue;
+      var pair = a < b ? [a, b] : [b, a]; if (notSame.indexOf(pair[0] + '|' + pair[1]) >= 0) continue;
+      var s = f.suggest.filter(function (x) { return x.a === pair[0] && x.b === pair[1]; })[0];
+      if (s) { s.count = (Number(s.count) || 1) + 1; changed = true; }
+      else if (f.suggest.length < SUGGEST_MAX) { f.suggest.push({ a: pair[0], b: pair[1], count: 1 }); changed = true; }
+    }
+    if (changed) writeFacesFile_(g, f);
+  } finally { lock.releaseLock(); }
+}
+/** Logged in (staff): "Not the same" on a suggested pair — never suggested again. */
+function dismissSuggestion_(p, user) {
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var x = staffGallery_(p.g, user), g = x.g;
+    if (!g.facesFileId) return { ok: false, error: 'Read the faces first.' };
+    var a = String(p.a || '').slice(0, 20), b = String(p.b || '').slice(0, 20);
+    if (!/^p[a-z0-9]{2,16}$/.test(a) || !/^p[a-z0-9]{2,16}$/.test(b) || a === b) return { ok: false, error: 'Missing suggestion.' };
+    var pair = a < b ? [a, b] : [b, a], f = readFacesFile_(g);
+    f.notSame = Array.isArray(f.notSame) ? f.notSame : [];
+    if (f.notSame.indexOf(pair[0] + '|' + pair[1]) < 0) f.notSame.push(pair[0] + '|' + pair[1]);
+    f.suggest = (Array.isArray(f.suggest) ? f.suggest : []).filter(function (s) { return !(s.a === pair[0] && s.b === pair[1]); });
+    writeFacesFile_(g, f);
+    return { suggest: f.suggest, notSame: f.notSame };
+  } finally { lock.releaseLock(); }
+}
+function guestFind_(g, f, scale, codes, guest) {
+  var R = guestFaceRules_(), lim = R.lim * scale, single = (codes.length > 1 ? FACE_GUEST_SINGLE : R.lim) * scale;
+  var scan = Math.max(lim, GROUP_RECHECK_MAX * scale), near = [], direct = {}, minD = {};
   Object.keys(f.photos || {}).forEach(function (pid) {
     (f.photos[pid].f || []).forEach(function (fc, k) {
       var x = faceBytes_(fc[1]); if (!x) return;
-      var t = faceDist_(me, x, scan); if (t <= scan) near.push({ pid: pid, d: t, x: x, k: k });
+      var key = pid + ':' + k, best = 1e9, within = 0;
+      for (var c = 0; c < codes.length; c++) { var d = faceDist_(codes[c], x, scan); if (d < best) best = d; if (d <= lim) within++; }
+      minD[key] = best;
+      var isDirect = within >= 2 || best <= single;
+      if (isDirect) direct[key] = 1;
+      if (best <= lim) near.push({ pid: pid, k: k, key: key, d: best, x: x, direct: isDirect });
     });
   });
   near.sort(function (a, b) { return a.d - b.d; });
   var out = { sure: [], maybe: [], photos: Object.keys(f.photos || {}).length };
-  // step 60d: every miss is written down; after 2 the guest may ask the couple or the photographer for help
-  var miss = function (why) {
+  var row = function (status, ids, face, n) {
     ensureTab_('FindMe', FIND_COLUMNS);
-    appendRow_('FindMe', { at: fmt_(new Date()), galleryId: g.galleryId, phone: "'" + guest.phone, guestId: guest.guestId, name: guest.name, sure: '', maybe: '', status: why });
-    out.tries = guestMisses_(g, guest.phone); out.canAsk = out.tries >= GUEST_TRIES_BEFORE_HELP;
-    return out;
+    appendRow_('FindMe', { at: fmt_(new Date()), galleryId: g.galleryId, phone: "'" + guest.phone, guestId: guest.guestId, name: guest.name, sure: ids.join(','), maybe: '', status: status, face: face || '',
+      direct: n ? n.direct : 0, added: n ? n.added : 0, dropped: n ? n.dropped : 0 });
   };
-  if (!near.length || near[0].d > R.lim * scale) return miss('none');
-  // one clear person: the faces closest to the selfie must all be the same person
-  var d1 = near[0].d, band = near.filter(function (n) { return n.d <= d1 + FACE_BAND * scale; }).slice(0, 16);
-  for (var i = 0; i < band.length; i++) for (var j = i + 1; j < band.length; j++) {
-    if (band[i].pid !== band[j].pid && faceDist_(band[i].x, band[j].x) > FACE_OTHER * scale) { out.unclear = true; return miss('unclear'); }
-    if (band[i].pid === band[j].pid) { out.unclear = true; return miss('unclear'); }   // two faces of one photo = two different people
+  // step 60d: every miss is written down; after 2 the guest may ask the couple or the photographer for help
+  var miss = function (why) { row(why, [], ''); out.tries = guestMisses_(g, guest.phone); out.canAsk = out.tries >= GUEST_TRIES_BEFORE_HELP; return out; };
+  var hits = near.filter(function (n) { return n.direct; });
+  if (!hits.length) return miss('none');
+  // one clear person: two faces of one photo block only when both are about as close as the best;
+  // two different photos block only when their faces clearly belong to different people
+  var d1 = hits[0].d, top = hits.filter(function (n) { return n.d <= d1 + FACE_BAND * scale; }).slice(0, 16);   // only the closest few, as before
+  for (var i = 0; i < top.length; i++) for (var j = i + 1; j < top.length; j++) {
+    var A = top[i], B = top[j];
+    if (A.pid === B.pid) { if (A.d <= d1 + 0.04 * scale && B.d <= d1 + 0.04 * scale) { out.unclear = true; return miss('unclear'); } }
+    else if (faceDist_(A.x, B.x) > FACE_OTHER * scale) { out.unclear = true; return miss('unclear'); }
   }
-  var keep = Math.min(R.lim, d1 / scale + FACE_TIGHT) * scale, ids = [];
-  near.forEach(function (n) { if (n.d <= keep && ids.indexOf(n.pid) < 0) ids.push(n.pid); });
-  personPhotos_(f, near[0].pid + ':' + near[0].k).forEach(function (pid) { if (ids.indexOf(pid) < 0) ids.push(pid); });   // step 73
-  ensureTab_('FindMe', FIND_COLUMNS);
-  if (ids.length >= R.min) {
-    appendRow_('FindMe', { at: fmt_(new Date()), galleryId: g.galleryId, phone: "'" + guest.phone, guestId: guest.guestId, name: guest.name, sure: ids.join(','), maybe: '', status: 'ok', face: near[0].pid + ':' + near[0].k });
-    out.sure = ids; return out;
+  var ids = [], have = {};
+  hits.forEach(function (n) { if (!have[n.pid]) { have[n.pid] = 1; ids.push(n.pid); } });
+  var stats = { direct: ids.length, added: 0, dropped: 0 };
+  // person groups (step 73 + 181): from the 3 nearest direct matches, plus any automatic group the matches fall in
+  var people = (Array.isArray(f.people) ? f.people : []).filter(function (q) { return !q.hide; });
+  var groupOf = function (key) { return people.filter(function (q) { return (q.faces || []).indexOf(key) >= 0 && (q.out || []).indexOf(key) < 0; }); };
+  var hitsIn = function (q) { var n = 0; (q.faces || []).forEach(function (k) { if (direct[k] && (q.out || []).indexOf(k) < 0) n++; }); return n; };
+  var ok = function (q) { return !q.auto || (hitsIn(q) >= GROUP_DIRECT_MIN && groupTight_(f, q, scale)); };
+  var use = [], used = {}, autos = [], seenAuto = {};
+  hits.slice(0, 3).forEach(function (n) { groupOf(n.key).forEach(function (q) { if (!used[q.id] && ok(q)) { used[q.id] = 1; use.push(q); } }); });
+  hits.forEach(function (n) { groupOf(n.key).forEach(function (q) { if (q.auto && !seenAuto[q.id]) { seenAuto[q.id] = 1; if (ok(q)) autos.push(q); } }); });
+  // one person split into 2+ automatic groups that share no photo: the guest gets all of them; the photographer gets a suggestion
+  var split = [], taken = {};
+  autos.forEach(function (q) {
+    var pids = (q.faces || []).filter(function (k) { return (q.out || []).indexOf(k) < 0; }).map(function (k) { return k.slice(0, k.lastIndexOf(':')); });
+    if (pids.some(function (pid) { return taken[pid]; })) return;
+    pids.forEach(function (pid) { taken[pid] = 1; }); split.push(q);
+  });
+  if (split.length >= 2) {
+    split.forEach(function (q) { if (!used[q.id]) { used[q.id] = 1; use.push(q); } });
+    try { saveSuggestions_(g, split); } catch (e) {}
   }
+  // every photo an automatic group adds is checked again against the guest's own selfie
+  use.forEach(function (q) {
+    (q.faces || []).forEach(function (k) {
+      if ((q.out || []).indexOf(k) >= 0) return;
+      var pid = k.slice(0, k.lastIndexOf(':')); if (have[pid] || !(f.photos || {})[pid]) return;
+      // a group the photographer checked by hand is trusted as it is (side poses can look far from a front selfie)
+      if (!q.auto || (minD[k] !== undefined && minD[k] <= GROUP_RECHECK_MAX * scale)) { have[pid] = 1; ids.push(pid); stats.added++; }
+      else stats.dropped++;
+    });
+  });
+  var face = hits[0].key;
+  if (ids.length >= R.min) { row('ok', ids, face, stats); out.sure = ids; return out; }
   // a close match: the photos stay hidden; they are kept here for the couple to approve
-  appendRow_('FindMe', { at: fmt_(new Date()), galleryId: g.galleryId, phone: "'" + guest.phone, guestId: guest.guestId, name: guest.name, sure: ids.join(','), maybe: '', status: 'close', face: near[0].pid + ':' + near[0].k });
+  row('close', ids, face, stats);
   out.close = true; out.need = R.min;
   return out;
 }

@@ -109,6 +109,18 @@ const srv = http.createServer((req, res) => {
   await pg.locator('#people .person').nth(0).click(); await pg.click('#ppSplit'); await pg.waitForTimeout(300);
   check((await circles()).length === 3, 'undo my changes: back to how the reader grouped it');
 
+  // step 182: "Suggested: same person?" — two people a guest's selfie found in both
+  {
+    call('savePeople', { token: admin, g: gid, people: [{ id: 'pauto182a', auto: true, faces: groomFront.map(id => id + ':0') }, { id: 'pauto182b', auto: true, faces: groomSide.map(id => id + ':0') }] });
+    const ff = Object.keys(DRIVE.files).find(k => DRIVE.files[k].name === 'faces-' + gid + '.json'), F = JSON.parse(DRIVE.files[ff].content);
+    const ids = ['pauto182a', 'pauto182b'];
+    F.suggest = [{ a: ids[0] < ids[1] ? ids[0] : ids[1], b: ids[0] < ids[1] ? ids[1] : ids[0], count: 2 }]; DRIVE.files[ff].content = JSON.stringify(F);
+    await pg.reload(); await pg.waitForSelector('#peopleCard:not(.hidden)'); await pg.waitForTimeout(400);
+    check(await pg.isVisible('#suggestWrap') && await pg.locator('#suggestList > div').count() === 1 && await pg.locator('#suggestList i').count() === 2, 'step 182: "Suggested: same person?" shows both faces with Join / Not the same');
+    await shot(pg, 'people-5-suggest');
+    await pg.locator('#suggestList button', { hasText: 'Not the same' }).click(); await pg.waitForTimeout(400);
+    check(!(await pg.isVisible('#suggestWrap')) && JSON.parse(DRIVE.files[ff].content).notSame.length === 1, 'step 182: "Not the same" hides it and is remembered');
+  }
   console.log('page errors:', JSON.stringify(errors)); check(errors.length === 0, 'no page errors');
   await b.close(); srv.close(); console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 });
