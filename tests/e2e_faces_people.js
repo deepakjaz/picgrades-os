@@ -60,6 +60,10 @@ const srv = http.createServer((req, res) => {
   const idx = async re => (await circles()).findIndex(t => re.test(t));
   await pg.locator('#people .person').nth(await idx(/^8 photos/)).click();
   check(await pg.isVisible('.pp') && await pg.locator('.pp-face').count() === 8, 'tap a circle: the person opens with their faces');
+  await pg.waitForTimeout(300);
+  check(await pg.isVisible('#ppPhotoBox') && await pg.evaluate(() => parseFloat(document.getElementById('ppPhotoRect').style.width) > 0), 'step 181: the person opens with the full photo and a box around their face');
+  await pg.locator('.pp-face i').nth(1).click(); await pg.waitForTimeout(200);
+  check(await pg.isVisible('#ppPhotoBox'), 'step 181: tapping another face shows that photo');
   await shot(pg, 'people-2-open');
   await pg.click('#ppJoin');
   check(await pg.isVisible('#joinBar'), '"Same person as…": the page asks to tap the other circle');
