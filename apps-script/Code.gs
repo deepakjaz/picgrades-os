@@ -87,6 +87,7 @@ var PUBLIC_ROUTES = {
   askAccess: askAccess_,
   guestPhotos: guestPhotos_,
   foundList: foundList_,
+  resetFind: resetFind_,   // step 183
   publishGallery: publishGallery_,
   dlRequests: dlRequests_,
   dlDecide: dlDecide_,
@@ -2377,15 +2378,18 @@ function foundList_(p) {
   if (who !== 'couple' && !staff) return { ok: false, error: 'Only the couple can see this list.' };
   ensureTab_('FindMe', FIND_COLUMNS); ensureTab_('Guests', GUEST_COLUMNS);
   var guests = {}; readTable_('Guests').forEach(function (x) { if (x.galleryId === g.galleryId) guests[x.guestId] = x; });
-  var f = readFacesFile_(g), last = {};
-  readTable_('FindMe').forEach(function (x) {   // the latest found / close row per mobile number
-    if (x.galleryId !== g.galleryId || (x.status !== 'ok' && x.status !== 'close')) return;
-    last[digits_(x.phone)] = x;
+  var f = readFacesFile_(g), last = {}, tries = {};
+  readTable_('FindMe').forEach(function (x) {   // the latest found / close row per mobile number (step 183: misses too, for Reset)
+    if (x.galleryId !== g.galleryId || SEARCH_STATUSES.indexOf(x.status) < 0) return;
+    var k = digits_(x.phone), was = last[k];
+    tries[k] = (tries[k] || 0) + 1;
+    if (!was || x.status === 'ok' || x.status === 'close' || (was.status !== 'ok' && was.status !== 'close')) last[k] = x;   // a found result wins over a later miss
   });
   var list = Object.keys(last).map(function (k) {
     var x = last[k], gu = guests[x.guestId] || {}, sure = String(x.sure || '').split(',').filter(String);
     return { name: x.name, phone: String(x.phone || '').replace(/^'/, ''), side: gu.side || '', attended: gu.attended || '',
-      status: x.status, count: sure.length, at: x.at, photos: sure, face: faceOf_(f, x.face, sure) };
+      status: x.status === 'ok' || x.status === 'close' ? x.status : 'none', count: sure.length, at: x.at, photos: sure, face: faceOf_(f, x.face, sure),
+      guestId: x.guestId, tries: tries[k], left: Math.max(0, GUEST_SEARCH_MAX - tries[k]) };
   });
   list.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
   return { guests: list };
@@ -3606,27 +3610,35 @@ function findFaces_(p) {
   if (!privileged_(g, p)) {
     guest = guestFor_(g, p);
     // Restore this signed-in guest's own saved result, but never look it up by phone number.
-    var done = foundRow_(g, guest.guestId);
-    if (done) return withItems_(g, foundOut_(done, true));
+    var done = foundRow_(g, guest.guestId), used = guestSearches_(g, guest.guestId);
+    if (done && !p.again) { var back = foundOut_(done, true); back.left = Math.max(0, GUEST_SEARCH_MAX - used.length); return withItems_(g, back); }
+    // step 183: 3 searches per guest in total (the couple or PicGrades can reset them in "Found with Find me")
+    if (used.length >= GUEST_SEARCH_MAX) return { sure: [], maybe: [], limit: true, left: 0, canAsk: true, photos: 0 };
+    if (p.again) used.forEach(function (x) { if (x.status === 'ok' || x.status === 'close') updateRowByNumber_('FindMe', x._row, { status: 'replaced' }); });
   }
   var f = readFacesFile_(g), scale = f.scale || 250, codes = selfieCodes_(p), me = codes[0];   // step 182: up to 6 codes of one selfie
   if (!me) return { ok: false, error: 'The face could not be read. Please try again.' };
-  if (guest) return withItems_(g, guestFind_(g, f, scale, codes, guest));
-  var limSure = FACE_SURE * scale, limMaybe = FACE_MAYBE * scale, sure = [], maybe = [], best = {}, top = null, topD = 1e9;
-  Object.keys(f.photos || {}).forEach(function (pid) {
-    var b = 1e9;
-    (f.photos[pid].f || []).forEach(function (fc, k) {
-      var x = faceBytes_(fc[1]); if (!x) return;
-      var t = faceDist_(me, x, limMaybe); if (t < b) b = t;
-      if (t < topD) { topD = t; top = pid + ':' + k; }
-    });
-    if (b <= limMaybe) best[pid] = b;
-  });
-  if (top && topD <= limSure) personPhotos_(f, top).forEach(function (pid) { best[pid] = Math.min(best[pid] === undefined ? 1e9 : best[pid], limSure); });   // step 73
-  Object.keys(best).sort(function (a, c) { return best[a] - best[c]; }).forEach(function (pid) { (best[pid] <= limSure ? sure : maybe).push(pid); });
-  return { sure: sure, maybe: maybe, photos: Object.keys(f.photos || {}).length };
+  // step 183: the couple, the photographer and PicGrades get the same smart matching as guests (what you test is what a guest gets)
+  return withItems_(g, guestFind_(g, f, scale, codes, guest));
 }
-var GUEST_TRIES_BEFORE_HELP = 2;
+var GUEST_TRIES_BEFORE_HELP = 2, GUEST_SEARCH_MAX = 3;
+/** step 183: this guest's counted searches (a reset by the couple or PicGrades turns them into 'reset …' and they stop counting). */
+var SEARCH_STATUSES = ['ok', 'close', 'none', 'unclear', 'replaced'];
+function guestSearches_(g, guestId) {
+  ensureTab_('FindMe', FIND_COLUMNS);
+  return readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && String(x.guestId || '') === String(guestId) && SEARCH_STATUSES.indexOf(x.status) >= 0; });
+}
+/** step 183 (couple or PicGrades staff): give a guest 3 new Find me searches. Their old result is cleared too. */
+function resetFind_(p) {
+  var g = findGallery_(p.g); if (!g) return { ok: false, error: 'This gallery is not available.' };
+  var who = privileged_(g, p), staff = false;
+  if (who !== 'couple' && p.token) { var u = authUser_(p.token); staff = !!(u && isStaff_(u)); }
+  if (who !== 'couple' && !staff) return { ok: false, error: 'Only the couple can do this.' };
+  var guestId = String(p.guestId || '').slice(0, 40); if (!guestId) return { ok: false, error: 'Missing guest.' };
+  var n = 0;
+  guestSearches_(g, guestId).forEach(function (x) { updateRowByNumber_('FindMe', x._row, { status: 'reset ' + x.status }); n++; });
+  return { reset: n, left: GUEST_SEARCH_MAX };
+}
 function guestMisses_(g, phone) {
   var d = digits_(phone);
   return readTable_('FindMe').filter(function (x) { return x.galleryId === g.galleryId && digits_(x.phone) === d && (x.status === 'none' || x.status === 'unclear'); }).length;
@@ -3716,12 +3728,13 @@ function guestFind_(g, f, scale, codes, guest) {
   near.sort(function (a, b) { return a.d - b.d; });
   var out = { sure: [], maybe: [], photos: Object.keys(f.photos || {}).length };
   var row = function (status, ids, face, n) {
+    if (!guest) return;   // step 183: staff / couple searches are not logged and do not count
     ensureTab_('FindMe', FIND_COLUMNS);
     appendRow_('FindMe', { at: fmt_(new Date()), galleryId: g.galleryId, phone: "'" + guest.phone, guestId: guest.guestId, name: guest.name, sure: ids.join(','), maybe: '', status: status, face: face || '',
       direct: n ? n.direct : 0, added: n ? n.added : 0, dropped: n ? n.dropped : 0 });
   };
   // step 60d: every miss is written down; after 2 the guest may ask the couple or the photographer for help
-  var miss = function (why) { row(why, [], ''); out.tries = guestMisses_(g, guest.phone); out.canAsk = out.tries >= GUEST_TRIES_BEFORE_HELP; return out; };
+  var miss = function (why) { if (!guest) return out; row(why, [], ''); out.tries = guestMisses_(g, guest.phone); out.canAsk = out.tries >= GUEST_TRIES_BEFORE_HELP; out.left = Math.max(0, GUEST_SEARCH_MAX - guestSearches_(g, guest.guestId).length); return out; };
   var hits = near.filter(function (n) { return n.direct; });
   if (!hits.length) return miss('none');
   // one clear person: two faces of one photo block only when both are about as close as the best;
@@ -3752,7 +3765,7 @@ function guestFind_(g, f, scale, codes, guest) {
   });
   if (split.length >= 2) {
     split.forEach(function (q) { if (!used[q.id]) { used[q.id] = 1; use.push(q); } });
-    try { saveSuggestions_(g, split); } catch (e) {}
+    if (guest) try { saveSuggestions_(g, split); } catch (e) {}
   }
   // every photo an automatic group adds is checked again against the guest's own selfie
   use.forEach(function (q) {
@@ -3765,6 +3778,8 @@ function guestFind_(g, f, scale, codes, guest) {
     });
   });
   var face = hits[0].key;
+  if (!guest) { out.sure = ids; return out; }   // staff / couple: everything found, no 3-photo minimum
+  out.left = Math.max(0, GUEST_SEARCH_MAX - 1 - guestSearches_(g, guest.guestId).length);
   if (ids.length >= R.min) { row('ok', ids, face, stats); out.sure = ids; return out; }
   // a close match: the photos stay hidden; they are kept here for the couple to approve
   row('close', ids, face, stats);

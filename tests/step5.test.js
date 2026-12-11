@@ -31,7 +31,8 @@ assert(r.ok && r.status === 'Reading', 'done=true but a photo still unread → s
 r = call('saveFaces', { token: admin, g: gid, pass: 1, photos: { P4: { w: 1600, h: 1067, f: [face(300)] } } });
 r = call('facesStatus', { token: admin, g: gid });
 assert(Object.keys(r.faces.pass).length === 5 && r.faces.photos.P1.f.length === 2, 'resume data: all 5 read in pass 1, faces returned');
-r = call('saveFaces', { token: admin, g: gid, pass: 2, photos: { P1: { w: 1600, h: 1067, f: [face(100), face(500), face(800)] } }, done: true });
+// step 183: three different people in one photo (the same person three times in one photo is now rightly 'unclear')
+r = call('saveFaces', { token: admin, g: gid, pass: 2, photos: { P1: { w: 1600, h: 1067, f: [face(100, 2), face(500), face(800, 3)] } }, done: true });
 assert(r.ok && r.status === 'Ready' && r.faceCount === 5, 'pass 2 adds a face; Ready with 5 faces');
 assert(call('facesStatus', { token: admin, g: gid }).faces.pass.P1 === 2, 'pass recorded as 2');
 let g = call('getGallery', { g: gid }).gallery;

@@ -62,6 +62,10 @@ const srv = http.createServer((req, res) => {
   check(/1 found/.test(row.count), 'count line: ' + row.count);
   await shot(pg, '1-found');
   check(await pg.getAttribute('.pgfd-call', 'href') === 'tel:9123456780', 'the mobile number opens the phone app');
+  // step 183: searches used + Reset (gives the guest 3 new searches)
+  check(/1 of 3 searches used/.test(await pg.textContent('.pgfd-row')) && await pg.locator('.pgfd-row .pgfd-reset').count() === 1, 'step 183: "1 of 3 searches used" with a Reset button');
+  pg.once('dialog', d => d.accept()); await pg.click('.pgfd-row .pgfd-reset'); await pg.waitForTimeout(600);
+  check(/0 of 3 searches used/.test(await pg.textContent('.pgfd-row')) && (await pg.evaluate(() => document.querySelector('.pgcp-sheet') ? 'open' : 'closed')) === 'open', 'step 183: Reset works and does not open her photos');
   await pg.click('.pgfd-row .pgfd-t'); await pg.waitForTimeout(700);
   const ev = await pg.evaluate(() => ({ view: document.querySelector('.pg-view.active').id, title: document.getElementById('pgxTitle').textContent, n: document.querySelectorAll('#view-event .pgx-cell').length, panel: !!document.querySelector('.pgcp-sheet') }));
   check(ev.view === 'view-event' && /Priya Mehta/.test(ev.title) && ev.n === 3 && !ev.panel, 'tapping her opens the 3 photos she is in ' + JSON.stringify(ev));
