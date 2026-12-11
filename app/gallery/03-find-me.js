@@ -235,7 +235,8 @@ function pgMonogram() {
     $('fmAgain').classList.toggle('hidden', strict() && m.left === 0);
     if (none) {
       $('fmResult').classList.remove('hidden'); $('fmThumbs').innerHTML = '';
-      status(strict() ? 'We could not find you in this wedding’s photos. Try again in good light, looking straight at the camera.' : 'We could not find you in this gallery. Try a clearer, front-facing photo in good light.');
+      status(strict() && m.left === 0 ? 'We could not find you in this wedding’s photos, and that was your last search. The couple or the photographer can send you your photos.'   // step 183
+        : strict() ? 'We could not find you in this wedding’s photos. Try again in good light, looking straight at the camera.' : 'We could not find you in this gallery. Try a clearer, front-facing photo in good light.');
       if (m.canAsk) showAsk(0, 'help');   // step 60d: after 2 tries the guest can ask the couple or the photographer
       return;
     }

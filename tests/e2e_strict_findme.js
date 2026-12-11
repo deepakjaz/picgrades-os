@@ -106,8 +106,8 @@ const srv = http.createServer((req, res) => {
     check(/1 search left/.test(await s2.pg.textContent('#fmAgain')), 'step 183: after 2 searches, 1 search left');
     await s2.pg.click('#fmAgain'); await s2.pg.click('#fmCamBtn'); await s2.pg.click('#fmGuideOk'); await s2.pg.waitForSelector('#fmCam:not(.hidden)'); await s2.pg.waitForTimeout(500);
     for (const y of [-0.2, 0.2, 0]) { await s2.pg.evaluate(y => { window.__yaw = y; }, y); await s2.pg.waitForTimeout(450); }
-    await s2.pg.waitForSelector('#fmResult:not(.hidden)', { timeout: 8000 });
-    check(await s2.pg.evaluate(() => document.getElementById('fmAgain').classList.contains('hidden')), 'step 183: after the 3rd search, "Try another selfie" is gone');
+    await s2.pg.waitForFunction(() => /last search/.test(document.getElementById('fmStatus').textContent), null, { timeout: 20000 });
+    check(await s2.pg.evaluate(() => document.getElementById('fmAgain').classList.contains('hidden')), 'step 183: after the 3rd search, "Try another selfie" is gone and it says it was the last search');
     await s2.pg.screenshot({ path: '/tmp/s60d_ask.png' });
     await s2.ctx.close();
   }
