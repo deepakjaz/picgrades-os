@@ -6,7 +6,7 @@
 <title>PicGrades · Face reading</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-.mini.on{background:#141110;color:#fff;border-color:#141110}   /* step 110 */
+.mini.on{background:#141110;color:#fff;border-color:#141110}
 :root{--bg:#0E0E10;--card:#17171A;--line:#26262B;--line2:#34343A;--chip:#222226;--text:#F3F0EA;--mute:#A8A49C;--gold:#E9B44C}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;padding:0 0 60px}
@@ -16,7 +16,7 @@ a{color:var(--gold)}
 .wrap{max-width:980px;margin:0 auto;padding:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
 .muted{color:var(--mute)}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
-.btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px;font:inherit;font-weight:600}
+.btn{background:var(--gold);color:#141413;border:0;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer;min-height:44px;font:inherit}
 .btn:disabled,.mini:disabled{opacity:.55;cursor:not-allowed}
 .mini{background:var(--chip);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:42px;font:inherit;font-size:14px}
 input{width:100%;background:var(--bg);color:var(--text);border:1px solid #3A3A40;border-radius:12px;padding:10px 12px;min-height:44px;font:inherit}
@@ -27,7 +27,8 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid #3A3A40
 .pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
 .p-ready{background:#1E2A1F;color:#A8E6B4;border:1px solid #3F6B45}.p-read{background:#14233A;color:#A9CBFF;border:1px solid #2F5486}.p-wait{background:#2A2614;color:#F5DE8E;border:1px solid #6B5A22}.p-late{background:#2C1414;color:#FFC9C2;border:1px solid #7A2E2E}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px;margin-top:12px}
-.person{text-align:center;font-size:12px;color:var(--mute);background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit;border-radius:12px}.person i{display:block;width:76px;height:76px;border-radius:50%;margin:0 auto 6px;background-color:#222;border:2px solid var(--line2)}
+.person{text-align:center;font-size:12px;color:var(--mute);background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit;border-radius:12px}
+.person i{display:block;width:76px;height:76px;border-radius:50%;margin:0 auto 6px;background-color:#222;border:2px solid var(--line2)}
 .person b{display:block;color:var(--text);font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .person.named i{border-color:var(--gold)}.person:focus-visible{outline:2px solid var(--gold)}
 body.joining .person i{border-style:dashed}.person.pick i{border-color:var(--gold);box-shadow:0 0 0 4px rgba(250,233,0,.25)}
@@ -38,8 +39,11 @@ body.joining .person i{border-style:dashed}.person.pick i{border-color:var(--gol
 @media (min-width:700px){.pp{align-items:center}.pp-card{border-radius:20px}}
 .pp-head{display:flex;gap:14px;align-items:center}.pp-head i{flex:0 0 72px;width:72px;height:72px;border-radius:50%;background-color:#222;border:2px solid var(--gold)}
 .pp-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:10px}
-.pp-face{position:relative}.pp-face i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto;background-color:#222}
+.pp-face{position:relative}.pp-face i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto;background-color:#222;cursor:pointer}
 .pp-face button{position:absolute;top:-4px;right:2px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:#000;color:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0}
+.pp-photo-box{position:relative;margin-top:12px;background:#0b0b0d;border:1px solid var(--line2);border-radius:14px;overflow:hidden;text-align:center}
+.pp-photo-box img{display:block;max-width:100%;max-height:360px;margin:0 auto}
+.pp-photo-box .fbox{position:absolute;border:3px solid var(--gold);border-radius:6px;box-shadow:0 0 0 2px rgba(0,0,0,.65);pointer-events:none}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-top:10px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#222}
 .msg{margin:10px 0 0;font-size:14px}.bad{color:#FFB4A8}
 .hidden{display:none!important}
@@ -47,8 +51,7 @@ body.joining .person i{border-style:dashed}.person.pick i{border-color:var(--gol
 .feat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}.feat-row:first-child{border-top:0}
 .feat-row b{display:block;font-size:14px}.feat-row small{display:block;font-size:12px;opacity:.65;margin-top:2px}.feat-row.locked{opacity:.5}
 .feat-row input{width:20px;height:20px;accent-color:#2E9D5B}
-  .links4 .row{margin-bottom:8px;align-items:center}.links4 .lk{flex:0 0 140px;font-size:12px;letter-spacing:.04em}
-/* step 65c: the simple page for the couple / photographer who made the wedding themselves */
+.links4 .row{margin-bottom:8px;align-items:center}.links4 .lk{flex:0 0 140px;font-size:12px;letter-spacing:.04em}
 body.simple #peopleCard,body.simple #sendCard,body.simple .staff-only,body.simple #tDueTile{display:none!important}
 body.simple .wrap{max-width:560px}
 body.simple h1{font-size:30px}
@@ -69,7 +72,7 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
       <h2>1 · Read faces</h2>
       <span class="pill p-wait" id="statusPill">Not started</span>
     </div>
-    <p class="muted" style="margin:0">Reads every photo twice: pass 1 finds the clear faces, pass 2 looks again more closely for small, side and back-row faces. Keep this tab open and the computer awake. If it stops, press Continue — it carries on from where it stopped.</p>
+    <p class="muted" style="margin:0">Reads clear faces first, scores every face for sharpness and angle, then re-checks only photos with missing or weak faces at high resolution. Keep this tab open and the computer awake.</p>
     <div class="bar"><span id="barFill"></span></div>
     <p class="muted" style="margin:0;font-size:14px" id="progressText"></p>
     <div class="tiles">
@@ -80,6 +83,7 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn" id="startBtn" type="button">Start reading faces</button>
+      <button class="mini hidden" id="readAgainBtn" type="button">Read again</button>
       <button class="mini hidden" id="pauseBtn" type="button">Pause</button>
       <span class="muted" style="font-size:13px" id="engine"></span>
     </div>
@@ -94,10 +98,13 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
 
   <section class="card hidden" id="peopleCard">
     <h2>2 · Check the result</h2>
-    <p class="muted" style="margin:0">People found in this wedding. Tap a person to give a name, join two circles that are the same person, or take out a wrong photo. Guests never see these names. Test with your own photo or selfie to see what a guest gets from “Find me”.</p>
+    <p class="muted" style="margin:0">People found in this wedding. Tap a person to see their photos with face boxes, give a name, join two circles that are the same person, or take out a wrong photo. Guests never see these names.</p>
     <div class="joinbar hidden" id="joinBar" role="status"><span>Now tap the other circle of the same person</span><button class="mini" type="button" id="joinCancel">Cancel</button></div>
     <div class="people" id="people"></div>
+    <div class="row hidden" id="showMoreRow" style="margin-top:12px"><button class="mini" type="button" id="showMoreBtn">Show more</button></div>
+    <details class="hiddenppl hidden" id="onceWrap"><summary id="onceSum">Seen once</summary><div class="people" id="oncePeople"></div></details>
     <details class="hiddenppl hidden" id="hiddenWrap"><summary id="hiddenSum">Hidden</summary><div class="people" id="hiddenPeople"></div></details>
+    <details class="hiddenppl hidden" id="unclearWrap"><summary id="unclearSum">Unclear faces</summary><div class="pp-faces" id="unclearFaces"></div></details>
     <p class="msg" id="peopleMsg" role="status"></p>
     <div class="row" style="margin-top:16px">
       <label class="mini" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">Test with a photo / selfie<input type="file" accept="image/*" id="testFile" class="hidden"></label>
@@ -141,7 +148,7 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
   var GID = new URLSearchParams(location.search).get('g') || '';
   var token = null; try { token = localStorage.getItem('pg_token'); } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
-  var S = { photos: [], faces: null, gallery: null, running: false, stop: false, proxy: false, wake: null };
+  var S = { photos: [], faces: null, gallery: null, running: false, stop: false, proxy: false, wake: null, needReset: false, oldPhotos: null };
   var BATCH_SAVE = 16;
 
   function api(action, body) {
@@ -156,33 +163,60 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
   if (!token) { $('title').textContent = 'Please log in first'; fail('Log in at PicGrades (picgrades-os.vercel.app/app/) with the email you signed up with, then open this link again.'); return; }
   if (!GID) { $('title').textContent = 'No gallery'; fail('This link is missing the gallery id.'); return; }
 
+  function needsPass2(photoId) {
+    var f = S.faces;
+    if ((f.pass[photoId] || 0) >= 2) return false;
+    var entry = f.photos[photoId];
+    if (!entry || !(entry.f || []).length) return true;
+    return entry.f.some(function (fc) { return (typeof fc[2] === 'number' ? fc[2] : 50) < PGFaces.WEAK_Q; });
+  }
+
+  function hasLegacyFaces() {
+    var f = S.faces;
+    if (!f || !f.photos) return false;
+    return Object.keys(f.photos).some(function (pid) {
+      return (f.photos[pid].f || []).some(function (fc) { return typeof fc[2] !== 'number'; });
+    });
+  }
+
   function counts() {
     var f = S.faces, read = 0, faces = 0, p2 = 0;
-    S.photos.forEach(function (p) { var ps = f.pass[p.id]; if (ps) read++; if (ps === 2) p2++; if (f.photos[p.id]) faces += f.photos[p.id].f.length; });
+    S.photos.forEach(function (p) {
+      var ps = f.pass[p.id];
+      if (ps) read++;
+      if (ps === 2) p2++;
+      if (f.photos[p.id]) faces += f.photos[p.id].f.length;
+    });
     return { read: read, p2: p2, faces: faces, total: S.photos.length };
   }
+
   function paint(extra) {
     var c = counts(), g = S.gallery, st = g.status || '';
     var work = c.total * 2, doneWork = c.read + c.p2;
     $('barFill').style.width = Math.round(doneWork / Math.max(1, work) * 100) + '%';
-    $('tRead').textContent = S.simple ? Math.round((c.read + c.p2) / 2) + ' / ' + c.total : c.read + ' / ' + c.total + (c.p2 ? ' · pass 2: ' + c.p2 : '');   // simple page: one plain count
+    $('tRead').textContent = S.simple ? Math.round((c.read + c.p2) / 2) + ' / ' + c.total : c.read + ' / ' + c.total + (c.p2 ? ' · pass 2: ' + c.p2 : '');
     $('tFaces').textContent = c.faces.toLocaleString('en-IN');
     var late = g.dueAt && !g.sentAt && new Date(g.dueAt.replace(' ', 'T')) < new Date();
     $('tDue').textContent = g.sentAt ? 'Sent ' + dmyhm(g.sentAt) : (g.dueAt ? dmyhm(g.dueAt) + (late ? ' · late' : '') : 'after order is completed');
     var pill = $('statusPill');
     var label = S.running ? 'Reading…' : st === 'Ready' ? 'Ready' : st === 'Needs update' ? 'New photos to read' : c.read ? 'Paused' : 'Not started';
     pill.textContent = label; pill.className = 'pill ' + (label === 'Ready' ? 'p-ready' : S.running ? 'p-read' : late ? 'p-late' : 'p-wait');
-    $('progressText').textContent = extra || (st === 'Ready' ? (S.simple ? 'All photos read.' : 'All photos read in 2 passes. Find me is switched on in the gallery.') : '');
+    var legacy = hasLegacyFaces();
+    $('progressText').textContent = extra || (st === 'Ready'
+      ? (legacy ? 'Read with an older version (no face quality scores). Press Read again to upgrade grouping.' : (S.simple ? 'All photos read.' : 'All photos read. Find me is switched on in the gallery.'))
+      : '');
     var complete = c.p2 >= c.total && c.total > 0;
     $('startBtn').textContent = complete ? 'Read again' : c.read ? 'Continue' : 'Start reading faces';
-    $('startBtn').classList.toggle('hidden', S.running || (S.simple && complete));   // simple page: nothing to do once it is done
+    $('startBtn').classList.toggle('hidden', S.running || (S.simple && complete && !legacy));
+    $('readAgainBtn').classList.toggle('hidden', S.running || complete || c.read === 0);
+    if (legacy && !S.running) $('readAgainBtn').classList.remove('hidden');
     $('pauseBtn').classList.toggle('hidden', !S.running);
     $('peopleCard').classList.toggle('hidden', !c.faces || S.running);
     if (S.simple) $('doneCard').classList.toggle('hidden', S.running || st !== 'Ready');
     $('sendCard').classList.toggle('hidden', S.running);
   }
 
-  // ---- loading photos for reading (direct from Drive; falls back to the server proxy when the browser blocks it) ----
+  // ---- loading photos for reading ----
   function loadDirect(id, w) {
     return new Promise(function (res, rej) {
       var im = new Image(); im.crossOrigin = 'anonymous';
@@ -209,14 +243,61 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
   }
 
   function save(batch, pass, done) {
-    if (!Object.keys(batch).length && !done) return Promise.resolve();
-    return api('saveFaces', { pass: pass, photos: batch, done: !!done }).then(function (r) { S.gallery.status = r.status; S.gallery.faceCount = r.faceCount; });
+    var hasKeys = Object.keys(batch).length > 0;
+    if (!hasKeys && !done && !S.needReset) return Promise.resolve();
+    var payload = { pass: pass, photos: batch, done: !!done };
+    if (S.needReset) {
+      payload.reset = true;
+      S.needReset = false;
+    }
+    return api('saveFaces', payload).then(function (r) {
+      S.gallery.status = r.status;
+      S.gallery.faceCount = r.faceCount;
+    });
+  }
+
+  function saveChunkedMap(mapObj, pass) {
+    var ids = Object.keys(mapObj);
+    if (!ids.length) return Promise.resolve();
+    var chunks = [];
+    for (var i = 0; i < ids.length; i += BATCH_SAVE) {
+      var part = {};
+      ids.slice(i, i + BATCH_SAVE).forEach(function (id) { part[id] = mapObj[id]; });
+      chunks.push(part);
+    }
+    return chunks.reduce(function (pr, part) {
+      return pr.then(function () { return save(part, pass, false); });
+    }, Promise.resolve());
   }
 
   function runPass(pass) {
-    var f = S.faces, todo = S.photos.filter(function (p) { return pass === 1 ? !f.pass[p.id] : (f.pass[p.id] || 0) < 2; });
-    var opts = pass === 1 ? { w: 1280, conf: 0.5, minPx: 28 } : { w: 2048, conf: 0.32, minPx: 20 };
+    var f = S.faces;
+    var todo = pass === 1
+      ? S.photos.filter(function (p) { return !f.pass[p.id]; })
+      : S.photos.filter(function (p) { return (f.pass[p.id] || 0) < 2; });
+
+    // Mark photos that already have good faces as pass 2 complete without re-downloading, saved in chunks of 16
+    var prepPromise = Promise.resolve();
+    if (pass === 2) {
+      var skippedBatch = {};
+      var realTodo = [];
+      todo.forEach(function (p) {
+        if (!needsPass2(p.id)) {
+          f.pass[p.id] = 2;
+          if (f.photos[p.id]) skippedBatch[p.id] = f.photos[p.id];
+        } else {
+          realTodo.push(p);
+        }
+      });
+      todo = realTodo;
+      if (Object.keys(skippedBatch).length) {
+        prepPromise = saveChunkedMap(skippedBatch, 2);
+      }
+    }
+
+    var opts = pass === 1 ? { w: 1280, conf: 0.5, minPx: 28 } : { w: 2048, conf: 0.36, minPx: 24 };
     var i = 0, pending = {}, t0 = Date.now(), doneHere = 0;
+
     function step() {
       if (S.stop) return save(pending, pass).then(function () { pending = {}; throw new Error('paused'); });
       if (i >= todo.length) return save(pending, pass).then(function () { pending = {}; });
@@ -235,59 +316,150 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
         }, Promise.resolve());
       }).then(function () {
         doneHere += chunk.length;
-        var c = counts(), left = (todo.length - i) + (pass === 1 ? c.total : 0);
+        var c = counts(), left = (todo.length - i) + (pass === 1 ? Math.round(c.total * 0.35) : 0);
         var per = (Date.now() - t0) / doneHere;
-        $('tEta').textContent = minutes(per * left * (pass === 1 ? 1 : 1));
+        $('tEta').textContent = minutes(per * left);
         paint('Pass ' + pass + ' of 2 · photo ' + Math.min(i, todo.length) + ' of ' + todo.length);
         if (Object.keys(pending).length >= BATCH_SAVE) { var b = pending; pending = {}; return save(b, pass); }
       }).then(step);
     }
-    return step();
+
+    return prepPromise.then(step);
   }
 
-  function start() {
+  function snapshotPhotos(photosObj) {
+    var snap = {};
+    Object.keys(photosObj || {}).forEach(function (pid) {
+      var e = photosObj[pid];
+      if (!e || !Array.isArray(e.f)) return;
+      snap[pid] = {
+        w: e.w,
+        h: e.h,
+        f: e.f.map(function (fc) { return [fc[0].slice()]; })
+      };
+    });
+    return snap;
+  }
+
+  function start(forceReset) {
     if (S.running) return;
     S.running = true; S.stop = false; $('err').classList.add('hidden'); paint('Getting face reading ready…');
     var c = counts();
-    if (c.p2 >= c.total) { S.faces.pass = {}; } // "Read again": start fresh
+    var isReadAgain = !!(forceReset || (c.p2 >= c.total && c.total > 0));
+    if (isReadAgain) {
+      if (saved().length && Object.keys(S.faces.photos || {}).length) {
+        S.oldPhotos = snapshotPhotos(S.faces.photos);
+      }
+      S.faces.pass = {};
+      S.faces.photos = {};
+      S.needReset = true;
+      invalidateClusterCache();
+    }
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { S.wake = w; }).catch(function () {});
     PGFaces.load().then(function (backend) {
       $('engine').textContent = backend === 'webgl' ? 'Using the graphics card (fast)' : 'Using the processor (slow — try Chrome on a laptop)';
       return runPass(1);
-    }).then(function () { return runPass(2); }).then(function () {
+    }).then(function () {
+      return runPass(2);
+    }).then(function () {
       return save({}, 2, true);
     }).then(function () {
-      S.running = false; $('tEta').textContent = 'Done'; paint(); if (!S.simple) showPeople(); else $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      invalidateClusterCache();
+      var oldBoxes = S.oldPhotos || S.faces.prevBoxes;   // prevBoxes: kept by the server if the page was reloaded mid Read again
+      if (oldBoxes && saved().length) {
+        S.faces.people = PGFaces.remapPeople(saved(), oldBoxes, S.faces.photos);
+        delete S.faces.prevBoxes;
+        S.oldPhotos = null;
+      }
+      S.running = false; $('tEta').textContent = 'Done'; paint();
+      return autoSavePeople();
+    }).then(function () {
+      if (!S.simple) showPeople();
+      else $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).catch(function (e) {
       S.running = false; paint(e.message === 'paused' ? 'Paused. Press Continue to carry on.' : '');
       if (e.message !== 'paused') fail(e.message + ' — press Continue to try again.');
     }).then(function () { if (S.wake) { S.wake.release().catch(function () {}); S.wake = null; } });
   }
-  $('startBtn').addEventListener('click', start);
+  $('startBtn').addEventListener('click', function () { start(false); });
+  $('readAgainBtn').addEventListener('click', function () {
+    if (!confirm('Re-read all photos from scratch to score face quality and rebuild groups? Your named/joined people will be matched to the new faces.')) return;
+    start(true);
+  });
   $('pauseBtn').addEventListener('click', function () { S.stop = true; $('pauseBtn').disabled = true; setTimeout(function () { $('pauseBtn').disabled = false; }, 1500); });
   window.addEventListener('beforeunload', function (e) { if (S.running) { e.preventDefault(); e.returnValue = ''; } });
 
-  // Step 73: people — the reader groups faces (two passes), then the photographer fixes it by hand: join, name, hide, take out a face.
-  var FLAT = null, PEOPLE = [], JOIN = null;
+  // ---- People grouping (cached), auto-saving, pagination, and inspection ----
+  var FLAT = null, BASE_GROUPS = null, PEOPLE = [], UNCLEAR = [], JOIN = null, SHOW_LIMIT = 48;
+
+  function invalidateClusterCache() {
+    FLAT = null;
+    BASE_GROUPS = null;
+  }
+
+  function ensureClusterCache() {
+    if (!FLAT) FLAT = PGFaces.flatten(S.faces);
+    if (!BASE_GROUPS) BASE_GROUPS = PGFaces.makeGroupsWithUnclear(FLAT);
+  }
+
   function saved() { return (S.faces && S.faces.people) || []; }
   function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
-  function faceStyle(x, size) { return PGFaces.cropStyle(x, size, img(x.pid, 800)); }
+  function faceStyle(x, size) { return PGFaces.cropStyle(x, size, img(x.pid, 800), 1.8); }
   function keysOf(p) { return p.faces.map(function (x) { return x.key; }); }
+
   function storePeople(list, msg) {
     $('peopleMsg').textContent = 'Saving…';
     return api('savePeople', { people: list }).then(function (r) {
-      S.faces.people = r.people; showPeople(); $('peopleMsg').textContent = msg || 'Saved';
+      S.faces.people = r.people;
+      showPeople(); // uses cached BASE_GROUPS — does not re-cluster
+      $('peopleMsg').textContent = msg || 'Saved';
     }).catch(function (e) { $('peopleMsg').textContent = e.message; });
   }
-  /** a saved record for a shown person (new one if the reader made it), with extra changes */
+
+  /** Save all automatic groups to the server while keeping every manual photographer edit intact. */
+  function autoSavePeople() {
+    if (!S.faces || !Object.keys(S.faces.photos || {}).length) return Promise.resolve();
+    ensureClusterCache();
+    var res = PGFaces.peopleWithUnclear(FLAT, saved(), 1, BASE_GROUPS);
+    var existingManual = saved().filter(function (p) { return !p.auto; });
+    var usedIds = {};
+    existingManual.forEach(function (p) { usedIds[p.id] = 1; });
+
+    var mergedList = existingManual.map(function (p) { return Object.assign({}, p, { auto: false }); });
+    res.people.forEach(function (p) {
+      if (!p.auto) return;
+      var id = p.id && !usedIds[p.id] ? p.id : newId();
+      usedIds[id] = 1;
+      mergedList.push({
+        id: id,
+        name: '',
+        hide: !!p.hide,
+        auto: true,
+        faces: keysOf(p),
+        out: (p.out || []).slice()
+      });
+    });
+
+    if (mergedList.length > 1400) mergedList = mergedList.slice(0, 1400);
+    return api('savePeople', { people: mergedList }).then(function (r) {
+      S.faces.people = r.people;
+    }).catch(function (e) {
+      $('peopleMsg').textContent = 'Could not save automatic groups: ' + e.message;
+    });
+  }
+
+  /** A saved manual record for a shown person (converts auto -> manual when edited by hand). */
   function recordFor(p, change) {
     var list = saved().slice(), i = p.id ? list.map(function (q) { return q.id; }).indexOf(p.id) : -1;
     var rec = i >= 0 ? Object.assign({}, list[i]) : { id: newId(), name: '', hide: false, out: [] };
-    rec.faces = keysOf(p); rec.out = (rec.out || []).slice();
+    rec.auto = false;
+    rec.faces = keysOf(p);
+    rec.out = (rec.out || []).slice();
     change(rec);
     if (i >= 0) list[i] = rec; else list.push(rec);
     return list;
   }
+
   function personBtn(p) {
     var d = document.createElement('button'); d.type = 'button'; d.className = 'person' + (p.name ? ' named' : '');
     var i = document.createElement('i'); i.setAttribute('style', faceStyle(p.cover, 76)); d.appendChild(i);
@@ -298,21 +470,58 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     if (JOIN && JOIN === p) d.classList.add('pick');
     return d;
   }
+
   function showPeople() {
-    FLAT = PGFaces.flatten(S.faces);
-    PEOPLE = PGFaces.people(FLAT, saved(), 2);
-    var shown = PEOPLE.filter(function (p) { return !p.hide; }).slice(0, 80), hid = PEOPLE.filter(function (p) { return p.hide; });
-    $('people').replaceChildren.apply($('people'), shown.length ? shown.map(personBtn) : [Object.assign(document.createElement('p'), { className: 'muted', style: 'grid-column:1/-1;margin:0', textContent: 'No person found in 2 or more photos yet.' })]);
+    ensureClusterCache();
+    var res = PGFaces.peopleWithUnclear(FLAT, saved(), 1, BASE_GROUPS);
+    PEOPLE = res.people;
+    UNCLEAR = res.unclear;
+
+    var multi = PEOPLE.filter(function (p) { return !p.hide && p.photos.length >= 2; });
+    var once = PEOPLE.filter(function (p) { return !p.hide && p.photos.length === 1; });
+    var hid = PEOPLE.filter(function (p) { return p.hide; });
+
+    var visibleMulti = multi.slice(0, SHOW_LIMIT);
+    $('people').replaceChildren.apply($('people'), visibleMulti.length
+      ? visibleMulti.map(personBtn)
+      : [Object.assign(document.createElement('p'), { className: 'muted', style: 'grid-column:1/-1;margin:0', textContent: 'No person found in 2 or more photos yet.' })]);
+
+    var remaining = multi.length - visibleMulti.length;
+    $('showMoreRow').classList.toggle('hidden', remaining <= 0);
+    if (remaining > 0) $('showMoreBtn').textContent = 'Show more (' + remaining + ' more)';
+
+    $('oncePeople').replaceChildren.apply($('oncePeople'), once.map(personBtn));
+    $('onceWrap').classList.toggle('hidden', !once.length);
+    $('onceSum').textContent = 'Seen once (' + once.length + ')';
+
     $('hiddenPeople').replaceChildren.apply($('hiddenPeople'), hid.map(personBtn));
-    $('hiddenWrap').classList.toggle('hidden', !hid.length); $('hiddenSum').textContent = 'Hidden (' + hid.length + ')';
+    $('hiddenWrap').classList.toggle('hidden', !hid.length);
+    $('hiddenSum').textContent = 'Hidden (' + hid.length + ')';
+
+    $('unclearFaces').replaceChildren.apply($('unclearFaces'), UNCLEAR.slice(0, 120).map(function (x) {
+      var d = document.createElement('div'); d.className = 'pp-face';
+      var i = document.createElement('i'); i.setAttribute('style', faceStyle(x, 60));
+      i.title = 'Quality ' + (x.q || 0) + '/100';
+      d.appendChild(i);
+      return d;
+    }));
+    $('unclearWrap').classList.toggle('hidden', !UNCLEAR.length);
+    $('unclearSum').textContent = 'Unclear faces (' + UNCLEAR.length + ')';
   }
-  // join: tap "Same person as…" on one, then tap the other circle
+
+  $('showMoreBtn').addEventListener('click', function () {
+    SHOW_LIMIT += 48;
+    showPeople();
+  });
+
   function startJoin(p) { JOIN = p; document.body.classList.add('joining'); $('joinBar').classList.remove('hidden'); showPeople(); $('joinBar').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   function stopJoin() { JOIN = null; document.body.classList.remove('joining'); $('joinBar').classList.add('hidden'); showPeople(); }
   $('joinCancel').addEventListener('click', stopJoin);
+
   function joinWith(q) {
     var p = JOIN; if (!p || q === p) { stopJoin(); return; }
-    var keep = p.id ? p : q.id ? q : p, other = keep === p ? q : p;
+    var keep = (p.id && !p.auto) ? p : (q.id && !q.auto) ? q : p;
+    var other = keep === p ? q : p;
     var list = recordFor(keep, function (rec) {
       var have = {}; rec.faces.forEach(function (k) { have[k] = 1; });
       keysOf(other).forEach(function (k) { if (!have[k]) rec.faces.push(k); });
@@ -324,23 +533,53 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     JOIN = null; document.body.classList.remove('joining'); $('joinBar').classList.add('hidden');
     storePeople(list, 'Joined: ' + (keep.photos.length + other.photos.length) + ' photos as one person');
   }
+
   function openPerson(p) {
     var wrap = document.createElement('div'); wrap.className = 'pp'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Person');
     var card = document.createElement('div'); card.className = 'pp-card'; wrap.appendChild(card);
+    var isManual = p.id && !p.auto;
     card.innerHTML = '<div class="pp-head"><i></i><div style="flex:1"><input id="ppName" maxlength="40" placeholder="Name, e.g. Bride, Dadi" aria-label="Name"><p class="muted" style="margin:6px 0 0;font-size:13px" id="ppCount"></p></div></div>' +
       '<div class="row" style="margin-top:12px;align-items:center" id="ppRole"><span class="muted" style="font-size:13px">This is</span><button class="mini" type="button" data-role="bride">Bride</button><button class="mini" type="button" data-role="groom">Groom</button><button class="mini" type="button" data-role="">Someone else</button></div>' +
       '<p class="muted" style="margin:6px 0 0;font-size:12px">The bride’s and groom’s photos fill the couple’s spots in the Hub templates when the couple has not picked them.</p>' +
       '<div class="row" style="margin-top:14px"><button class="btn" type="button" id="ppSave">Save name</button><button class="mini" type="button" id="ppJoin">Same person as…</button>' +
       '<button class="mini" type="button" id="ppHide"></button><button class="mini hidden" type="button" id="ppSplit">Undo my changes</button><button class="mini" type="button" id="ppClose">Close</button></div>' +
-      '<p class="muted" style="margin:16px 0 0;font-size:13px">Faces of this person. Tap × on any face that is someone else.</p><div class="pp-faces" id="ppFaces"></div>';
+      '<div class="pp-photo-box hidden" id="ppPhotoBox"><img id="ppPhotoImg" alt=""><div class="fbox" id="ppPhotoRect"></div></div>' +
+      '<p class="muted" style="margin:16px 0 0;font-size:13px">Tap a face to view the full photo with a box around them, or × if it is someone else.</p><div class="pp-faces" id="ppFaces"></div>';
     card.querySelector('.pp-head i').setAttribute('style', faceStyle(p.cover, 72));
     var q = function (id) { return card.querySelector('#' + id); };
     q('ppName').value = p.name || '';
-    q('ppCount').textContent = p.photos.length + (p.photos.length === 1 ? ' photo' : ' photos') + (p.id ? ' · changed by hand' : '');
+    q('ppCount').textContent = p.photos.length + (p.photos.length === 1 ? ' photo' : ' photos') + (isManual ? ' · edited by hand' : '');
     q('ppHide').textContent = p.hide ? 'Show again' : 'Hide';
-    card.querySelectorAll('[data-role]').forEach(function (b) { var on = (p.role || '') === b.dataset.role; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);   // step 110
-      b.addEventListener('click', function () { var r = b.dataset.role; close(); storePeople(recordFor(p, function (x) { if (r) x.role = r; else delete x.role; if (!x.name && r) x.name = r === 'bride' ? 'Bride' : 'Groom'; }), r ? (r === 'bride' ? 'Marked as the bride' : 'Marked as the groom') : 'Not the couple'); }); });
-    q('ppSplit').classList.toggle('hidden', !p.id);
+
+    function showPhotoWithBox(face) {
+      var boxEl = q('ppPhotoBox'), imgEl = q('ppPhotoImg'), rectEl = q('ppPhotoRect');
+      boxEl.classList.remove('hidden');
+      var placeRect = function () {
+        var rImg = imgEl.getBoundingClientRect();
+        var rWrap = boxEl.getBoundingClientRect();
+        var ox = rImg.left - rWrap.left, oy = rImg.top - rWrap.top;
+        rectEl.style.left = (ox + (face.box[0] / 1000) * rImg.width) + 'px';
+        rectEl.style.top = (oy + (face.box[1] / 1000) * rImg.height) + 'px';
+        rectEl.style.width = ((face.box[2] / 1000) * rImg.width) + 'px';
+        rectEl.style.height = ((face.box[3] / 1000) * rImg.height) + 'px';
+      };
+      imgEl.onload = placeRect;
+      imgEl.src = img(face.pid, 1200);
+      if (imgEl.complete) placeRect();
+      boxEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    card.querySelectorAll('[data-role]').forEach(function (b) {
+      var on = (p.role || '') === b.dataset.role; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      b.addEventListener('click', function () {
+        var r = b.dataset.role; close();
+        storePeople(recordFor(p, function (x) {
+          if (r) x.role = r; else delete x.role;
+          if (!x.name && r) x.name = r === 'bride' ? 'Bride' : 'Groom';
+        }), r ? (r === 'bride' ? 'Marked as the bride' : 'Marked as the groom') : 'Not the couple');
+      });
+    });
+    q('ppSplit').classList.toggle('hidden', !isManual);
     var close = function () { wrap.remove(); document.removeEventListener('keydown', esc); };
     var esc = function (e) { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
@@ -351,10 +590,15 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
     q('ppJoin').addEventListener('click', function () { close(); startJoin(p); });
     q('ppHide').addEventListener('click', function () { close(); storePeople(recordFor(p, function (r) { r.hide = !p.hide; }), p.hide ? 'Shown again' : 'Hidden'); });
     q('ppSplit').addEventListener('click', function () { close(); storePeople(saved().filter(function (r) { return r.id !== p.id; }), 'Back to how the reader grouped it'); });
+
     var box = q('ppFaces');
-    p.faces.slice().sort(function (a, b) { return b.box[2] * b.w - a.box[2] * a.w; }).slice(0, 150).forEach(function (x) {
+    var sortedFaces = p.faces.slice().sort(function (a, b) { return (b.q || 50) - (a.q || 50); });
+    if (sortedFaces.length) showPhotoWithBox(sortedFaces[0]);
+    sortedFaces.slice(0, 150).forEach(function (x) {
       var d = document.createElement('div'); d.className = 'pp-face';
-      var i = document.createElement('i'); i.setAttribute('style', faceStyle(x, 60)); d.appendChild(i);
+      var i = document.createElement('i'); i.setAttribute('style', faceStyle(x, 60));
+      i.addEventListener('click', function () { showPhotoWithBox(x); });
+      d.appendChild(i);
       var b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Not this person');
       b.addEventListener('click', function () {
         d.remove();
@@ -376,10 +620,9 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
       URL.revokeObjectURL(url);
       if (!found.length) { $('testMsg').textContent = 'No face found in that photo. Try a clear, front-facing one.'; return; }
       var me = found.sort(function (a, b) { return b.box.width * b.box.height - a.box.width * a.box.height; })[0];
-      if (!FLAT) FLAT = PGFaces.flatten(S.faces);
-      // step 73: show what a GUEST really gets (stricter rules), and what you / the couple get
+      ensureClusterCache();
       var gm = PGFaces.guestMatch(me.descriptor, FLAT, saved()), m = PGFaces.match(me.descriptor, FLAT);
-      var guest = gm.status === 'ok' ? 'A guest gets ' + gm.ids.length + ' photos' + (gm.ids.length > gm.plain ? ' (' + (gm.ids.length - gm.plain) + ' of them because you joined this person)' : '')
+      var guest = gm.status === 'ok' ? 'A guest gets ' + gm.ids.length + ' photos' + (gm.ids.length > gm.plain ? ' (' + (gm.ids.length - gm.plain) + ' of them from grouped faces)' : '')
         : gm.status === 'close' ? 'A guest gets only ' + gm.ids.length + ' close ' + (gm.ids.length === 1 ? 'match' : 'matches') + ' (kept for the couple to approve)'
         : gm.status === 'unclear' ? 'A guest gets nothing: the face looks like two people' : 'A guest gets nothing: no close face';
       $('testMsg').textContent = guest + '. You and the couple: ' + m.sure.length + ' found' + (m.maybe.length ? ' + ' + m.maybe.length + ' maybe' : '') + '.' + (found.length > 1 ? ' (Used the biggest face in your photo.)' : '');
@@ -389,16 +632,14 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
   });
 
   $('sendBtn').addEventListener('click', function () {
-    var b = this, c = counts();
+    var b = this;
     if (S.gallery.status !== 'Ready' && !confirm('Face reading is not finished, so Find me will not work yet. Send anyway?')) return;
     b.disabled = true; $('sendMsg').textContent = 'Sending…';
     api('sendGallery', { to: $('sendTo').value }).then(function (r) {
       S.gallery.sentAt = r.sentAt; S.gallery.sentTo = r.sentTo; $('sendMsg').textContent = 'Sent to ' + r.sentTo + ' at ' + dmyhm(r.sentAt) + '.'; paint();
     }).catch(function (e) { $('sendMsg').textContent = e.message; }).then(function () { b.disabled = false; });
-    void c;
   });
 
-  // step 62b: Draft / Live
   function paintPub() {
     var live = !!S.gallery.published;
     $('pubState').textContent = live ? '● Live · guests can open the guest link' : '● Draft · guests can’t open it yet';
@@ -411,7 +652,6 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
       .catch(function (e) { $('sendMsg').textContent = e.message; }).then(function () { b.disabled = false; });
   });
 
-  // Functions (step 33): the same switches the couple has; locked = not in this gallery's PicGrades plan
   var FEATS = [['findme', 'Find me', 'Guests find their own photos by face'], ['reel', 'Reel Edits', 'Reels with music'], ['post', 'Post Edits', 'Posts, carousels, album strips'],
     ['upload', 'Add a moment', 'Guests add photos/videos to Root Moment'], ['notes', 'Notes', 'Blessings on photos'], ['hearts', 'Hearts', 'Love a photo, Most loved'],
     ['download', 'Downloads', 'Save photos to the phone'], ['share', 'Share', 'Share the gallery link'], ['install', 'Add to Home Screen', 'Keep it as an app']];
@@ -432,11 +672,11 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
 
   api('facesStatus').then(function (r) {
     S.gallery = r.gallery; S.photos = r.photos; S.faces = r.faces;
+    invalidateClusterCache();
     $('title').textContent = r.gallery.title;
     $('sub').textContent = r.gallery.studio + ' · ' + r.photos.length + ' photos' + (r.gallery.catalogName ? ' · order ' + r.gallery.catalogName : '');
     var url = location.origin + '/g/' + r.gallery.galleryId; $('galLink').href = url; $('galLink').textContent = url;
     $('sendTo').value = r.gallery.sentTo || r.gallery.clientEmail || '';
-    // step 61: one link per person
     var gid = r.gallery.galleryId;
     $('lkGuest').value = location.origin + '/g/' + gid; $('lkPhoto').value = location.origin + '/ph/' + gid; $('lkPg').value = location.origin + '/pg/' + gid;
     if (r.gallery.coupleKey) $('coupleLink').value = location.origin + '/c/' + gid + '/' + r.gallery.coupleKey;
@@ -451,13 +691,12 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
       api('setDemo', { on: on ? 'yes' : '' }).then(function (x) { $('demoSw').checked = !!x.demo; $('demoMsg').textContent = x.demo ? 'Demo is on: anyone with the gallery link can try every setting (on their own phone).' : 'Demo is off: a normal wedding.'; })
         .catch(function (e) { $('demoSw').checked = !on; $('demoMsg').textContent = e.message; });
     };
-    // step 65c: the couple / photographer who made this wedding themselves get the simple page — read faces, then done
     S.simple = !r.gallery.staff && (r.gallery.selfMade || /[?&]simple\b/.test(location.search));
     if (S.simple) {
       document.body.classList.add('simple');
       document.querySelector('.eyebrow').textContent = 'Find me · face reading';
       $('readCard').querySelector('h2').textContent = 'Read the faces for Find me';
-      var est = Math.max(2, Math.round(r.photos.length * 2 * 1.1 / 60));   // about 1 second per photo per pass on a phone
+      var est = Math.max(2, Math.round(r.photos.length * 1.4 / 60));
       $('readCard').querySelector('p.muted').textContent = 'Your phone or computer looks at each photo to find the faces, so guests can find themselves later. ' +
         'Nothing leaves your Google Drive and no photo is saved. It takes about ' + est + ' minutes for ' + r.photos.length + ' photos — keep this screen open (plug in the charger). You can pause and continue later; it remembers where it stopped.';
       $('sub').textContent = r.photos.length + ' photos';
@@ -470,3 +709,4 @@ body.simple .tiles{grid-template-columns:repeat(3,1fr)}
 </script>
 </body>
 </html>
+

@@ -2534,8 +2534,11 @@ function facesStatus_(p, user) {
 function validFaceEntry_(v) {
   if (!v || typeof v !== 'object' || !(v.w > 0) || !(v.h > 0) || !Array.isArray(v.f) || v.f.length > 80) return false;
   return v.f.every(function (fc) {
-    return Array.isArray(fc) && Array.isArray(fc[0]) && fc[0].length === 4 && fc[0].every(function (n) { return typeof n === 'number' && n >= -50 && n <= 1050; }) &&
-      typeof fc[1] === 'string' && /^[A-Za-z0-9+/=]{170,176}$/.test(fc[1]);
+    var boxOk = Array.isArray(fc) && Array.isArray(fc[0]) && fc[0].length === 4 &&
+      fc[0].every(function (n) { return typeof n === 'number' && n >= -50 && n <= 1050; });
+    var codeOk = typeof fc[1] === 'string' && /^[A-Za-z0-9+/=]{170,176}$/.test(fc[1]);
+    var qOk = fc.length === 2 || (typeof fc[2] === 'number' && fc[2] >= 0 && fc[2] <= 100);
+    return boxOk && codeOk && qOk;
   });
 }
 
@@ -2549,11 +2552,20 @@ function saveFaces_(p, user) {
     var pass = Number(p.pass) === 2 ? 2 : 1, batch = p.photos || {}, keys = Object.keys(batch);
     if (keys.length > 60) return { ok: false, error: 'Too many photos in one batch.' };
     var f = readFacesFile_(g);
+    if (p.reset) {
+      // step 181: keep the old face boxes so names can move to the new faces even if the page reloads mid Read again
+      if (!f.prevBoxes) { f.prevBoxes = {}; Object.keys(f.photos || {}).forEach(function (pid) { f.prevBoxes[pid] = { f: (f.photos[pid].f || []).map(function (fc) { return [fc[0]]; }) }; }); }
+      f.pass = {};
+      f.photos = {};
+    }
     for (var i = 0; i < keys.length; i++) {
       var id = keys[i];
       if (!ids[id]) return { ok: false, error: 'Photo is not part of this gallery: ' + id };
       if (!validFaceEntry_(batch[id])) return { ok: false, error: 'Face data looks wrong for photo ' + id };
-      f.photos[id] = { w: Math.round(batch[id].w), h: Math.round(batch[id].h), f: batch[id].f };
+      var cleanFaces = batch[id].f.map(function (fc) {
+        return typeof fc[2] === 'number' ? [fc[0], fc[1], Math.round(fc[2])] : [fc[0], fc[1]];
+      });
+      f.photos[id] = { w: Math.round(batch[id].w), h: Math.round(batch[id].h), f: cleanFaces };
       f.pass[id] = Math.max(pass, Number(f.pass[id] || 0));
     }
     var fileId = writeFacesFile_(g, f);
@@ -2562,7 +2574,13 @@ function saveFaces_(p, user) {
     var total = Object.keys(ids).length;
     var status = p.done && read >= total ? 'Ready' : 'Reading';
     var patch = { facesFileId: fileId, faceCount: faceCount, facesPhotos: read, facesStatus: status, updatedAt: fmt_(new Date()) };
-    if (status === 'Ready') { patch.facesAt = fmt_(new Date()); try { var sp = picksOf_(g.storyPicks); if (sp.bride || sp.groom) patch.couplePhotos = JSON.stringify(couplePhotosOf_(f, sp)); } catch (e) {} }   // step 146: faces read → the couple's photos from the varmala portraits
+    if (status === 'Ready') {
+      patch.facesAt = fmt_(new Date());
+      try {
+        var sp = picksOf_(g.storyPicks);
+        if (sp.bride || sp.groom) patch.couplePhotos = JSON.stringify(couplePhotosOf_(f, sp));
+      } catch (e) {}
+    }
     updateRowByNumber_('Galleries', g._row, patch);
     return { status: status, faceCount: faceCount, photosRead: read, photosTotal: total };
   } finally { lock.releaseLock(); }
@@ -2579,7 +2597,7 @@ function writeFacesFile_(g, f) {
 // Kept in the faces file as people:[{id, name, hide, faces:['photoId:n'…], out:['photoId:n'…]}]. Guests never see names.
 // Find me uses it: when a guest's closest face belongs to a joined person, the guest gets every photo of that person
 // (so side faces the reader could not match on its own are included).
-var PEOPLE_MAX = 400, PEOPLE_KEYS_MAX = 30000;
+var PEOPLE_MAX = 1500, PEOPLE_KEYS_MAX = 60000;
 function savePeople_(p, user) {
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
@@ -2599,17 +2617,55 @@ function savePeople_(p, user) {
       });
       total += out.length; return out;
     };
-    var clean = list.map(function (q) {
+    var incoming = list.map(function (q) {
       var id = String(q && q.id || '');
       if (!/^p[a-z0-9]{2,16}$/.test(id) || seenId[id]) { bad = 'People list looks wrong.'; return null; }
       seenId[id] = 1;
-      var role = ['bride', 'groom'].indexOf(String(q.role)) > -1 ? String(q.role) : '';   // step 110: this person is the bride / the groom
-      var rec = { id: id, name: String(q.name || '').replace(/[<>]/g, '').trim().slice(0, 40), hide: !!q.hide, faces: keys(q.faces), out: keys(q.out) }; if (role) rec.role = role; return rec;
+      var role = ['bride', 'groom'].indexOf(String(q.role)) > -1 ? String(q.role) : '';
+      var rec = {
+        id: id,
+        name: String(q.name || '').replace(/[<>]/g, '').trim().slice(0, 40),
+        hide: !!q.hide,
+        faces: keys(q.faces),
+        out: keys(q.out)
+      };
+      if (q.auto) rec.auto = true;
+      if (role) rec.role = role;
+      return rec;
     }).filter(function (q) { return q && (q.faces.length || q.out.length); });
     if (bad) return { ok: false, error: bad };
     if (total > PEOPLE_KEYS_MAX) return { ok: false, error: 'Too many faces in the people list.' };
-    var seenRole = {}; for (var i = clean.length - 1; i >= 0; i--) { var rl = clean[i].role; if (rl) { if (seenRole[rl]) delete clean[i].role; else seenRole[rl] = 1; } }   // one bride, one groom (the latest)
-    var f = readFacesFile_(g); f.people = clean; writeFacesFile_(g, f);
+
+    // Protect existing manual photographer edits from being overwritten by an auto-save payload
+    var f = readFacesFile_(g);
+    var incomingManualIds = {};
+    var incomingIsPureAuto = incoming.length > 0 && incoming.every(function (r) { return !!r.auto; });
+    incoming.forEach(function (r) { if (!r.auto) incomingManualIds[r.id] = 1; });
+
+    var preservedManual = [];
+    if (incomingIsPureAuto && Array.isArray(f.people)) {
+      f.people.forEach(function (oldRec) {
+        if (!oldRec.auto && !incomingManualIds[oldRec.id] && !seenId[oldRec.id]) {
+          preservedManual.push(oldRec);
+        }
+      });
+    }
+
+    var clean = preservedManual.concat(incoming).slice(0, PEOPLE_MAX);
+
+    // One bride, one groom (the latest manual entry wins)
+    var seenRole = {};
+    for (var i = clean.length - 1; i >= 0; i--) {
+      var rl = clean[i].role;
+      if (rl) {
+        if (seenRole[rl]) delete clean[i].role;
+        else seenRole[rl] = 1;
+      }
+    }
+
+    f.people = clean;
+    if (incoming.some(function (r) { return r.auto; })) delete f.prevBoxes;   // step 181: Read again finished and names were moved
+    writeFacesFile_(g, f);
     updateRowByNumber_('Galleries', g._row, { couplePhotos: JSON.stringify(couplePhotosOf_(f, picksOf_(g.storyPicks))) });
     return { people: clean };
   } finally { lock.releaseLock(); }
@@ -2649,10 +2705,17 @@ function couplePhotosOf_(f, picks) {
 }
 /** Photos of the hand-joined person a face ('photoId:n') belongs to; hidden people do not count. */
 function personPhotos_(f, key) {
-  var p = (f.people || []).filter(function (q) { return !q.hide && (q.faces || []).indexOf(key) >= 0 && (q.out || []).indexOf(key) < 0; })[0];
+  var list = (f.people || []).filter(function (q) {
+    return !q.hide && (q.faces || []).indexOf(key) >= 0 && (q.out || []).indexOf(key) < 0;
+  });
+  var p = list.filter(function (q) { return !q.auto; })[0] || list[0];
   if (!p) return [];
   var seen = {}, out = [];
-  p.faces.forEach(function (k) { if ((p.out || []).indexOf(k) >= 0) return; var pid = k.slice(0, k.lastIndexOf(':')); if (!seen[pid] && f.photos[pid]) { seen[pid] = 1; out.push(pid); } });
+  p.faces.forEach(function (k) {
+    if ((p.out || []).indexOf(k) >= 0) return;
+    var pid = k.slice(0, k.lastIndexOf(':'));
+    if (!seen[pid] && f.photos[pid]) { seen[pid] = 1; out.push(pid); }
+  });
   return out;
 }
 
