@@ -267,9 +267,9 @@
   const STORY = { living: () => window.PGStoryLiving, editorial: () => window.PGStoryEditorial };
   // step 76: the Template Studio's Story (c1–c5) and Minimal (g1–g3) templates (32-story-studio.js)
   // step 77: 'canvas' = a free-canvas layout (34-canvas.js), its layout document travels as the tune
-  const storyMod = k => (STORY[k] ? STORY[k]() : k === 'canvas' ? window.PGCanvas && PGCanvas.mod : window.PGStoryStudio && PGStoryStudio.mods[k]) || null;
-  const storyKnown = k => !!STORY[k] || k === 'canvas' || !!(window.PGStoryStudio && PGStoryStudio.mods[k]);
-  const storyKinds = () => Object.keys(STORY).concat(window.PGStoryStudio ? PGStoryStudio.kinds : []);
+  const storyMod = k => (STORY[k] ? STORY[k]() : k === 'canvas' ? window.PGCanvas && PGCanvas.mod : (window.PGStoryMotion && PGStoryMotion.mods[k]) || (window.PGStoryStudio && PGStoryStudio.mods[k])) || null;   // step 184: the iPhone motion test (63-story-motion.js)
+  const storyKnown = k => !!STORY[k] || k === 'canvas' || !!(window.PGStoryMotion && PGStoryMotion.mods[k]) || !!(window.PGStoryStudio && PGStoryStudio.mods[k]);
+  const storyKinds = () => Object.keys(STORY).concat(window.PGStoryMotion ? PGStoryMotion.kinds : [], window.PGStoryStudio ? PGStoryStudio.kinds : []);
   let storyOn = null;   // { kind, mod } while a story is on screen
   // Story settings (step 54, changed in the Hub editor): sections shown / hidden / moved, the floating Find me button, the icon bar, the headings.
   // The extra icon bar is OFF unless chosen: our header and bottom bar are already there.

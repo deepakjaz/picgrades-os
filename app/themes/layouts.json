@@ -479,6 +479,56 @@
       "editor": "canvas-cinema-chapters"
     },
     {
+      "id": "tpl-c1m",
+      "name": "Darbar Invitation · Motion test",
+      "story": "c1m",
+      "group": "old",
+      "blocks": [],
+      "idea": "iPhone motion test (step 184): page scroll, effects declared to the browser — PicGrades only",
+      "by": "G",
+      "editor": "darbar-invitation"
+    },
+    {
+      "id": "tpl-c2m",
+      "name": "Tide Journey · Motion test",
+      "story": "c2m",
+      "group": "old",
+      "blocks": [],
+      "idea": "iPhone motion test (step 184): page scroll, effects declared to the browser — PicGrades only",
+      "by": "G",
+      "editor": "tide-journey"
+    },
+    {
+      "id": "tpl-c3m",
+      "name": "Cloud Pages · Motion test",
+      "story": "c3m",
+      "group": "old",
+      "blocks": [],
+      "idea": "iPhone motion test (step 184): page scroll, effects declared to the browser — PicGrades only",
+      "by": "G",
+      "editor": "canvas-cloud-pages"
+    },
+    {
+      "id": "tpl-c4m",
+      "name": "Haldi Splash · Motion test",
+      "story": "c4m",
+      "group": "old",
+      "blocks": [],
+      "idea": "iPhone motion test (step 184): page scroll, effects declared to the browser — PicGrades only",
+      "by": "G",
+      "editor": "canvas-haldi-splash"
+    },
+    {
+      "id": "tpl-c5m",
+      "name": "Cinema Chapters · Motion test",
+      "story": "c5m",
+      "group": "old",
+      "blocks": [],
+      "idea": "iPhone motion test (step 184): page scroll, effects declared to the browser — PicGrades only",
+      "by": "G",
+      "editor": "canvas-cinema-chapters"
+    },
+    {
       "id": "tpl-g1",
       "name": "Heritage Courtyard",
       "story": "g1",
