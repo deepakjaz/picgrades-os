@@ -90,7 +90,7 @@ const srv = http.createServer((req, res) => {
     for (const y of [-0.2, 0.2, 0]) { await s2.pg.evaluate(y => { window.__yaw = y; }, y); await s2.pg.waitForTimeout(450); }
     await s2.pg.waitForSelector('#fmResult:not(.hidden)', { timeout: 8000 });
     const v = await s2.pg.evaluate(() => { const vis = id => !document.getElementById(id).classList.contains('hidden'); return { open: vis('fmOpen'), save: vis('fmSave'), reel: vis('fmReel'), post: vis('fmPost'), again: document.getElementById('fmAgain').textContent, st: document.getElementById('fmStatus').textContent, hubReel: !!document.querySelector('#pgLay > section[data-block=reel]'), can: PGCreate.can() }; });
-    check(!v.open && !v.save && !v.reel && !v.post && v.again === 'Try another selfie' && /could not find you/.test(v.st), 'nobody found: no Save / Make a reel / album, only "Try another selfie" ' + JSON.stringify(v));
+    check(!v.open && !v.save && !v.reel && !v.post && /^Try another selfie · 2 searches left$/.test(v.again) && /could not find you/.test(v.st), 'nobody found: no Save / Make a reel / album, only "Try another selfie · 2 searches left" (step 183) ' + JSON.stringify(v));
     check(!v.can && !v.hubReel, 'nobody found: Reel and Post Edits stay hidden on the Hub');
     check(await s2.pg.evaluate(() => !document.getElementById('fmAsk') || document.getElementById('fmAsk').classList.contains('hidden')), 'first miss: no request yet, only "Try another selfie"');
     await s2.pg.screenshot({ path: '/tmp/s60b_none.png' });
@@ -102,6 +102,12 @@ const srv = http.createServer((req, res) => {
     check(/Ask the couple or the photographer/.test(hb) && /after 2 tries/.test(hb), 'second miss: "Ask the couple or the photographer" with an email box');
     await s2.pg.fill('#fmAskEmail', 'stranger@example.com'); await s2.pg.click('#fmAskSend'); await s2.pg.waitForSelector('#fmAskDone:not(.hidden)');
     check(/couple or the photographer will email you/.test(await s2.pg.textContent('#fmAskDone')), 'request sent: "the couple or the photographer will email you"');
+    // step 183: 3 searches in total — after the third, no more "Try another selfie"
+    check(/1 search left/.test(await s2.pg.textContent('#fmAgain')), 'step 183: after 2 searches, 1 search left');
+    await s2.pg.click('#fmAgain'); await s2.pg.click('#fmCamBtn'); await s2.pg.click('#fmGuideOk'); await s2.pg.waitForSelector('#fmCam:not(.hidden)'); await s2.pg.waitForTimeout(500);
+    for (const y of [-0.2, 0.2, 0]) { await s2.pg.evaluate(y => { window.__yaw = y; }, y); await s2.pg.waitForTimeout(450); }
+    await s2.pg.waitForFunction(() => /last search/.test(document.getElementById('fmStatus').textContent), null, { timeout: 20000 });
+    check(await s2.pg.evaluate(() => document.getElementById('fmAgain').classList.contains('hidden')), 'step 183: after the 3rd search, "Try another selfie" is gone and it says it was the last search');
     await s2.pg.screenshot({ path: '/tmp/s60d_ask.png' });
     await s2.ctx.close();
   }

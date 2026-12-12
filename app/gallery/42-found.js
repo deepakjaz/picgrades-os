@@ -29,13 +29,23 @@
         last.map((x, i) => '<button type="button" class="pgfd-row" data-i="' + i + '">' +
           '<span class="pgfd-face" style=\'' + crop(x.face, 56) + '\' aria-hidden="true">' + (x.face ? '' : pgEsc((x.name || '?').charAt(0))) + '</span>' +
           '<span class="pgfd-t"><b>' + pgEsc(x.name || 'Guest') + '</b><small>' + [SIDE[x.side], x.attended === 'yes' ? 'Attended' : x.attended === 'no' ? 'Didn’t attend' : ''].filter(Boolean).map(pgEsc).join(' · ') + '</small>' +
-          '<small>' + (x.status === 'close' ? '<i class="pgfd-tag">Close match</i> ' : '') + x.count + ' photo' + (x.count === 1 ? '' : 's') + (when(x.at) ? ' · ' + when(x.at) : '') + '</small></span>' +
+          '<small>' + (x.status === 'close' ? '<i class="pgfd-tag">Close match</i> ' : x.status === 'none' ? '<i class="pgfd-tag">Not found yet</i> ' : '') + (x.status === 'none' ? '' : x.count + ' photo' + (x.count === 1 ? '' : 's')) + (when(x.at) ? ' · ' + when(x.at) : '') + '</small>' +
+          (x.guestId ? '<small>' + (x.tries || 0) + ' of 3 searches used <span role="button" tabindex="0" class="pgfd-reset" data-g="' + pgEsc(x.guestId) + '">Reset</span></small>' : '') + '</span>' +
           (x.phone ? '<a class="pgfd-call" href="tel:' + pgEsc(x.phone) + '" aria-label="Call ' + pgEsc(x.name || 'guest') + '">' + pgEsc(x.phone) + '</a>' : '') + '</button>').join('') + '</div>';
     }).catch(err => { box.innerHTML = '<p class="pgfd-wait">' + pgEsc(err.message) + '</p>'; });
+    box.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pgfd-reset')) { e.preventDefault(); e.target.click(); } });
     box.addEventListener('click', e => {
       if (e.target.closest('.pgfd-call')) return;   // the number opens the phone app
+      const rs = e.target.closest('.pgfd-reset');   // step 183: give this guest 3 new searches (their old result is cleared)
+      if (rs) {
+        e.stopPropagation();
+        if (!confirm('Give this guest 3 new Find me searches? Their current result is cleared.')) return;
+        pgApi('resetFind', Object.assign({ guestId: rs.dataset.g }, auth())).then(() => { showToast('Done — this guest can search again'); rs.closest('small').textContent = '0 of 3 searches used'; }).catch(err => showToast(err.message));
+        return;
+      }
       const b = e.target.closest('.pgfd-row'); if (!b || !last) return;
       const x = last[+b.dataset.i], map = pgPhotoById(), photos = (x.photos || []).map(id => map[id]).filter(Boolean);
+      if (x.status === 'none') return showToast('Not found yet — no photos');
       if (!photos.length) return showToast('These photos are not in the gallery any more');
       const s = document.querySelector('.pgcp-sheet .pgcp-x'); if (s) s.click();
       setTimeout(() => pgOpenEvent(x.name + ' · ' + photos.length + ' photo' + (photos.length === 1 ? '' : 's'), photos), 240);

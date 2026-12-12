@@ -194,7 +194,7 @@ function pgMonogram() {
     return next().then(() => {
       stopCam(); $('fmCam').classList.add('hidden'); $('fmShoot').classList.add('hidden');
       busy(true, 'Matching with the wedding photos…');
-      return paint().then(() => pgApi('findFaces', { ds: codes.slice(0, 6), d: codes[0] })).then(m => { busy(false); showResult(m, false); });
+      return paint().then(() => pgApi('findFaces', { ds: codes.slice(0, 6), d: codes[0], again: againOnce() })).then(m => { busy(false); showResult(m, false); });
     }).catch(e => { stopCam(); busy(false); reset(); status(e.message); });
   }
   function photoIndex() {
@@ -202,7 +202,18 @@ function pgMonogram() {
     (GALLERY.events || []).concat([{ name: 'Root Moment', photos: GALLERY.root || [] }, { name: 'pool', photos: GALLERY.pool || [] }]).forEach(ev => ev.photos.forEach(p => { if (!map[p.id]) { map[p.id] = p; order.push(p.id); } }));
     return { map, order };
   }
+  // Step 183: a guest has 3 Find me searches in total. "Not me? Search again" replaces the old result (it is not added to it).
+  // The couple or PicGrades can give the guest 3 new searches in Control Panel › Guests (Found with Find me).
+  let searchAgain = false;
+  const againOnce = () => { const a = searchAgain; searchAgain = false; return a || undefined; };
+  const leftText = n => n === 1 ? '1 search left' : n + ' searches left';
   function showResult(m, several) {
+    if (m.limit) {   // step 183: all 3 searches used
+      GALLERY.personal = []; renderGalleries(); lastResult = null;
+      $('fmActions').classList.add('hidden'); $('fmResult').classList.add('hidden');
+      status('You have used your 3 searches. The couple or the photographer can send you your photos — or reset your searches.');
+      showAsk(0, 'help'); return;
+    }
     if (m.items && m.items.length) { const have = new Set((GALLERY.pool || []).map(p => p.id)); GALLERY.pool = (GALLERY.pool || []).concat(m.items.filter(p => !have.has(p.id))); }   // step 63b
     const idx = photoIndex(), inOrder = (ids) => { const set = new Set(ids); return idx.order.filter(id => set.has(id)).map(id => idx.map[id]); };
     if (m.unclear || m.close) { GALLERY.personal = []; $('fmActions').classList.add('hidden'); lastResult = null; }
@@ -219,10 +230,13 @@ function pgMonogram() {
     // step 60b: nothing found = nothing to save or make: only "Try another selfie"
     const none = !lastResult;
     ['fmOpen', 'fmSave', 'fmReel', 'fmPost'].forEach(id => $(id).classList.toggle('hidden', none)); $('fmSaved').classList.add('hidden');
-    $('fmAgain').textContent = strict() ? 'Try another selfie' : 'Try another photo';
+    $('fmAgain').textContent = strict() ? (none ? 'Try another selfie' : 'Not me? Search again') + (typeof m.left === 'number' ? ' · ' + leftText(m.left) : '') : 'Try another photo';
+    $('fmAgain').dataset.again = strict() && !none ? '1' : '';
+    $('fmAgain').classList.toggle('hidden', strict() && m.left === 0);
     if (none) {
       $('fmResult').classList.remove('hidden'); $('fmThumbs').innerHTML = '';
-      status(strict() ? 'We could not find you in this wedding’s photos. Try again in good light, looking straight at the camera.' : 'We could not find you in this gallery. Try a clearer, front-facing photo in good light.');
+      status(strict() && m.left === 0 ? 'We could not find you in this wedding’s photos, and that was your last search. The couple or the photographer can send you your photos.'   // step 183
+        : strict() ? 'We could not find you in this wedding’s photos. Try again in good light, looking straight at the camera.' : 'We could not find you in this gallery. Try a clearer, front-facing photo in good light.');
       if (m.canAsk) showAsk(0, 'help');   // step 60d: after 2 tries the guest can ask the couple or the photographer
       return;
     }
@@ -270,7 +284,7 @@ function pgMonogram() {
     im.src = url;
   });
   $('fmOpen').addEventListener('click', () => { if (!lastResult) return; close(); if (window.pgOpenEvent) pgOpenEvent(lastResult); else openCollection(lastResult, 0); });
-  $('fmAgain').addEventListener('click', reset);
+  $('fmAgain').addEventListener('click', () => { searchAgain = $('fmAgain').dataset.again === '1'; reset(); });
   $('fmClose').addEventListener('click', close);
   back.addEventListener('click', close);
   document.querySelectorAll('[data-findme]').forEach(b => b.addEventListener('click', open));

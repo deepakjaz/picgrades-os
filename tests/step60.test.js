@@ -93,9 +93,12 @@ assert(reviewVideoWrongKey.allowed === false, 'a review video cannot be streamed
 const reviewVideoCouple = call('videoOk', { g: gid, id: 'REVIEW_VIDEO_FILE', coupleKey: ck });
 assert(reviewVideoCouple.allowed === true && reviewVideoCouple.review === true, 'the couple can stream a review video before approving it');
 
-// the couple keeps the old rules: the brother's selfie shows the groom as "maybe"
+// step 183: the couple now gets the same smart rules as guests (Deepak, 12 Dec 2026): the brother's selfie shows nothing,
+// and the groom's own selfie still finds the groom
 r = call('findFaces', { g: gid, d: pack(BROTHER), device: 'devcouple01', coupleKey: ck });
-assert(r.maybe.length + r.sure.length >= 4, 'the couple searching the brother\'s selfie still sees the groom (as sure / maybe)');
+assert(!r.sure.length && !(r.maybe || []).length, 'the couple searching the brother\'s selfie no longer gets the groom\'s photos (same rules as guests)');
+r = call('findFaces', { g: gid, d: pack(GROOM), device: 'devcouple01', coupleKey: ck });
+assert(r.sure.length >= 4, 'the couple searching the groom\'s selfie finds the groom');
 // the limit is a setting
 const st = DB.Settings, hd = st[0];
 st.push(hd.map(c => c === 'key' ? 'findmeLimit' : c === 'value' ? '0.5' : ''));

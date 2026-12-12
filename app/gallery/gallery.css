@@ -4093,3 +4093,7 @@ body.pg-only-dark[data-view="hub"] .tkg-nav-item.active{color:#F3CE9A!important;
 .pgmc-ph.on i{background:var(--cta-peach,#e8b85a);border-color:#fff}
 .pgmc-ph.on img{transform:scale(.9)}
 .pgmc-ph:focus-visible{outline:3px solid var(--cta-peach,#e8b85a);outline-offset:-3px}
+
+/* step 183: Reset a guest's Find me searches (Control Panel › Guests) */
+.pgfd-reset{display:inline-flex;align-items:center;margin:4px 0 0 8px;padding:0 14px;min-height:44px;border:1px solid currentColor;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;opacity:.85}
+.pgfd-reset:focus-visible{outline:2px solid var(--pg-accent, #b08d57);outline-offset:2px}
