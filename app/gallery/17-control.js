@@ -210,6 +210,9 @@
       // 30 Nov: the 14 new templates — PicGrades only until approved (approve = group "story" in layouts.json)
       const storyNames = {}; layouts.filter(story).forEach(l => { storyNames[l.name] = 1; });
       group('Free canvas', 'Every part placed by hand, separately for phone and laptop.', rest(canvas).map(r => { const n = r.querySelector('b'); if (n && storyNames[n.textContent]) n.textContent += ' · canvas'; return r; }));   // same name as a story: tell them apart
+      // step 184: the iPhone motion test layouts (63-story-motion.js) — PicGrades only, an open group just above "Minimal and older"
+      const motion = window.PGStoryMotion ? layouts.filter(l => l.story && PGStoryMotion.kinds.indexOf(l.story) > -1 && !shownIds[l.id]).map(l => layoutRow(l, false, false)) : [];
+      if (ROLE === 'picgrades' && motion.length) group('iPhone motion test · PicGrades only', 'The new smooth-scroll test. Hidden from couples and photographers.', motion);
       if (ROLE === 'picgrades') group('Minimal and older · PicGrades only', 'Hidden from couples and photographers.', (GALLERY.layout ? [layoutRow(null, false)] : []).concat(rest(older)), true);   // step 113: closed until tapped
       collectionGroups(la, group);
     }

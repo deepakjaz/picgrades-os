@@ -49,6 +49,21 @@ const srv = http.createServer((req, res) => {
     check(await pg.evaluate(() => !!document.querySelector('.pgm') && document.documentElement.classList.contains('pg-motion-on')), k + ': back on the Hub it draws again');
     await ctx.close();
   }
+  // PicGrades sees the 5 in Control Panel › Hub layout, in their own open group (couples and photographers never do)
+  {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
+    pg.on('pageerror', e => errors.push('panel: ' + e.message));
+    await pg.route('https://lh3.googleusercontent.com/**', r => { const pid = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1] || ''; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(pid) }); });
+    await pg.route('**fonts.g**', r => r.abort());
+    await pg.addInitScript(t => localStorage.setItem('pg_token', t), admin);
+    await pg.goto('http://localhost:8941/pg/' + pub.galleryId); await pg.waitForSelector('#pgBoot.hide', { state: 'attached' });
+    await pg.waitForFunction(() => window.PGControl && PGControl.role() === 'picgrades', null, { timeout: 10000 });
+    await pg.click('.tkg-nav-item[data-nav=studio]'); await pg.waitForSelector('.pgcp-sheet'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => PGControl.go('layout')); await pg.waitForSelector('.pgcp-layouts'); await pg.waitForTimeout(500);
+    const g = await pg.evaluate(() => { const d = [...document.querySelectorAll('.pgcp-lgroup')].find(x => /iPhone motion test/.test(x.textContent)); return d ? { open: d.tagName !== 'DETAILS', ids: [...d.querySelectorAll('.pgcp-layout')].map(x => x.dataset.layout) } : null; });
+    check(!!g && g.open && ['c1m', 'c2m', 'c3m', 'c4m', 'c5m'].every(k => g.ids.indexOf('tpl-' + k) > -1), 'PicGrades: Hub layout shows the open "iPhone motion test" group with all 5 (' + (g ? g.ids.join(', ') : 'none') + ')');
+    await ctx.close();
+  }
   console.log('page errors: ' + JSON.stringify(errors));
   await b.close(); srv.close(); process.exit(bad || errors.length ? 1 : 0);
 });
