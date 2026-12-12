@@ -706,6 +706,20 @@
     };
   }
 
+  // step 185: iPhone test switches — ?motion=fallback | noclip | svh (comma list; ?motion=off clears). Kept for this tab only.
+  const TESTS = (() => {
+    let v = '';
+    try { const q = new URLSearchParams(location.search).get('motion'); if (q != null) { v = q === 'off' ? '' : q; v ? sessionStorage.setItem('pg_motion_test', v) : sessionStorage.removeItem('pg_motion_test'); } else v = sessionStorage.getItem('pg_motion_test') || ''; } catch (e) {}
+    const set = {}; String(v).toLowerCase().split(',').forEach(x => { x = x.trim(); if (/^(fallback|noclip|svh)$/.test(x)) set[x] = true; });
+    return set;
+  })();
+  // fallback: every scroll-linked part plays once by itself (one class from the IntersectionObserver), nothing is tied to the scroll
+  const SCROLL_PARTS = '.c1m-dl,.c1m-dr,.c1m-arch,.c1m-outline,.c1m-names,.c1m-hint,.c1m-shade,.c1m-title,.c2m-w1,.c2m-w2,.c2m-w3,.c2m-w4,.c2m-names,.c2m-end,.c3m-cl,.c3m-cr,.c3m-date,.c3m-names,.c3m-m1,.c3m-m2,.c3m-frame,.c4m-sp1,.c4m-sp2,.c4m-sp3,.c4m-photo-reveal,.c4m-names,.c5m-iris,.c5m-ring,.c5m-ring-host,.c5m-names,.c5m-spot,.c5m-bar-top,.c5m-bar-bot,.c5m-credits';
+  const TEST_CSS = '.pgm-t-fallback :is(' + SCROLL_PARTS + '){animation:none!important}' +
+    '.pgm-t-noclip [class*="-sticky"]{clip-path:none!important}' +
+    '.pgm-t-svh .c5m-iris,.pgm-t-svh .c5m-ring-host{width:120svh!important;height:120svh!important;margin:-60svh 0 0 -60svh!important}' +
+    '.pgm-t-tag{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483000;background:#c00;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:6px 8px;border-radius:6px;pointer-events:none}';
+
   const INST = new WeakMap();
 
   function mount(kind, box, data, act, opts) {
@@ -739,7 +753,13 @@
     const supportsScrollTimeline = !!(window.CSS && typeof window.CSS.supports === 'function' && window.CSS.supports('animation-timeline: view()'));   // step 184 fix: the style text below is also called CSS, so ask window.CSS
 
     const root = document.createElement('div');
-    root.className = 'pgm pgm-' + kind + (supportsScrollTimeline ? '' : ' pgm-no-tl');
+    const tests = Object.keys(TESTS);
+    root.className = 'pgm pgm-' + kind + (supportsScrollTimeline && !TESTS.fallback ? '' : ' pgm-no-tl') + tests.map(t => ' pgm-t-' + t).join('');
+    let tag = null;
+    if (tests.length) {   // step 185: show which test is on, so screen recordings say it
+      if (!document.getElementById('pgmTestCss')) { const st = document.createElement('style'); st.id = 'pgmTestCss'; st.textContent = TEST_CSS; document.head.appendChild(st); }
+      tag = document.createElement('div'); tag.className = 'pgm-t-tag'; tag.textContent = 'Test: ' + tests.join(' + '); document.body.appendChild(tag);
+    }
     root.innerHTML = html;
     root._fd = t.fd;
 
@@ -854,6 +874,7 @@
         root.remove();
         ovEl.remove();
         box.classList.remove('pgm-wide');
+        if (tag) tag.remove();
         releaseGlobalMotionStyle();
       }
     };

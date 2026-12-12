@@ -49,6 +49,29 @@ const srv = http.createServer((req, res) => {
     check(await pg.evaluate(() => !!document.querySelector('.pgm') && document.documentElement.classList.contains('pg-motion-on')), k + ': back on the Hub it draws again');
     await ctx.close();
   }
+  // step 185: the iPhone test switches (?motion=fallback | noclip | svh), each shown in a red tag; ?motion=off clears them
+  {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
+    pg.on('pageerror', e => errors.push('switches: ' + e.message));
+    await pg.route('https://lh3.googleusercontent.com/**', r => { const pid = (r.request().url().match(/\/d\/([^=?]+)/) || [])[1] || ''; r.fulfill({ contentType: 'image/jpeg', body: bytesOf(pid) }); });
+    await pg.route('**fonts.g**', r => r.abort());
+    const open = async q => { await pg.goto('http://localhost:8941/g/' + pub.galleryId + '?layout=tpl-c5m' + q); await pg.waitForSelector('#pgBoot.hide', { state: 'attached' }); await pg.waitForSelector('.pgm [data-stage]', { timeout: 15000 }); await pg.waitForTimeout(500); };
+    const look = () => pg.evaluate(() => { const r = document.querySelector('.pgm'), iris = document.querySelector('.c5m-iris'), tag = document.querySelector('.pgm-t-tag');
+      return { cls: r.className, anim: getComputedStyle(iris).animationName, w: iris.offsetWidth, cssw: getComputedStyle(iris).width, clip: getComputedStyle(document.querySelector('.c5m-sticky')).clipPath, tag: tag ? tag.textContent : '', vh: innerHeight }; });
+    await open('&motion=fallback'); let L = await look();
+    check(/pgm-no-tl/.test(L.cls) && L.anim === 'none' && L.tag === 'Test: fallback', 'fallback: nothing is tied to the scroll, the red tag says "Test: fallback"');
+    await pg.evaluate(() => { const st = document.querySelector('.pgm [data-stage]'); scrollTo(0, st.getBoundingClientRect().top + scrollY + 200); }); await pg.waitForTimeout(1600);
+    check(await pg.evaluate(() => getComputedStyle(document.querySelector('.c5m-iris')).transform === 'matrix(1, 0, 0, 1, 0, 0)'), 'fallback: the iris opens by itself once the scene is reached');
+    await open('&motion=noclip'); L = await look();
+    check(L.clip === 'none' && L.anim !== 'none' && !/pgm-no-tl/.test(L.cls) && L.tag === 'Test: noclip', 'noclip: the pinned scene has no clipping, the scroll effect still runs');
+    await open('&motion=svh'); L = await look();
+    check(/pgm-t-svh/.test(L.cls) && Math.abs(L.w - L.vh * 1.2) <= 2 && L.tag === 'Test: svh', 'svh: the iris uses one screen unit, the tag says "Test: svh"');
+    await open(''); L = await look();
+    check(L.tag === 'Test: svh', 'a switch stays on for the tab (no need to add it to every link)');
+    await open('&motion=off'); L = await look();
+    check(!L.tag && !/pgm-t-/.test(L.cls) && L.anim !== 'none', '?motion=off clears the switches');
+    await ctx.close();
+  }
   // PicGrades sees the 5 in Control Panel › Hub layout, in their own open group (couples and photographers never do)
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
